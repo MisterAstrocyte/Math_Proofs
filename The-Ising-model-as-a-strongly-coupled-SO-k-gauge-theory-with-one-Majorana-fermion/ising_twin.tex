@@ -1,0 +1,503 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Ising model as a strongly coupled SO(k) gauge theory with one Majorana fermion: an exact lattice duality, checked by a proof assistant},pdfauthor={Viet Dang}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\ZI}{Z_{\mathrm{Ising}}}
+\newcommand{\D}{\mathcal D}
+\DeclareMathOperator{\tr}{tr}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{The Ising model as a strongly coupled $\SO(k)$ gauge theory\\ with one Majorana fermion: an exact lattice duality,\\ checked by a proof assistant}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{27 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+
+\begin{abstract}
+\noindent
+We prove that the Ising model on every finite network, with any real couplings, is equal to a lattice gauge theory with a continuous gauge group: one two-component Majorana fermion in the vector representation of $\SO(k)$, at infinite gauge coupling, for every even $k\ge2$. Each atom becomes a closed ring of points, two for every bond that ends there, and the fermion hops with three fixed matrices. The equality is exact, for the partition function and for all correlations of pairs of spins. A spin becomes a baryon, the product of all $k$ colours at one point. On the cubic lattice four points for each atom are enough, and on the honeycomb lattice one point. For odd $k$ the same gauge theory is one free fermion.
+
+The proof is short. The average over one gauge matrix keeps only two terms: no colour crosses the bond, or all colours cross it together. What remains is the expansion of the Ising model in closed loops. The only danger is a phase of the loops. If the hopping matrices on the cubic lattice belong to the four directions of a tetrahedron, the phases cancel exactly when $k$ is a multiple of six. We give the reason: the directions along a loop walk on the edges of a cube, and each of its six faces contributes $60^\circ$.
+
+All theorems, with Haar's measure on $\SO(k)$, have been checked by the proof assistant Lean~4. They hold at infinite coupling and do not prove the conjectured dualities of the continuum theories.
+\end{abstract}
+
+\section{Introduction}
+
+In 1971 Wegner found a gauge theory that is dual to the Ising model on the cubic lattice~\cite{Wegner1971}, as Kramers and Wannier had found a dual for the square lattice~\cite{KW1941}. The symmetry of Wegner's theory is discrete, a sign at every point. In the last ten years dualities of another kind have been proposed. They relate bosons to fermions in three dimensions, and their gauge groups are continuous~\cite{Aharony2017,Metlitski2017,Cordova2018}. For one real scalar field at its critical point, that is for the critical Ising model, the candidate is one Majorana fermion coupled to $\SO(k)$, $k>2$, with a Chern--Simons term. The authors of~\cite{Aharony2017} leave open whether this case is correct. All these are conjectures about continuum theories.
+
+On the lattice there are exact statements. Chen, Son, Wang and Raghu~\cite{Chen2018a}, Chen and Zimet~\cite{Chen2018b} and Jian, Bi and You~\cite{Jian2019} integrate over gauge fields bond by bond. They relate a free lattice fermion to bosons that are coupled to a gauge field and to further heavy fermions; in~\cite{Jian2019} the bosons may also be Ising spins with signs as gauge field. In the opposite direction, from a gauge theory to the Ising model, Shankar, Lin and Maciejko~\cite{Shankar2022} studied one Majorana fermion coupled to $\SO(N)$ with even $N$. At strong coupling they found an Ising model whose spin is the baryon, to leading order in the hopping. In two dimensions Salmhofer proved that the Schwinger model with one flavour of Wilson fermions is an eight-vertex model at infinite coupling~\cite{Salmhofer1991}. For two flavours one obtains another vertex model~\cite{Scharnhorst1996}. The method is old: at infinite coupling the gauge field can be integrated out first~\cite{Rossi1984}, and Wilson's fermions then become closed loops~\cite{Stamatescu1982,Wolff2009,Wolff2020}.
+
+This paper proves that the Ising model itself is such a gauge theory, exactly and on every network.
+
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Every Ising model.} On any finite network, with any real couplings, the partition function is that of an $\SO(k)$ gauge theory with one Majorana fermion at infinite coupling, for every even $k$ (Theorem~\ref{th:every}).
+\item \emph{Spins are baryons.} All correlations of pairs of spins are correlations of baryons (Theorem~\ref{th:baryon}).
+\item \emph{The cubic lattice.} Four points for each atom are enough. With three directions in a plane every even $k$ works, also $\SO(2)$. With the four directions of a tetrahedron $k$ has to be a multiple of six (Theorems~\ref{th:cubic} and~\ref{th:six}), and Section~\ref{sec:six} explains the number.
+\item \emph{Odd $k$.} With an odd number of colours the same theory is one free fermion (Theorem~\ref{th:any}).
+\item \emph{Machine check.} Lean~4 has checked all theorems (Section~\ref{sec:lean}).
+\end{enumerate}
+
+We have not found these exact statements in the literature. Our search was limited, and the paper has not been refereed.
+
+\section{Definitions and results}
+
+\subsection{The Ising model on a network}
+
+A \emph{network} $G=(V,E)$ consists of a finite set $V$ of atoms and a finite set $E$ of bonds. The bond $e$ leads from the atom $a(e)$ to the atom $b(e)$. Several bonds between the same two atoms are allowed, and so is a bond from an atom to itself. We assume that every atom has at least one bond. Every atom carries a spin $\sigma=\pm1$, and every bond a real coupling $K_e$ of either sign:
+\begin{equation}\label{eq:ising}
+\ZI(K)=\sum_{\sigma\in\{1,-1\}^V}\exp\Big(\sum_{e\in E}K_e\,\sigma_{a(e)}\sigma_{b(e)}\Big).
+\end{equation}
+
+\subsection{The gauge theory}\label{sec:gauge}
+
+Let $\Lambda=(X,B)$ be a finite lattice, with a set $X$ of points and a set $B$ of bonds. We say points here and atoms above, because the two lattices will differ. The bond $\beta$ leads from the point $x_\beta$ to the point $y_\beta$. Let $k\ge1$ be the number of colours. At each point there are $2k$ anticommuting variables $\psi^a_{x,1},\psi^a_{x,2}$ with $a=1,\dots,k$. This is one two-component Majorana fermion in the vector representation of $\SO(k)$. On each bond there is a matrix $O_\beta\in\SO(k)$. The action has a mass term and a hopping term:
+\begin{equation}\label{eq:action}
+S=M\sum_{x\in X}\sum_{a}\psi^a_{x,1}\psi^a_{x,2}+\sum_{\beta\in B}\sum_{a,b}\xi^a_\beta\,O^{ab}_\beta\,\eta^b_\beta,\qquad
+\xi^a_\beta=u_\beta\cdot\psi^a_{x_\beta},\quad \eta^b_\beta=w_\beta\cdot\psi^b_{y_\beta}.
+\end{equation}
+Here $u_\beta,w_\beta\in\mathbb C^2$ are fixed spinors, one for each end of the bond, and $u\cdot\psi=u_1\psi_1+u_2\psi_2$. The partition function is
+\begin{equation}\label{eq:Z}
+Z_k(\Lambda)=\int\prod_{\beta\in B}dO_\beta\int\D\psi\;e^{S},
+\end{equation}
+where $dO$ is Haar's measure on $\SO(k)$ with total mass one~\cite{Haar1933}, and $\D\psi$ is Berezin's integral, normalized by $\int\psi_1\psi_2=1$ for each colour at each point. There is no other term for the matrices $O_\beta$, in particular no plaquette term~\cite{Wilson1974}. In this sense the gauge coupling is infinite. The theory is invariant under rotations $\psi_x\to R_x\psi_x$, $O_\beta\to R_{x_\beta}O_\beta R_{y_\beta}^T$ with a separate $R_x\in\SO(k)$ at every point.
+
+All spinors in this paper come from Wilson's hopping term. Let $\epsilon=\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$, let $\tau=(\tau_1,\tau_2,\tau_3)$ be the Pauli matrices, and let $n$ be a unit vector. The hopping term with direction $n$ and strength $\kappa$ is
+\begin{equation}\label{eq:wilson}
+\kappa\sum_{a,b}\psi_x^{aT}\,\epsilon\,(1-n\cdot\tau)\,O^{ab}\,\psi_y^b .
+\end{equation}
+The matrix $1-n\cdot\tau$ has rank one, so~\eqref{eq:wilson} has the form~\eqref{eq:action}: if $1-n\cdot\tau=UW^T$, then $u=\kappa(U_2,-U_1)$ and $w=W$. The direction $n$ belongs to the matrix. It need not be the direction in which the bond is drawn.
+
+\subsection{Every Ising model is a gauge theory}
+
+We use three directions in a plane at angles of $120^\circ$,
+\begin{equation}\label{eq:plane}
+n_c=(\cos\tfrac{2\pi c}{3},\,\sin\tfrac{2\pi c}{3},\,0),\qquad c=0,1,2,
+\end{equation}
+and replace the network $G$ by a \emph{network of rings} $\Lambda(G)$ (Figure~\ref{fig:ring}). Each end $h$ of each bond of $G$ gets two points, $p_h$ and $q_h$. Let $h_1,\dots,h_d$ be the bond ends at an atom, in any order. The atom becomes a closed ring of $2d$ points,
+\[
+p_{h_1}-q_{h_1}-p_{h_2}-q_{h_2}-\dots-p_{h_d}-q_{h_d}-p_{h_1}.
+\]
+The ring bonds $p_{h_i}\to q_{h_i}$ have direction $n_1$, and the ring bonds $p_{h_{i+1}}\to q_{h_i}$ have direction $n_0$. For each bond $e$ of $G$ there is one further bond of direction $n_2$. It leads from the point $p$ at the first end of $e$ to the point $q$ at the second end of $e$. So there are $4|E|$ points and $5|E|$ bonds. At most three bonds meet at a point, and their directions are different. All bonds at a point $p$ start there, and all bonds at a point $q$ end there.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_ring.pdf}
+\caption{A network and its network of rings. Left: an Ising model with four atoms and five bonds. Right: the lattice $\Lambda(G)$ of the gauge theory. Every atom has become a closed ring with two points for each of its bonds. The weight of a bond is $(-3\kappa^2)^{k/2}$, where $\kappa$ is its hopping strength.}
+\label{fig:ring}
+\end{figure}
+
+\begin{theorem}[every Ising model is a gauge theory]\label{th:every}
+Let $G$ be a finite network in which every atom has a bond, let $K_e$ be any real numbers, and let $k\ge2$ be even. Take the gauge theory~\eqref{eq:Z} on $\Lambda(G)$ with mass $M=1$, with strength $\kappa=i/\sqrt3$ on the ring bonds, and with strength
+\begin{equation}\label{eq:kappa}
+\kappa_e=\frac{i}{\sqrt3}\,(\tanh K_e)^{1/k}
+\end{equation}
+on the bonds of $G$. Then
+\begin{equation}\label{eq:main}
+\ZI(K)=\Big(\prod_{e\in E}\cosh K_e\Big)\,Z_k(\Lambda(G)).
+\end{equation}
+\end{theorem}
+
+Any $k$-th root may be taken in~\eqref{eq:kappa}. There is no other factor in~\eqref{eq:main}, and nothing is approximated.
+
+Next come the correlations. Let $P$ be a finite list of pairs of atoms. The pair $p\in P$ consists of the atoms $x_p$ and $y_p$. It gets its two places in the rings as if it were a bond of $G$, but there is no term for it in the action. At the two places we insert the \emph{baryons} $\prod_a\xi^a_p$ and $\prod_a\eta^a_p$, the products of all $k$ colours at one point, with the spinors of a bond of direction $n_2$ and strength $i/\sqrt3$.
+
+\begin{theorem}[spins are baryons]\label{th:baryon}
+Under the assumptions of Theorem~\ref{th:every}, where now every atom has a bond or belongs to a pair,
+\begin{equation}\label{eq:corr}
+\Big\langle\prod_{p\in P}\sigma_{x_p}\sigma_{y_p}\Big\rangle_{\!\mathrm{Ising}}
+=\Big\langle\prod_{p\in P}\prod_{a=1}^k\xi^a_p\,\eta^a_p\Big\rangle_{\!\SO(k)} .
+\end{equation}
+\end{theorem}
+
+The baryon does not change under $\SO(k)$, because it is multiplied by the determinant. A reflection of one colour changes its sign. So the symmetry $\sigma\to-\sigma$ of the magnet is the reflection that is missing in $\SO(k)$. If one uses the full group $\mathrm O(k)$, the baryons average to zero and nothing is left of the Ising model.
+
+\subsection{Smaller lattices}
+
+Rings are not always needed.
+
+\begin{theorem}[one point for each atom]\label{th:one}
+Suppose that every bond of $G$ leads from an atom of a first kind to an atom of a second kind, and that each bond has one of three labels $c=0,1,2$ so that the bonds at one atom have different labels. Take the gauge theory on $\Lambda=G$ itself, with $M=1$, with the direction $n_c$ on the bonds with label $c$, and with the strengths~\eqref{eq:kappa}. Then for every even $k\ge2$
+\[
+\ZI(K)=2^{|V|}\Big(\prod_{e\in E}\cosh K_e\Big)\,Z_k(G).
+\]
+\end{theorem}
+
+By a theorem of König~\cite{Koenig1916} such a labelling exists if no atom has more than three bonds and every bond joins atoms of different kinds. The honeycomb lattice is an example. There the $n_c$ can be the true directions of the bonds.
+
+In the cubic lattice every atom has six bonds. To replace an atom by a few points with at most three bonds each is an old trick~\cite{Fisher1966}. Here each atom $v$ becomes a chain of four points $(v,0),\dots,(v,3)$ with the bonds
+\begin{equation}\label{eq:chain}
+(v,0)\to(v,1),\qquad(v,2)\to(v,1),\qquad(v,2)\to(v,3).
+\end{equation}
+Let $v+\hat\mu$ be the next atom in direction $\mu=1,2,3$. The bonds of the magnet become
+\begin{equation}\label{eq:outer}
+(v,0)\to(v+\hat1,1),\qquad(v,0)\to(v+\hat2,3),\qquad(v,2)\to(v+\hat3,3).
+\end{equation}
+Now three bonds meet at each point.
+
+\begin{theorem}[the cubic lattice]\label{th:cubic}
+Let $G$ be the periodic cubic lattice with $N=L_1L_2L_3$ atoms, for any $L_\mu\ge1$, with any real coupling $K_{v,\mu}$ on each bond. Take $M=1$ and the lattice~\eqref{eq:chain}, \eqref{eq:outer}. Then
+\begin{equation}\label{eq:cubic}
+\ZI(K)=2^N\Big(\prod_{v,\mu}\cosh K_{v,\mu}\Big)\,Z_k
+\end{equation}
+in each of the following two cases.
+\begin{enumerate}[label=(\alph*)]
+\item $k\ge2$ is even. The bonds~\eqref{eq:chain} have the directions $n_2,n_1,n_0$ and the bonds~\eqref{eq:outer} the directions $n_0,n_1,n_2$ of~\eqref{eq:plane}. The strengths are $i/\sqrt3$ on the chains and $\frac{i}{\sqrt3}(\tanh K_{v,\mu})^{1/k}$ on the bonds of the magnet.
+\item $k\ge6$ is a multiple of six. The bonds have directions of a regular tetrahedron,
+\begin{equation}\label{eq:tetra}
+\sqrt3\,t_0=(1,1,1),\quad\sqrt3\,t_1=(1,-1,-1),\quad\sqrt3\,t_2=(-1,1,-1),\quad\sqrt3\,t_3=(-1,-1,1).
+\end{equation}
+The bonds~\eqref{eq:chain} have the directions $t_2,t_1,t_3$ and the bonds~\eqref{eq:outer} the directions $t_0,t_1,t_2$. The strengths are $\sqrt{3/8}$ on the chains and $\sqrt{3/8}\,(\tanh K_{v,\mu})^{1/k}$ on the bonds of the magnet.
+\end{enumerate}
+\end{theorem}
+
+Case (a) is simpler and holds for more groups. But the directions~\eqref{eq:plane} use only two of the three Pauli matrices. Case~(b) uses all three, as a relativistic fermion in three dimensions does. This is why we keep it.
+
+\begin{theorem}[six is needed]\label{th:six}
+Let $G$ be a ring of four atoms and four bonds, where the bonds start at the first and the third atom and end at the other two. Take one point for each atom, $M=1$, the four directions $t_0,t_3,t_1,t_2$ of~\eqref{eq:tetra} in this order along the ring, and strengths $\sqrt{3/8}\,(\tanh K_e)^{1/k}$. Then for every even $k\ge2$
+\[
+Z_k=1+\omega^{k/2}\prod_{e}\tanh K_e\quad\text{with }\omega=e^{2\pi i/3},\qquad\ZI(K)=16\prod_e\cosh K_e\,\Big(1+\prod_e\tanh K_e\Big).
+\]
+If no $K_e$ is zero, the two agree up to the factor $16\prod\cosh K_e$ exactly when $k$ is a multiple of six.
+\end{theorem}
+
+The cubic lattice of Theorem~\ref{th:cubic}(b) contains loops with the same phase. An example is the loop around an elementary square in the plane of the axes $1$ and $3$. If only the couplings of its four bonds are different from zero, the two sides of~\eqref{eq:cubic} agree exactly when $k$ is a multiple of six, by the same argument.
+
+\subsection{Any hopping of rank one, any number of colours}
+
+For two bond ends $\ell,m$ at the same point, with spinors $z^\ell$ and $z^m$, let $\pair{\ell}{m}=z^\ell_1z^m_2-z^\ell_2z^m_1$.
+
+\begin{theorem}\label{th:any}
+Let $\Lambda=(X,B)$ be a finite lattice with at most three bond ends at each point, with mass $M$ and arbitrary spinors $u_\beta,w_\beta$.
+\begin{enumerate}[label=(\alph*)]
+\item If $k$ is odd, then $Z_k(\Lambda)$ is the partition function of one free fermion: one colour, no gauge field, mass $M^k$, and new spinors whose determinants at each point are $\pair{\ell}{m}^k$.
+\item If $k\ge2$ is even, $M\neq0$, and the spinors at each point are pairwise independent, then $\Lambda$ carries an Ising model with some complex weights $t_\beta$:
+\begin{equation}\label{eq:anyeven}
+2^{|X|}Z_k(\Lambda)=M^{k|X|}\sum_{s\in\{1,-1\}^X}\prod_{\beta\in B}\big(1+t_\beta\,s_{x_\beta}s_{y_\beta}\big).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Remarks}
+
+\begin{enumerate}[label=(\roman*)]
+\item \emph{The case $k=2$.} The two real fermions form one complex fermion of charge one, and $\SO(2)=\mathrm U(1)$. So the Ising model on the cubic lattice is compact lattice electrodynamics in three dimensions at infinite coupling, with one flavour of two-component Wilson fermions and four points for each atom. The baryon $\xi^1\xi^2$ is then a density $\bar cc$ of the complex fermion $c=\xi^1+i\xi^2$, up to a constant factor. It changes its sign if particles and antiparticles are exchanged.
+\item \emph{The group is not seen in full.} The proof uses only that signs of two rows can be changed and that the determinant is one. So $\SO(k)$ may be replaced by any closed subgroup that contains the $2^{k-1}$ diagonal matrices with an even number of entries $-1$, even by this finite group itself. All of them give the same $Z_k$. At infinite coupling the theory cannot tell them apart. The full group would matter with a plaquette term.
+\item \emph{The factor $i$.} All bonds lead from one kind of points to another. If the fermions of the second kind are multiplied by $i$, the factor $i$ disappears from~\eqref{eq:kappa}, up to a sign that does not matter for even $k$, and the masses of the two kinds become $1$ and $-1$.
+\item \emph{A magnetic field.} One more atom, joined to all others with the coupling $h$, gives the Ising model in the field $h$~\cite{Griffiths1967}, up to a factor $2$. It is a network like any other.
+\item \emph{Complex couplings.} The proofs are algebraic. For any complex numbers $T_e$ in place of $\tanh K_e$, $Z_k(\Lambda(G))=\sum_\sigma\prod_e(1+T_e\sigma_{a(e)}\sigma_{b(e)})$.
+\item \emph{The critical point.} On the large cubic lattice the transition of the magnet at $K_c=0.221654626(5)$~\cite{Ferrenberg2018} becomes a transition of the gauge theory. In case~(a) it lies at $|\kappa|=(\tanh K_c)^{1/k}/\sqrt3$, that is at $0.269626$ for $\SO(2)$. In case~(b) with $\SO(6)$ it lies at $\kappa=0.475105$. On the network of rings the strength is the same as in case~(a), and~\eqref{eq:corr} is exact on every box. So the correlations of the baryons decay there with the critical exponents of the Ising model.
+\end{enumerate}
+
+\section{Proofs}
+
+\subsection{One bond}
+
+\begin{lemma}\label{lem:bond}
+Let $\xi^1,\dots,\xi^k,\eta^1,\dots,\eta^k$ anticommute. Then
+\begin{equation}\label{eq:bond}
+\int_{\SO(k)}dO\,\exp\Big(\sum_{a,b}\xi^aO^{ab}\eta^b\Big)=1+\prod_{a=1}^k\xi^a\eta^a .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\eta'^a=\sum_bO^{ab}\eta^b$. The pairs $\xi^a\eta'^a$ commute and have square zero, so the exponential is $\prod_a(1+\xi^a\eta'^a)=\sum_A\prod_{a\in A}\xi^a\eta'^a$, summed over all sets $A$ of colours. Take a set $A$ that is neither empty nor full, a colour $a\in A$ and a colour $b\notin A$. Haar's measure does not change if the signs of the rows $a$ and $b$ of $O$ are flipped, since this is the multiplication by a matrix of $\SO(k)$. But the term of $A$ changes its sign, so its average is zero. If $A$ is full, then $\prod_a\eta'^a=\det O\,\prod_a\eta^a=\prod_a\eta^a$. The same reordering of factors gives $\prod_a\xi^a\eta'^a=\prod_a\xi^a\eta^a$.
+\end{proof}
+
+\subsection{One set of bonds}
+
+By Lemma~\ref{lem:bond} we have $Z_k(\Lambda)=\sum_{S\subset B}Z_S$, where $Z_S=\int\D\psi\,e^{M\sum\psi_1\psi_2}\prod_{\beta\in S}\prod_a\xi^a_\beta\eta^a_\beta$. We fix an order of the bond ends at each point, so that the sign of $\pair{\ell}{m}$ is defined. For a set $S$ and a point $x$ let
+\begin{equation}\label{eq:J}
+J_x(S)=\begin{cases}M&\text{if no bond of $S$ ends at $x$,}\\ \pair{\ell}{m}&\text{if exactly two bond ends $\ell,m$ of $S$ lie at $x$,}\\ 0&\text{otherwise.}\end{cases}
+\end{equation}
+
+\begin{lemma}\label{lem:set}
+For each set $S$ of bonds there is a sign $s(S)=\pm1$, which does not depend on $k$, such that $Z_S=\big(s(S)\prod_{x\in X}J_x(S)\big)^k$.
+\end{lemma}
+
+\begin{proof}
+All pairs $\xi^a_\beta\eta^a_\beta$ commute, so we can sort the product by colours. The factor of each colour is even, and so is the mass term. Hence $Z_S$ is a product of $k$ equal integrals over one colour. In the integral over one colour we sort the $2|S|$ anticommuting factors by points. This gives the sign $s(S)$. At each point there remains the integral of a product of linear forms $z^\ell\cdot\psi$ with the weight $e^{M\psi_1\psi_2}=1+M\psi_1\psi_2$. It is $M$ if there is no factor, $\int(z^\ell\cdot\psi)(z^m\cdot\psi)=\pair{\ell}{m}$ if there are two, and zero otherwise, because an odd number of factors has no $\psi_1\psi_2$ part and more than two factors vanish.
+\end{proof}
+
+\subsection{Points with at most three bonds}
+
+\begin{lemma}\label{lem:three}
+Let $k$ be even and let at most three bond ends lie at each point. Suppose that there are numbers $g_\ell$, one for each bond end, with
+\begin{equation}\label{eq:split}
+\pair{\ell}{m}^k=M^k\,g_\ell\,g_m
+\end{equation}
+for any two different bond ends $\ell,m$ at the same point. Let $t_\beta$ be the product of the two numbers $g$ at the ends of $\beta$. Then for every set $S$ of bonds
+\begin{equation}\label{eq:setwise}
+2^{|X|}Z_S=M^{k|X|}\sum_{s\in\{1,-1\}^X}\prod_{\beta\in S}t_\beta\,s_{x_\beta}s_{y_\beta},
+\end{equation}
+and therefore~\eqref{eq:anyeven} holds.
+\end{lemma}
+
+\begin{proof}
+On the right-hand side the sum over $s_x$ gives $2$ if an even number of ends of $S$ lies at $x$, and $0$ otherwise. An even number that is at most three is $0$ or $2$. So the right-hand side is $(2M^k)^{|X|}$ times the product of $g_\ell g_m$ over the points with two ends $\ell,m$ of $S$, or zero if some point has one or three ends. By~\eqref{eq:split} and Lemma~\ref{lem:set} the left-hand side is the same. The sum over all $S$ gives~\eqref{eq:anyeven}, since the products of $1+t_\beta s_{x_\beta}s_{y_\beta}$ can be multiplied out. This is van der Waerden's expansion of the Ising model in closed loops~\cite{Waerden1941}.
+\end{proof}
+
+\subsection{The three directions in a plane}
+
+\begin{lemma}\label{lem:plane}
+Let $\omega=e^{2\pi i/3}$, $U_c=(1,-\omega^c)$ and $W_c=(1,-\omega^{-c})$. Then $1-n_c\cdot\tau=U_cW_c^T$ for the directions~\eqref{eq:plane}, and for $c\ne d$
+\begin{equation}\label{eq:square}
+\det(U_c,U_d)^2=-3\,\omega^{c+d},\qquad\det(W_c,W_d)^2=-3\,\omega^{-(c+d)} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The entries of $1-n_c\cdot\tau$ are $1,\,-\omega^{-c},\,-\omega^{c},\,1$. Further $\det(U_c,U_d)^2=(\omega^c-\omega^d)^2=\omega^{2c}+\omega^{2d}+\omega^{c+d}-3\omega^{c+d}$. For $c\neq d$ the exponents $2c$, $2d$, $c+d$ are different modulo $3$, so the first three terms add up to zero.
+\end{proof}
+
+Let all bonds at a point have different directions, and let all of them start there or all of them end there. Put the strength $\kappa$ into the spinor at the first end. By~\eqref{eq:square}, condition~\eqref{eq:split} holds for $M=1$ with
+\[
+g=(\kappa^2i\sqrt3\,\omega^c)^{k/2}\ \text{at the first end},\qquad g=(i\sqrt3\,\omega^{-c})^{k/2}\ \text{at the second end},
+\]
+and the weight of a bond is
+\begin{equation}\label{eq:weight}
+t=(-3\kappa^2)^{k/2}.
+\end{equation}
+For $\kappa=\frac{i}{\sqrt3}T^{1/k}$ this is $t=T$.
+
+\subsection{Proof of Theorems~\ref{th:every}, \ref{th:baryon}, \ref{th:one} and~\ref{th:cubic}(a)}
+
+\emph{Theorem~\ref{th:every}.} In $\Lambda(G)$ the ring bonds have weight $1$, and the bond $e$ has weight $\tanh K_e$. By Lemma~\ref{lem:three}
+\[
+2^{4|E|}Z_k=\sum_s\ \prod_{\text{ring bonds}}(1+s_ps_q)\ \prod_{e}(1+\tanh K_e\,s_ps_q).
+\]
+A factor $1+s_ps_q$ is $2$ if the two spins are equal and $0$ if they are not. So all spins of a ring are equal, and the ring of $2d$ points and $2d$ bonds acts as one spin $\sigma$ with a factor $2^{2d}$. All these factors together are $2^{4|E|}$ and cancel. This leaves $Z_k=\sum_\sigma\prod_e(1+\tanh K_e\,\sigma_{a(e)}\sigma_{b(e)})$. The theorem follows from $e^{K\sigma\sigma'}=\cosh K\,(1+\tanh K\,\sigma\sigma')$.
+
+\emph{Theorem~\ref{th:baryon}.} The product $\prod_a\xi^a_p\eta^a_p$ is the second term of~\eqref{eq:bond} for a bond of weight $1$. So the numerator of the right-hand side of~\eqref{eq:corr} is the sum of $Z_{S\cup P}$ over all $S\subset B$. By~\eqref{eq:setwise} it contains the factor $\prod_ps_ps_q$ in the sum over the spins. The rest is as before.
+
+\emph{Theorem~\ref{th:one}.} This is Lemma~\ref{lem:three} with~\eqref{eq:weight}.
+
+\emph{Theorem~\ref{th:cubic}(a).} At the point $(v,0)$ start bonds with the directions $n_2,n_0,n_1$; at $(v,1)$ end $n_2,n_1,n_0$; at $(v,2)$ start $n_1,n_0,n_2$; at $(v,3)$ end $n_0,n_1,n_2$. So Lemma~\ref{lem:three} applies. The three chain bonds of an atom have weight $1$ and make its four spins equal, with a factor $2^3$. Hence $2^{4N}Z_k=2^{3N}\sum_\sigma\prod(1+\tanh K\,\sigma\sigma')$.\qed
+
+\subsection{The four directions of a tetrahedron}
+
+\begin{lemma}\label{lem:tetra}
+For the directions~\eqref{eq:tetra} let $\sqrt3\,(1-t_c\cdot\tau)=U_cW_c^T$. There are numbers $g_c$ and $g'_c$ with $g_cg'_c=8^3$ such that for all $c\neq d$
+\[
+\det(U_c,U_d)^6=g_c\,g_d,\qquad\det(W_c,W_d)^6=g'_c\,g'_d .
+\]
+\end{lemma}
+
+This is a finite computation in the numbers $a+b\sqrt3+ci+di\sqrt3$. For example, one may take $U_0=(\sqrt3-1,\,-1-i)$. Lean does the computation for all pairs (Section~\ref{sec:lean}). Section~\ref{sec:six} gives the reason. With $k=6n$ and the strength $\kappa$, the weight of a bond is
+\begin{equation}\label{eq:weight6}
+t=\Big(\big(\tfrac83\big)^3\kappa^6\Big)^n=\big(\tfrac83\kappa^2\big)^{k/2},
+\end{equation}
+which is $T$ for $\kappa=\sqrt{3/8}\,T^{1/k}$. Again the bonds at each point have different directions, and Theorem~\ref{th:cubic}(b) follows in the same way as~(a).
+
+\emph{Theorem~\ref{th:six}.} On the ring of four points only the empty set and the full ring contribute, by Lemma~\ref{lem:set}. The product of the four determinants of the matrices $\sqrt3\,(1-t_c\cdot\tau)$ around the ring has the square $64^2\,\omega$, by direct computation. With the strengths of the theorem its $k$-th power is $\omega^{k/2}\prod_e\tanh K_e$. For even $k$ the number $\omega^{k/2}$ is $1$ exactly if $3$ divides $k/2$.\qed
+
+\subsection{Proof of Theorem~\ref{th:any}}
+
+(a) Let $k$ be odd. Then $s(S)^k=s(S)$, and Lemma~\ref{lem:set} gives $Z_k=\sum_Ss(S)\prod_xJ_x(S)^k$. For one colour, mass $M^k$ and spinors with the determinants $\pair{\ell}{m}^k$, the same lemma gives the same sum. At a point with at most three bond ends such spinors exist: if $w_{12}\neq0$, take $(1,0)$, $(0,w_{12})$ and $(-w_{23}/w_{12},\,w_{13})$. If $w_{12}=0$, a similar choice works. For one colour there is no gauge field, since $\SO(1)=\{1\}$ and $1+\xi\eta=e^{\xi\eta}$.
+
+(b) At a point with three bond ends let $w_{\ell m}=\pair{\ell}{m}^k/M^k\neq0$. Then $g_1^2=w_{12}w_{13}/w_{23}$, $g_2=w_{12}/g_1$ and $g_3=w_{13}/g_1$ satisfy~\eqref{eq:split}. With fewer bond ends this is simpler. So Lemma~\ref{lem:three} applies.\qed
+
+\section{Where the number six comes from}\label{sec:six}
+
+Write the hopping term~\eqref{eq:wilson} from its other end. Since $\epsilon^{-1}\tau^T\epsilon=-\tau$, it becomes $\kappa\,\psi_y^T\epsilon\,(1+n\cdot\tau)\,O^T\psi_x$. So a loop that crosses a bond in the direction of the bond sees $1-n\cdot\tau$, and a loop that crosses it backwards sees $1+n\cdot\tau$. Let $v_1,\dots,v_m$ be the directions of the steps of a closed loop, that is $v_j=\pm n$. Up to a sign, the loop contributes for each colour
+\[
+\tr\prod_{j=1}^m(1-v_j\cdot\tau).
+\]
+This is a product of $m$ projectors, each times $2$. Its phase is well known from optics and quantum mechanics~\cite{Pancharatnam1956,Berry1984}: it is half the solid angle that the closed path $v_1\to v_2\to\dots\to v_m\to v_1$ encloses on the sphere of directions. Here consecutive directions are joined by the shortest arc.
+
+On our lattices the bonds at a point all start there or all end there. So a loop that arrives in the direction $n_c$ leaves in a direction $-n_d$ with $d\neq c$, and then again in a direction $+n_e$. We can now read off the phases (Figure~\ref{fig:faces}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_faces.pdf}
+\caption{The directions of a loop on the sphere of directions. Two directions are joined if a loop can turn from one into the other. The phase of a loop for one colour is half of the enclosed area, so each face contributes the angle given below. The $k$-th power removes the phase for the numbers $k$ shown. In the middle panel straight steps are possible as well. For three directions in one plane the path on the right is a great circle, for any others it is a curve that also halves the sphere.}
+\label{fig:faces}
+\end{figure}
+
+\begin{itemize}
+\item \emph{Tetrahedron.} The eight directions $\pm t_c$ are the corners of a cube. Since $-t_c\cdot t_d=\frac13$ for $c\neq d$, a loop goes from a corner to one of its neighbours, along an edge of the cube. The cube has six faces, each with solid angle $4\pi/6$. So the phase is a multiple of $60^\circ$, and its $k$-th power is trivial for all loops if $k$ is a multiple of six. The loop of Theorem~\ref{th:six} goes around exactly one face, so six is needed.
+\item \emph{Three directions.} For three directions in a plane all $\pm n_c$ lie on one great circle, and a loop encloses a multiple of half of the sphere. The phase is a multiple of $180^\circ$, and every even $k$ will do. The same holds for any three independent directions. There the possible steps form a closed path $n_1\to-n_2\to n_3\to-n_1\to n_2\to-n_3\to n_1$. It is mapped to itself by $v\to-v$ and therefore cuts the sphere into two equal halves.
+\item \emph{Three axes at right angles.} If hopping along the axes $\pm\hat1,\pm\hat2,\pm\hat3$ of the cubic lattice is used without rings, the directions are the corners of an octahedron. It has eight faces of $45^\circ$ each. This agrees with Wolff's result that the phases of these loops are eighth roots of one~\cite{Wolff2009}, for which he gave an argument with the group of the cube.
+\end{itemize}
+
+The solid angle explains the number. The proofs do not use it; they rest on Lemmas~\ref{lem:plane} and~\ref{lem:tetra}.
+
+\section{The machine check}\label{sec:lean}
+
+All theorems have been checked by the proof assistant Lean~4~\cite{Lean2021}, version 4.33.0. The proof has two files.
+
+\texttt{Twin.lean} uses only the core of Lean and no library. It works over any commutative ring in which $2x=0$ implies $x=0$ and which contains the few numbers that are needed, for example $\omega$ with $\omega^2+\omega+1=0$. It builds the algebra of the anticommuting variables and Berezin's integral explicitly. The weight $e^{M\psi_1\psi_2}$ is part of this integral. The average over the group is an abstract one. It is linear, the average of $1$ is $1$, it does not change if the signs of two rows are flipped, and all matrices have determinant one in the sense of the exterior algebra.
+
+\texttt{TwinHaar.lean} uses the library Mathlib~\cite{Mathlib2020}. It proves that $\SO(k)$, the group of real $k\times k$ matrices with $OO^T=1$ and $\det O=1$, is a compact topological group, takes its Haar measure with total mass one, and proves that the integral over it has these properties. Then it states the theorems for real couplings $K$, with $\exp$, $\tanh$, $\cosh$ and the complex $k$-th root. Table~\ref{tab:lean} lists the names.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}@{}}
+\toprule
+Statement & \texttt{Twin.lean} & \texttt{TwinHaar.lean}\\
+\midrule
+Lemma~\ref{lem:bond} & \texttt{mean\_hop} & \texttt{haarGauge}, \texttt{detOne\_of\_det}\\
+Lemma~\ref{lem:set} & \texttt{one\_set\_any}, \texttt{gauge\_expansion} & \\
+Lemma~\ref{lem:three} & \texttt{twin\_term}, \texttt{twin\_general} & \\
+Lemma~\ref{lem:plane} & \texttt{rank\_one\_plane}, \texttt{twoU}, \texttt{twoW} & \texttt{om\_eq}, \texttt{amp\_eq}\\
+Lemma~\ref{lem:tetra} & \texttt{rank\_one}, \texttt{sixU}, \texttt{sixW}, \texttt{g\_bond} & \texttt{amp6\_eq}\\
+Theorem~\ref{th:every} & \texttt{every\_network} & \texttt{ising\_partition\_function}\\
+Theorem~\ref{th:baryon} & \texttt{spins\_are\_baryons} & \texttt{ising\_is\_gauge\_theory}, \texttt{ising\_correlations}\\
+Theorem~\ref{th:one} & \texttt{one\_point\_each} & \texttt{ising\_one\_point\_each}\\
+Theorem~\ref{th:cubic}(a) & \texttt{cubic\_plane\_box} & \texttt{cubic\_ising\_every\_even}\\
+Theorem~\ref{th:cubic}(b) & \texttt{cubic\_twin\_box} & \texttt{cubic\_ising\_is\_gauge\_theory}\\
+Theorem~\ref{th:six} & \texttt{six\_is\_needed}, \texttt{ring4\_magnet} & \texttt{ring\_needs\_six}\\
+Theorem~\ref{th:any}(a) & \texttt{odd\_is\_free} & \texttt{odd\_colours\_are\_free}\\
+Theorem~\ref{th:any}(b) & \texttt{twin\_general} & \texttt{even\_colours\_are\_ising}\\
+\bottomrule
+\end{tabular}
+\caption{The statements of this paper and their names in the two files. For Theorem~\ref{th:any} the second file takes $M=1$.}
+\label{tab:lean}
+\end{table}
+
+This is the statement of Theorem~\ref{th:baryon} in the second file, written without special characters. For $S=\emptyset$ it is Theorem~\ref{th:every}. The types $V$, $E$, $P$ are finite sets of atoms, bonds and pairs, and $k=2n$:
+{\small
+\begin{verbatim}
+theorem ising_is_gauge_theory (a b : E -> V) (x y : P -> V)
+    (hV : forall v, (exists e, a e = v or b e = v) or exists p, x p = v or y p = v)
+    (n : Nat) (hn : 0 < n) (K : E -> Real) (S : Finset P) :
+    sum s : V -> {1,-1}, (prod p in S, s (x p) * s (y p))
+                         * exp (sum e, K e * (s (a e) * s (b e)))
+      = (prod e, cosh (K e)) * Zso a b x y n K S
+\end{verbatim}
+}
+\noindent
+\texttt{Zso} is the integral~\eqref{eq:Z} on the network of rings with the strengths~\eqref{eq:kappa}, with the baryons of the pairs in $S$ inserted. Whoever wants to trust the result has to read the definitions behind this line, not the proofs.
+
+There is no gap (\texttt{sorry}) in the files. The theorems depend only on the three standard axioms of Lean (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The program \texttt{leanchecker}, which passes the finished proofs to the kernel of Lean once more, accepts both files. Not checked by Lean are the paragraph after Theorem~\ref{th:six}, the remarks, the theorem of König, the picture with the solid angle in Section~\ref{sec:six}, and the numbers in Section~\ref{sec:numbers}.
+
+\section{Numerical checks}\label{sec:numbers}
+
+A separate program computes both sides of the theorems on small networks. For the gauge theory it uses the definition~\eqref{eq:Z} and none of the lemmas: for each choice of the matrices the fermion integral is a Pfaffian, and the average over the group is a sum. Only the matrices on a spanning tree of bonds are set to one, which a gauge transformation allows. For $\SO(2)$ three rotations on each bond give the exact average, and for $\SO(3)$ the $24$ rotations of a cube do, because the integrand is a polynomial of degree at most $k$ in the entries of each matrix. For $\SO(4)$ and $\SO(6)$ the program draws $200\,000$ random matrices. Table~\ref{tab:numbers} shows the results. For $\SO(6)$ and $\SO(12)$ on the box of $2\times1\times2$ atoms the program adds up all $512$ sets of bonds with Lemma~\ref{lem:set} instead. In case~(b) this gives $149.965390576$ as well.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Theorem & Network & Average over & Gauge theory & Other side\\
+\midrule
+\ref{th:every} & square with a diagonal & $\SO(2)$ & $51.222628967$ & $51.222628967$\\
+\ref{th:baryon} & the same, two far corners & $\SO(2)$ & $-21.4544280477$ & $-21.4544280477$\\
+\ref{th:every} & two atoms with two bonds & $\SO(4)$, random & $7.71(13)$ & $7.884$\\
+\ref{th:one} & honeycomb, 8 atoms on a torus & $\SO(2)$ & $557.46515481$ & $557.46515481$\\
+\ref{th:cubic}(a) & cubic lattice, $2\times1\times2$ atoms & $\SO(2)$ & $149.965390576$ & $149.965390576$\\
+\ref{th:cubic}(b) & one atom with periodic bonds & $\SO(6)$, random & $5.81(14)$ & $5.715$\\
+\ref{th:cubic}(b) & one atom with periodic bonds & 32 sign matrices & $5.71530223613$ & $5.71530223613$\\
+control & cubic lattice, $2\times1\times2$ atoms & $\SO(2)$ & $138.5757-0.38\,i$ & $149.965390576$\\
+\ref{th:six} & ring of four points & $\SO(2)$ & $0.955832+0.076501\,i$ & the same\\
+\ref{th:any}(a) & two points with three bonds & $\SO(3)$ & $25.73287-12.01769\,i$ & the same\\
+\ref{th:any}(a) & four points with six bonds & $\SO(3)$ & $12819.45+128696.94\,i$ & the same\\
+\bottomrule
+\end{tabular}
+\caption{Both sides of the theorems on small networks. The prefactors of the theorems are included. The couplings are listed in the program. Numbers in brackets are statistical errors of the last digits. In the line ``control'' the directions of the tetrahedron are used with two colours, and the equality fails, as Section~\ref{sec:six} says.}
+\label{tab:numbers}
+\end{table}
+
+\section{What is not shown}
+
+\begin{itemize}
+\item \emph{Finite coupling.} The theorems hold at infinite gauge coupling. With a plaquette term the gauge theory is a different one. We do not know which magnet, if any, corresponds to it exactly.
+\item \emph{The continuum.} The conjectured dualities~\cite{Aharony2017,Metlitski2017} speak about theories with a Chern--Simons term near their critical points. The theorems support the picture that the spin is a baryon, as in~\cite{Shankar2022}. They do not prove a duality of continuum theories. Remark~(ii) shows how little of the group is visible at infinite coupling.
+\item \emph{The solution of the model.} The theorems translate the three-dimensional Ising model into another problem. They give no formula for its critical coupling or its exponents.
+\end{itemize}
+
+A next step would be a plaquette term as a small correction. Then the theories with different $k$ are no longer equivalent, and one could ask whether their critical points stay in the Ising class down to weak coupling.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author asked for a continuous gauge symmetry behind the Ising model, for a proof, and for its check in Lean, and he chose the sources. The proofs, the programs and the text were produced by Claude, an AI model made by Anthropic, in a conversation with the author on 26 and 27 December 2026. No human expert has checked them yet.
+
+The first version of the theorem covered the cubic lattice with the directions of a tetrahedron, where $k$ must be a multiple of six. The step to all networks and all even $k$ came from the question what the number six counts. It was asked while going through a list of techniques from recent mathematical papers. Two ideas on this list helped: to compare integrals along loops and paths, and to fix an unknown sign by quantities that must cancel. They were taken from two preprints of OpenAI on the conjecture of Birch and Swinnerton-Dyer~\cite{OpenAIIII,OpenAIIV}. No result of these preprints is used here.
+
+The paper comes with the files \texttt{Twin.lean} and \texttt{TwinHaar.lean}, a text that explains how to run Lean on them, and the program \texttt{check\_numbers.py} for Section~\ref{sec:numbers}.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{Wegner1971} F.~J.~Wegner, Duality in generalized Ising models and phase transitions without local order parameters, \emph{J. Math. Phys.} \textbf{12} (1971) 2259. \href{https://doi.org/10.1063/1.1665530}{doi:10.1063/1.1665530}
+
+\bibitem{KW1941} H.~A.~Kramers, G.~H.~Wannier, Statistics of the two-dimensional ferromagnet. Part I, \emph{Phys. Rev.} \textbf{60} (1941) 252. \href{https://doi.org/10.1103/PhysRev.60.252}{doi:10.1103/PhysRev.60.252}
+
+\bibitem{Aharony2017} O.~Aharony, F.~Benini, P.-S.~Hsin, N.~Seiberg, Chern--Simons-matter dualities with $SO$ and $USp$ gauge groups, \emph{JHEP} \textbf{02} (2017) 072. \href{https://doi.org/10.1007/JHEP02(2017)072}{doi:10.1007/JHEP02(2017)072}
+
+\bibitem{Metlitski2017} M.~A.~Metlitski, A.~Vishwanath, C.~Xu, Duality and bosonization of (2+1)-dimensional Majorana fermions, \emph{Phys. Rev. B} \textbf{95} (2017) 205137. \href{https://doi.org/10.1103/PhysRevB.95.205137}{doi:10.1103/PhysRevB.95.205137}
+
+\bibitem{Cordova2018} C.~C\'ordova, P.-S.~Hsin, N.~Seiberg, Global symmetries, counterterms, and duality in Chern--Simons matter theories with orthogonal gauge groups, \emph{SciPost Phys.} \textbf{4} (2018) 021. \href{https://doi.org/10.21468/SciPostPhys.4.4.021}{doi:10.21468/SciPostPhys.4.4.021}
+
+\bibitem{Chen2018a} J.-Y.~Chen, J.~H.~Son, C.~Wang, S.~Raghu, Exact boson-fermion duality on a 3D Euclidean lattice, \emph{Phys. Rev. Lett.} \textbf{120} (2018) 016602. \href{https://doi.org/10.1103/PhysRevLett.120.016602}{doi:10.1103/PhysRevLett.120.016602}
+
+\bibitem{Chen2018b} J.-Y.~Chen, M.~Zimet, Strong-weak Chern--Simons-matter dualities from a lattice construction, \emph{JHEP} \textbf{08} (2018) 015. \href{https://doi.org/10.1007/JHEP08(2018)015}{doi:10.1007/JHEP08(2018)015}
+
+\bibitem{Jian2019} C.-M.~Jian, Z.~Bi, Y.-Z.~You, Lattice construction of duality with non-Abelian gauge fields in 2+1D, \emph{Phys. Rev. B} \textbf{100} (2019) 075109. \href{https://doi.org/10.1103/PhysRevB.100.075109}{doi:10.1103/PhysRevB.100.075109}
+
+\bibitem{Shankar2022} G.~Shankar, C.-H.~Lin, J.~Maciejko, Continuous transition between Ising magnetic order and a chiral spin liquid, \emph{Phys. Rev. B} \textbf{106} (2022) 245107. \href{https://doi.org/10.1103/PhysRevB.106.245107}{doi:10.1103/PhysRevB.106.245107}
+
+\bibitem{Salmhofer1991} M.~Salmhofer, Equivalence of the strongly coupled lattice Schwinger model and the eight-vertex model, \emph{Nucl. Phys. B} \textbf{362} (1991) 641. \href{https://doi.org/10.1016/0550-3213(91)90546-A}{doi:10.1016/0550-3213(91)90546-A}
+
+\bibitem{Scharnhorst1996} K.~Scharnhorst, The exact equivalence of the two-flavour strong coupling lattice Schwinger model with Wilson fermions to a vertex model, \emph{Nucl. Phys. B} \textbf{479} (1996) 727. \href{https://doi.org/10.1016/0550-3213(96)00402-6}{doi:10.1016/0550-3213(96)00402-6}
+
+\bibitem{Rossi1984} P.~Rossi, U.~Wolff, Lattice QCD with fermions at strong coupling: A dimer system, \emph{Nucl. Phys. B} \textbf{248} (1984) 105. \href{https://doi.org/10.1016/0550-3213(84)90589-3}{doi:10.1016/0550-3213(84)90589-3}
+
+\bibitem{Stamatescu1982} I.-O.~Stamatescu, Note on the lattice fermionic determinant, \emph{Phys. Rev. D} \textbf{25} (1982) 1130. \href{https://doi.org/10.1103/PhysRevD.25.1130}{doi:10.1103/PhysRevD.25.1130}
+
+\bibitem{Wolff2009} U.~Wolff, Simulating the all-order hopping expansion II: Wilson fermions, \emph{Nucl. Phys. B} \textbf{814} (2009) 549. \href{https://doi.org/10.1016/j.nuclphysb.2009.01.018}{doi:10.1016/j.nuclphysb.2009.01.018}
+
+\bibitem{Wolff2020} U.~Wolff, Ising model as Wilson--Majorana fermions, \emph{Nucl. Phys. B} \textbf{955} (2020) 115061. \href{https://doi.org/10.1016/j.nuclphysb.2020.115061}{doi:10.1016/j.nuclphysb.2020.115061}
+
+\bibitem{Haar1933} A.~Haar, Der Massbegriff in der Theorie der kontinuierlichen Gruppen, \emph{Ann. of Math.} \textbf{34} (1933) 147. \href{https://doi.org/10.2307/1968346}{doi:10.2307/1968346}
+
+\bibitem{Wilson1974} K.~G.~Wilson, Confinement of quarks, \emph{Phys. Rev. D} \textbf{10} (1974) 2445. \href{https://doi.org/10.1103/PhysRevD.10.2445}{doi:10.1103/PhysRevD.10.2445}
+
+\bibitem{Koenig1916} D.~K\"onig, \"Uber Graphen und ihre Anwendung auf Determinantentheorie und Mengenlehre, \emph{Math. Ann.} \textbf{77} (1916) 453. \href{https://doi.org/10.1007/BF01456961}{doi:10.1007/BF01456961}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. II. External magnetic fields, \emph{J. Math. Phys.} \textbf{8} (1967) 484. \href{https://doi.org/10.1063/1.1705220}{doi:10.1063/1.1705220}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Fisher1966} M.~E.~Fisher, On the dimer solution of planar Ising models, \emph{J. Math. Phys.} \textbf{7} (1966) 1776. \href{https://doi.org/10.1063/1.1704825}{doi:10.1063/1.1704825}
+
+\bibitem{Waerden1941} B.~L.~van der Waerden, Die lange Reichweite der regelm\"a{\ss}igen Atomanordnung in Mischkristallen, \emph{Z. Phys.} \textbf{118} (1941) 473. \href{https://doi.org/10.1007/BF01342928}{doi:10.1007/BF01342928}
+
+\bibitem{Pancharatnam1956} S.~Pancharatnam, Generalized theory of interference, and its applications, \emph{Proc. Indian Acad. Sci. A} \textbf{44} (1956) 247. \href{https://doi.org/10.1007/BF03046050}{doi:10.1007/BF03046050}
+
+\bibitem{Berry1984} M.~V.~Berry, Quantal phase factors accompanying adiabatic changes, \emph{Proc. R. Soc. Lond. A} \textbf{392} (1984) 45. \href{https://doi.org/10.1098/rspa.1984.0023}{doi:10.1098/rspa.1984.0023}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{OpenAIIII} OpenAI, Synthetic arithmetic cohomology III. Periods, heights and regulators, OpenAI Math Release, preprint of 25 December 2026. \url{https://github.com/openai/math}
+
+\bibitem{OpenAIIV} OpenAI, Synthetic arithmetic cohomology IV. $L$-functions of abelian varieties, OpenAI Math Release, preprint of 25 December 2026. \url{https://github.com/openai/math}
+
+\end{thebibliography}
+
+\end{document}
