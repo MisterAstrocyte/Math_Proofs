@@ -1,0 +1,487 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,microtype,enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\bd}{\partial}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\I}{\mathrm{i}}
+\newcommand{\e}{\mathrm{e}}
+
+\title[Lee--Yang zeros of the Curie--Weiss magnet, version of 27 December 2026, 19:28]{The Lee--Yang zeros of the Curie--Weiss magnet:\\ an offset of one third, and no formula with radicals}
+\author[Viet Dang]{Viet Dang\\ Dresden, Germany\\ Version of 27 December 2026, 19:28}
+\date{}
+\subjclass[2020]{82B20, 82B27, 30D15, 12F10}
+\keywords{Ising model, Curie--Weiss model, Lee--Yang zeros, finite-size scaling, matching polynomial, Galois group, Lean}
+\hypersetup{pdftitle={The Lee-Yang zeros of the Curie-Weiss magnet (version of 27 December 2026, 19:28)},pdfauthor={Viet Dang}}
+
+\begin{document}
+
+\begin{abstract}
+The partition function of a ferromagnet vanishes only at imaginary fields $\pm\I y_1,\pm\I y_2,\dots$ (Lee and Yang). At a critical point the $j$th zero is commonly described by a power of $j-\frac12$. For the Curie--Weiss magnet, in which every atom interacts with every other one, a numerical fit of Krasnytska, Berche, Holovatch and Kenna gave the offset $0.31$ instead of~$\frac12$. We prove that the offset is~$\frac13$: the limits $\xi_j=\lim N^{3/4}y_j$ satisfy $\xi_j^{4/3}\sim c\,(j-\frac13)$, with a remainder that tends to zero. The reason is a factor $h^{-1/3}$ in front of the exponential function when the field $h$ is real and large. We prove a general relation between such a factor and the offset. By known limit theorems the ratios $y_j/y_1$ have the same limits for Ising magnets on $\Z^d$ at high temperature to which a critical Curie--Weiss term is added, in every dimension, and for the weakly coupled $\varphi^4$ model on a torus in four and more dimensions. In one dimension the offset is~$\frac12$. Second, we connect the zeros of every finite magnet with the matching polynomial of its graph. For the Curie--Weiss magnet with $N\ge10$ atoms it follows that no zero except the trivial one is a radical expression in rational numbers and~$\e^{-2K}$, whenever $\e^{2K}$ is transcendental. This includes the critical temperature. For $N\le9$ all zeros are such expressions. With a computer we prove the same for seven boxes of the cubic lattice with $27$ to $100$ atoms, and for the squares with $4\times4$ to $12\times12$ atoms exactly at the critical temperature of the plane. For the Curie--Weiss magnets with $10$ to $60$ atoms and for four of the boxes the proof assistant Lean has checked the complete proof.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and results}
+
+For a finite graph $\Gamma$ with site set $S$, $|S|=N$, and bond set $E$ the Ising magnet in a field $h$ has the partition function
+\begin{equation}\label{eq:Z}
+  Z_\Gamma(h)=\sum_{\sigma\in\{1,-1\}^S}\exp\Big(K\sum_{xy\in E}\sigma_x\sigma_y+hM\Big),\qquad M=\sum_{x\in S}\sigma_x,\quad K>0.
+\end{equation}
+Lee and Yang~\cite{LY} proved that all its zeros are imaginary. Let $0<y_1\le y_2\le\dots$ be the positive numbers with $Z_\Gamma(\I y_j)=0$, counted with multiplicity. We prove two results on these numbers. The first is about large magnets at the critical point, the second about exact formulas for finite magnets.
+
+\subsection*{The offset}
+At the critical point of a magnet with $V$ atoms one expects the zeros close to $h=0$ to follow a law
+\begin{equation}\label{eq:law}
+  y_j\approx\Big(\frac{j-\delta}{AV}\Big)^{1/a}
+\end{equation}
+with a critical exponent $a$ and a constant $A$. We call the number $\delta$ the \emph{offset}. The value $\delta=\frac12$ is in common use, see for instance~\cite{JK}. For the complete graph Krasnytska, Berche, Holovatch and Kenna~\cite{KBHK} chose $\delta$ such that~\eqref{eq:law} fits the first zeros best, and obtained $0.31$. They gave no explanation for this number. We show that it is~$\frac13$.
+
+For real $s$ let
+\begin{equation}\label{eq:F}
+  F_s(z)=\int_{-\infty}^{\infty}\exp\Big(-\frac{t^4}4+\frac{s\,t^2}2+\I zt\Big)\,dt .
+\end{equation}
+This is an even entire function. It solves $F_s'''+sF_s'=zF_s$, so its zeros are relatives of the zeros of the Airy function.
+
+\begin{theorem}\label{thm:integral}
+All zeros of $F_s$ are real, and there are infinitely many. Let $0<x_1(s)\le x_2(s)\le\dots$ be the positive ones, counted with multiplicity. Then, as $j\to\infty$,
+\begin{equation}\label{eq:zeros}
+  \frac{3\sqrt3}8\,x_j^{4/3}+\frac{\sqrt3}4\,s\,x_j^{2/3}=\pi\Big(j-\frac13\Big)+O\big(j^{-1/2}\big).
+\end{equation}
+For $s=0$ the right side is $\pi\big(j-\frac13\big)+\dfrac{7}{64\pi(j-\frac13)}+O(j^{-2})$.
+\end{theorem}
+
+\begin{theorem}\label{thm:cw}
+Let $\Gamma$ be the complete graph with $N$ sites and $K=\beta_N/N$, where $\sqrt N(\beta_N-1)$ converges to a real number~$s$. Then for every $j$
+\[
+  \lim_{N\to\infty}N^{3/4}y_j=3^{-1/4}\,x_j(\sqrt3\,s).
+\]
+At the critical point $s=0$ the limits $\xi_j$ satisfy $\dfrac{\xi_{j+1}}{\xi_j}=\Big(\dfrac{3j+2}{3j-1}\Big)^{3/4}\big(1+O(j^{-3})\big)$.
+\end{theorem}
+
+So the offset is $\frac13$ in the whole critical window, whose width is $N^{-1/2}$: a shift of the temperature adds a term of lower order in~\eqref{eq:zeros}, but does not change the offset. The first zeros are already close to the law. For $s=0$ the numbers $j-\frac{3\sqrt3}{8\pi}x_j^{4/3}$ are $0.3201$, $0.3272$, $0.3294$, $0.3304$ and $0.3310$ for $j=1,\dots,5$, see Table~\ref{tab:zeros}.
+
+The number $\frac13$ can be seen in real fields. For $y\to\infty$ one has $F_0(\I y)\sim\sqrt{2\pi/3}\;y^{-1/3}\e^{3y^{4/3}/4}$. The power in front of the exponential function determines the offset:
+
+\begin{theorem}\label{thm:growth}
+Let $G$ be an even entire function of order less than $2$ with $G(0)>0$ whose zeros are the real numbers $\pm x_1,\pm x_2,\dots$ with $0<x_1\le x_2\le\dots$. Let $2>\rho_1>\dots>\rho_r>0$ and let $c_1>0$, $c_2,\dots,c_r$ be real. Suppose that $\sum_ic_ix_j^{\rho_i}=\pi(j-\delta)+o(1)$ as $j\to\infty$. Then, as $y\to\infty$,
+\[
+  \ln G(\I y)=\sum_{i=1}^r\frac{c_i}{\sin(\pi\rho_i/2)}\,y^{\rho_i}+(2\delta-1)\ln y+o(\ln y).
+\]
+In particular, if $G(\I y)=y^{\kappa+o(1)}\exp\big(\sum_iC_iy^{\rho_i}\big)$, then $\delta=\frac{1+\kappa}2$.
+\end{theorem}
+
+For $\kappa=0$ the offset is $\frac12$, for $\kappa=-\frac13$ it is $\frac13$. This explains the difference between low and high dimensions. Below four dimensions the correlation length in a strong field is shorter than the box. Then $\ln Z$ is the volume times a free energy, and no power of the field stands in front. Above four dimensions the box swings as a whole like one single variable $t$ with the weight $\e^{-t^4/4}$, and the fluctuations of $t$ around its mean contribute the factor $h^{-1/3}$.
+
+This picture for high dimensions is standard, but a proof exists only for some magnets. The next theorem collects them. Let $M_n$ be the random variables described below and let $z_1^{(n)},z_2^{(n)},\dots$ be the zeros of $z\mapsto\avg{\e^{\I zM_n}}$ in the half-plane $\re z>0$, ordered by modulus and counted with multiplicity. We say that the magnets have a \emph{quartic limit with parameter $s$} if $z_j^{(n)}/z_1^{(n)}\to x_j(s)/x_1(s)$ for every~$j$. By Theorem~\ref{thm:integral} the offset is then~$\frac13$.
+
+\begin{theorem}\label{thm:others}
+The following magnets have a quartic limit.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The Ising magnet in the box $\{-n,\dots,n\}^d\subset\Z^d$ with free boundary, for every $d\ge1$ and every $K<K_1(d)$ with a certain $K_1(d)>0$, if the term $M^2/(2\avg{M^2})$ is added to the exponent in~\eqref{eq:Z}, where the average is that of the magnet without this term. Here $s=0$, and $M_n$ is the magnetisation.
+\item The hierarchical $\varphi^4$ model with one component in dimension $d\ge4$, with small coupling, for periodic and for free boundary conditions, in the critical window. Every real $s$ occurs. Here $M_n$ is the average of the field.
+\item The $\varphi^4$ model with one component and nearest-neighbour coupling on the torus with side $L^n$ in dimension $d\ge4$, at its critical point, if $L$ is large enough and the $\varphi^4$ coupling is small enough. Here $s=0$, and $M_n$ is the average of the field.
+\end{enumerate}
+\end{theorem}
+
+This theorem is a corollary of limit theorems for $M_n$ by Camia, Jiang and Newman~\cite{CJN} for~(a), by Michta, Park and Slade~\cite{MPS} for~(b) and by Park~\cite{Park} for~(c). The last one is a preprint. For comparison, one dimension can be solved exactly:
+
+\begin{proposition}\label{prop:ring}
+On a ring with $N$ sites $\cos y_j=\sqrt{1-\e^{-4K}}\,\cos\big(\pi(j-\frac12)/N\big)$ for $1\le j\le N$. If $N\to\infty$ and $N\e^{-2K}\to\rho$, then $Ny_j\to\sqrt{\pi^2(j-\frac12)^2+\rho^2}$ for every~$j$.
+\end{proposition}
+
+So in one dimension the offset is $\frac12$. In two and three dimensions the same value agrees with our own simulations, but we have no proof.
+
+\subsection*{No formula with radicals}
+Let $v=\tanh K$. A set $A$ of pairwise disjoint bonds is called a \emph{matching}. Let $m_k$ be the number of matchings of $\Gamma$ with $k$ bonds. The polynomial $M_\Gamma(s)=\sum_km_ks^k$ is the generating function of the monomer-dimer model on~$\Gamma$~\cite{HL}. In Section~\ref{sec:matching} we write the partition function as a polynomial $P_\Gamma(v,s)$ in $v$ and $s=v\tanh^2h$ with $P_\Gamma(0,s)=M_\Gamma(s)$. So at high temperature the numbers $s$ that belong to the zeros converge to the zeros of the matching polynomial. We use this fact not for approximations but for algebra:
+
+\begin{theorem}\label{thm:general}
+Let $\Gamma$ be a finite graph with $N$ sites, $n=\lfloor N/2\rfloor$, and let $\e^{2K}$ be a transcendental number. Let $G$ be the Galois group of $P_\Gamma(v,s)$, as a polynomial in $s$, over the field $\Q(\e^{2K})=\Q(v)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If the Galois group of $M_\Gamma$ over $\Q$ is not solvable, then $G$ is not solvable.
+\item If $M_\Gamma$ has degree $n$ and its Galois group over $\Q$ is the symmetric group $S_n$, then $G=S_n$. For $n\ge5$ then no zero $z=\e^{-2h}\ne-1$ of the partition function lies in a radical extension of $\Q(\e^{-2K})$.
+\end{enumerate}
+\end{theorem}
+
+By Lindemann's theorem $\e^{2K}$ is transcendental for every algebraic number $K\ne0$. The matching polynomial of the complete graph is a Hermite polynomial in disguise, and the Galois groups of these polynomials are known.
+
+\begin{theorem}\label{thm:radicals}
+Let $\Gamma$ be the complete graph with $N$ sites, and let $\e^{2K}$ be transcendental. This holds in particular at the critical point, $K=1/N$ or $K=1/(N-1)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $N\ge10$, no zero $z=\e^{-2h}\ne-1$ lies in a radical extension of $\Q(\e^{-2K})$. The numbers $z+1/z$ that belong to these zeros have the Galois group $S_{\lfloor N/2\rfloor}$ over this field.
+\item If $N\le9$, all zeros lie in radical extensions of $\Q(\e^{-2K})$.
+\end{enumerate}
+\end{theorem}
+
+So Theorem~\ref{thm:cw} gives the zeros of the critical Curie--Weiss magnet in the limit of many atoms, but for a finite number $N\ge10$ of atoms there is no exact formula with roots. On the ring there is one for every $N$, by Proposition~\ref{prop:ring}. In our setting this is no surprise: the matching polynomials of rings and chains are Chebyshev polynomials, whose zeros are cosines of rational angles. For lattices we have results for finitely many boxes only.
+
+\begin{theorem}[computer-assisted]\label{thm:boxes}
+All lattices have free boundary.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Let $\Gamma$ be one of the boxes $3\times3\times3$, $3\times3\times4$, $3\times3\times5$, $3\times4\times4$, $4\times4\times4$, $4\times4\times5$, $4\times5\times5$ of the cubic lattice or one of the squares $L\times L$ with $4\le L\le14$, and let $N$ be the number of its sites. If $\e^{2K}$ is transcendental, then $G=S_{\lfloor N/2\rfloor}$, and no zero $z\ne-1$ lies in a radical extension of $\Q(\e^{-2K})$.
+\item Let $K=\frac12\ln(1+\sqrt2)$ be the critical coupling of the square lattice. For the squares $L\times L$ with $4\le L\le12$ the numbers $z+1/z$ have the Galois group $S_{\lfloor L^2/2\rfloor}$ over $\Q(\sqrt2)=\Q(\e^{-2K})$. So no zero $z\ne-1$ lies in a radical extension of this field.
+\end{enumerate}
+\end{theorem}
+
+In a companion paper, \emph{What can be proved about the three-dimensional Ising model?}, the author treats the cubes with up to $5^3$ sites at the fixed value $\e^{-2K}=\frac12$ in a direct way, without matching polynomials.
+
+\subsection*{What is known and what is new}
+That $N^{-3/4}M$ has the limit density $\e^{-t^4/12}$ at the critical point of the Curie--Weiss model was proved by Simon and Griffiths~\cite{SG} and by Ellis and Newman~\cite{EN}. Uniform asymptotic formulas for the partition function near the critical point were given by Li, Hu and Wang~\cite{LHW}, and the distribution of all zeros at a fixed temperature by Kabluchko~\cite{Kab}. The asymptotics of the zeros of integrals like $F_0$ is classical, see Senouf~\cite{Sen} and Paris~\cite{Par}. We include a short proof that also fixes the index~$j$. The relation between the Ising model and matchings goes back to Heilmann and Lieb~\cite{HL}. Sedik, Bhat, Dhar and Shastry~\cite{SBDS} showed that for $K\to0$ the logarithms of the zeros are of the order $\sqrt K$, and Watanabe~\cite{Wat} used this limit for the first zero. The Galois groups of Hermite polynomials were found by Schur~\cite{Schur}, see also Laishram~\cite{Lai}. As far as we know, the value $\frac13$ for the offset of these magnets, Theorem~\ref{thm:growth} and the Theorems~\ref{thm:general} to~\ref{thm:boxes} are new. Our search of the literature was not complete.
+
+\section{The integral and the offset}\label{sec:integral}
+
+\subsection*{Proof of Theorem~\ref{thm:growth}}
+The function $G(z)$ is an entire function of $z^2$ of order less than~$1$. By Hadamard's theorem $G(z)=G(0)\prod_j(1-z^2/x_j^2)$ and $\sum_jx_j^{-2}<\infty$. Let $n(x)$ be the number of $j$ with $x_j\le x$. Integration by parts gives
+\begin{equation}\label{eq:hadamard}
+  \ln\frac{G(\I y)}{G(0)}=\sum_j\ln\Big(1+\frac{y^2}{x_j^2}\Big)=\int_0^\infty n(x)\,w_y(x)\,dx,\qquad w_y(x)=\frac{2y^2}{x(x^2+y^2)} .
+\end{equation}
+Let $\varphi(x)=\frac1\pi\sum_ic_ix^{\rho_i}$. Choose $X$ so large that $\varphi$ and $x\varphi'(x)$ are positive and increasing for $x\ge X$. By assumption $\varphi(x_j)=j-\delta+o(1)$. Hence for $x\ge X$
+\[
+  n(x)=\varphi(x)+\delta-\tfrac12-\psi(x)+e(x),\qquad \psi(x)=\{\varphi(x)+\delta\}-\tfrac12,
+\]
+where $\{\cdot\}$ is the fractional part, $|e(x)|\le1$, and $e(x)\neq0$ only if the distance of $\varphi(x)+\delta$ from the nearest integer is at most $\eta(x)$, for a function $\eta$ that tends to~$0$. We insert this into~\eqref{eq:hadamard} and estimate the parts for $y\to\infty$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item The integral over $[0,X]$ is at most $2\int_0^Xn(x)\,dx/x=O(1)$.
+\item Since $\int_0^\infty\frac{2x^{\rho-1}}{1+x^2}\,dx=\frac{\pi}{\sin(\pi\rho/2)}$ for $0<\rho<2$, the term $\varphi$ gives $\sum_i\frac{c_i}{\sin(\pi\rho_i/2)}y^{\rho_i}+O(1)$.
+\item The constant gives $(\delta-\frac12)\int_X^\infty w_y\,dx=(\delta-\frac12)\ln(1+y^2/X^2)=(2\delta-1)\ln y+O(1)$.
+\item With $u=\varphi(x)$ the part of $\psi$ becomes $\int(\{u+\delta\}-\frac12)\,k_y(u)\,du$ with $k_y(u)=\frac{2y^2}{x^2+y^2}\cdot\frac1{x\varphi'(x)}$. This weight is positive, decreasing in $u$ and bounded uniformly in~$y$, and the primitive of $\{u+\delta\}-\frac12$ is bounded. By the second mean value theorem the integral is $O(1)$.
+\item Let $\varepsilon>0$. Beyond some point $\eta\le\varepsilon$. Since $k_y$ is decreasing, the integral of $k_y$ over the $\varepsilon$-neighbourhoods of the integers is at most $O(1)+2\varepsilon\int k_y\,du\le O(1)+4\varepsilon\ln y$ for large~$y$. As $\varepsilon$ is arbitrary, the part of $e$ is $o(\ln y)$.
+\end{enumerate}
+The sum of these parts is the first statement. The second one follows by comparison: the functions $y^{\rho_i}$ and $\ln y$ grow at different rates. \qed
+
+\subsection*{The integral for large arguments}
+Let $\varphi_s(x)=\frac{3\sqrt3}8x^{4/3}+\frac{\sqrt3}4s\,x^{2/3}$ be the left side of~\eqref{eq:zeros} and $\theta(x)=\varphi_s(x)-\frac\pi6$.
+
+\begin{lemma}\label{lem:asym}
+There is an $\varepsilon>0$ such that for $|x|\to\infty$ in the sector $|\arg x|\le\varepsilon$
+\[
+  F_s(x)=\sqrt{\tfrac{8\pi}3}\;\e^{s^2/6}\,x^{-1/3}\exp\!\big(-\tfrac38x^{4/3}+\tfrac s4x^{2/3}\big)\Big(\cos\theta(x)+O\big(|x|^{-2/3}\e^{|\im\theta(x)|}\big)\Big).
+\]
+For $y\to+\infty$ one has $F_s(\I y)=\sqrt{\frac{2\pi}3}\;\e^{s^2/6}\,y^{-1/3}\exp\!\big(\frac34y^{4/3}+\frac s2y^{2/3}\big)(1+o(1))$.
+\end{lemma}
+
+\begin{proof}
+Put $\lambda=x^{4/3}$ and $t=x^{1/3}u$ in~\eqref{eq:F}. If $|\arg x|$ is small, the path of $u$ can be turned back to the real line and then shifted to the line $\R+\frac\I2$. So
+\[
+  F_s(x)=x^{1/3}\int_{\R+\frac\I2}\exp\!\big(\lambda q(u)+\tfrac12s\lambda^{1/2}u^2\big)\,du,\qquad q(u)=\I u-\tfrac14u^4 .
+\]
+For $u=\sigma+\frac\I2$ with real $\sigma$ one finds
+\begin{equation}\label{eq:line}
+  \re q(u)=-\tfrac38-\tfrac14\big(\sigma^2-\tfrac34\big)^2,\qquad \im q(u)=\tfrac18(9\sigma-4\sigma^3).
+\end{equation}
+On this line the real part is largest at $\sigma=\pm\frac{\sqrt3}2$, that is at $u_*=\e^{\I\pi/6}$ and at $-\bar u_*$. These are zeros of $q'(u)=\I-u^3$, and
+\[
+  q(u_*)=-\tfrac38+\tfrac{3\sqrt3}8\I,\qquad q''(u_*)=-3u_*^2 .
+\]
+By~\eqref{eq:line} we have $\re\big(\lambda(q(u)-q(u_*))\big)\le-c|\lambda|\,(\sigma-\frac{\sqrt3}2)^2(1+\sigma^2)$ for $\sigma\ge0$, with a constant $c>0$, if $|\arg\lambda|$ is small. So Laplace's method applies to the half-line $\sigma\ge0$. With $w=\lambda^{1/2}(u-u_*)$ it gives
+\[
+  \lambda^{-1/2}\,\e^{\lambda q(u_*)+\frac12s\lambda^{1/2}u_*^2}\big(I+O(|\lambda|^{-1/2})\big),\qquad
+  I=\int_{\R}\e^{-\frac32u_*^2w^2+su_*w}\,dw=\sqrt{\tfrac{2\pi}3}\;\frac{\e^{s^2/6}}{u_*} .
+\]
+Here $u_*^2=\frac12+\frac{\sqrt3}2\I$. The exponent is therefore $-\frac38\lambda+\frac s4\lambda^{1/2}+\I\varphi_s(x)$, and the factor $1/u_*$ contributes the phase $-\frac\pi6$. The half-line $\sigma\le0$ gives the same expression with $-\I$ in place of~$\I$. The sum of the two is the first statement, since $x^{1/3}\lambda^{-1/2}=x^{-1/3}$. For $x=\I y$ we put $t=-y^{1/3}u$ and stay on the real line. The exponent $u-\frac14u^4$ has its only maximum at $u=1$, with the value $\frac34$ and the second derivative $-3$. The same computation with $u_*=1$ gives the second statement.
+\end{proof}
+
+\subsection*{Proof of Theorem~\ref{thm:integral}}
+In Section~\ref{sec:cw} we show that $F_s$ is a limit of functions with only real zeros, uniformly on compact sets. By Hurwitz's theorem all zeros of $F_s$ are real.
+
+The function $\theta$ maps a neighbourhood of a half-line $[X,\infty)$, contained in the sector of Lemma~\ref{lem:asym}, conformally onto a half-strip $\re\theta>\Theta$, $|\im\theta|<1$, because $\theta'(x)\sim\frac{\sqrt3}2x^{1/3}$. In the variable $\theta$ the function $F_s$ is there a function without zeros times $\cos\theta+O(|\theta|^{-1/2})$. By Rouch\'e's theorem there is a constant $C$ such that, far enough to the right, each disc $|\theta-\pi(k-\frac12)|\le Ck^{-1/2}$ contains exactly one zero and the rest of the half-strip contains none. Since all zeros are real, these are all large positive zeros. Hence there is an integer $m$ with $\theta(x_j)=\pi(j+m-\frac12)+O(j^{-1/2})$, that is
+\[
+  \varphi_s(x_j)=\pi(j-\delta)+O(j^{-1/2}),\qquad \delta=\tfrac13-m .
+\]
+It remains to show $m=0$. We apply Theorem~\ref{thm:growth} to $F_s$, whose order is $\frac43$. Since $\sin\frac{2\pi}3=\sin\frac\pi3=\frac{\sqrt3}2$,
+\[
+  \ln F_s(\I y)=\tfrac34y^{4/3}+\tfrac s2y^{2/3}+(2\delta-1)\ln y+o(\ln y).
+\]
+By Lemma~\ref{lem:asym} the factor of $\ln y$ is $-\frac13$. So $\delta=\frac13$ and $m=0$.
+
+Now let $s=0$. The next term of Laplace's method multiplies the contribution of $u_*$ by $1+\frac{7}{36u_*^4\lambda}+O(\lambda^{-2})$. Since $u_*^{-4}=\e^{-2\pi\I/3}$, this changes the phase by $-\frac{7\sqrt3}{72\lambda}+O(\lambda^{-2})$, which is $-\frac7{64\varphi_0}+O(\varphi_0^{-2})$ because of $\varphi_0=\frac{3\sqrt3}8\lambda$. The zeros therefore satisfy $\varphi_0-\frac\pi6-\frac7{64\varphi_0}+O(\varphi_0^{-2})=\pi(j-\frac12)$, and the last statement follows. \qed
+
+\subsection*{Other powers}
+At a tricritical point the quartic term vanishes as well, and the weight of mean-field type is $\e^{-t^6}$. The same method works for every even power.
+
+\begin{proposition}\label{prop:powers}
+Let $m\ge2$ be an integer, $p=2m-1$, and let $x_1\le x_2\le\dots$ be the positive zeros of $\int_{-\infty}^\infty\exp(-t^{2m}/(2m)+\I xt)\,dt$. Then
+\[
+  \frac p{p+1}\cos\Big(\frac\pi{2p}\Big)\,x_j^{(p+1)/p}=\pi(j-\delta_m)+O(1/j),\qquad \delta_m=\frac m{4m-2}.
+\]
+\end{proposition}
+
+So $\delta_2=\frac13$, $\delta_3=\frac3{10}$, $\delta_4=\frac27$, and $\delta_m$ decreases to~$\frac14$.
+
+\begin{proof}
+All zeros are real by a theorem of P\'olya~\cite{Pol}. Put $t=x^{1/p}u$, $\lambda=x^{2m/p}$, $q(u)=\I u-u^{2m}/(2m)$ and $u_*=\e^{\I\pi/(2p)}$. We shift the path to the line $\im u=b=\im u_*$. On this line the derivative of $\re u^{2m}$ along the line is $2m\re u^p$. It vanishes where $\arg u=\theta_k=(2k+1)\pi/(2p)$, $0\le k<p$, and there $\re u^{2m}=-(-1)^kb^{2m}/(\sin\theta_k)^p$. The smallest of these values belong to $k=0$ and $k=p-1$, that is to $u_*$ and $-\bar u_*$. So the real part of $q$ is largest at these two points. We have $q(u_*)=\frac p{p+1}\I u_*$ and $q''(u_*)=-pu_*^{p-1}$. Laplace's method gives the phase $\frac p{p+1}\cos(\frac\pi{2p})\lambda-\frac{(p-1)\pi}{4p}$, and as before $\delta_m$ differs from $\frac12-\frac{p-1}{4p}=\frac m{2p}$ by an integer. For imaginary arguments the power in front of the exponential function is $y^{1/p-m/p}$. By Theorem~\ref{thm:growth} $2\delta_m-1=-\frac{m-1}p$, so the integer is zero.
+\end{proof}
+
+\section{The magnet in which every atom sees every other one}\label{sec:cw}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cw}]
+On the complete graph $\sum_{x<y}\sigma_x\sigma_y=\frac12(M^2-N)$. We write $\beta=\beta_N$ and use
+\[
+  \e^{\beta M^2/(2N)}=\sqrt{\tfrac N{2\pi\beta}}\int_{-\infty}^\infty\e^{-N\phi^2/(2\beta)+\phi M}\,d\phi .
+\]
+The sum over all $\sigma$ becomes $(2\cosh(\phi+h))^N$. After the shift $\phi\to\phi-h$ of the path,
+\[
+  Z(h)=C_N\,\e^{-Nh^2/(2\beta)}\int_{-\infty}^\infty\exp\Big(-\frac{N\phi^2}{2\beta}+\frac{Nh\phi}\beta\Big)\cosh^N\!\phi\,d\phi,\qquad C_N>0 .
+\]
+Put $h=\I N^{-3/4}\xi$ and $\phi=N^{-1/4}\tau$. Then $Z(\I N^{-3/4}\xi)$ is a function without zeros times
+\[
+  H_N(\xi)=\int_{-\infty}^\infty\exp\Big(N\ln\cosh(N^{-1/4}\tau)-\frac{N^{1/2}\tau^2}{2\beta}+\frac{\I\xi\tau}\beta\Big)\,d\tau .
+\]
+For fixed $\tau$ we have $N\ln\cosh(N^{-1/4}\tau)=\frac12N^{1/2}\tau^2-\frac1{12}\tau^4+O(N^{-1/2})$ and $\frac12N^{1/2}(1-\frac1\beta)\tau^2\to\frac12s\tau^2$. To find a bound for the integrand, choose $\kappa>0$ with $\ln\cosh\phi\le\frac12\phi^2-\kappa\min(\phi^2,\phi^4)$ for all real~$\phi$. For large $N$ the real part of the exponent is then at most
+\[
+  -\kappa\tau^4+(|s|+1)\tau^2+2|\xi||\tau|\ \text{ if }|\tau|\le N^{1/4},\qquad -\kappa N^{1/2}\tau^2+(|s|+1)\tau^2+2|\xi||\tau|\ \text{ if }|\tau|>N^{1/4},
+\]
+and the second expression is at most $-\tau^2+2|\xi||\tau|$. By dominated convergence
+\[
+  H_N(\xi)\to\int_{-\infty}^\infty\exp\Big(-\frac{\tau^4}{12}+\frac{s\tau^2}2+\I\xi\tau\Big)\,d\tau=3^{1/4}F_{\sqrt3s}\big(3^{1/4}\xi\big),
+\]
+uniformly for $\xi$ in compact subsets of~$\C$; the last equation is the substitution $\tau=3^{1/4}t$. By the theorem of Lee and Yang all zeros of $H_N$ are real. The limit is positive at $\xi=0$. By Hurwitz's theorem it has only real zeros, and the $j$th positive zero $N^{3/4}y_j$ of $H_N$ converges to its $j$th positive zero $3^{-1/4}x_j(\sqrt3s)$. Every real number has the form $\sqrt3s$, so this also proves the claim used in Section~\ref{sec:integral}. The statement on the ratios follows from the last part of Theorem~\ref{thm:integral}.
+\end{proof}
+
+\section{Other magnets}\label{sec:others}
+
+\begin{lemma}\label{lem:conv}
+Let $X_n$ and $X$ be real random variables, all of whose exponential moments are finite. Suppose that one of the following conditions holds.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\avg{\e^{aX_n}}\to\avg{\e^{aX}}$ for every real~$a$.
+\item $X_n\to X$ in distribution, the $X_n$ are symmetric and bounded, their variances are bounded by one constant, and all zeros of $z\mapsto\avg{\e^{zX_n}}$ are imaginary.
+\end{enumerate}
+Then $\avg{\e^{\I zX_n}}\to\avg{\e^{\I zX}}$ uniformly on compact subsets of~$\C$.
+\end{lemma}
+
+\begin{proof}
+In case~(i) $X_n\to X$ in distribution~\cite{Cur}, and for $|z|\le R$ we have $|\avg{\e^{\I zX_n}}|\le\avg{\e^{RX_n}}+\avg{\e^{-RX_n}}$, which is bounded in~$n$. In case~(ii) $f_n(z)=\avg{\e^{zX_n}}$ is an even entire function of order at most~$1$ with $f_n(0)=1$. By Hadamard's theorem $f_n(z)=\prod_k(1+z^2/a_{n,k}^2)$ with real $a_{n,k}$ and $\sum_ka_{n,k}^{-2}=\frac12\avg{X_n^2}$. So $|f_n(z)|\le\exp(\frac12|z|^2\avg{X_n^2})$. In both cases the functions $\avg{\e^{\I zX_n}}$ are uniformly bounded on compact sets and converge for real~$z$. The claim follows from Vitali's theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:others}]
+In each case we show that $\avg{\e^{\I zM_n/b_n}}$ converges, for suitable numbers $b_n>0$, to $F_s(cz)/F_s(0)$ with a constant $c>0$, uniformly on compact sets. The claim then follows from Hurwitz's theorem, because all zeros of $F_s$ are real and the limit is positive at $z=0$.
+
+(a) Camia, Jiang and Newman proved that $M_n/\avg{M_n^2}^{1/2}$ converges in distribution to a random variable with a density proportional to $\e^{-ct^4}$ \cite[Corollary~1]{CJN}. Since $M^2=N+2\sum_{x<y}\sigma_x\sigma_y$, the additional term is a ferromagnetic coupling of all pairs. The theorem of Lee and Yang applies, and condition~(ii) of Lemma~\ref{lem:conv} holds.
+
+(b) By \cite[Theorem~1.2]{MPS} there are numbers $h_n$ and $w_n$ such that $\avg{\e^{aM_n/h_n}}$ converges for every real~$a$ to the moment generating function of the density proportional to $\exp(-\frac14t^4-\frac{s'}2t^2)$, if the coefficient of $\varphi^2$ has the distance $s'w_n$ from the effective critical value, with any real~$s'$. This is condition~(i), and the limit has the parameter $s=-s'$.
+
+(c) By \cite[Theorem~1.9]{Park}, applied to constant test functions, $\avg{\e^{aM_n/b_n}}$ converges for every real~$a$ to the moment generating function of a density proportional to $\e^{-ct^4}$. This is condition~(i).
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:ring}]
+The partition function of the ring is $\lambda_+^N+\lambda_-^N$ with $\lambda_\pm=\e^K\cosh h\pm(\e^{2K}\sinh^2h+\e^{-2K})^{1/2}$, and $\lambda_+\lambda_-=\e^{2K}-\e^{-2K}$. Let $h=\I y$. If $\sin^2y<\e^{-4K}$, both numbers are real with the same sign, and there is no zero. If $\sin^2y>\e^{-4K}$, they are complex conjugates of each other, $\lambda_\pm=(\e^{2K}-\e^{-2K})^{1/2}\e^{\pm\I\vartheta}$ with $\cos\vartheta=\cos y/\sqrt{1-\e^{-4K}}$. The partition function is then a positive number times $\cos N\vartheta$ and vanishes for $\vartheta=\pi(j-\frac12)/N$. If $N\to\infty$ and $N\e^{-2K}\to\rho$, both sides of the formula for $\cos y_j$ can be expanded, and $N^2y_j^2\to\pi^2(j-\frac12)^2+\rho^2$.
+\end{proof}
+
+\section{Zeros, matchings and Galois groups}\label{sec:matching}
+
+\subsection*{The expansion}
+Let $v=\tanh K$ and $\tau=\tanh h$. With $\e^{K\sigma\sigma'}=\cosh K\,(1+v\sigma\sigma')$ and $\e^{h\sigma}=\cosh h\,(1+\tau\sigma)$ the partition function becomes
+\[
+  Z_\Gamma(h)=2^N(\cosh K)^{|E|}(\cosh h)^N\sum_{A\subset E}v^{|A|}\tau^{|\bd A|},
+\]
+where $\bd A$ is the set of all sites at which an odd number of bonds of $A$ end. The number $|\bd A|$ is even. We put $s=v\tau^2$ and
+\[
+  P_\Gamma(v,s)=\sum_{A\subset E}v^{|A|-|\bd A|/2}\,s^{|\bd A|/2} .
+\]
+
+\begin{lemma}\label{lem:matching}
+$P_\Gamma$ is a polynomial in $v$ and $s$ with integer coefficients. Its degree in $s$ is at most $\lfloor N/2\rfloor$, and $P_\Gamma(0,s)=M_\Gamma(s)$.
+\end{lemma}
+
+\begin{proof}
+Each site of $\bd A$ is an end of a bond of~$A$, and the bonds of $A$ have $2|A|$ ends in total. So $|\bd A|\le2|A|$, with equality if and only if no two bonds of $A$ have a common site.
+\end{proof}
+
+If $Z_\Gamma(h)=0$ and $z=\e^{-2h}\ne-1$, then $\cosh h\ne0$, and $s=v\big(\frac{1-z}{1+z}\big)^2$ is a root of $P_\Gamma(v,\cdot)$. For $h=\I y_j$ this root is $-v\tan^2y_j$. So the lemma says that for $K\to0$ the numbers $-v\tan^2y_j$ converge to the zeros of the matching polynomial.
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+Since $v=(\e^{2K}-1)/(\e^{2K}+1)$ is transcendental, $\Q(v)$ is isomorphic to a field of rational functions, and we may treat $v$ as a variable. Let $L$ be the splitting field of $P_\Gamma(v,s)$ over $\Q(v)$. Choose a discrete valuation ring $\mathcal O\subset L$ above the local ring of $\Q[v]$ at $v=0$. Let $k$ be its residue field and $D\subset G$ its decomposition group. Then $k$ is a normal extension of $\Q$, and the natural map $D\to\Gal(k/\Q)$ is surjective \cite[VII, \S2]{Lang}. We have $P_\Gamma(v,0)=\sum_{\bd A=\emptyset}v^{|A|}\equiv1$ modulo~$v$. So $P_\Gamma$ is a primitive polynomial over $\mathcal O$, and by Gauss's lemma $P_\Gamma(v,s)=\varepsilon\prod_i(a_is-b_i)$ with a unit $\varepsilon$ and with $a_i,b_i\in\mathcal O$, not both in the maximal ideal. Reduction modulo the maximal ideal gives $M_\Gamma(s)=\bar\varepsilon\prod_i(\bar a_is-\bar b_i)$. Hence $M_\Gamma$ splits over $k$, and the Galois group of $M_\Gamma$ is a quotient of $\Gal(k/\Q)$ and therefore of the subgroup $D$ of~$G$. Subgroups and quotients of solvable groups are solvable, so (i) follows.
+
+Under the assumptions of (ii) the order of $G$ is at least~$n!$. Since $G$ permutes at most $n$ roots, $G=S_n$, and $P_\Gamma(v,s)$ is irreducible over $\Q(v)$. Suppose that a zero $z\ne-1$ lies in a radical extension of $\Q(\e^{-2K})=\Q(v)$. Then so does the root $s=v\big(\frac{1-z}{1+z}\big)^2$ of $P_\Gamma(v,s)$, and $G$ is solvable. For $n\ge5$ this is impossible.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:radicals}]
+The complete graph has $m_k=\frac{N!}{k!\,(N-2k)!\,2^k}$ matchings with $k$ bonds. So the Hermite polynomial $\mathrm{He}_N(x)=\sum_k(-1)^km_kx^{N-2k}$ is $x^NM_\Gamma(-1/x^2)$. It can be written with Laguerre polynomials:
+\[
+  \mathrm{He}_{2n}(x)=(-2)^nn!\,L_n^{(-1/2)}(x^2/2),\qquad \mathrm{He}_{2n+1}(x)=(-2)^nn!\,x\,L_n^{(1/2)}(x^2/2).
+\]
+Hence the zeros of $M_\Gamma$ are the numbers $-1/(2\ell)$, where $\ell$ runs through the zeros of $L_n^{(\mp1/2)}$ and $n=\lfloor N/2\rfloor$. The Galois group of these Laguerre polynomials over $\Q$ is $S_n$ for every~$n$ \cite[Theorem~1.1]{Lai}, which goes back to Schur~\cite{Schur}. The degree of $M_\Gamma$ is~$n$. So Theorem~\ref{thm:general}(ii) gives the first part of~(i). The numbers $w=z+1/z$ and $s$ are related by $s=v\,\frac{w-2}{w+2}$, so they generate the same field, and the group is the same. For $K=1/N$ and $K=1/(N-1)$ the number $\e^{2K}$ is transcendental by Lindemann's theorem~\cite{Lin}.
+
+For $N\le9$ the polynomial $P_\Gamma(v,s)$ has at most the degree $4$ in~$s$. So its roots are radical expressions, and so are $\tau=\pm\sqrt{s/v}$ and $z=\frac{1-\tau}{1+\tau}$.
+\end{proof}
+
+\subsection*{Boxes}
+\begin{lemma}\label{lem:criterion}
+Let $f$ be a polynomial of degree $n$ with integer coefficients, and let $q_1,\dots,q_r$ be primes that do not divide its leading coefficient and modulo which $f$ has no repeated factor. Consider the degrees of the irreducible factors of $f$ modulo each~$q_i$. Suppose that
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item no number $0<k<n$ is for every $i$ a sum of some of the degrees that belong to $q_i$,
+\item for some $i$ one of the degrees is a prime number $p$ with $\frac n2<p<n-2$,
+\item for some $i$ the number of factors differs from $n$ by an odd number.
+\end{enumerate}
+Then the Galois group of $f$ over $\Q$ is $S_n$. The same holds over $\Q(\sqrt2)$ for a polynomial with leading coefficient $1$ and other coefficients in $\Z[\sqrt2]$, if one uses homomorphisms $\Z[\sqrt2]\to\Z/q_i$.
+\end{lemma}
+
+\begin{proof}
+By a theorem of Dedekind the group contains for every $i$ a permutation whose cycle lengths are the degrees that belong to~$q_i$. An orbit of the group is a union of cycles of each of these permutations, so by (1) the group is transitive. All other cycles of the permutation in (2) are shorter than~$p$, so one of its powers is a $p$-cycle~$g$. The group is primitive: if there were blocks of size $b$ with $1<b<n$, then $b\le\frac n2<p$. If $g$ moves a block, its orbit consists of $p$ blocks and $pb\le n$, which is false. If $g$ fixes every block, it acts on each block as a permutation whose order divides $p$, hence trivially, which is false too. By Jordan's theorem \cite[Theorem~8.23]{Isa} a primitive group with a $p$-cycle and $p\le n-3$ contains the alternating group. By (3) it contains an odd permutation.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:boxes}]
+For (i) the matching polynomials were computed exactly, site by site, with transfer matrices. All of them have the degree $\lfloor N/2\rfloor$. The program \texttt{zeros\_checks.py} finds primes for which the conditions of Lemma~\ref{lem:criterion} hold. So Theorem~\ref{thm:general}(ii) applies.
+
+For (ii) let $x=\e^{-2K}=\sqrt2-1$. Up to a constant factor and a power of $z$ the partition function is $\sum_\sigma x^{b(\sigma)}z^{d(\sigma)}$, where $b$ is the number of bonds with different spins and $d$ the number of spins~$-1$. This is a polynomial in $z$ with coefficients in $\Z[\sqrt2]$, which does not change if the order of the coefficients is reversed. For even $N$ it equals $z^{N/2}Q(z+1/z)$, for odd $N$ it equals $z^{(N-1)/2}(z+1)Q(z+1/z)$, where $Q$ has the leading coefficient~$1$. The program computes $Q$ modulo primes $q\equiv\pm1$ modulo~$8$, for which $2$ is a square, and finds that the conditions of Lemma~\ref{lem:criterion} hold.
+\end{proof}
+
+\section{Numbers}\label{sec:numbers}
+
+\begin{table}[b]
+\caption{The first zeros $x_j$ of the integral $F_0$, their offsets $j-\frac{3\sqrt3}{8\pi}x_j^{4/3}$, the asymptotic formula of Theorem~\ref{thm:integral}, and the zeros of critical complete graphs with $N$ sites.}\label{tab:zeros}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+$j$ & 1 & 2 & 3 & 4 & 5\\
+\midrule
+$x_j$ & 2.4420 & 4.7972 & 6.8136 & 8.6473 & 10.3594\\
+offset & 0.3201 & 0.3272 & 0.3294 & 0.3304 & 0.3310\\
+$\frac13-\frac7{64\pi^2(j-1/3)}$ & 0.3167 & 0.3267 & 0.3292 & 0.3303 & 0.3310\\
+\midrule
+$3^{1/4}N^{3/4}y_j$, $N=100$ & 2.3931 & 4.7440 & 6.7632 & 8.6048 & 10.3290\\
+$3^{1/4}N^{3/4}y_j$, $N=10^4$ & 2.4369 & 4.7913 & 6.8070 & 8.6403 & 10.3522\\
+$3^{1/4}N^{3/4}y_j$, $N=10^6$ & 2.4415 & 4.7966 & 6.8129 & 8.6466 & 10.3586\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics{figures/offset_one_third.pdf}
+\caption{(a) Offsets of the first eight zeros of the critical complete graph with $100$ and $10^4$ sites, and in the limit. (b) Ratios of the first zeros of the four-dimensional Ising magnet, measured by Ruiz-Lorenzo~\cite{RL} on tori with $8^4$ to $64^4$ sites. The lines show the ratios $x_3(s)/x_1(s)$ and $x_4(s)/x_1(s)$ against $x_2(s)/x_1(s)$. The stars mark $s=0$.}\label{fig:offset}
+\end{figure}
+
+Table~\ref{tab:zeros} and Figure~\ref{fig:offset}(a) show how fast the limit is reached. The program \texttt{zeros\_checks.py} repeats these numbers. It also tests Proposition~\ref{prop:ring}, the expansion of Section~\ref{sec:matching} on random graphs, and the Galois groups of the complete graphs with $10\le N\le160$ sites. For $N<16$ it finds, in place of the conditions of Lemma~\ref{lem:criterion}, an $n$-cycle, an $(n-1)$-cycle and a permutation with a power that is a transposition. These also generate $S_n$. So for $10\le N\le160$ Theorem~\ref{thm:radicals} does not depend on~\cite{Lai}.
+
+\subsection*{Four dimensions}
+Theorem~\ref{thm:others}(c) holds for weak coupling. For the Ising magnet itself, with spins $\pm1$ on a torus in four dimensions, nothing of this kind is proved, but there are measurements. Ruiz-Lorenzo~\cite{RL} determined the first four zeros at the critical temperature for $L^4$ sites with $8\le L\le64$. His ratio $y_2/y_1$ falls from $2.187(2)$ for $L=8$ to $2.122(3)$ for $L=64$. For the quartic limit at $s=0$ it should be $x_2/x_1=1.964$. The difference can be explained by a shift of the temperature that vanishes slowly. We choose $s$ for each $L$ such that $x_2(s)/x_1(s)$ is the measured ratio. Then the other two ratios are fixed, and they agree with the measurements: $\chi^2=10.2$ for $14$ ratios, see Figure~\ref{fig:offset}(b).
+
+The size of the shift can be calculated, although not proved, in the usual way~\cite{BZ}. For the weight $\exp\big(-\sum_x(\frac12|\nabla\varphi|^2+\frac\nu2\varphi^2+\frac g4\varphi^4)\big)$ on a torus with side $L$ at the critical point of the infinite lattice, the fluctuations with non-zero wave number give to first order in $g$
+\[
+  s_L=3\beta_1\sqrt{g_L},\qquad g_L\simeq\frac{8\pi^2}{9\ln L},\qquad\text{so}\qquad s_L\simeq\frac{1.248}{\sqrt{\ln L}} .
+\]
+Here $g_L$ is the running coupling, and $\beta_1=0.140461$ is the shape coefficient of the four-dimensional torus~\cite{NW}, that is the limit of $L^2$ times the difference between the lattice Green function at the origin of $\Z^4$ and the same quantity on the torus without the constant mode. The values of $s\sqrt{\ln L}$ from the measured zeros lie between $1.26$ and $1.32$ for all seven sizes. So the measured zeros fit to a quartic limit with offset $\frac13$ in four dimensions, which is approached only like $1/\sqrt{\ln L}$.
+
+\section{What Lean has checked}\label{sec:lean}
+
+We wrote the second half of this paper, on formulas with roots, for the proof assistant Lean~4~\cite{Lean}, version 4.33.0, with its library Mathlib~\cite{Mathlib}. The proof is in two files, \texttt{NoFormulaWithRoots.lean} and \texttt{NoFormulaWithRootsLarge.lean}. Table~\ref{tab:lean} shows what they contain.
+
+\begin{table}[ht]
+\caption{The statements that Lean has checked, and their names in the two files.}\label{tab:lean}
+\begin{tabular}{@{}p{0.6\textwidth}l@{}}
+\toprule
+Statement & Name\\
+\midrule
+The expansion at the beginning of Section~\ref{sec:matching} & \texttt{Z\_eq}\\
+Lemma~\ref{lem:matching}: for $v\to0$ the matching polynomial is left & \texttt{partPoly\_limit}\\
+Theorem~\ref{thm:general}(i), for matching polynomials of degree~$n$ & \texttt{isSolvable\_of\_limit}\\
+Theorem~\ref{thm:general}(ii), second sentence, if the matching polynomial is irreducible of degree $n$ with a group that is not solvable & \texttt{no\_formula}\\
+$\e^r$ is transcendental for every rational number $r\ne0$ & \texttt{transcendental\_exp\_rat}\\
+Theorem~\ref{thm:radicals}(i), first sentence, for $10\le N\le60$ & \texttt{everyone}\\
+\quad at the critical point $K=1/N$ & \texttt{everyone\_critical}\\
+\quad for every $N\ge10$, if Schur's theorem is granted & \texttt{everyone\_of\_schur}\\
+Theorem~\ref{thm:boxes}(i), last statement, for the square $4\times4$ and the boxes $3\times3\times3$, $3\times3\times4$, $3\times3\times5$ and $3\times4\times4$ & \begin{tabular}[t]{@{}l@{}}\texttt{square\_4\_4},\\ \texttt{cube\_3\_3\_3}, \dots\end{tabular}\\
+A zero $z\ne-1$ without a formula exists & \texttt{exists\_zero\_without\_formula}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In Lean the magnet is defined by the sum~\eqref{eq:Z} over all $2^N$ states, with complex $K$ and~$h$. ``In a radical extension of $F$'' means: in the smallest field between $F$ and $\C$ that contains with $x^n$, $n\ge1$, also~$x$. The results for single magnets hold for every rational $K\ne0$, and for every $K$ for which $\e^{2K}$ is transcendental.
+
+The proof follows Section~\ref{sec:matching}, with one difference. In place of Lemma~\ref{lem:criterion} it uses three primes for each magnet: modulo the first one the matching polynomial is irreducible, modulo the second one it is a linear factor times an irreducible one, and modulo the third one a power of the Frobenius automorphism exchanges just two roots. These three permutations generate~$S_n$. The primes and all other numbers were found by the program \texttt{make\_certificates.py}, but Lean relies on none of them: its kernel repeats the arithmetic. For the boxes it also counts the matchings. The cube with $27$ atoms has $49\,793\,133$ of them, the box with $48$ atoms $154\,620\,656\,140\,976$.
+
+Both files depend only on the three standard axioms of Lean (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The program \texttt{leanchecker}, which comes with Lean, has gone through both files a second time with the kernel alone. As a test of the definitions, the first file contains the partition function of two atoms, written out. Claims with one wrong number, for instance with one matching too many for the cube, were refused.
+
+Not checked are the whole first half of this paper, on the offset, the statements that the group over $\Q(\e^{-2K})$ is the full group~$S_n$, Theorem~\ref{thm:radicals}(ii), the remaining boxes and squares, and Theorem~\ref{thm:boxes}(ii).
+
+\section{Open questions}
+
+\begin{enumerate}[leftmargin=*]
+\item Theorem~\ref{thm:others} contains no magnet with spins $\pm1$ and nearest-neighbour coupling alone. For such a magnet on a torus in $d\ge5$ dimensions it would be enough to show that the magnetisation at the critical point has the quartic limit.
+\item Is the offset $\frac12$ in two and three dimensions? By Theorem~\ref{thm:growth} this follows if the zeros in the scaling limit obey a law of the form assumed there and if no power of the field stands in front of the exponential function.
+\item Is the Galois group of the matching polynomial of every box in $\Z^d$, $d\ge2$, the symmetric group? Then Theorem~\ref{thm:boxes}(i) would hold for all boxes.
+\item Theorems~\ref{thm:general} to~\ref{thm:boxes} exclude formulas made of rational numbers, $\e^{-2K}$ and roots. They do not exclude formulas with other functions, for instance theta functions.
+\end{enumerate}
+
+\subsection*{Use of artificial intelligence}
+This work was done in a conversation with Claude (Anthropic), a large language model. The author chose the subject and the problems. Claude found the statements, wrote the proofs, the program and the text, and searched the literature. The classical theorems are quoted from general knowledge of the literature, with checked references. Of the newer works, Claude read \cite{KBHK,CJN,MPS,Park,LHW,Kab,Wat,Lai,RL} only through summaries of their text. The exact assumptions of the theorems quoted from \cite{CJN,MPS,Park,Lai} should be compared with their use here. Claude also wrote the Lean files. Lean has checked the statements listed in Section~\ref{sec:lean}, and none of the others. No expert has yet read the proofs.
+
+\subsection*{Files}
+This paper comes with the program \texttt{zeros\_checks.py}, with the two Lean files and with the program \texttt{make\_certificates.py}.
+
+\begin{thebibliography}{99}
+
+\bibitem{BZ} E.~Br\'ezin, J.~Zinn-Justin, Finite size effects in phase transitions, \emph{Nuclear Phys. B} \textbf{257} (1985), 867--893. \href{https://doi.org/10.1016/0550-3213(85)90379-7}{doi:10.1016/0550-3213(85)90379-7}.
+
+\bibitem{CJN} F.~Camia, J.~Jiang, C.~M.~Newman, Ising model with Curie--Weiss perturbation, \emph{J. Stat. Phys.} \textbf{188} (2022), 5. \href{https://doi.org/10.1007/s10955-022-02935-1}{doi:10.1007/s10955-022-02935-1}.
+
+\bibitem{Cur} J.~H.~Curtiss, A note on the theory of moment generating functions, \emph{Ann. Math. Statist.} \textbf{13} (1942), 430--433. \href{https://doi.org/10.1214/aoms/1177731541}{doi:10.1214/aoms/1177731541}.
+
+\bibitem{EN} R.~S.~Ellis, C.~M.~Newman, Limit theorems for sums of dependent random variables occurring in statistical mechanics, \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{44} (1978), 117--139. \href{https://doi.org/10.1007/BF00533049}{doi:10.1007/BF00533049}.
+
+\bibitem{HL} O.~J.~Heilmann, E.~H.~Lieb, Theory of monomer-dimer systems, \emph{Comm. Math. Phys.} \textbf{25} (1972), 190--232. \href{https://doi.org/10.1007/BF01877590}{doi:10.1007/BF01877590}.
+
+\bibitem{Isa} I.~M.~Isaacs, \emph{Finite Group Theory}, Graduate Studies in Mathematics \textbf{92}, American Mathematical Society, 2008. \href{https://doi.org/10.1090/gsm/092}{doi:10.1090/gsm/092}.
+
+\bibitem{JK} W.~Janke, R.~Kenna, The strength of first and second order phase transitions from partition function zeroes, \emph{J. Stat. Phys.} \textbf{102} (2001), 1211--1227. \href{https://doi.org/10.1023/A:1004836227767}{doi:10.1023/A:1004836227767}.
+
+\bibitem{Kab} Z.~Kabluchko, Lee--Yang zeroes of the Curie--Weiss ferromagnet, unitary Hermite polynomials, and the backward heat flow, \emph{Ann. H. Lebesgue} \textbf{8} (2025), 1--34. \href{https://doi.org/10.5802/ahl.227}{doi:10.5802/ahl.227}.
+
+\bibitem{KBHK} M.~Krasnytska, B.~Berche, Yu.~Holovatch, R.~Kenna, Partition function zeros for the Ising model on complete graphs and on annealed scale-free networks, \emph{J. Phys. A} \textbf{49} (2016), 135001. \href{https://doi.org/10.1088/1751-8113/49/13/135001}{doi:10.1088/1751-8113/49/13/135001}.
+
+\bibitem{Lai} S.~Laishram, On the Galois groups of generalized Laguerre polynomials, \emph{Hardy--Ramanujan J.} \textbf{37} (2014). \href{https://doi.org/10.46298/hrj.2014.1317}{doi:10.46298/hrj.2014.1317}.
+
+\bibitem{Lang} S.~Lang, \emph{Algebra}, 3rd ed., Graduate Texts in Mathematics \textbf{211}, Springer, 2002. \href{https://doi.org/10.1007/978-1-4613-0041-0}{doi:10.1007/978-1-4613-0041-0}.
+
+\bibitem{Lean} L.~de~Moura, S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{LY} T.~D.~Lee, C.~N.~Yang, Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model, \emph{Phys. Rev.} \textbf{87} (1952), 410--419. \href{https://doi.org/10.1103/PhysRev.87.410}{doi:10.1103/PhysRev.87.410}.
+
+\bibitem{LHW} S.~Li, T.~Hu, D.~Wang, Plancherel--Rotach asymptotics of unitary Hermite polynomials and distribution of Lee--Yang zeros of Curie--Weiss model, preprint (2026), \href{https://arxiv.org/abs/2612.00653}{arXiv:2612.00653}.
+
+\bibitem{Lin} F.~Lindemann, Ueber die Zahl $\pi$, \emph{Math. Ann.} \textbf{20} (1882), 213--225. \href{https://doi.org/10.1007/BF01446522}{doi:10.1007/BF01446522}.
+
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, ACM, 2020, 367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{MPS} E.~Michta, J.~Park, G.~Slade, Boundary conditions and universal finite-size scaling for the hierarchical $|\varphi|^4$ model in dimensions 4 and higher, \emph{Comm. Pure Appl. Math.} \textbf{78} (2025), 2001--2118. \href{https://doi.org/10.1002/cpa.22256}{doi:10.1002/cpa.22256}.
+
+\bibitem{NW} F.~Niedermayer, P.~Weisz, Massless sunset diagrams in finite asymmetric volumes, \emph{J. High Energy Phys.} \textbf{2016}(6), 102. \href{https://doi.org/10.1007/JHEP06(2016)102}{doi:10.1007/JHEP06(2016)102}.
+
+\bibitem{Par} R.~B.~Paris, On the asymptotics and zeros of a class of Fourier integrals, \emph{Eur. J. Pure Appl. Math.} \textbf{5} (2012), 260--281.
+
+\bibitem{Park} J.~Park, Torus scaling limits and the plateau of the critical weakly coupled $|\varphi|^4$ model in $d\ge4$, preprint (2025), \href{https://arxiv.org/abs/2511.06321}{arXiv:2511.06321}.
+
+\bibitem{Pol} G.~P\'olya, On the zeros of an integral function represented by Fourier's integral, \emph{Messenger of Math.} \textbf{52} (1923), 185--188; \"Uber trigonometrische Integrale mit nur reellen Nullstellen, \emph{J. reine angew. Math.} \textbf{158} (1927), 6--18. \href{https://doi.org/10.1515/crll.1927.158.6}{doi:10.1515/crll.1927.158.6}.
+
+\bibitem{RL} J.~J.~Ruiz-Lorenzo, Revisiting the Lee--Yang singularities in the four-dimensional Ising model: a tribute to the memory of Ralph Kenna, \emph{Condens. Matter Phys.} \textbf{27} (2024), 33604. \href{https://doi.org/10.5488/CMP.27.33604}{doi:10.5488/CMP.27.33604}.
+
+\bibitem{Schur} I.~Schur, Affektlose Gleichungen in der Theorie der Laguerreschen und Hermiteschen Polynome, \emph{J. reine angew. Math.} \textbf{165} (1931), 52--58. \href{https://doi.org/10.1515/crll.1931.165.52}{doi:10.1515/crll.1931.165.52}.
+
+\bibitem{SBDS} M.~Sedik, J.~M.~Bhat, A.~Dhar, B.~S.~Shastry, Yang--Lee zeros of certain antiferromagnetic models, \emph{Phys. Rev. E} \textbf{110} (2024), 014117. \href{https://doi.org/10.1103/PhysRevE.110.014117}{doi:10.1103/PhysRevE.110.014117}.
+
+\bibitem{Sen} D.~Senouf, Asymptotic and numerical approximations of the zeros of Fourier integrals, \emph{SIAM J. Math. Anal.} \textbf{27} (1996), 1102--1128. \href{https://doi.org/10.1137/S0036141094272216}{doi:10.1137/S0036141094272216}.
+
+\bibitem{SG} B.~Simon, R.~B.~Griffiths, The $(\phi^4)_2$ field theory as a classical Ising model, \emph{Comm. Math. Phys.} \textbf{33} (1973), 145--164. \href{https://doi.org/10.1007/BF01645626}{doi:10.1007/BF01645626}.
+
+\bibitem{Wat} Y.~Watanabe, A covering conjecture for the first Lee--Yang zero of the ferromagnetic Ising model, preprint (2026), \href{https://arxiv.org/abs/2612.02542}{arXiv:2612.02542}.
+
+\end{thebibliography}
+
+\end{document}

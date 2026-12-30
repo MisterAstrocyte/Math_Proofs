@@ -1,0 +1,281 @@
+"""Checks for the paper "The Lee-Yang zeros of the Curie-Weiss magnet: an offset of one third, and no formula with radicals".
+Viet Dang, Dresden, Germany, 27 December 2026.
+
+Part 1  zeros x_j of the integral F_s and of the integrals with other powers, against the asymptotic formulas (Theorem 1, Proposition 10)
+Part 2  zeros of the complete graph with N sites, from the exact sum over all magnetisations, against their limit (Theorem 2)
+Part 3  the ring: formula for the zeros against the sum over all states (Proposition 5)
+Part 4  the expansion of the partition function and its limit, the matching polynomial, on random graphs (Section 5)
+Part 5  certificates for the symmetric group: complete graphs, boxes, squares at the critical point of the plane (Theorems 7 and 8)
+Part 6  published zeros of the four-dimensional magnet against the ratios of the zeros of F_s (Section 6)
+Needs Python 3.8 or later and numpy. Running time: a few minutes. With the option --all part 5 includes the box 4 x 5 x 5 (1 GB of memory).
+"""
+import itertools, math, random, sys
+from fractions import Fraction
+import numpy as np
+
+
+def roots(f, start, step, number):
+    """the first zeros of a real function, by steps and bisection"""
+    out = []; x = start; a = f(x)
+    while len(out) < number:
+        y = x + step; b = f(y)
+        if a * b < 0:
+            lo, hi, flo = x, y, a
+            for _ in range(60):
+                mid = (lo + hi) / 2; fm = f(mid)
+                if flo * fm <= 0: hi = mid
+                else: lo, flo = mid, fm
+            out.append((lo + hi) / 2)
+        x, a = y, b
+    return out
+
+
+LINE = np.linspace(-9, 9, 3601)
+
+
+def F(x, s=0.0, m=2):
+    """integral of exp(-t^(2m)/(2m) + s t^2/2 + i x t) times a positive number, on the line Im t = sin(pi/(2p)) x^(1/p), p = 2m-1"""
+    p = 2 * m - 1; r = x ** (1 / p); b = r * math.sin(math.pi / (2 * p)); c = r * math.cos(math.pi / (2 * p)) + 0.3 * max(s, 0)
+    t = LINE * (1 + c / 6) + 1j * b
+    return float(np.sum(np.exp(-t ** (2 * m) / (2 * m) + s * t * t / 2 + 1j * x * t + p / (2 * m) * math.sin(math.pi / (2 * p)) * x ** (2 * m / p))).real)
+
+
+def phase(x, s=0.0, m=2):
+    p = 2 * m - 1
+    return p / (2 * m) * math.cos(math.pi / (2 * p)) * x ** (2 * m / p) + (math.sqrt(3) / 4 * s * x ** (2 / 3) if m == 2 else 0)
+
+
+def part1():
+    x = roots(F, 0.3, 0.1, 8)
+    print("part 1: x_j    ", " ".join("%.6f" % a for a in x))
+    print("        offset ", " ".join("%.5f" % (j + 1 - phase(a) / math.pi) for j, a in enumerate(x)))
+    print("        formula", " ".join("%.5f" % (1 / 3 - 7 / (64 * math.pi ** 2 * (j - 1 / 3))) for j in range(1, 9)))
+    for s in (-1.0, 1.0):
+        x = roots(lambda a: F(a, s), 0.2, 0.05, 40)
+        print("        s = %+d: offset of zero 10, 20, 40: %s" % (s, " ".join("%.4f" % (j - phase(x[j - 1], s) / math.pi) for j in (10, 20, 40))), "(limit 0.3333)")
+    for m in (3, 4):
+        x = roots(lambda a: F(a, 0.0, m), 0.3, 0.1, 20)
+        print("        power %d: offset of zero 5, 10, 20: %s, limit %.4f" % (2 * m, " ".join("%.4f" % (j - phase(x[j - 1], 0.0, m) / math.pi) for j in (5, 10, 20)), m / (4 * m - 2)))
+
+
+def complete(N, number):
+    k = np.arange(N + 1); M = (N - 2 * k).astype(float); lg = np.array([math.lgamma(a + 1) for a in range(N + 1)])
+    w = lg[N] - lg[k] - lg[N - k] + M * M / (2 * N); w -= w.max(); keep = w > -45; M = M[keep]; w = np.exp(w[keep]); w /= w.sum()
+    return roots(lambda x: float(np.sum(w * np.cos(M * x * N ** -0.75 / 3 ** 0.25))), 0.3, 0.1, number)
+
+
+def part2():
+    lim = roots(F, 0.3, 0.1, 5)
+    for N in (100, 10000, 1000000):
+        x = complete(N, 5)
+        print("part 2: N = %7d: 3^(1/4) N^(3/4) y_j = %s" % (N, " ".join("%.4f" % a for a in x)))
+    print("        limit                          =", " ".join("%.4f" % a for a in lim))
+
+
+def part3():
+    worst = 0
+    for N, K in ((7, 0.3), (10, 0.7), (12, 1.1)):
+        states = [(bin(m ^ ((m >> 1) | ((m & 1) << (N - 1)))).count("1"), N - 2 * bin(m).count("1")) for m in range(1 << N)]
+        b = np.array([a for a, _ in states]); M = np.array([a for _, a in states]); w = np.exp(K * (N - 2 * b)); w /= w.sum()
+        for j in range(1, N + 1):
+            y = math.acos(math.sqrt(1 - math.exp(-4 * K)) * math.cos(math.pi * (j - 0.5) / N)); worst = max(worst, abs(np.sum(w * np.exp(1j * y * M))))
+    print("part 3: ring with 7, 10 and 12 sites: |Z(i y_j)| / Z(0) at most %.0e" % worst)
+
+
+def part4():
+    rng = random.Random(5); done = 0
+    for _ in range(40):
+        N = rng.randint(4, 8); E = list(itertools.combinations(range(N), 2)); E = rng.sample(E, min(len(E), rng.randint(3, 11))); d = {}
+        for A in range(1 << len(E)):
+            odd = 0
+            for i, (a, b) in enumerate(E):
+                if A >> i & 1: odd ^= (1 << a) ^ (1 << b)
+            key = (bin(A).count("1"), bin(odd).count("1") // 2); d[key] = d.get(key, 0) + 1
+        assert all(c >= k for c, k in d)                                               # |dA| <= 2|A|
+        for r in range(N // 2 + 1):                                                    # equality: the matchings
+            assert d.get((r, r), 0) == sum(1 for S in itertools.combinations(E, r) if len({a for e in S for a in e}) == 2 * r)
+        v, tau, Z = Fraction(1, 3), Fraction(1, 5), Fraction(0)
+        for s in range(1 << N):
+            w = Fraction(1)
+            for a, b in E: w *= 1 + v * (1 if (s >> a & 1) == (s >> b & 1) else -1)
+            for a in range(N): w *= 1 + tau * (1 if s >> a & 1 else -1)
+            Z += w
+        assert Z == 2 ** N * sum(v ** c * tau ** (2 * k) * x for (c, k), x in d.items()); done += 1
+    print("part 4: %d random graphs, no exception" % done)
+
+
+# --- polynomials modulo a prime q, as lists of coefficients, lowest first ---
+def trim(a):
+    while a and a[-1] == 0: a.pop()
+    return a
+
+
+def gcd(a, b, q):
+    a, b = trim(a[:]), trim(b[:])
+    while b:
+        inv = pow(b[-1], -1, q); a = np.array(a, dtype=np.int64); bb = np.array(b, dtype=np.int64)
+        for i in range(len(a) - len(b), -1, -1):
+            c = int(a[i + len(b) - 1]) * inv % q
+            if c: a[i:i + len(b)] = (a[i:i + len(b)] - c * bb) % q
+        a, b = b, trim([int(x) for x in a[:len(b) - 1]])
+    inv = pow(a[-1], -1, q); return [x * inv % q for x in a]
+
+
+def divide(a, b, q):
+    a = np.array(a, dtype=np.int64); bb = np.array(b, dtype=np.int64); out = [0] * (len(a) - len(b) + 1)
+    for i in range(len(out) - 1, -1, -1):
+        out[i] = int(a[i + len(b) - 1]) % q                                            # b is monic
+        if out[i]: a[i:i + len(b)] = (a[i:i + len(b)] - out[i] * bb) % q
+    return out
+
+
+def degrees(f, q):
+    """degrees of the irreducible factors of f modulo q, or None if there is a repeated factor"""
+    n = len(f) - 1; inv = pow(f[-1], -1, q); f = [x * inv % q for x in f]
+    if len(gcd(f, trim([i * x % q for i, x in enumerate(f)][1:]) or [0], q) if any(i * x % q for i, x in enumerate(f)) else f) != 1: return None
+    red = np.zeros((n, n), dtype=np.int64); low = -np.array(f[:n], dtype=np.int64) % q; row = low.copy()
+    for i in range(n):                                                                 # x^(n+i) modulo f
+        red[i] = row; top = row[-1]; row = np.concatenate(([0], row[:-1])); row = (row + top * low) % q
+
+    def mul(a, b):
+        c = np.convolve(a, b) % q; r = c[:n].copy(); h = c[n:]
+        if len(h): r = (r + h @ red[:len(h)]) % q
+        return r
+    x = np.zeros(n, dtype=np.int64); x[1] = 1; h = np.zeros(n, dtype=np.int64); h[0] = 1
+    for bit in bin(q)[2:]:
+        h = mul(h, h)
+        if bit == "1": h = mul(h, x)
+    frob = np.zeros((n, n), dtype=np.int64); cur = np.zeros(n, dtype=np.int64); cur[0] = 1
+    for i in range(n): frob[i] = cur; cur = mul(cur, h)                                 # x^(q i) modulo f
+    out, rest, h, d = [], f, x, 0
+    while len(rest) - 1 >= 2 * (d + 1):
+        d += 1; h = h @ frob % q; t = [int(a) for a in h]; t[1] = (t[1] - 1) % q
+        if not any(t): out += [d] * ((len(rest) - 1) // d); rest = [1]; break
+        g = gcd(rest, t, q)
+        if len(g) > 1: out += [d] * ((len(g) - 1) // d); rest = divide(rest, g, q)
+    if len(rest) > 1: out.append(len(rest) - 1)
+    assert sum(out) == n
+    return sorted(out, reverse=True)
+
+
+def is_prime(n): return n > 1 and all(n % p for p in range(2, int(n ** 0.5) + 1))
+
+
+class Certificate:
+    """collects cycle types and says when they force the symmetric group (Lemma 13)"""
+    def __init__(self, n): self.n, self.common, self.cycle, self.odd, self.used = n, set(range(n + 1)), None, None, 0
+
+    def add(self, q, t):
+        self.used += 1; sums = {0}
+        for d in t: sums |= {a + d for a in sums}
+        self.common &= sums
+        if (self.n - len(t)) % 2: self.odd = self.odd or q
+        if any(self.n < 2 * d and d < self.n - 2 and is_prime(d) for d in t): self.cycle = self.cycle or q
+
+    def done(self): return self.common == {0, self.n} and self.odd and self.cycle
+
+
+PRIMES = [p for p in range(3, 400) if is_prime(p)]
+
+
+def certify(coeffs_mod, n):
+    """coeffs_mod(list of primes) gives the integer coefficients modulo the product of these primes"""
+    c = Certificate(n); i = 0
+    while not c.done():
+        batch = []
+        while i < len(PRIMES) and math.prod(batch) * PRIMES[i] < 2 ** 62: batch.append(PRIMES[i]); i += 1
+        assert batch, "no certificate found"
+        f = coeffs_mod(batch)
+        for q in batch:
+            g = [int(a) % q for a in f]
+            if g[-1] == 0: continue
+            t = degrees(g, q)
+            if t: c.add(q, t)
+            if c.done(): break
+    return c
+
+
+def matchings(dims, modulus):
+    """matching polynomial of a box modulo a number below 2^62, site by site"""
+    *cs, length = dims; w = math.prod(cs); cells = list(itertools.product(*[range(a) for a in cs])); index = {c: i for i, c in enumerate(cells)}; n = w * length // 2
+    later = [[index[tuple(c[j] + (j == k) for j in range(len(cs)))] for k in range(len(cs)) if c[k] + 1 < cs[k]] for c in cells]
+    A = np.zeros((1 << w, n + 1), dtype=np.int64); A[0, 0] = 1; states = np.arange(1 << w)
+    for _ in range(length):
+        for b in range(w):
+            free = states[states >> b & 1 == 0]; old = A[free]; new = old + A[free | 1 << b]; new -= modulus * (new >= modulus)
+            place = np.zeros(1 << w, dtype=np.int64); place[free] = np.arange(len(free))
+            for e in later[b]:
+                k = free >> e & 1 == 1; src = old[place[free[k] ^ (1 << e)]]; add = new[k]; add[:, 1:] += src[:, :-1]; add -= modulus * (add >= modulus); new[k] = add
+            A[free] = new; up = np.zeros_like(old); up[:, 1:] = old[:, :-1]; A[free | 1 << b] = up
+    return [int(a) for a in A[0]]
+
+
+def square_at_tc(L, q, x):
+    """partition polynomial of the L x L square in z = exp(-2h), with weight x for every broken bond, modulo q; then written in w = z + 1/z"""
+    N = L * L; A = np.zeros((1 << L, N + 1), dtype=np.int64); A[0, 0] = 1; states = np.arange(1 << L)
+    for r in range(L):
+        for c in range(L):
+            B = np.zeros_like(A)
+            for t in (0, 1):
+                f = np.ones(1 << L, dtype=np.int64)
+                if r: f = np.where(states >> c & 1 != t, f * x % q, f)
+                if c: f = np.where(states >> (c - 1) & 1 != t, f * x % q, f)
+                C = A * f[:, None] % q; to = states & ~(1 << c) | t << c; D = np.zeros_like(A)
+                pair = states[states >> c & 1 == 0]; both = (C[pair] + C[pair | 1 << c]) % q          # the old spin at this column is forgotten
+                D[pair | t << c, t:] = both[:, :N + 1 - t]; B = (B + D) % q
+            A = B
+    P = [int(a) for a in A.sum(axis=0) % q]
+    if N % 2: P = divide(P, [1, 1], q)
+    n = len(P) // 2; assert P == P[::-1]
+    D0, D1 = np.zeros(n + 1, dtype=np.int64), np.zeros(n + 1, dtype=np.int64); D0[0] = 2 % q; D1[1] = 1; Q = np.zeros(n + 1, dtype=np.int64); Q[0] = P[n]
+    for k in range(1, n + 1): Q = (Q + P[n + k] * D1) % q; D0, D1 = D1, (np.concatenate(([0], D1[:-1])) - D0) % q
+    return [int(a) for a in Q]
+
+
+def certify_small(full, n):
+    """for n < 8 there is no prime as in Lemma 13. An n-cycle, an (n-1)-cycle and a permutation with a power that is a transposition also generate S_n"""
+    seen = {tuple(degrees([a % q for a in full], q) or ()) for q in PRIMES if full[-1] % q} - {()}
+    return (n,) in seen and (n - 1, 1) in seen and any(2 in t and sum(d % 2 == 0 for d in t) == 1 for t in seen)
+
+
+def part5():
+    small = {2: 7, 3: 131, 4: 10012, 5: 2810694}                                       # all matchings of small squares, OEIS A028420
+    assert all(sum(matchings((L, L), 2 ** 61)) == a for L, a in small.items())
+    for N in range(10, 161):
+        full = [math.factorial(N) // (math.factorial(k) * math.factorial(N - 2 * k) * 2 ** k) for k in range(N // 2 + 1)]
+        if N < 16: assert certify_small(full, N // 2)
+        else: certify(lambda b: full, N // 2)
+    print("part 5: complete graphs with 10 to 160 sites: symmetric group")
+    boxes = [(L, L) for L in range(4, 15)] + [(3, 3, 3), (3, 3, 4), (3, 3, 5), (3, 4, 4), (4, 4, 4), (4, 4, 5)] + ([(4, 5, 5)] if "--all" in sys.argv else [])
+    for d in boxes:
+        c = certify(lambda b: matchings(d, math.prod(b)), math.prod(d) // 2)
+        print("        box %s: S_%d, with %d primes" % (" x ".join(map(str, d)), c.n, c.used), flush=True)
+    for L in range(4, 13):
+        c = Certificate(L * L // 2)
+        for q in (p for p in range(7, 2000) if is_prime(p) and p % 8 in (1, 7)):
+            root = next(a for a in range(1, q) if a * a % q == 2); f = square_at_tc(L, q, (root - 1) % q)
+            t = degrees(f, q) if f[-1] else None
+            if t: c.add(q, t)
+            if c.done(): break
+        assert c.done(); print("        square %d x %d at the critical point of the plane: S_%d, with %d primes" % (L, L, c.n, c.used), flush=True)
+
+
+def part6():
+    # J. J. Ruiz-Lorenzo, Condens. Matter Phys. 27 (2024) 33604, Table 2: the first four zeros, with errors
+    T = {8: [(22510, 6), (49220, 30), (72500, 100), (93900, 400)], 12: [(6470, 2), (14040, 6), (20610, 30), (26600, 200)],
+         16: [(2675.8, .8), (5782, 3), (8450, 20), (10900, 100)], 24: [(775.3, .4), (1667.2, .8), (2441, 9), (3130, 20)],
+         32: [(322.14, .09), (689.1, .9), (1010, 3), (1300, 10)], 48: [(93.63, .05), (199.6, .2), (290, 1), (374, 4)], 64: [(39.02, .02), (82.8, .1), (121.8, .7), (153, 2)]}
+    ratio = lambda s: (lambda z: [a / z[0] for a in z])(roots(lambda a: F(a, s), 0.2, 0.05, 4)); chi = 0
+    for L, t in T.items():
+        r = [a / t[0][0] for a, _ in t]; e = [r[i] * math.hypot(t[i][1] / t[i][0], t[0][1] / t[0][0]) for i in range(4)]; lo, hi = 0.0, 2.0
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            if ratio(mid)[1] < r[1]: lo = mid
+            else: hi = mid
+        q = ratio(lo); chi += sum(((r[i] - q[i]) / e[i]) ** 2 for i in (2, 3))
+        print("part 6: L = %2d: s = %.3f, s (ln L)^(1/2) = %.2f, y3/y1 = %.3f(%.0f) and %.3f, y4/y1 = %.3f(%.0f) and %.3f" % (L, lo, lo * math.sqrt(math.log(L)), r[2], 1000 * e[2], q[2], r[3], 1000 * e[3], q[3]))
+    print("        chi^2 = %.1f for 14 ratios" % chi)
+
+
+if __name__ == "__main__":
+    for part in (part1, part2, part3, part4, part5, part6): part()
