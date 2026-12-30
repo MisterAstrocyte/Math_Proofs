@@ -1,0 +1,510 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,microtype,enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\bc}{\beta_{\mathrm c}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\E}{\mathbf{E}}
+\newcommand{\Reg}{\mathcal{R}}
+\newcommand{\hh}{\hat h}
+\newcommand{\hs}{h^*}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title[Universality in a hierarchical magnet, version of 28 December 2026, 00:01]{Different magnets, one critical behaviour:\\ universality for Dyson's hierarchical model\\ in dimension three}
+\author[Viet Dang]{Viet Dang\\ Dresden, Germany\\ Version of 28 December 2026, 00:01}
+\date{}
+\subjclass[2020]{82B28, 82B27, 82B26, 37D05, 68V20}
+\keywords{Universality, hierarchical model, renormalization group, critical exponents, Ising model, computer-assisted proof, Lean}
+\hypersetup{pdftitle={Different magnets, one critical behaviour: universality for Dyson's hierarchical model in dimension three (version of 28 December 2026, 00:01)},pdfauthor={Viet Dang}}
+
+\begin{document}
+
+\begin{abstract}
+Close to their critical temperature very different magnets behave in the same way. For magnets in three dimensions this universality is confirmed by experiments and simulations, but it has no proof. We prove it for six model magnets. In Dyson's hierarchical model the atoms form pairs, the pairs form blocks of four, and so on; one parameter of the model fixes the dimension, and we take its value for dimension three. The atoms of our six magnets have different spins, with two to five states. We prove that each magnet has exactly one temperature at which its total spin has a certain limit law, and that this law is the same for all six. It is not Gaussian. The six critical temperatures are proved with fourteen or fifteen digits. The proof assistant Lean has checked this theorem completely, including the calculation. We also prove that the six magnets have the same critical exponents: at the distance $t$ from the critical point the susceptibility grows like $t^{-\gamma}$ and the magnetization vanishes like $t^{b}$, with $\gamma=1.29914073015859\ldots$ and $b=0.32478518253964\ldots$ This second proof is done by hand, with a short exact calculation outside Lean. Koch and Wittwer proved that the limit law exists. What is new, as far as we know, is the proof that magnets which start far away from it reach it. For magnets on the cubic lattice the question remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and results}
+
+A magnet loses its magnetization when it is heated to its critical temperature. Close to this temperature the magnetization follows a power law, and the exponent does not depend on the material: all magnets with one preferred axis have the same exponent, although their atoms, their crystals and their critical temperatures are different. Even the difference between the densities of water and steam vanishes with this exponent. This is called \emph{universality}; Griffiths~\cite{Gri70} was one of the first to state it as a general rule. The renormalization group of Wilson~\cite{Wil} explains it. If one looks at larger and larger blocks of atoms, the law of the total spin of a block changes step by step, and at the critical temperature the laws of different magnets approach the same limit.
+
+In two dimensions there are proofs for several families of Ising magnets, for instance~\cite{CS,GGM}. In three dimensions there is none for magnets with a short range. The reason is that nobody can control the map from a block to a larger block for a real crystal. In the hierarchical model of Dyson~\cite{Dys} this map is explicit. We prove universality for this model, in dimension three, for six magnets that one can write down.
+
+\subsection*{The model}
+Fix a finite list $a_1,\dots,a_r$ of real numbers, the \emph{spins} of an atom. Numbers may occur more than once, the list contains $-a$ as often as $a$, and not all numbers are zero. The magnet of level~$0$ is one atom; it has the $r$ states of the list, all with the same weight. The magnet of level $n+1$ consists of two magnets $x,y$ of level~$n$. Its total spin is $S(x,y)=S(x)+S(y)$, and its energy is given by
+\[
+  -H_0=0,\qquad -H_{n+1}(x,y)=-H_n(x)-H_n(y)+\tfrac12\kappa^{n+1}S(x,y)^2 .
+\]
+So every block of $2^k$ atoms with the total spin $s$ lowers the energy by $\frac12\kappa^ks^2$. For $\beta>0$, which is one divided by the temperature,
+\[
+  \avg{f}_{\beta,n}=\frac{\sum f\,\e^{-\beta H_n}}{\sum\e^{-\beta H_n}}
+\]
+is the mean value over all states of the magnet of level~$n$. We take
+\[
+  \kappa=2^{-5/3},\qquad c=4\kappa=2^{1/3}.
+\]
+This is dimension three: a block of $2^k$ atoms in space has the diameter $R=2^{k/3}$, and $\kappa^k=R^{-5}$. In dimension $d$ one takes $c=2^{1-2/d}$~\cite{Dys,Baker,Meu}; then blocks at a Gaussian critical point fluctuate as in a crystal of dimension $d$ with forces of short range.
+
+\subsection*{The results}
+
+\begin{theorem}[One limit for six magnets]\label{thm:one}
+There are numbers $W_1,W_2,W_3,\dots$ with the following property. Each of the six magnets of Table~\textup{\ref{tab:six}} has exactly one $\beta=\bc>0$ such that
+\begin{equation}\label{eq:limit}
+  \lim_{n\to\infty}\avg{(\beta\kappa^nS^2)^l}_{\beta,n}=W_l\qquad\text{for all }l=1,2,3,\dots,
+\end{equation}
+and $\bc$ lies in the interval given in the table. Moreover $0.716<W_1<0.719$ and $2.49\,W_1^2<W_2<2.51\,W_1^2$.
+\end{theorem}
+
+\begin{table}[ht]
+\caption{The six magnets. The number in brackets is the largest possible error in units of the last digit. For a large magnet at its critical point the ratio in the last column tends to $2.4964\ldots$ in all six cases.}\label{tab:six}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+spins of an atom & critical point $\bc$ (proved) & $\avg{S^4}/\avg{S^2}^2$ for one atom\\
+\midrule
+$1,\,-1$ & $1.17903017044627(2)$ & $1$\\
+$1,\,0,\,-1$ & $1.49922609179237(2)$ & $1.5$\\
+$3,\,1,\,-1,\,-3$ & $0.190172089063543(3)$ & $1.64$\\
+$2,\,1,\,0,\,-1,\,-2$ & $0.465097008280665(5)$ & $1.7$\\
+$1,\,0,\,0,\,-1$ & $1.75437795668522(2)$ & $2$\\
+$2,\,1,\,-1,\,-2$ & $0.411283524375129(5)$ & $1.36$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Gaussian law has $W_2=3W_1^2$, so the limit law is not Gaussian. The theorem has two simple consequences. At the critical point the ratio $\avg{S^4}/\avg{S^2}^2$ tends to the same number $W_2/W_1^2=2.4964\ldots$ for all six magnets (Figure~\ref{fig:one}a). And there $\avg{S^2}$ grows like $(W_1/\bc)\,2^{5n/3}$, with the same exponent for all of them.
+
+The second theorem describes the approach to the critical point. The susceptibility $\chi$ and the magnetization $M$ are
+\[
+  \chi(\beta)=\lim_{n\to\infty}\frac{\avg{S^2}_{\beta,n}}{2^n}\in(0,\infty],\qquad M(\beta)=\lim_{n\to\infty}\Big(\frac{\avg{S^2}_{\beta,n}}{4^n}\Big)^{1/2}.
+\]
+Both limits exist, as we shall see.
+
+\begin{theorem}[The same exponents]\label{thm:two}
+There is a number $\lambda$ with
+\[
+  1.4271724781775936804526052773104619<\lambda<1.4271724781775936804526052773104620
+\]
+such that the following holds with
+\[
+  \gamma=\frac{\ln(2/c)}{\ln\lambda}=1.29914073015859538883\ldots,\qquad b=\frac{\ln c}{2\ln\lambda}=0.32478518253964884720\ldots
+\]
+For each of the six magnets $\chi$ is finite below $\bc$ and infinite at $\bc$, and $M$ is zero up to $\bc$ and positive above. There are numbers $0<C_1<C_2$ and $t_0>0$, which may depend on the magnet, such that for $0<t<t_0$
+\[
+  C_1t^{-\gamma}\le\chi(\bc-t)\le C_2t^{-\gamma},\qquad C_1t^{b}\le M(\bc+t)\le C_2t^{b}.
+\]
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/universality_figure.pdf}
+\caption{The six magnets of Table~\ref{tab:six}. (a)~At the critical point the ratio $\avg{S^4}/\avg{S^2}^2$ goes to the same number for all of them; a Gaussian law would have the ratio~$3$. (b)~The slope of $\ln\chi$ against $\ln t$ between $t$ and $t/10$, where $t=1-\beta/\bc$. The slopes meet at $\gamma$. Both pictures were calculated with $300$ binary digits from the doubling map of Section~\ref{sec:doubling}; no simulation was needed.}\label{fig:one}
+\end{figure}
+
+Theorem~\ref{thm:one} has been checked by the proof assistant Lean, with every calculation (Section~\ref{sec:computer}). Theorem~\ref{thm:two} is proved here in the usual way, with a calculation in whole numbers that takes four seconds; Lean has not checked it.
+
+\subsection*{Earlier work}
+Bleher and Sinai~\cite{BS73,BS75} and Collet and Eckmann~\cite{CE,CEbook} built the theory of the critical point of the hierarchical model; the limit law that is not Gaussian was found for dimensions slightly below four. Gaw\k{e}dzki and Kupiainen~\cite{GK} constructed such limits with expansions in $4-d$ and in the inverse number of components of the spins. For dimension three Koch and Wittwer~\cite{KW86,KW94} proved with the help of a computer that the limit law exists, and in~\cite{KW88} they outlined a computer-assisted proof of bounds for the exponent of a class of one-parameter families. In dimension four Hara, Hattori and Watanabe~\cite{HHW} followed the magnet with the spins $\pm1$ from the first atom to the limit, which is Gaussian there. Godina, Meurice and Oktay~\cite{GMO98,GMO99} calculated the exponent numerically in dimension three, for the spins $\pm1$ and for a Landau--Ginzburg law of the single atom, and found the same value $\gamma=1.299140730159$, with an estimated error of $10^{-12}$; see also the review~\cite{Meu}. Theorem~\ref{thm:two} confirms these digits. We found no earlier proof that a magnet with finitely many spin values reaches the limit law in dimension three, but our search may have missed one.
+
+\section{Doubling a magnet}\label{sec:doubling}
+
+Put $\varphi=(\beta\kappa^n)^{1/2}S$ for the magnet of level~$n$, and
+\begin{equation}\label{eq:h}
+  h_l=h^{(n)}_l(\beta)=\frac1{l!}\avg{(\varphi^2/2)^l}_{\beta,n}\quad(l\ge0),\qquad\text{so that}\quad \avg{\e^{s\varphi^2}}_{\beta,n}=\sum_{l\ge0}(2s)^lh_l .
+\end{equation}
+Then $h_0=1$ and $\avg{(\beta\kappa^nS^2)^l}_{\beta,n}=2^l\,l!\,h_l$. For sequences $f,g$ let
+\[
+  Q(f,g)_m=\sum_{k,p\ge0}\kappa^{k+p}A(k,p)\binom{k+p}m f_kg_p,\qquad A(k,p)=\binom{2k+2p}{2k}\frac{k!\,p!}{(k+p)!},
+\]
+and $T(f)=Q(f,f)/Q(f,f)_0$.
+
+\begin{lemma}\label{lem:rec}
+$h^{(n+1)}(\beta)=T\big(h^{(n)}(\beta)\big)$.
+\end{lemma}
+
+\begin{proof}
+Let $\varphi_1,\varphi_2$ be independent copies of $\varphi$ on level~$n$, and $X=\sqrt\kappa(\varphi_1+\varphi_2)$. On level $n+1$ the variable $\varphi$ is $X$, and the new block gives the weight $\e^{X^2/2}$. From $\e^{z}z^m/m!=\sum_{q\ge m}\binom qm z^q/q!$ with $z=X^2/2$ we get
+\[
+  h^{(n+1)}_m=\frac1Z\sum_{q\ge m}\binom qm\frac{\E X^{2q}}{2^qq!},\qquad \frac{\E X^{2q}}{2^qq!}=\kappa^q\sum_{k+p=q}\binom{2q}{2k}\frac{\E\varphi_1^{2k}\,\E\varphi_2^{2p}}{2^q\,q!}=\kappa^q\sum_{k+p=q}A(k,p)h_kh_p,
+\]
+since the odd mean values vanish. The number $Z$ makes $h^{(n+1)}_0=1$.
+\end{proof}
+
+The map $T$ contains neither the temperature nor the spins. They enter only through the first sequence $h^{(0)}$.
+
+\begin{lemma}\label{lem:mono}
+For every $l$ and $n$ the mean value $\avg{S^{2l}}_{\beta,n}$ does not decrease when $\beta$ grows. Hence $h^{(n)}_l(\beta)/\beta^l$ does not decrease either. Moreover $\avg{S^2}_{\beta,n+1}\ge2\avg{S^2}_{\beta,n}$.
+\end{lemma}
+
+\begin{proof}
+This is a case of Ginibre's inequality~\cite{Gin}. The derivative of $\avg{S^{2l}}$ is the covariance of $S^{2l}$ with $-H_n=\frac12\sum_B\kappa^{k(B)}s_B^2$, where $B$ runs over the blocks. For two independent copies $x,y$ it is a sum of terms
+\[
+  \tfrac12\avg{(S^{2l}(x)-S^{2l}(y))(s_B^2(x)-s_B^2(y))}.
+\]
+In the variables $u_i=s_i(x)+s_i(y)$ and $v_i=s_i(x)-s_i(y)$ both brackets are polynomials with coefficients $\ge0$, and so is every term of the power series of the weight $\exp\big(\frac\beta4\sum_B\kappa^{k(B)}(u_B^2+v_B^2)\big)$. The claim follows, since for one atom $\sum_{a,a'}(a+a')^p(a-a')^q\ge0$: this sum is zero unless $p$ and $q$ are even, because the list of spins is symmetric. For the last claim start with two independent magnets of level~$n$, where $\avg{S^2}$ is exactly twice as large as in one of them, and switch on the last block term; this does not decrease $\avg{S^2}$, for the same reason.
+\end{proof}
+
+\section{A region in which one direction grows}\label{sec:region}
+
+Let $\sigma=\frac{43}{25}$ and $\norm f=\sum_l\sigma^l\abs{f_l}$. One has $A(k,p)\le2^{k+p}$ and $2\kappa(1+\sigma)\le\sigma$, hence
+\begin{equation}\label{eq:Q}
+  \norm{Q(f,g)}\le\sum_{k,p}(2\kappa(1+\sigma))^{k+p}\abs{f_k}\abs{g_p}\le\norm f\,\norm g .
+\end{equation}
+For the magnets $\norm{h^{(n)}(\beta)}=\avg{\e^{\sigma\varphi^2/2}}_{\beta,n}$. We also use the norm $\abs f=\sum_lu_l\abs{f_l}$, where $u_l=w_l\sigma^l$ and
+\[
+  (w_0,\dots,w_7)=(1,\,3.96,\,1.70,\,1.28,\,1.72,\,1.79,\,1.54,\,1.18),\qquad w_l=1\ \ (l\ge8),
+\]
+so that $\norm f\le\abs f\le3.96\norm f$. The proof works with three explicit finite sequences of numbers $\ge0$, which are whole numbers divided by $2^{192}$:
+\begin{align*}
+  \hh&=(1,\ 0.35871135,\ 0.16061186,\ 0.06914945,\ 0.02776495,\ \dots)&&(21\text{ numbers}),\\
+  v&=(0,\ 1.11312236,\ 0.89837775,\ 0.53223697,\ 0.26474535,\ \dots)&&(16\text{ numbers}),\\
+  (\ell_m)&=(0,\ 0.125,\ 0.35389252,\ 0.51022757,\ 0.59657355,\ \dots)&&(16\text{ numbers}).
+\end{align*}
+The first one is almost a fixed point of $T$, the second is the direction in which small deviations from it grow, and the third measures this direction: $\ell(f)=\sum_{m<16}\ell_mf_m$ satisfies $\ell(v)=1$. We write $Pf=f-\ell(f)v$ for the rest; thus $\norm f\le14.2\,\abs{\ell(f)}+\abs{Pf}$. Finally let
+\[
+  \Reg=\big\{f:\norm f<\infty,\ f_0=1,\ \abs{\ell(f-\hh)}\le4\cdot10^{-6},\ \abs{P(f-\hh)}\le4\cdot10^{-4}\big\}.
+\]
+
+\begin{proposition}\label{prop:region}
+Let $\Lambda=1496499/2^{20}=1.427172\ldots$ For $f,g\in\Reg$
+\begin{align}
+  \abs{\ell(Tf-Tg)-\Lambda\,\ell(f-g)}&\le0.0111\,\abs{\ell(f-g)}+0.000805\,\abs{P(f-g)},\label{eq:c1}\\
+  \abs{P(Tf-Tg)}&\le0.97808\,\abs{P(f-g)}+0.6605\,\abs{\ell(f-g)},\label{eq:c2}\\
+  \abs{\ell(Tf-\hh)-\Lambda\,\ell(f-\hh)}&\le0.0111\,\abs{\ell(f-\hh)}+3.23\cdot10^{-7}.\label{eq:c3}
+\end{align}
+If $f\in\Reg$ and $\abs{\ell(Tf-\hh)}\le4\cdot10^{-6}$, then $Tf\in\Reg$.
+\end{proposition}
+
+\begin{proof}[How this is proved]
+The complete proof is in the Lean file. The main part is linear. Let $\hat q=2^{21}/1578861$, which is almost $Q(\hh,\hh)_0$, and $By=\frac2{\hat q}\big(Q(\hh,y)-Q(\hh,y)_0\hh\big)$. If $y_0=0$ and $\ell(y)=0$, then
+\begin{equation}\label{eq:lin}
+  \abs{By}\le0.931\,\abs y,\qquad\abs{\ell(By)}\le2.1\cdot10^{-5}\abs y .
+\end{equation}
+For a finite combination of unit sequences $e_p$ one has $By=\sum_py_p(Be_p-\Lambda\ell_pv)$, so it is enough to bound the columns $\abs{Be_p-\Lambda\ell_pv}/u_p$. For $p\le19$ this is a calculation; the largest value is $0.9307$. For $p\ge20$ a single estimate suffices, because $\kappa^pA(k,p)(1+\sigma)^p\sigma^{-p}$ falls geometrically in~$p$. In the growing direction $\abs{Bv-\Lambda v}\le0.0018$, and $\abs{Q(\hh,\hh)-Q(\hh,\hh)_0\hh}\le3\cdot10^{-7}$. The rest of the difference $Tf-Tg$ is quadratic in the deviations from $\hh$, which are at most $4.6\cdot10^{-4}$ in~$\Reg$; it is estimated by~\eqref{eq:Q}.
+\end{proof}
+
+An \emph{orbit} is a sequence $f_0,f_1,\dots$ with $f_{i+1}=Tf_i$.
+
+\begin{lemma}[Two orbits]\label{lem:cone}
+Let $f_0,\dots,f_m$ and $g_0,\dots,g_m$ be orbits in $\Reg$, and let $X_i=\abs{\ell(f_i-g_i)}$, $Y_i=\abs{P(f_i-g_i)}$. For $i<m$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $X_i>Y_i/400$, then $X_{i+1}\ge1.09\,X_i$ and $X_{i+1}>Y_{i+1}/400$.
+\item If $X_i\le Y_i/400$, then $Y_{i+1}\le0.98\,Y_i$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In case (i) $X_{i+1}\ge(\Lambda-0.0111-0.322)X_i\ge1.09X_i$ by~\eqref{eq:c1}, and $Y_{i+1}\le(391.3+0.7)X_i=392X_i<400\cdot1.09X_i\le400X_{i+1}$ by~\eqref{eq:c2}. In case (ii) use~\eqref{eq:c2} and $0.97808+0.6605/400<0.98$.
+\end{proof}
+
+We draw two conclusions. If both orbits stay in $\Reg$ forever, then case (ii) holds for all~$i$, since otherwise $X_i$ would grow without bound, although $X_i\le8\cdot10^{-6}$. If $X_m\le Y_m/400$, for instance if $X_m=0$, then case (ii) holds for all $i\le m$ and $Y_m\le0.98^m\,Y_0$.
+
+\begin{lemma}[The common limit]\label{lem:fix}
+There is exactly one $\hs\in\Reg$ with $T\hs=\hs$. If an orbit $f_0,f_1,\dots$ stays in $\Reg$ forever, then $\norm{f_i-\hs}\le10^{-3}\cdot0.98^i$ for all~$i$.
+\end{lemma}
+
+\begin{proof}
+Let $f_i$ and $g_i$ be two orbits that stay in $\Reg$. By the first conclusion $\norm{f_i-g_i}\le(14.2/400+1)Y_i\le10^{-3}\cdot0.98^i$, because $Y_0\le8\cdot10^{-4}$. With $g_i=f_{i+1}$ this shows that $f_i$ converges in the norm $\norm\cdot$. The limit $\hs$ lies in the closed set $\Reg$, and $T\hs=\hs$ since $T$ is continuous by~\eqref{eq:Q}. (On $\Reg$ one has $Q(f,f)_0>1.3$.) The constant orbit $\hs$ stays in $\Reg$; so the estimate holds with $g_i=\hs$, and $\hs$ does not depend on the orbit. Such orbits exist, as Proposition~\ref{prop:cert} and the proof of Theorem~\ref{thm:one} will show.
+\end{proof}
+
+We define $W_l=2^l\,l!\,\hs_l$. Since $\hs\in\Reg$, we have $\abs{\hs_l-\hh_l}\le4.6\cdot10^{-4}\sigma^{-l}$, and this gives the bounds for $W_1$ and $W_2$ in Theorem~\ref{thm:one}.
+
+\section{The six magnets reach the region}\label{sec:reach}
+
+\begin{proposition}\label{prop:cert}
+For each of the six magnets there are numbers $\beta_1<\beta_2$ in the interval of Table~\textup{\ref{tab:six}} such that $h^{(58)}(\beta)\in\Reg$ for all $\beta\in[\beta_1,\beta_2]$, and
+\[
+  \ell\big(h^{(58)}(\beta_1)-\hh\big)\le-8\cdot10^{-7},\qquad\ell\big(h^{(58)}(\beta_2)-\hh\big)\ge8\cdot10^{-7}.
+\]
+\end{proposition}
+
+\begin{proof}
+This is a calculation with whole numbers. Suppose we know numbers with $\underline h_l\le h_l\le\overline h_l$ for $l<37$ and $\sum_{l\ge37}\sigma^lh_l\le\tau$. Because all coefficients of $Q$ are $\ge0$, the values of $Q$ at $\underline h$ and $\overline h$ enclose those at~$h$; the part with an index $\ge37$ changes $\norm{Q(h,h)}$ by at most $2\tau\sum_{k<37}\overline h_kC_k+\tau^2$, with $C_k=\sup_{p\ge37}\kappa^{k+p}A(k,p)(1+\sigma)^{k+p}\sigma^{-p}$. So we get such numbers for the doubled magnet, with all roundings to the safe side in units of $2^{-192}$. We start from the exact sequence $h^{(0)}(\beta_i)$ and double $58$ times. For $\beta_1\le\beta\le\beta_2$ Lemma~\ref{lem:mono} gives $h_l(\beta_1)\le h_l(\beta)\le h_l(\beta_2)$, and the bounds are so close to each other that $h^{(58)}(\beta)\in\Reg$ follows for all these~$\beta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:one}]
+Let $x_n(\beta)=\ell(h^{(n)}(\beta)-\hh)$. This is a continuous function of~$\beta$, and it does not decrease, by Lemma~\ref{lem:mono} and $\ell_m\ge0$. Suppose that $h^{(n)}(\beta)\in\Reg$ and $\abs{x_n(\beta)}\ge8\cdot10^{-7}$. By~\eqref{eq:c3} $x_{n+1}$ has the same sign as $x_n$, and $\abs{x_{n+1}}\ge1.005\abs{x_n}$, because $(\Lambda-0.0111-1.005)\cdot8\cdot10^{-7}>3.23\cdot10^{-7}$. By Proposition~\ref{prop:region} the orbit stays in $\Reg$ as long as $\abs{x_n}\le4\cdot10^{-6}$. Hence it leaves $\Reg$ on the side on which it is:
+\begin{equation}\label{eq:leave}
+  \text{if }\abs{x_n(\beta)}\ge8\cdot10^{-7}\text{ for one }n\ge58\text{ before the exit, then the orbit leaves }\Reg\text{ on this side.}
+\end{equation}
+Let $U$ and $D$ be the sets of all $\beta\in[\beta_1,\beta_2]$ whose orbit leaves $\Reg$ above, that is with $x_n>4\cdot10^{-6}$, or below. By~\eqref{eq:leave} and Proposition~\ref{prop:cert} $\beta_2\in U$ and $\beta_1\in D$. Both sets are open: at the exit the inequality is strict, and before the exit $\abs{x_n}=4\cdot10^{-6}$ is possible only on the same side. The interval is connected, so there is a $\bc$ in neither of them. Its orbit stays in $\Reg$ forever, and Lemma~\ref{lem:fix} gives~\eqref{eq:limit}.
+
+If~\eqref{eq:limit} holds for $\beta$ and for $\beta'>\beta$, then $\avg{S^2}_{\beta',n}\ge\avg{S^2}_{\beta,n}$ implies $W_1\ge(\beta'/\beta)W_1$. This is impossible, as $W_1>0$.
+\end{proof}
+
+\subsection*{More magnets}
+The proof uses the spins only in Proposition~\ref{prop:cert}. For any other symmetric list of spins one can try the same calculation. There is also a cheap way to infinitely many magnets. Give the states of an atom weights that respect the symmetry $a\to-a$. Lemmas~\ref{lem:rec} and~\ref{lem:mono} hold for them with the same proofs. The conditions of Proposition~\ref{prop:cert} are strict inequalities with a margin, and $h^{(58)}(\beta)$ depends continuously on the weights, uniformly for $\beta\in[\beta_1,\beta_2]$. So every magnet whose weights are close enough to those of one of the six also has a critical point with the limit~\eqref{eq:limit}. On the other hand one cannot expect this for all weights: a magnet with the spins $1,0,-1$ and a very large weight of the~$0$ should have a transition of another kind.
+
+\section{The two ways out of the region}\label{sec:exit}
+
+For Theorem~\ref{thm:two} we must know what happens to magnets that are close to the critical point but not at it. They come close to $\hs$, stay there for a while, and leave along one curve, on the warm or on the cold side. We follow this curve with whole numbers.
+
+Let $\tilde h,\tilde v$ be the approximations of $\hs$ and of the growing direction with $75$ entries and $420$ binary digits that are listed in the file \texttt{exit\_data.json}. From $\tilde h$ and one doubling one finds $\abs{P(\tilde h-\hs)}\le10^{-41}$: by~\eqref{eq:c1} and~\eqref{eq:c2} the left side is at most $130$ times the error $\abs{T\tilde h-\tilde h}+27\,\abs{\ell(T\tilde h-\tilde h)}$. Let $r_0^\pm=\tilde h\pm\tau\tilde v$ with $\tau\approx3.9\cdot10^{-6}\lambda^{-100}$, and let $r^\pm_i=T^ir_0^\pm$.
+
+\begin{proposition}\label{prop:exit}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $r_i^\pm\in\Reg$ for $0\le i\le100$, and $\abs{P(r^\pm_0-\hs)}\le10^{-17}$. The numbers $\zeta^\pm=\pm\ell(r^\pm_{100}-\hh)$ lie between $3.8\cdot10^{-6}$ and $4\cdot10^{-6}$.
+\item Let $f$ be a sequence with $f_0=1$ and $f_l\ge0$. If $\norm{f-r^-_{100}}\le10^{-16}$, then $2(T^{29}f)_1<0.5132$. If $\norm{f-r^+_{100}}\le10^{-16}$, then $2(T^{32}f)_1>2.6844$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+This is the calculation of Proposition~\ref{prop:cert} with $75$ entries and $420$ digits. For (b) one starts with an enclosure of all these~$f$ at once.
+\end{proof}
+
+\begin{lemma}\label{lem:exit}
+Let $b_{m},b_{m+1},\dots,b_N$ be an orbit in $\Reg$ with $N\ge m+1700$ and $\ell(b_N-\hh)=\mp\zeta^\mp$. Then $\norm{b_N-r^\mp_{100}}\le10^{-16}$.
+\end{lemma}
+
+\begin{proof}
+First we show $\abs{P(b_{N-100}-\hs)}\le1.1\cdot10^{-17}$. Compare $b_n$ with the constant orbit $\hs$. If case (ii) of Lemma~\ref{lem:cone} holds up to the level $N-100$, then the left side is at most $0.98^{1600}\cdot8\cdot10^{-4}<10^{-17}$. Otherwise case (i) holds from the level $N-100$ on. As long as it holds, the ratio $\rho_i=Y_i/X_i$ satisfies $\rho_{i+1}\le(0.97808\rho_i+0.6605)/(\Lambda-0.0111-0.000805\rho_i)$. It starts below $400$ and quickly falls to about $1.5$. A calculation with fractions shows that $X$ grows in these $100$ steps by a factor of at least $3\cdot10^{14}$. At the end $X\le8\cdot10^{-6}$. So $X\le2.7\cdot10^{-20}$ at the level $N-100$, and $Y<400X\le1.1\cdot10^{-17}$.
+
+Now compare $b_{N-100},\dots,b_N$ with $r_0^\mp,\dots,r_{100}^\mp$. At the end $X_{100}=0$. By the second conclusion after Lemma~\ref{lem:cone} $Y_{100}\le Y_0\le1.1\cdot10^{-17}+10^{-17}$.
+\end{proof}
+
+\section{Inequalities for warm and cold magnets}\label{sec:ineq}
+
+Let $v_n(\beta)=2h_1^{(n)}(\beta)=\beta\kappa^n\avg{S^2}_{\beta,n}$ be the mean value of $\varphi^2$. Since $2\kappa=c/2$ and $4\kappa=c$,
+\begin{equation}\label{eq:chi}
+  \chi(\beta)=\lim_{n\to\infty}\frac{v_n(\beta)}{\beta\,(c/2)^n},\qquad M(\beta)^2=\lim_{n\to\infty}\frac{v_n(\beta)}{\beta\,c^n}.
+\end{equation}
+The first limit exists because the sequence does not decrease (Lemma~\ref{lem:mono}).
+
+\begin{lemma}[Warm side]\label{lem:warm}
+Let $\theta=(2-c)/c=0.5874\ldots$ If $v_m<\theta$ for one of the six magnets, then $v_{m+i}\le(c/2)^i\,\dfrac{\theta v_m}{\theta-v_m}$ for all $i\ge0$.
+\end{lemma}
+
+\begin{proof}
+The spin of an atom is in all six cases a sum of spins $s_i=\pm1$ with coefficients $\ge0$ and with ferromagnetic forces between them, as Griffiths~\cite{Gri69} observed for spins with equidistant values:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+$1,0,-1$ & $(s_1+s_2)/2$ with the weight $\e^{Js_1s_2}$, $\e^{2J}=2$,\\
+$3,1,-1,-3$ & $2s_1+s_2$,\\
+$2,1,0,-1,-2$ & $s_1+(s_2+s_3)/2$ with the weight $\e^{J(s_1s_2+s_1s_3+s_2s_3)}$, $\e^{4J}=2$,\\
+$1,0,0,-1$ & $(s_1+s_2)/2$,\\
+$2,1,-1,-2$ & $(3s_1+s_2)/2$.
+\end{tabular}
+\end{center}
+So two independent magnets of level $n$ together are a ferromagnet with spins $\pm1$ and forces between pairs, and $X=\sqrt\kappa(\varphi_1+\varphi_2)$ is a combination of its spins with coefficients $\ge0$. Newman's inequality~\cite{New} gives $\E X^{2l+2}\le(2l+1)\,\E X^2\,\E X^{2l}$. Let $D=\E\,\e^{X^2/2}$ and $N=\E X^2\e^{X^2/2}$, so $v_{n+1}=N/D$. Then
+\[
+  N=\sum_l\frac{\E X^{2l+2}}{2^ll!}\le\E X^2\sum_l\frac{(2l+1)\,\E X^{2l}}{2^ll!}=\E X^2\,(D+N).
+\]
+Here $\E X^2=2\kappa v_n=\frac c2v_n$. If this is below $1$, then $v_{n+1}\le\frac c2v_n/(1-\frac c2v_n)$, in other words $\frac1{v_{n+1}}-\frac1\theta\ge\frac2c\big(\frac1{v_n}-\frac1\theta\big)$. So $v_n$ stays below $\theta<\frac2c$ once it is below, and the claim follows by iteration.
+\end{proof}
+
+\begin{lemma}[Cold side]\label{lem:cold}
+For every magnet and all $n,m,i\ge0$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $v_{n+1}\ge c\,v_n/(1+\e^{-cv_n/2})$.
+\item $v_{m+i}\le c^i\,\dfrac{\ln\avg{\e^{s_0\varphi^2}}_{\beta,m}}{s_0-s_*}$ for every $s_0>s_*=\dfrac{\kappa}{1-2\kappa}=0.8512\ldots$
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $\mu_j=\E\varphi_1^{2j}$ on level $n$, so $\mu_1=v_n$, and $z_l=\E X^{2l}=\kappa^l\sum_j\binom{2l}{2j}\mu_j\mu_{l-j}$. We claim $z_{l+1}\ge4\kappa\mu_1z_l$ for $l\ge1$. From $\binom{2l+2}{2j}=\binom{2l}{2j}+2\binom{2l}{2j-1}+\binom{2l}{2j-2}$ and the symmetry $j\to l+1-j$,
+\[
+  \frac{z_{l+1}}{\kappa^{l+1}}=2\sum_{j=0}^l\binom{2l}{2j}\mu_j\mu_{l+1-j}+2\sum_{j=1}^l\binom{2l}{2j-1}\mu_j\mu_{l+1-j}.
+\]
+Now $\mu_{j+1}\ge\mu_1\mu_j$, because $\varphi^2$ and $\varphi^{2j}$ are positively correlated. In the first sum use $\mu_{l+1-j}\ge\mu_1\mu_{l-j}$. In the second sum split $\binom{2l}{2j-1}=\binom{2l-1}{2j-1}+\binom{2l-1}{2j-2}$ and use $\mu_{l+1-j}\ge\mu_1\mu_{l-j}$ in the first part and $\mu_j\ge\mu_1\mu_{j-1}$ in the second part. After a shift of the index in the second part the two parts together are at least
+\[
+  \mu_1\sum_{j=0}^l\Big[\binom{2l-1}{2j-1}+\binom{2l-1}{2j}\Big]\mu_j\mu_{l-j}=\mu_1\sum_{j=0}^l\binom{2l}{2j}\mu_j\mu_{l-j}.
+\]
+So both sums are at least $\mu_1z_l/\kappa^l$, and the claim is proved. Let $w=2\kappa\mu_1=\frac c2v_n$. Then $z_1=w$, $z_{l+1}\ge2wz_l$ for $l\ge1$, hence $z_l\ge\frac12(2w)^l$ for $l\ge1$. With $D$ and $N$ as above
+\[
+  N=z_1+\sum_{l\ge1}\frac{z_{l+1}}{2^ll!}\ge w+2w(D-1),\qquad D=1+\sum_{l\ge1}\frac{z_l}{2^ll!}\ge\tfrac12(1+\e^{w}).
+\]
+So $v_{n+1}=N/D\ge2w-w/D\ge2w\big(1-\frac1{1+\e^w}\big)=2w/(1+\e^{-w})$.
+
+(b) Let $g_n(s)=\avg{\e^{s\varphi^2}}_{\beta,n}$. Since $X^2\le2\kappa(\varphi_1^2+\varphi_2^2)$ and $\E\,\e^{X^2/2}\ge1$, we have $g_{n+1}(s)\le g_n\big(2\kappa(s+\frac12)\big)^2$. The map $s\mapsto2\kappa(s+\frac12)$ has the fixed point $s_*$ and contracts by the factor $2\kappa$. Hence $g_{m+i}(s)\le g_m(s_0)^{2^i}$ for $s=s_*+(s_0-s_*)(2\kappa)^{-i}$. By Jensen's inequality $\e^{sv_{m+i}}\le g_{m+i}(s)$. So $v_{m+i}\le2^i\ln g_m(s_0)/s\le(4\kappa)^i\ln g_m(s_0)/(s_0-s_*)$.
+\end{proof}
+
+If $v_m\ge2.68$, then (a) shows that $v_n$ grows for $n\ge m$ at least by the factor $c/(1+\e^{-1.34c})>1.06$ in every step. So the product of the factors $1+\e^{-cv_n/2}$, $n\ge m$, converges, and it is bounded by a constant. By (a) $v_{n+1}/c^{n+1}\ge(v_n/c^n)/(1+\e^{-cv_n/2})$. By (b) these numbers are bounded. It follows that the second limit in~\eqref{eq:chi} exists, and
+\begin{equation}\label{eq:Mlow}
+  M(\beta)^2\ge C\,c^{-m}\quad\text{if }v_m(\beta)\ge2.68,
+\end{equation}
+where $C>0$ depends only on a bound for $\beta$. If $v_n$ is bounded, then $M(\beta)=0$.
+
+\section{Proof of Theorem~\ref{thm:two}}\label{sec:proof}
+
+We fix one of the six magnets and write $b_n(\beta)=h^{(n)}(\beta)$ for $n\ge58$. The letter $C$ stands for positive constants that may depend on the magnet but not on $\beta$ and~$n$, and $F\asymp G$ means $C^{-1}G\le F\le CG$. By~\eqref{eq:leave} $\abs{x_n(\bc)}<8\cdot10^{-7}$ for all $n\ge58$.
+
+\subsection*{Step 1. The growing direction at the limit}
+Let $A$ be the derivative of $T$ at $\hs$,
+\[
+  Af=\frac2{Q(\hs,\hs)_0}\big(Q(\hs,f)-Q(\hs,f)_0\,\hs\big)\qquad(\norm f<\infty,\ f_0=0).
+\]
+Since $T$ is quadratic up to the denominator, \eqref{eq:Q} gives for $f,g\in\Reg$
+\begin{equation}\label{eq:taylor}
+  \norm{Tf-Tg-A(f-g)}\le C\big(\norm{f-\hs}+\norm{g-\hs}\big)\norm{f-g}.
+\end{equation}
+The point $\hs$ is not on the boundary of $\Reg$. (Its distance to $\hh$ is $\abs{\ell(\hs-\hh)}<10^{-19}$ and $\abs{P(\hs-\hh)}<3\cdot10^{-7}$, by the numbers $\tilde h$ of Section~\ref{sec:exit}.) So we may put $g=\hs$ and $f=\hs+\varepsilon\delta$ in~\eqref{eq:c1} and~\eqref{eq:c2} and let $\varepsilon\to0$: these inequalities hold with $A\delta$ and $\delta$ in place of $Tf-Tg$ and $f-g$. For $r\le400$ let $K_r$ be the set of all $\delta$ with $\delta_0=0$, $\ell(\delta)=1$ and $\abs{P\delta}\le r$, and let $\Phi(\delta)=A\delta/\ell(A\delta)$.
+
+\begin{lemma}\label{lem:dir}
+$\Phi$ maps $K_{400}$ and $K_2$ into themselves, and $\abs{\Phi(\delta)-\Phi(\delta')}\le0.9\,\abs{\delta-\delta'}$ for $\delta\in K_{400}$, $\delta'\in K_2$. There is exactly one $v^*\in K_2$ with $\Phi(v^*)=v^*$, that is, $Av^*=\lambda v^*$ with $\lambda=\ell(Av^*)>1.4$. If $\delta\in K_{400}$, then $\abs{\ell(A\delta)-\lambda}\le0.000805\,\abs{\delta-v^*}$.
+\end{lemma}
+
+\begin{proof}
+For $\delta\in K_r$ we have $\ell(A\delta)\ge\Lambda-0.0111-0.000805r$, which is at least $1.09$ for $r=400$ and $1.41$ for $r=2$, and $\abs{PA\delta}\le0.97808r+0.6605$, which is at most $392$ and $2.62$. This gives the first claim. For the second let $w=\delta-\delta'$, so $\ell(w)=0$. Then
+\[
+  \Phi(\delta)-\Phi(\delta')=\frac{Aw-\ell(Aw)\Phi(\delta')}{\ell(A\delta)} ,
+\]
+and the numerator has the norm at most $(0.97808+0.000805\cdot2)\abs w$, since $\ell$ of the numerator is zero. As $0.9797/1.09<0.9$, the second claim holds, and Banach's theorem on $K_2$, which contains $v$, gives $v^*$. The last claim is~\eqref{eq:c1} for $w=\delta-v^*$.
+\end{proof}
+
+The value of $\lambda$ follows from the numbers $\tilde h,\tilde v$: if $\tilde v$ is scaled to $\ell(\tilde v)=1$, then $\abs{\tilde v-v^*}\le10\,\abs{\Phi(\tilde v)-\tilde v}$ by Lemma~\ref{lem:dir}, and the right side is calculated with whole numbers. This gives the $34$ digits in Theorem~\ref{thm:two}.
+
+\subsection*{Step 2. The number $N(\beta)$}
+Let $\beta<\bc$ be close to $\bc$, and let $N=N(\beta)$ be the smallest $n\ge58$ with $x_n(\beta)<-\zeta^-$. It exists. Otherwise $-\zeta^-\le x_n(\beta)\le x_n(\bc)$ for all $n\ge58$, so the orbit would stay in $\Reg$ forever, and $\beta=\bc$ by Lemma~\ref{lem:fix} and Theorem~\ref{thm:one}. For fixed $n$ we have $x_n(\beta)\to x_n(\bc)>-\zeta^-$ as $\beta\to\bc$, so $N(\beta)\to\infty$. For $\beta>\bc$ we define $N(\beta)$ in the same way as the smallest $n\ge58$ with $x_n(\beta)>\zeta^+$.
+
+\subsection*{Step 3. $\chi$ and $M$ in terms of $N$}
+Let $\beta<\bc$ and $N=N(\beta)\ge1758$. Since $x_N(\beta)<-\zeta^-<x_N(\bc)$, there is a $\beta'\in(\beta,\bc)$ with $x_N(\beta')=-\zeta^-$. For $58\le n<N$ we have $-\zeta^-\le x_n(\beta)\le x_n(\beta')\le x_n(\bc)$. So the orbit of $\beta'$ is in $\Reg$ up to the level~$N$. By Lemma~\ref{lem:exit} and Proposition~\ref{prop:exit}(b) $v_{N+29}(\beta')<0.5132$. By monotonicity $v_{N+29}(\beta)<0.5132<\theta$, and Lemma~\ref{lem:warm} gives $\chi(\beta)\le C(2/c)^N$. On the other hand $b_{N-1}(\beta)\in\Reg$, so $v_{N-1}(\beta)\ge0.71$, and $\chi(\beta)\ge v_{N-1}(\beta)/(\beta(c/2)^{N-1})$ because the sequence in~\eqref{eq:chi} does not decrease. Together
+\[
+  \chi(\beta)\asymp(2/c)^{N(\beta)}\qquad(\beta<\bc).
+\]
+For $\beta>\bc$ the same argument gives $v_{N+32}(\beta)>2.68$, and $M(\beta)^2\ge C^{-1}c^{-N}$ by~\eqref{eq:Mlow}. For the other direction we use Lemma~\ref{lem:cold}(b) with $m=N-1$ and $s_0=\sigma/2=0.86>s_*$. Here $\avg{\e^{s_0\varphi^2}}=\norm{b_{N-1}(\beta)}\le3.05$, as $b_{N-1}(\beta)\in\Reg$. So
+\[
+  M(\beta)^2\asymp c^{-N(\beta)}\qquad(\beta>\bc).
+\]
+
+\subsection*{Step 4. $N$ in terms of the distance to the critical point}
+We show
+\begin{equation}\label{eq:N}
+  \abs{\beta-\bc}\asymp\lambda^{-N(\beta)}.
+\end{equation}
+With Step 3 this proves the two estimates of Theorem~\ref{thm:two}, because $(2/c)^N=\lambda^{\gamma N}$ and $c^{-N/2}=\lambda^{-bN}$. We treat $\beta<\bc$; the other side is the same with $\beta$ and $\bc$ exchanged. Let $t=\bc-\beta$ and $D_n=b_n(\bc)-b_n(\beta)$ for $58\le n\le N-1$. Both orbits are in $\Reg$ for these~$n$. By Lemma~\ref{lem:mono} all entries of $D_n$ are $\ge0$. Let $X_n=\ell(D_n)\ge0$ and $Y_n=\abs{PD_n}$.
+
+\emph{A lower bound.} By Lemma~\ref{lem:mono} $h_1^{(n)}(\bc)\ge(\bc/\beta)h_1^{(n)}(\beta)$. In $\Reg$ the number $h_1$ is at least $0.35$, so $X_n\ge\ell_1\cdot0.35\,t/\beta\ge C^{-1}t$ for all these~$n$.
+
+\emph{An upper bound on level $58$.} Since $D_n\ge0$, $\norm{D_{58}}=\norm{b_{58}(\bc)}-\norm{b_{58}(\beta)}$, and $\norm{b_{58}(\beta)}=\avg{\e^{\sigma\varphi^2/2}}_{\beta,58}$ is a smooth function of~$\beta$. So $\norm{D_{58}}\le Ct$.
+
+\emph{The difference turns into the growing direction.} As long as $X_n\le Y_n/400$, we have $C^{-1}t\le X_n\le Y_n\le0.98^{n-58}\,Ct$ by Lemma~\ref{lem:cone}. This is possible only for a bounded number of levels. So there is a level $n_0$, which does not depend on $\beta$, such that case (i) of Lemma~\ref{lem:cone} holds for $n_0\le n\le N-1$ if $\beta$ is close to~$\bc$. As $T$ is Lipschitz on $\Reg$, $X_{n_0}\asymp t$.
+
+\emph{The growth.} For $n_0\le n\le N-1$ we have $\delta_n:=D_n/X_n\in K_{400}$. Let $\varepsilon_n=\norm{b_n(\bc)-\hs}+\norm{b_n(\beta)-\hs}$. By~\eqref{eq:taylor} and Lemma~\ref{lem:dir}, for $n_0\le n<N-1$,
+\[
+  \Big|\frac{X_{n+1}}{X_n}-\lambda\Big|\le C\big(\abs{\delta_n-v^*}+\varepsilon_n\big),\qquad\abs{\delta_{n+1}-v^*}\le0.9\,\abs{\delta_n-v^*}+C\varepsilon_n .
+\]
+The sum of the $\varepsilon_n$ is bounded by a constant that does not depend on~$\beta$. Indeed, $\norm{b_n(\bc)-\hs}\le C\,0.98^n$ by Lemma~\ref{lem:fix}, and $\norm{D_n}\le CX_n\le C\,1.09^{-(N-1-n)}X_{N-1}$, where $X_{N-1}\le8\cdot10^{-6}$. Hence $\sum_n\abs{\delta_n-v^*}\le C$ and $\sum_n\abs{X_{n+1}/X_n-\lambda}\le C$. Since $X_{n+1}/X_n\ge1.09$, the product of these ratios satisfies $X_{N-1}/X_{n_0}\asymp\lambda^{N}$.
+
+\emph{The end.} $X_{N-1}\asymp1$: it is at most $8\cdot10^{-6}$. If it were below $10^{-6}$, then $x_{N-1}(\beta)>-8\cdot10^{-7}-10^{-6}$, and~\eqref{eq:c3} would give $x_N(\beta)>-3\cdot10^{-6}>-\zeta^-$, against the definition of~$N$.
+
+Together $t\asymp X_{n_0}\asymp\lambda^{-N}X_{N-1}\asymp\lambda^{-N}$, which is~\eqref{eq:N}.
+
+\subsection*{Step 5. The remaining claims}
+By Lemma~\ref{lem:mono} $v_n(\beta)$ and $\chi(\beta)$ do not decrease in $\beta$. So $\chi$ is finite for all $\beta<\bc$. For every $\beta>\bc$ we have $v_m(\beta)\ge2.68$ for some~$m$, by Step 3 for a temperature between, so the limit $M(\beta)$ exists and is positive. At $\bc$ the numbers $v_n$ converge to $W_1>0$. Hence $\chi(\bc)=\infty$ and $M(\bc)=0$ by~\eqref{eq:chi}, and $M(\beta)=0$ for $\beta<\bc$. \qed
+
+\medskip
+The proof also gives the size of the blocks up to which a magnet looks critical. They have $2^{N(\beta)}$ atoms, that is, the diameter $2^{N/3}\asymp\abs{\beta-\bc}^{-\nu}$ with $\nu=\ln2/(3\ln\lambda)=0.649570\ldots$
+
+\section{What the computer has checked}\label{sec:computer}
+
+\emph{The Lean file.} \texttt{Universality.lean} contains a complete proof of Theorem~\ref{thm:one} for Lean~4 with the library Mathlib~\cite{Lean,Mathlib}. The theorem is called \texttt{Dyson.universality}. It is stated with the definition of the magnet from Section~1; the number $\kappa$ is described by $\kappa>0$ and $\kappa^3=\frac1{32}$. The file contains the proofs of Lemmas~\ref{lem:rec} and~\ref{lem:mono}, of Proposition~\ref{prop:region} with all infinitely many columns, of Lemma~\ref{lem:cone} (with $\frac1{100}$ and $0.985$ in place of $\frac1{400}$ and $0.98$), and of Proposition~\ref{prop:cert}. The $58$ doublings for the two ends of the six intervals are carried out by the kernel of Lean with whole numbers. Compiled code only proposes the numbers in between, and the kernel calculates them again. No axioms are used besides the three usual ones of Lean.
+
+\emph{The program.} \texttt{exit\_check.py} proves Proposition~\ref{prop:exit}, the factor $3\cdot10^{14}$ in Lemma~\ref{lem:exit}, the distance between $\tilde h$ and $\hs$, and the digits of~$\lambda$. It uses only whole numbers and fractions and runs for four seconds. It encloses a doubling in the way that the Lean file proves to be right, with other sizes.
+
+\emph{Tests.} The inequalities of Section~\ref{sec:ineq} were also tested with the exact laws of the six magnets with up to $512$ atoms at $31$ temperatures each, and Proposition~\ref{prop:cubic} with $3969$ random magnets of nine atoms. There was no exception.
+
+\emph{Not checked by Lean} are Sections~\ref{sec:exit} to~\ref{sec:proof}, that is Theorem~\ref{thm:two}, the remark on more magnets in Section~\ref{sec:reach}, and Section~\ref{sec:lattice}.
+
+\section{What this means for a real crystal}\label{sec:lattice}
+
+The hierarchical model is not a crystal, and its exponents are not those of the cubic lattice, which are believed to be $\gamma=1.23708$ and $b=0.32642$~\cite{KPSV}. What it shares with a crystal is the mechanism: a map from blocks to larger blocks, a limit law with one growing direction, and magnets that start far away from it. Here this mechanism is proved to work from the first atom to the exponents.
+
+For the Ising magnet on the cubic lattice nobody has proved that the exponents exist, so universality cannot even be stated as an equality of numbers. Some pairs of lattices are known to have the same critical behaviour because an exact transformation leads from one to the other~\cite{Fis}. For forces of very long range the exponents are proved to be those of the mean-field theory~\cite{AF}. For the cubic lattice itself one can prove a modest statement about changes that fade with the distance.
+
+\begin{proposition}\label{prop:cubic}
+Take the Ising magnet on $\Z^3$ with the strength $K$ on all bonds between neighbours, let $G_K(x,y)=\avg{\sigma_x\sigma_y}$ and $\chi(K)=\sum_yG_K(0,y)$. Add bonds of the strengths $\varepsilon_b\ge0$ between the sites $u_b,w_b$ of any pairs~$b$, and let
+\[
+  \vartheta(K)=\sup_x\sum_b\varepsilon_b\big(G_K(x,u_b)+G_K(x,w_b)\big).
+\]
+If $\vartheta(K)<1$, then the susceptibility $\chi'(K)=\sup_x\sum_y\avg{\sigma_x\sigma_y}'$ of the changed magnet satisfies $\chi(K)\le\chi'(K)\le\chi(K)/(1-\vartheta(K))$.
+\end{proposition}
+
+\begin{proof}
+Work in a finite box with free walls, with the additional strengths $s\varepsilon_b$, $0\le s\le1$, and let $G$ be the correlation there. By Lebowitz' inequality~\cite{Leb} the derivative of $G(x,y)$ with respect to the strength of the bond $\{u,w\}$ is at most $G(x,u)G(w,y)+G(x,w)G(u,y)$. For $a(x)=\sum_b\varepsilon_b(G(x,u_b)+G(x,w_b))$ and $m=\max_xa(x)$ this gives $\frac{d}{ds}a(x)\le m\,a(x)$. Hence $m(s)\le m(0)/(1-s\,m(0))$, and $m(0)\le\vartheta(K)$ since correlations grow with the box. In the same way $\frac d{ds}\sum_yG(x,y)\le a(x)\max_z\sum_yG(z,y)$. So the largest of these sums grows between $s=0$ and $s=1$ at most by the factor $\exp\int_0^1m(s)\,ds\le1/(1-\vartheta(K))$. The lower bound is Griffiths' inequality. Let the box grow.
+\end{proof}
+
+For $K$ up to the critical value $G_K(x,y)\le C/\abs{x-y}$, by the infrared bound~\cite{FSS,ADC}. So if one makes the bonds between neighbours stronger, at the distance $R$ from a centre by at most $\varepsilon R^{-2-a}$ with $a>0$ and a small $\varepsilon$, then $\vartheta(K)\le\frac12$ for all $K$ up to the critical value. The changed magnet then has the same critical point, and its susceptibility is at most twice as large. If the cubic lattice has an exponent $\gamma$, the changed magnet has the same one. A change that is equally strong everywhere is not covered, and this is the real question.
+
+\medskip
+\emph{Use of AI and state of review.} The proofs, the program and the text were worked out with the help of the AI model Claude (Anthropic). No expert has reviewed the paper so far. The Lean file, the program and its data are provided with it.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{ADC} M.~Aizenman, H.~Duminil-Copin, Marginal triviality of the scaling limits of critical 4D Ising and $\lambda\phi_4^4$ models, \emph{Ann. of Math.} \textbf{194} (2021), 163--235. \href{https://doi.org/10.4007/annals.2021.194.1.3}{doi:10.4007/annals.2021.194.1.3}.
+
+\bibitem{AF} M.~Aizenman, R.~Fern\'andez, Critical exponents for long-range interactions, \emph{Lett. Math. Phys.} \textbf{16} (1988), 39--49. \href{https://doi.org/10.1007/BF00398169}{doi:10.1007/BF00398169}.
+
+\bibitem{Baker} G.~A.~Baker, Ising model with a scaling interaction, \emph{Phys. Rev. B} \textbf{5} (1972), 2622--2633. \href{https://doi.org/10.1103/PhysRevB.5.2622}{doi:10.1103/PhysRevB.5.2622}.
+
+\bibitem{BS73} P.~M.~Bleher, Ya.~G.~Sinai, Investigation of the critical point in models of the type of Dyson's hierarchical models, \emph{Comm. Math. Phys.} \textbf{33} (1973), 23--42. \href{https://doi.org/10.1007/BF01645604}{doi:10.1007/BF01645604}.
+
+\bibitem{BS75} P.~M.~Bleher, Ya.~G.~Sinai, Critical indices for Dyson's asymptotically-hierarchical models, \emph{Comm. Math. Phys.} \textbf{45} (1975), 247--278. \href{https://doi.org/10.1007/BF01608331}{doi:10.1007/BF01608331}.
+
+\bibitem{CS} D.~Chelkak, S.~Smirnov, Universality in the 2D Ising model and conformal invariance of fermionic observables, \emph{Invent. Math.} \textbf{189} (2012), 515--580. \href{https://doi.org/10.1007/s00222-011-0371-2}{doi:10.1007/s00222-011-0371-2}.
+
+\bibitem{CE} P.~Collet, J.-P.~Eckmann, The $\varepsilon$-expansion for the hierarchical model, \emph{Comm. Math. Phys.} \textbf{55} (1977), 67--96. \href{https://doi.org/10.1007/BF01613151}{doi:10.1007/BF01613151}.
+
+\bibitem{CEbook} P.~Collet, J.-P.~Eckmann, \emph{A Renormalization Group Analysis of the Hierarchical Model in Statistical Mechanics}, Lecture Notes in Physics \textbf{74}, Springer, 1978. \href{https://doi.org/10.1007/BFb0017107}{doi:10.1007/BFb0017107}.
+
+\bibitem{Dys} F.~J.~Dyson, Existence of a phase-transition in a one-dimensional Ising ferromagnet, \emph{Comm. Math. Phys.} \textbf{12} (1969), 91--107. \href{https://doi.org/10.1007/BF01645907}{doi:10.1007/BF01645907}.
+
+\bibitem{Fis} M.~E.~Fisher, Transformations of Ising models, \emph{Phys. Rev.} \textbf{113} (1959), 969--981. \href{https://doi.org/10.1103/PhysRev.113.969}{doi:10.1103/PhysRev.113.969}.
+
+\bibitem{FSS} J.~Fröhlich, B.~Simon, T.~Spencer, Infrared bounds, phase transitions and continuous symmetry breaking, \emph{Comm. Math. Phys.} \textbf{50} (1976), 79--95. \href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}.
+
+\bibitem{GK} K.~Gaw\k{e}dzki, A.~Kupiainen, Non-Gaussian fixed points of the block spin transformation. Hierarchical model approximation, \emph{Comm. Math. Phys.} \textbf{89} (1983), 191--220. \href{https://doi.org/10.1007/BF01211827}{doi:10.1007/BF01211827}.
+
+\bibitem{Gin} J.~Ginibre, General formulation of Griffiths' inequalities, \emph{Comm. Math. Phys.} \textbf{16} (1970), 310--328. \href{https://doi.org/10.1007/BF01646537}{doi:10.1007/BF01646537}.
+
+\bibitem{GGM} A.~Giuliani, R.~L.~Greenblatt, V.~Mastropietro, The scaling limit of the energy correlations in non-integrable Ising models, \emph{J. Math. Phys.} \textbf{53} (2012), 095214. \href{https://doi.org/10.1063/1.4745910}{doi:10.1063/1.4745910}.
+
+\bibitem{GMO98} J.~J.~Godina, Y.~Meurice, M.~B.~Oktay, Accurate checks of universality for Dyson's hierarchical model, \emph{Phys. Rev. D} \textbf{57} (1998), R6581--R6584. \href{https://doi.org/10.1103/PhysRevD.57.R6581}{doi:10.1103/PhysRevD.57.R6581}.
+
+\bibitem{GMO99} J.~J.~Godina, Y.~Meurice, M.~B.~Oktay, High-accuracy calculations of the critical exponents of Dyson's hierarchical model, \emph{Phys. Rev. D} \textbf{59} (1999), 096002. \href{https://doi.org/10.1103/PhysRevD.59.096002}{doi:10.1103/PhysRevD.59.096002}.
+
+\bibitem{Gri69} R.~B.~Griffiths, Rigorous results for Ising ferromagnets of arbitrary spin, \emph{J. Math. Phys.} \textbf{10} (1969), 1559--1565. \href{https://doi.org/10.1063/1.1665005}{doi:10.1063/1.1665005}.
+
+\bibitem{Gri70} R.~B.~Griffiths, Dependence of critical indices on a parameter, \emph{Phys. Rev. Lett.} \textbf{24} (1970), 1479--1482. \href{https://doi.org/10.1103/PhysRevLett.24.1479}{doi:10.1103/PhysRevLett.24.1479}.
+
+\bibitem{HHW} T.~Hara, T.~Hattori, H.~Watanabe, Triviality of hierarchical Ising model in four dimensions, \emph{Comm. Math. Phys.} \textbf{220} (2001), 13--40. \href{https://doi.org/10.1007/s002200100440}{doi:10.1007/s002200100440}.
+
+\bibitem{KW86} H.~Koch, P.~Wittwer, A non-Gaussian renormalization group fixed point for hierarchical scalar lattice field theories, \emph{Comm. Math. Phys.} \textbf{106} (1986), 495--532. \href{https://doi.org/10.1007/BF01207260}{doi:10.1007/BF01207260}.
+
+\bibitem{KW88} H.~Koch, P.~Wittwer, Computing bounds on critical indices, in \emph{Nonlinear Evolution and Chaotic Phenomena}, NATO ASI Series, Plenum, 1988, 269--277. \href{https://doi.org/10.1007/978-1-4613-1017-4_20}{doi:10.1007/978-1-4613-1017-4\_20}.
+
+\bibitem{KW94} H.~Koch, P.~Wittwer, A nontrivial renormalization group fixed point for the Dyson--Baker hierarchical model, \emph{Comm. Math. Phys.} \textbf{164} (1994), 627--647. \href{https://doi.org/10.1007/BF02101493}{doi:10.1007/BF02101493}.
+
+\bibitem{KPSV} F.~Kos, D.~Poland, D.~Simmons-Duffin, A.~Vichi, Precision islands in the Ising and $O(N)$ models, \emph{J. High Energy Phys.} \textbf{2016}, no.~8 (2016), 036. \href{https://doi.org/10.1007/JHEP08(2016)036}{doi:10.1007/JHEP08(2016)036}.
+
+\bibitem{Leb} J.~L.~Lebowitz, GHS and other inequalities, \emph{Comm. Math. Phys.} \textbf{35} (1974), 87--92. \href{https://doi.org/10.1007/BF01646608}{doi:10.1007/BF01646608}.
+
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, ACM, 2020, 367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{Meu} Y.~Meurice, Nonlinear aspects of the renormalization group flows of Dyson's hierarchical model, \emph{J. Phys. A} \textbf{40} (2007), R39--R102. \href{https://doi.org/10.1088/1751-8113/40/23/R01}{doi:10.1088/1751-8113/40/23/R01}.
+
+\bibitem{Lean} L.~de~Moura, S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{New} C.~M.~Newman, Gaussian correlation inequalities for ferromagnets, \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{33} (1975), 75--93. \href{https://doi.org/10.1007/BF00538350}{doi:10.1007/BF00538350}.
+
+\bibitem{Wil} K.~G.~Wilson, Renormalization group and critical phenomena. II. Phase-space cell analysis of critical behavior, \emph{Phys. Rev. B} \textbf{4} (1971), 3184--3205. \href{https://doi.org/10.1103/PhysRevB.4.3184}{doi:10.1103/PhysRevB.4.3184}.
+
+\end{thebibliography}
+
+\end{document}
