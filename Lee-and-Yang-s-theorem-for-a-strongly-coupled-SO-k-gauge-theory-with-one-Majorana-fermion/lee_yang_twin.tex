@@ -1,0 +1,366 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Lee and Yang's theorem for a strongly coupled SO(k) gauge theory with one Majorana fermion},pdfauthor={Viet Dang}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\ZI}{Z_{\mathrm{Ising}}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\C}{\mathbb C}
+\DeclareMathOperator{\re}{Re}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{Lee and Yang's theorem for a strongly coupled $\SO(k)$ gauge theory\\ with one Majorana fermion}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{27 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+
+\begin{abstract}
+\noindent
+The Ising model on any finite network is equal to a lattice gauge theory: one two-component Majorana fermion in the vector representation of $\SO(k)$, at infinite gauge coupling, for every even $k\ge2$. We use this equality to carry a theorem of Lee and Yang over to the gauge theory. One extra atom is joined to every atom of the network by a hopping term of complex strength $\kappa$. We prove that the partition function of the gauge theory vanishes only where $\kappa^{2k}$ is a negative real number, if the couplings of the magnet are not negative. So all zeros lie on $2k$ rays from the origin, at the angles $(2j+1)\pi/2k$, for every finite network. At real $\kappa$ there are none.
+
+The reason is simple. The extra atom acts as a magnetic field $H$ with $\tanh H=(-3\kappa^2)^{k/2}$, and by the theorem of Lee and Yang the zeros of the magnet lie at imaginary $H$. We give a complete proof with Asano's contraction. The proof assistant Lean~4 has checked the theorem, including the equality of the two models. The theorem holds at infinite gauge coupling. It does not say where on the rays the zeros lie, and it gives no critical point and no critical exponent.
+\end{abstract}
+
+\section{Introduction}
+
+A phase transition can be seen in the zeros of the partition function. A finite magnet has no zeros at real values of the temperature and the field. In an endless magnet they can come arbitrarily close to a real value, and at that value the free energy need not be analytic~\cite{YangLee1952}. For the Ising model Lee and Yang proved where the zeros lie. If no coupling is negative, they lie at purely imaginary magnetic field, on every finite network~\cite{LeeYang1952}. The theorem has been extended to many other magnets~\cite{Asano1970a,Asano1970b,Ruelle1971,Newman1974}.
+
+For lattice gauge theories with fermions such theorems are rare, and the zeros are usually computed. Gausterer and Lang did this for the Schwinger model with one flavour of Wilson fermions, at infinite coupling from the exact polynomial in the hopping strength~\cite{GaustererLang1994}. One rigorous case follows from known results. For staggered fermions with gauge group $\mathrm U(1)$ at infinite coupling, the partition function is that of a system of monomers and dimers~\cite{Rossi1984,SalmhoferSeiler1991}, and the fermion mass is the weight of a monomer. For such systems Heilmann and Lieb proved that all zeros lie at imaginary weight of the monomers~\cite{HeilmannLieb1972}, so here at imaginary mass.
+
+This paper gives a theorem of the same kind for Wilson's hopping term and the groups $\SO(k)$ with even $k$. It rests on an equality from an earlier paper~\cite{Twin}: the Ising model on any finite network is equal to a gauge theory of one Majorana fermion with $\SO(k)$ at infinite coupling. If one more atom is joined to all others, the network describes the magnet in a field~\cite{Griffiths1967}. In the gauge theory the field then becomes the strength of a hopping term, and the theorem of Lee and Yang becomes a statement about the zeros in this strength (Theorem~\ref{th:main} and Figure~\ref{fig:zeros}).
+
+We have not found this statement in the literature. Our search was short, and the paper has not been refereed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_zeros.pdf}
+\caption{The zeros for a cube of eight atoms with $\tanh K=0.3$ on all twelve bonds. (a)~The magnet and the extra atom, which is joined to every atom with the hopping strength $\kappa$. (b)~The eight zeros of the magnet lie on the unit circle of $e^{-2H}$. (c)~In the gauge theory with $\SO(2)$ they become $16$ zeros on $4$ rays. (d)~With $\SO(6)$ they become $48$ zeros on $12$ rays; this panel shows a smaller part of the plane. The rays are those of Theorem~\ref{th:main}. They are not fitted to the points.}
+\label{fig:zeros}
+\end{figure}
+
+\section{The two models}
+
+\subsection{The magnet in a field}
+
+A \emph{network} $G=(V,E)$ consists of a finite set $V$ of atoms, at least one, and a finite set $E$ of bonds. The bond $e$ joins the atoms $a(e)$ and $b(e)$. Several bonds between the same two atoms are allowed, and so are a bond from an atom to itself and an atom without bonds. Every atom carries a spin $\sigma=\pm1$, and every bond a real coupling $K_e$. In a magnetic field $H$
+\begin{align}
+\ZI(H)&=\sum_{\sigma\in\{1,-1\}^V}\exp\Big(\sum_{e}K_e\,\sigma_{a(e)}\sigma_{b(e)}+H\sum_v\sigma_v\Big)\notag\\
+&=\Big(\prod_e\cosh K_e\Big)(\cosh H)^{|V|}\,P(\tanh H),\label{eq:ising}
+\end{align}
+with the polynomial
+\begin{equation}\label{eq:P}
+P(t)=\sum_\sigma\prod_e\big(1+T_e\,\sigma_{a(e)}\sigma_{b(e)}\big)\prod_v(1+t\,\sigma_v),\qquad T_e=\tanh K_e .
+\end{equation}
+This follows from $e^{Ks}=\cosh K\,(1+s\tanh K)$ for $s=\pm1$. If all spins are flipped, $t$ changes its sign in~\eqref{eq:P}. Hence $P(-t)=P(t)$.
+
+\subsection{The gauge theory}\label{sec:gauge}
+
+We recall the definitions of~\cite{Twin}. Let $\Lambda=(X,B)$ be a finite lattice with points $X$ and bonds $B$. The bond $\beta$ leads from the point $x_\beta$ to the point $y_\beta$. At each point there are $2k$ anticommuting variables $\psi^a_{x,1},\psi^a_{x,2}$ with $a=1,\dots,k$. This is one two-component Majorana fermion in the vector representation of $\SO(k)$. Each bond has a matrix $O_\beta\in\SO(k)$, a fixed unit vector $n_\beta$ and a hopping strength $\kappa_\beta\in\C$. The action is
+\begin{equation}\label{eq:action}
+S=\sum_{x}\sum_a\psi^a_{x,1}\psi^a_{x,2}+\sum_\beta\kappa_\beta\sum_{a,b}\psi^{aT}_{x_\beta}\,\epsilon\,(1-n_\beta\cdot\tau)\,O^{ab}_\beta\,\psi^b_{y_\beta},
+\end{equation}
+where $\epsilon=\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$ and $\tau$ stands for the three Pauli matrices. The partition function is
+\begin{equation}\label{eq:Z}
+Z=\int\prod_\beta dO_\beta\int\D\psi\;e^S .
+\end{equation}
+Here $dO$ is Haar's measure on $\SO(k)$ with total mass one, and $\D\psi$ is Berezin's integral with $\int\psi_1\psi_2=1$ for each colour at each point. There is no plaquette term. In this sense the gauge coupling is infinite.
+
+A network $G$ in which every atom has a bond is turned into a lattice $\Lambda(G)$, its \emph{network of rings}. Each end $h$ of each bond of $G$ gets two points, $p_h$ and $q_h$. If $h_1,\dots,h_d$ are the bond ends at an atom, in any order, the atom becomes the closed ring
+\[
+p_{h_1}-q_{h_1}-p_{h_2}-q_{h_2}-\dots-p_{h_d}-q_{h_d}-p_{h_1}.
+\]
+Let $n_c=(\cos\frac{2\pi c}{3},\sin\frac{2\pi c}{3},0)$ for $c=0,1,2$. The ring bonds $p_{h_i}\to q_{h_i}$ have the direction $n_1$ and the ring bonds $p_{h_{i+1}}\to q_{h_i}$ the direction $n_0$. All ring bonds have the strength $i/\sqrt3$. For each bond $e$ of $G$ one further bond of direction $n_2$ and strength $\kappa_e$ leads from the point $p$ at the first end of $e$ to the point $q$ at its second end.
+
+\begin{lemma}[Theorem 1 with Remark (v) of \cite{Twin}]\label{lem:twin}
+For every even $k\ge2$ and any strengths $\kappa_e\in\C$ the partition function of the gauge theory on $\Lambda(G)$ is
+\[
+\sum_{\sigma}\prod_e\big(1+t_e\,\sigma_{a(e)}\sigma_{b(e)}\big),\qquad t_e=(-3\kappa_e^2)^{k/2}.
+\]
+\end{lemma}
+
+The proof is in~\cite{Twin}, and Lean has checked it. The idea is this. The average over one matrix $O_\beta$ keeps only two terms: no colour crosses the bond, or all $k$ colours cross it together. The sum over the bonds that are crossed is the expansion of the magnet in closed loops. The three directions take care that no loop gets a phase. The ring bonds have the weight $t=1$ and make all spins of a ring equal.
+
+\subsection{The extra atom}
+
+We join one more atom, with the number $0$, to every atom $v\in V$. The gauge theory on the network of rings of this larger network gets the strengths
+\begin{equation}\label{eq:strength}
+\kappa_e=\frac{i}{\sqrt3}\,(\tanh K_e)^{1/k}\ \text{ on the bonds of }G,\qquad \kappa\in\C\ \text{ on all bonds to the extra atom.}
+\end{equation}
+Any $k$-th root may be taken. Let $Z_k(\kappa)$ be the partition function.
+
+\begin{lemma}[the extra atom is a field]\label{lem:field}
+For every $\kappa\in\C$ we have $Z_k(\kappa)=2P(t)$ with $t=(-3\kappa^2)^{k/2}$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:twin} the bonds of $G$ have the weights $t_e=T_e$, and the bonds to the extra atom have the weight $t$. So $Z_k(\kappa)$ is the sum over $\sigma_0$ and $\sigma$ of $\prod_e(1+T_e\sigma_{a(e)}\sigma_{b(e)})\prod_v(1+t\,\sigma_0\sigma_v)$. The sum over $\sigma$ gives $P(\sigma_0t)$, and this is $P(t)$ for both values of $\sigma_0$.
+\end{proof}
+
+So the extra atom acts as a magnetic field with $\tanh H=(-3\kappa^2)^{k/2}$. In the language of the gauge theory it is a source for baryons. Each bond to the extra atom that is crossed puts the product of all $k$ colours at its atom, with a weight proportional to $\kappa^k$. By Theorem~2 of~\cite{Twin} these baryons are the spins of the magnet.
+
+\section{The result}
+
+\begin{theorem}\label{th:main}
+Let $G$ be a finite network with at least one atom, let $K_e\ge0$ for all bonds, and let $k\ge2$ be even. If $Z_k(\kappa)=0$ for a complex number $\kappa$, then $\kappa^{2k}$ is a negative real number.
+\end{theorem}
+
+Hence all zeros lie on the $2k$ rays
+\begin{equation}\label{eq:rays}
+\arg\kappa=\frac{(2j+1)\pi}{2k},\qquad j=0,1,\dots,2k-1 .
+\end{equation}
+Halfway between two neighbouring rays $\kappa^{2k}$ is positive. The real axis and the imaginary axis are such lines, because $k$ is even.
+
+\begin{enumerate}[label=(\roman*)]
+\item \emph{All rays look the same.} By Lemma~\ref{lem:field} a zero $t=i\tau$ of $P$ gives $k$ values of $\kappa$ with $|\kappa|=|\tau|^{1/k}/\sqrt3$, one on every second ray. The zero $-i\tau$ gives the values on the other rays. Since $P$ has at most $|V|$ zeros, there are at most $k|V|$ values of $\kappa$.
+\item \emph{The smallest example.} For two atoms with one bond $P(t)=4\,(1+t^2\tanh K)$. So the zeros are the solutions of
+\[
+\kappa^{2k}=-\frac1{3^k\tanh K}.
+\]
+For $K<0$ the right-hand side is positive, and the zeros lie halfway between the rays. So the condition $K_e\ge0$ cannot be dropped.
+\item \emph{Which hopping is meant.} The number $\kappa$ belongs only to the bonds to the extra atom. The strengths of all other bonds stand for the couplings of the magnet, and the theorem says nothing about zeros in these strengths. For the magnet itself there is no theorem of this kind for zeros in the temperature~\cite{Saarloos1984}.
+\end{enumerate}
+
+The theorem holds for every size of the network, so it can be used for an endless lattice.
+
+\begin{corollary}\label{cor:endless}
+Let $G_L$ be the periodic cubic lattice with $L^3$ atoms and the same coupling $K\ge0$ on every bond, and let $Z_{k,L}(\kappa)$ be the partition function of its gauge theory with the extra atom. In every open sector between two neighbouring rays the limit
+\[
+f(\kappa)=\lim_{L\to\infty}L^{-3}\log Z_{k,L}(\kappa)
+\]
+exists and is analytic in $\kappa$.
+\end{corollary}
+
+So a phase transition in $\kappa$ is possible only on the rays~\eqref{eq:rays} and at $\kappa=0$. At real $\kappa\neq0$ there is none.
+
+\section{Proof}
+
+We first prove the theorem of Lee and Yang. The proof is Asano's~\cite{Asano1970a,Asano1970b} in a form with one variable for each atom. All variables $x,y,z,w$ are complex.
+
+\begin{lemma}[contraction]\label{lem:asano}
+If $a+bz+cw+dzw\neq0$ whenever $|z|<1$ and $|w|<1$, then $a+dz\neq0$ whenever $|z|<1$.
+\end{lemma}
+
+\begin{proof}
+For $z=w=0$ we get $a\neq0$. If $d=0$, we are done. If $d\ne0$, put $w=z$. The polynomial $dz^2+(b+c)z+a$ has no root with $|z|<1$. So the product of its two roots, which is $a/d$, has absolute value at least one. If $a+dz=0$, then $|z|=|a/d|\ge1$.
+\end{proof}
+
+\begin{lemma}[the polynomial of one bond]\label{lem:edge}
+If $0\le\tau\le1$, $|w|<1$ and $|w'|<1$, then $1+\tau(w+w')+ww'\neq0$.
+\end{lemma}
+
+\begin{proof}
+The expression is $(1+\tau w')+(\tau+w')\,w$. We have $1+\tau w'\neq0$ and
+\[
+|1+\tau w'|^2-|\tau+w'|^2=(1-\tau^2)(1-|w'|^2)\ge0 .
+\]
+Hence $|(\tau+w')\,w|\le|1+\tau w'|\,|w|<|1+\tau w'|$, and the sum is not zero.
+\end{proof}
+
+\begin{lemma}[one more bond]\label{lem:bond}
+Let $0\le\tau\le1$. If $A+Bx+Cy+Dxy\neq0$ whenever $|x|<1$ and $|y|<1$, then also $A+\tau Bx+\tau Cy+Dxy\neq0$ whenever $|x|<1$ and $|y|<1$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:edge} the product
+\[
+(A+Bx+Cy+Dxy)\,\big(1+\tau(w+w')+ww'\big)
+\]
+is not zero if all four variables lie inside the unit circle. Fix $y$ and $w'$. The product has the form $a+bx+cw+d\,xw$ with $a=(A+Cy)(1+\tau w')$ and $d=(B+Dy)(\tau+w')$. By Lemma~\ref{lem:asano}
+\[
+(A+Cy)(1+\tau w')+(B+Dy)(\tau+w')\,x\neq0 .
+\]
+Now fix $x$. As a polynomial in $y$ and $w'$ the left-hand side has the constant term $A+\tau Bx$, and the coefficient of $yw'$ is $\tau C+Dx$. By Lemma~\ref{lem:asano} again, $A+\tau Bx+(\tau C+Dx)\,y\neq0$.
+\end{proof}
+
+\begin{lemma}[all bonds]\label{lem:all}
+Let $0\le T_e\le1$ for all bonds of a finite network. Then
+\[
+F(z)=\sum_\sigma\prod_e\big(1+T_e\,\sigma_{a(e)}\sigma_{b(e)}\big)\prod_{v:\,\sigma_v=-1}z_v
+\]
+is not zero if $|z_v|<1$ for every atom $v$.
+\end{lemma}
+
+\begin{proof}
+We add the bonds one after the other. Without bonds $F=\prod_v(1+z_v)\neq0$. Suppose that the statement holds for some set of bonds, and add a bond with the number $T$. If it joins an atom to itself, $F$ is multiplied by $1+T>0$. If it joins two different atoms with the variables $x$ and $y$, write the old $F$ as $A+Bx+Cy+Dxy$, where $A,B,C,D$ depend on the other variables only. The terms with equal spins at the two atoms, $A$ and $D$, are multiplied by $1+T$. The terms $B$ and $C$ are multiplied by $1-T$. So the new $F$ is $(1+T)(A+\tau Bx+\tau Cy+Dxy)$ with $\tau=(1-T)/(1+T)$, and $0\le\tau\le1$. By Lemma~\ref{lem:bond} it is not zero.
+\end{proof}
+
+\begin{theorem}[Lee and Yang~\cite{LeeYang1952}]\label{th:ly}
+If $0\le T_e\le1$ for all bonds and $P(t)=0$, then $\re t=0$.
+\end{theorem}
+
+\begin{proof}
+Let $\re t>0$. Then $1+t\neq0$, and $z=(1-t)/(1+t)$ has $|z|<1$, because $|1+t|^2-|1-t|^2=4\re t$. An atom with $\sigma_v=1$ has the factor $1+t$ in~\eqref{eq:P}, and an atom with $\sigma_v=-1$ has the factor $1-t=(1+t)z$. So $P(t)=(1+t)^{|V|}F(z,\dots,z)$, and this is not zero by Lemma~\ref{lem:all}. If $\re t<0$, then $P(t)=P(-t)\neq0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Let $Z_k(\kappa)=0$. By Lemma~\ref{lem:field} we have $P(t)=0$ for $t=(-3\kappa^2)^{k/2}$. Since $K_e\ge0$, the numbers $T_e=\tanh K_e$ satisfy $0\le T_e<1$, and Theorem~\ref{th:ly} gives $t=i\tau$ with a real number $\tau$. All terms of $P(0)$ are positive, so $P(0)\neq0$ and $\tau\neq0$. Since $k$ is even,
+\[
+3^k\kappa^{2k}=(-3\kappa^2)^k=t^2=-\tau^2<0 .\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:endless}]
+This is the argument of Yang and Lee~\cite{YangLee1952}. Let $U$ be an open sector between two neighbouring rays and $m$ its middle line, on which $\kappa^{2k}>0$ and $t$ is real. By Theorem~\ref{th:main} $Z_{k,L}$ has no zero in $U$. It is positive on $m$, because $P(0)>0$ and $P$ has no real zero. Since $U$ is simply connected, there is an analytic function $f_L=L^{-3}\log Z_{k,L}$ on $U$ that is real on $m$. From~\eqref{eq:P} we get
+\[
+|Z_{k,L}(\kappa)|\le2\cdot2^{L^3}(1+T)^{3L^3}(1+|t|)^{L^3} ,
+\]
+so the functions $e^{f_L}$ are bounded on every compact part of $U$, uniformly in $L$. On the part of $m$ with $|t|<1$ the numbers $f_L$ are free energies of the magnet in a real field, up to simple terms, and their limit exists~\cite{Ruelle1969}. By Vitali's theorem $e^{f_L}$ converges uniformly on compact parts of $U$ to an analytic function $g$. By Hurwitz' theorem $g$ has no zero, since the $e^{f_L}$ have none and $g$ is not identically zero. So $f_L$ converges as well, to an analytic logarithm of $g$.
+\end{proof}
+
+\section{The machine check}\label{sec:lean}
+
+Lemma~\ref{lem:field}, all lemmas of the last section and Theorems~\ref{th:main} and~\ref{th:ly} have been checked by the proof assistant Lean~4~\cite{Lean2021}, version 4.33.0, with the library Mathlib~\cite{Mathlib2020}. The proof has three files. \texttt{Twin.lean} and \texttt{TwinHaar.lean} belong to~\cite{Twin}. They contain Lemma~\ref{lem:twin}, with the anticommuting variables and with Haar's measure on $\SO(k)$. The third file, \texttt{LeeYang.lean}, is new. Table~\ref{tab:lean} lists the names.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Name in Lean\\
+\midrule
+Lemma~\ref{lem:twin} & \texttt{every\_network} (in \texttt{Twin.lean}), \texttt{haarGauge} (in \texttt{TwinHaar.lean})\\
+Lemma~\ref{lem:field} & \texttt{ghost\_sum}, \texttt{twin\_in\_field}\\
+Lemma~\ref{lem:asano} & \texttt{asano}\\
+Lemma~\ref{lem:edge} & \texttt{edge}\\
+Lemma~\ref{lem:bond} & \texttt{four}\\
+Lemma~\ref{lem:all} & \texttt{good\_one}, \texttt{good\_bond}, \texttt{good\_network}\\
+Theorem~\ref{th:ly} & \texttt{inField\_right}, \texttt{lee\_yang}\\
+$P(0)\neq0$ & \texttt{inField\_zero}\\
+Theorem~\ref{th:main} & \texttt{gauge\_lee\_yang}\\
+no zero at real $\kappa$ & \texttt{gauge\_real}\\
+\bottomrule
+\end{tabular}
+\caption{The statements of this paper and their names in Lean. Where no file is given, the name stands in \texttt{LeeYang.lean}.}
+\label{tab:lean}
+\end{table}
+
+\medskip
+\noindent\begin{minipage}{\textwidth}
+This is Theorem~\ref{th:main} as Lean has checked it, written without special characters. The types \texttt{V} and \texttt{E} are finite sets of atoms and bonds, and $k=2n$:
+{\small
+\begin{verbatim}
+theorem gauge_lee_yang [Nonempty V] (a b : E -> V) (n : Nat) (hn : 0 < n)
+    (K : E -> Real) (hK : forall e, 0 <= K e) (kappa : Complex)
+    (h : Zfield a b n K kappa = 0) :
+    exists r : Real, 0 < r and kappa ^ (2 * (2 * n)) = -r
+\end{verbatim}
+}
+\end{minipage}
+\medskip
+
+\noindent
+\texttt{Zfield} is the integral~\eqref{eq:Z} on the network of rings of the larger network, with the strengths~\eqref{eq:strength}. Whoever wants to trust the result has to read this definition and those that are listed at the top of \texttt{TwinHaar.lean}, not the proofs.
+
+There is no gap (\texttt{sorry}) in the files. The theorems depend only on the three standard axioms of Lean (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The program \texttt{leanchecker}, which passes the finished proofs to the kernel of Lean once more, accepts all three files. Not checked by Lean are the remarks after Theorem~\ref{th:main}, Corollary~\ref{cor:endless} and the numbers in the next section.
+
+\section{A numerical check}\label{sec:numbers}
+
+A separate program compares the two sides of Lemma~\ref{lem:field} and looks at the first zero. For the gauge theory it uses the definition~\eqref{eq:Z}. For given matrices the fermion integral is a Pfaffian, and the average over the group is a sum. For $\SO(2)$ three rotations on each bond give the exact average. For $\SO(4)$ the program draws $60\,000$ sets of random matrices. For larger $k$ it adds up all sets of bonds with Lemma~8 of~\cite{Twin}. Table~\ref{tab:numbers} shows the results.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$k$ & Average over & Gauge theory & Magnet, $2P(t)$\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Two atoms with $K=0.6$, at $\kappa=0.3+0.25\,i$. The gauge theory has 12 points and 15 bonds.}}\\
+2 & all rotations & $7.1592220504+0.3190074428\,i$ & $7.1592220504+0.3190074428\,i$\\
+4 & random matrices & $8.44-0.03\,i$, error $0.28$ & $8.1408486872-0.1248555255\,i$\\
+4 & sets of bonds & $8.1408486872-0.1248555255\,i$ & $8.1408486872-0.1248555255\,i$\\
+6 & sets of bonds & $7.9817073150+0.0348914610\,i$ & $7.9817073150+0.0348914610\,i$\\
+8 & sets of bonds & $8.0009890731-0.0081862727\,i$ & $8.0009890731-0.0081862727\,i$\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Triangle with $K=0.45,\,0.8,\,0.3$, at $\kappa=0.3+0.25\,i$. The gauge theory has 24 points and 30 bonds.}}\\
+2 & all rotations & $11.1257960066+2.3448169347\,i$ & $11.1257960066+2.3448169347\,i$\\
+4 & sets of bonds & $18.3410971340-0.9177320380\,i$ & $18.3410971340-0.9177320380\,i$\\
+\midrule
+$k$ & \multicolumn{2}{l}{First zero of the gauge theory} & Its angle, in units of $\pi/2k$\\
+\midrule
+2 & two atoms & $\kappa=0.4768928181-0.4768928181\,i$ & $-1.0000000000$\\
+4 & two atoms & $\kappa=0.2387961040-0.5765047929\,i$ & $-3.0000000000$\\
+6 & two atoms & $\kappa=0.1573745153-0.5873296871\,i$ & $-5.0000000000$\\
+8 & two atoms & $\kappa=0.1170979252-0.5886910237\,i$ & $-7.0000000000$\\
+2 & triangle & $\kappa=0.3512523471-0.3512523471\,i$ & $-1.0000000000$\\
+4 & triangle & $\kappa=0.2049398733-0.4947686215\,i$ & $-3.0000000000$\\
+\bottomrule
+\end{tabular}
+\caption{Numerical check. In the lower part $\kappa$ is computed from the zero of the magnet that is nearest to $t=0$, and the partition function of the gauge theory is then computed at this point. It is smaller than $4\cdot10^{-14}$ in all six cases.}
+\label{tab:numbers}
+\end{table}
+
+\section{What is not shown}
+
+\begin{itemize}
+\item \emph{Where on the rays the zeros lie.} The theorem gives the directions and not the distances. In the magnet the zeros of a large lattice begin at an edge~\cite{KortmanGriffiths1971,Fisher1978}. Its position and its exponent in three dimensions are known to us only from numerical work, and the equality of the two models does not change this.
+\item \emph{The critical point.} The theorem gives no closed formula for the critical coupling or the critical exponents of the three-dimensional Ising model.
+\item \emph{Finite coupling.} With a plaquette term the gauge theory is a different one. We do not know whether its zeros stay on the rays.
+\end{itemize}
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author asked which of $44$ open problems around the three-dimensional Ising model could be attacked with the equality of~\cite{Twin}. This theorem came out of that search, and he asked for a paper of its own with the proof in Lean. The proofs, the programs and the text were produced by Claude, an AI model made by Anthropic, in a conversation with the author on 27 December 2026. No human expert has checked them yet.
+
+The paper comes with the files \texttt{Twin.lean}, \texttt{TwinHaar.lean} and \texttt{LeeYang.lean}, a text that explains how to run Lean on them, the programs \texttt{check\_lee\_yang.py} and \texttt{check\_numbers.py} for Section~\ref{sec:numbers}, and a copy of~\cite{Twin}.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{Twin} V.~Dang, The Ising model as a strongly coupled $\SO(k)$ gauge theory with one Majorana fermion: an exact lattice duality, checked by a proof assistant, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{YangLee1952} C.~N.~Yang, T.~D.~Lee, Statistical theory of equations of state and phase transitions. I. Theory of condensation, \emph{Phys. Rev.} \textbf{87} (1952) 404. \href{https://doi.org/10.1103/PhysRev.87.404}{doi:10.1103/PhysRev.87.404}
+
+\bibitem{LeeYang1952} T.~D.~Lee, C.~N.~Yang, Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model, \emph{Phys. Rev.} \textbf{87} (1952) 410. \href{https://doi.org/10.1103/PhysRev.87.410}{doi:10.1103/PhysRev.87.410}
+
+\bibitem{Asano1970a} T.~Asano, Theorems on the partition functions of the Heisenberg ferromagnets, \emph{J. Phys. Soc. Jpn.} \textbf{29} (1970) 350. \href{https://doi.org/10.1143/JPSJ.29.350}{doi:10.1143/JPSJ.29.350}
+
+\bibitem{Asano1970b} T.~Asano, Lee--Yang theorem and the Griffiths inequality for the anisotropic Heisenberg ferromagnet, \emph{Phys. Rev. Lett.} \textbf{24} (1970) 1409. \href{https://doi.org/10.1103/PhysRevLett.24.1409}{doi:10.1103/PhysRevLett.24.1409}
+
+\bibitem{Ruelle1971} D.~Ruelle, Extension of the Lee--Yang circle theorem, \emph{Phys. Rev. Lett.} \textbf{26} (1971) 303. \href{https://doi.org/10.1103/PhysRevLett.26.303}{doi:10.1103/PhysRevLett.26.303}
+
+\bibitem{Newman1974} C.~M.~Newman, Zeros of the partition function for generalized Ising systems, \emph{Commun. Pure Appl. Math.} \textbf{27} (1974) 143. \href{https://doi.org/10.1002/cpa.3160270203}{doi:10.1002/cpa.3160270203}
+
+\bibitem{GaustererLang1994} H.~Gausterer, C.~B.~Lang, Lee--Yang zeroes in the one flavour massive lattice Schwinger model, \emph{Phys. Lett. B} \textbf{341} (1994) 46. \href{https://doi.org/10.1016/0370-2693(94)01258-X}{doi:10.1016/0370-2693(94)01258-X}
+
+\bibitem{Rossi1984} P.~Rossi, U.~Wolff, Lattice QCD with fermions at strong coupling: A dimer system, \emph{Nucl. Phys. B} \textbf{248} (1984) 105. \href{https://doi.org/10.1016/0550-3213(84)90589-3}{doi:10.1016/0550-3213(84)90589-3}
+
+\bibitem{SalmhoferSeiler1991} M.~Salmhofer, E.~Seiler, Proof of chiral symmetry breaking in strongly coupled lattice gauge theory, \emph{Commun. Math. Phys.} \textbf{139} (1991) 395. \href{https://doi.org/10.1007/BF02352501}{doi:10.1007/BF02352501}
+
+\bibitem{HeilmannLieb1972} O.~J.~Heilmann, E.~H.~Lieb, Theory of monomer-dimer systems, \emph{Commun. Math. Phys.} \textbf{25} (1972) 190. \href{https://doi.org/10.1007/BF01877590}{doi:10.1007/BF01877590}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. II. External magnetic fields, \emph{J. Math. Phys.} \textbf{8} (1967) 484. \href{https://doi.org/10.1063/1.1705220}{doi:10.1063/1.1705220}
+
+\bibitem{Saarloos1984} W.~van Saarloos, D.~A.~Kurtze, Location of zeros in the complex temperature plane: absence of Lee--Yang theorem, \emph{J. Phys. A} \textbf{17} (1984) 1301. \href{https://doi.org/10.1088/0305-4470/17/6/026}{doi:10.1088/0305-4470/17/6/026}
+
+\bibitem{Ruelle1969} D.~Ruelle, \emph{Statistical Mechanics: Rigorous Results} (Benjamin, New York, 1969; reprint World Scientific, 1999). \href{https://doi.org/10.1142/4090}{doi:10.1142/4090}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{KortmanGriffiths1971} P.~J.~Kortman, R.~B.~Griffiths, Density of zeros on the Lee--Yang circle for two Ising ferromagnets, \emph{Phys. Rev. Lett.} \textbf{27} (1971) 1439. \href{https://doi.org/10.1103/PhysRevLett.27.1439}{doi:10.1103/PhysRevLett.27.1439}
+
+\bibitem{Fisher1978} M.~E.~Fisher, Yang--Lee edge singularity and $\varphi^3$ field theory, \emph{Phys. Rev. Lett.} \textbf{40} (1978) 1610. \href{https://doi.org/10.1103/PhysRevLett.40.1610}{doi:10.1103/PhysRevLett.40.1610}
+
+\end{thebibliography}
+
+\end{document}
