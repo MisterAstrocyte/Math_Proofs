@@ -1,0 +1,105 @@
+"""Repeats the numbers of the paper "The finite-size correction of the Ising model counts its phases". Needs numpy and gcc (for tm.c). About two minutes.
+   python3 check.py"""
+import math, os, random, subprocess, sys
+import numpy as np
+H = os.path.dirname(os.path.abspath(__file__)) + '/'
+random.seed(3)
+
+# ---------- 1. networks as in Covering.lean: atoms 0..n-1, bonds as pairs ----------
+def Z(n, bonds, K):
+    """sum over all states; K is a number or a list with one coupling for each bond"""
+    K = [K] * len(bonds) if np.isscalar(K) else K
+    s = 1 - 2 * ((np.arange(1 << n)[:, None] >> np.arange(n)) & 1)
+    e = np.zeros(1 << n)
+    for (a, b), k in zip(bonds, K): e += k * s[:, a] * s[:, b]
+    return float(np.exp(e).sum())
+def X(n, bonds, K):
+    """fluctuation of the magnetization per atom: mean of (sum of all spins)^2, divided by the number of atoms"""
+    K = [K] * len(bonds) if np.isscalar(K) else K
+    s = 1 - 2 * ((np.arange(1 << n)[:, None] >> np.arange(n)) & 1)
+    e = np.zeros(1 << n)
+    for (a, b), k in zip(bonds, K): e += k * s[:, a] * s[:, b]
+    w = np.exp(e); return float((w * s.sum(1) ** 2).sum() / w.sum() / n)
+def ring(n, bonds, m):
+    return n * m, [(a + n * i, b + n * i) for a, b in bonds for i in range(m)] + [(v + n * i, v + n * ((i + 1) % m)) for v in range(n) for i in range(m)]
+def box(l):
+    n, bonds = 1, []
+    for m in reversed(l): n, bonds = ring(n, bonds, m)
+    return n, bonds
+def lift(n, bonds, eps):
+    return 2 * n, [(a + n * s, b + n * (s if e == 1 else 1 - s)) for (a, b), e in zip(bonds, eps) for s in (0, 1)]
+print('1. double covers: Z(cover) / Z^2 for random networks, couplings and signs')
+big = mag = 0
+for _ in range(300):
+    n = random.randint(2, 8); bonds = [tuple(random.sample(range(n), 2)) for _ in range(random.randint(1, 14))]; K = [random.uniform(0, 1.5) for _ in bonds]
+    eps = [random.choice((1, -1)) for _ in bonds]; N, B = lift(n, bonds, eps); K2 = [k for k in K for _ in (0, 1)]; q = Z(N, B, K2) / Z(n, bonds, K) ** 2
+    big = max(big, q); mag = max(mag, q * X(N, B, K2) / X(n, bonds, K))
+print('   largest value of 300: %.6f (never above 1)' % big); assert big <= 1 + 1e-12
+print('   the same with the magnetization, Z(cover) X(cover) / (Z^2 X): largest value %.6f (never above 1)' % mag); assert mag <= 1 + 1e-12
+print('   hexagon over triangle at K = -0.5: %.4f, so K >= 0 is needed' % (Z(*box([6]), -0.5) / Z(*box([3]), -0.5) ** 2))
+for l in ([2, 2], [2, 3], [3], [1, 1, 2]):
+    a, b = Z(*box([2 * x for x in l]), 0.3), Z(*box(l), 0.3) ** 2 ** len(l); print('   box %s doubled in all directions: %.6g <= %.6g' % (l, a, b), end=''); assert a <= b
+    a, b = X(*box([2 * x for x in l]), 0.3), b / a * X(*box(l), 0.3); print(',  fluctuation %.4f <= %.4f%s' % (a, b, ' (equal, as always for a ring)' if len(l) == 1 else '')); assert a <= b * (1 + 1e-12)
+
+# ---------- 2. exact partition functions of cubes, with tm.c ----------
+exe = '/tmp/tm_check'; subprocess.run(['gcc', '-O3', '-march=native', '-o', exe, H + 'tm.c', '-lm'], check=True)
+def lnZ(L, Ks): return [float(x.split()[3]) for x in subprocess.run([exe, str(L), str(L)] + ['%.10f' % k for k in Ks], capture_output=True, text=True).stdout.split('\n') if x]
+print('2. tm.c against the sum over all states: 2x2x2 %.10f %.10f' % (lnZ(2, [0.3])[0], math.log(Z(*box([2, 2, 2]), 0.3))))
+
+# ---------- 3. free energy per atom from the exact series up to tanh(K)^46 ----------
+lam = [1, 0, 3, 22, 192, 2046, 24853, 329334, 4649601, 68884356, 1059830112, 16809862992, 273374177222, 4539862959852, 76744615270821, 1317316023432372, 22913901542478978, 403242080061821802, 7169757254509112094, 128654570700129670404, 2327634530912450464791, 42424918919225263486322, 778469235834728913157632, 14371906938404203811137770]
+from fractions import Fraction as Q
+n0 = len(lam); b = [Q(0)] * n0
+for n in range(1, n0): b[n] = Q(n * lam[n] - sum(k * b[k] * lam[n - k] for k in range(1, n)), n)      # ln of the series
+Kc = 0.221654626; tc = math.tanh(Kc); alpha, theta = 2 - 3 * 0.629970965, 0.8295 * 0.629970965
+ex = np.array([3 - alpha, 3 - alpha + theta, 4 - alpha, 4 - alpha + theta]); last = np.arange(n0 - 4, n0)
+c = np.linalg.solve(last[:, None].astype(float) ** -ex, np.array([float(b[n]) * tc ** (2 * n) for n in last]))
+nn = np.arange(n0, 60000, dtype=float); tail = (nn[:, None] ** -ex) @ c; rest = float((c * 59999.5 ** (1 - ex) / (ex - 1)).sum())
+def f(K):
+    """for K <= Kc: 23 exact terms, the endless rest from the known form of the coefficients"""
+    t = math.tanh(K); z = (t / tc) ** 2; s = sum(float(b[n]) * t ** (2 * n) for n in range(1, n0))
+    return math.log(2) + 3 * math.log(math.cosh(K)) + s + (float((tail * np.exp(nn * math.log(z))).sum()) if z < 1 else float(tail.sum()) + rest)
+print('3. free energy per atom at K_c: %.8f' % f(Kc))
+
+# ---------- 4. simulated cubes: ln Z from the integral of <E> with six Gauss points in each piece ----------
+COLD = [(Kc, .235), (.235, .26), (.26, .30)]
+SEG = {5: [(.06, .12), (.12, .18), (.18, Kc)] + COLD, 6: [(.08, .14), (.14, .19), (.19, Kc)] + COLD, 8: [(.10, .16), (.16, .20), (.20, Kc)] + COLD, 10: [(.12, .17), (.17, .205), (.205, Kc)],
+       12: [(.14, .18), (.18, .21), (.21, Kc)], 16: [(.16, .19), (.19, .21), (.21, Kc), (Kc, .228), (.228, .24), (.24, .27), (.27, .30)], 32: [(Kc, .2235), (.2235, .2265), (.2265, .235)]}
+DAT = {}
+for l in open(H + 'simulation.txt'):
+    if l[0] != '#': L, K, E, e = l.split(); DAT.setdefault(int(L), []).append((float(K), float(E), float(e)))
+def part(x, a, b, lo, hi):
+    """weights of the six points x in [a, b] for the integral from lo to hi"""
+    z, u, v = (2 * x - a - b) / (b - a), (2 * lo - a - b) / (b - a), (2 * hi - a - b) / (b - a)
+    return np.linalg.solve(np.vander(z, 6, increasing=True).T, np.array([(v ** (j + 1) - u ** (j + 1)) / (j + 1) for j in range(6)]) * (b - a) / 2)
+def points(L, a, b):
+    d = np.array(DAT[L]); r = d[(d[:, 0] > a) & (d[:, 0] < b)].T; assert r.shape[1] == 6; return r
+def sim(L, Kend):
+    a0 = SEG[L][0][0]; tot, var = L ** 3 * f(a0), 0.
+    for a, b in SEG[L]:
+        if a >= Kend - 1e-12: break
+        x, y, e = points(L, a, b); w = part(x, a, b, a, min(Kend, b)); tot += w @ y; var += ((w * e) ** 2).sum()
+    return tot, var ** .5
+def cold(K):
+    """free energy per atom for K > Kc: from 16^3 atoms (minus ln 2 for the two phases), below 0.235 from the energy of 32^3 atoms"""
+    if K >= .235: return (sim(16, K)[0] - math.log(2)) / 4096
+    tot = 0.
+    for a, b in SEG[32]:
+        if b > K + 1e-12: x, y, e = points(32, a, b); tot += part(x, a, b, max(a, K), b) @ y
+    return cold(.235) - tot / 32768
+def D(L, K):
+    fk = f(K) if K <= Kc else cold(K)
+    if L <= 4: return lnZ(L, [K])[0] - L ** 3 * fk, 0.
+    z, e = sim(L, K); return z - L ** 3 * fk, e
+print('4. the correction D_L of cubes with L^3 atoms\n   at K_c:  ' + '  '.join('%d: %.5f%s' % (L, D(L, Kc)[0], '' if L < 5 else '(%.5f)' % D(L, Kc)[1]) for L in [2, 3, 4, 5, 6, 8, 10, 12, 16]))
+print('   mean of L = 8, 10, 12, 16: %.4f' % (sum(D(L, Kc)[0] / D(L, Kc)[1] ** 2 for L in (8, 10, 12, 16)) / sum(D(L, Kc)[1] ** -2 for L in (8, 10, 12, 16))))
+def wave(L, m, ng=64):
+    """one wave around the cube: 3 L^2 times the mean over the transverse momenta of exp(-L w), with sinh(w/2)^2 = sinh(m/2)^2 + sum sin(p/2)^2"""
+    s = np.sin(math.pi * (np.arange(ng) + .5) / ng) ** 2; return 3 * L * L * float(np.exp(-2 * L * np.arcsinh(np.sqrt(math.sinh(m / 2) ** 2 + s[:, None] + s[None, :]))).mean())
+MASS = [[float(x) for x in l.split()[:3]] for l in open(H + 'mass.txt') if l[0] != '#']
+print('   hot: K, inverse correlation length m, then D_L and one wave around the cube')
+for K, m, _ in MASS: print('   %.3f %.4f  ' % (K, m) + '  '.join('%d: %.5f / %.5f' % (L, D(L, K)[0], wave(L, m)) for L in (4, 5, 6, 8)))
+print('   cold: K, then D_L - ln 2')
+for K in (.24, .25, .26, .27, .28, .29, .30): print('   %.3f  ' % K + '  '.join('%d: %.5f' % (L, D(L, K)[0] - math.log(2)) for L in (3, 4, 5, 6, 8)))
+print('   L = 8 near its largest value:  ' + '  '.join('%.3f: %.4f' % (K, D(8, K)[0]) for K in (.224, .226, .228, .230, .232)))
+print('   plane at its critical point: %.5f' % math.log(2 ** .25 + 2 ** -.5))

@@ -1,0 +1,382 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The finite-size correction of the Ising model counts its phases},pdfauthor={Viet Dang}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\free}{\mathrm{free}}
+\DeclareMathOperator{\tr}{tr}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{The finite-size correction of the Ising model\\ counts its phases}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{27 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+
+\begin{abstract}
+\noindent
+Computers study the Ising model on periodic boxes with $L^d$ atoms. Let $D_L$ be the logarithm of the partition function of such a box, minus $L^d$ times the free energy per atom of the infinite lattice. We prove what becomes of this correction when the box grows. It is never negative. For a coupling $K$ below the critical one, $K_c$, it falls to zero like $e^{-mL}$, and the rate $m$ is exactly the inverse correlation length. For $K>K_c$ and $d\ge3$ it tends to $\ln2$, exponentially fast. So on both sides it tends to the logarithm of the number of phases. At $K_c$ itself it does not tend to zero. The last two statements rest on theorems of Duminil-Copin, Goswami and Raoufi and of Simon and Lieb. Our tools are two inequalities for double covers of networks, one for the partition function and one for the magnetization. The proof assistant Lean~4 has checked them and what they say about periodic boxes.
+
+Exact and simulated cubes give $D_L=$~$0.620(2)$ at $K_c$ for large periodic cubes in three dimensions. We know no formula for this number, and this paper gives none for $K_c$ or for a critical exponent.
+\end{abstract}
+
+\section{The result}
+
+Let $\Lambda_L$ be the periodic box $(\Z/L\Z)^d$ with $L^d$ atoms. Every atom $x$ carries a spin $\sigma_x=\pm1$, and two neighbours are joined by a bond with the coupling $K\ge0$. The partition function and the free energy per atom are
+\[
+Z_L(K)=\sum_\sigma\exp\Big(K\sum_{\text{bonds }xy}\sigma_x\sigma_y\Big),\qquad f(K)=\lim_{L\to\infty}\frac{\ln Z_L(K)}{L^d}.
+\]
+A computer sees $Z_L$, but the magnet of physics is $f$. The difference
+\begin{equation}\label{eq:D}
+D_L(K)=\ln Z_L(K)-L^d f(K)
+\end{equation}
+is the finite-size correction. In the plane it is known exactly since the work of Ferdinand and Fisher~\cite{FF1969}. In general one expects that it vanishes for large $L$ if there is one phase, and that it tends to $\ln q$ if $q$ phases exist side by side~\cite{PF1983}. For low temperatures this was proved by Borgs and Koteck\'y~\cite{BK1990} and by Borgs and Imbrie~\cite{BI1992}, for much more general models.
+
+Let $K_c$ be the critical coupling, above which the magnet has a spontaneous magnetization. For $K<K_c$ let
+\[
+m(K)=-\lim_{n\to\infty}\frac1n\ln\avg{\sigma_0\sigma_{ne_1}}
+\]
+be the inverse correlation length along an axis of the infinite lattice. It is positive~\cite{ABF1987}, and it falls when $K$ grows.
+
+\begin{theorem}\label{th:main}
+Let $d\ge2$.
+\begin{enumerate}[label=(\alph*)]
+\item $D_L(K)\ge0$ for all $K\ge0$ and all $L\ge2$. If all sides of a box are doubled, the free energy per atom $L^{-d}\ln Z_L$ does not grow.
+\item For $0<K<K_c$
+\[
+\lim_{L\to\infty}\frac{\ln D_L(K)}{L}=-m(K).
+\]
+More precisely, $D_L(K)\le4d^3K\tanh^2\!K\;L^{3d-2}\,e^{-m(K)(L-4)}$ for all $L\ge4$.
+\item For $d\ge3$ and $K>K_c$ there are $c>0$ and $L_0$ with $|D_L(K)-\ln2|\le e^{-cL}$ for all $L\ge L_0$.
+\item $D_L(K_c)$ does not tend to $0$: $\ \limsup_{L\to\infty}D_L(K_c)\ge\ln2/(2^d-1)$.
+\end{enumerate}
+\end{theorem}
+
+In the plane the statement of~(c) is contained in the exact solution~\cite{FF1969}. In words: away from the transition the correction tends to the logarithm of the number of phases. This is $\ln1$ in the hot magnet and $\ln2$ in the cold one, which can point up or down. So the critical coupling is the end of the couplings for which $D_L(K)\to0$. In the hot magnet the box notices that it is closed only through a disturbance that runs once around it. This is the picture behind the formulas of L\"uscher for quantum fields in a finite box~\cite{Luescher1986}, and part~(b) makes it exact for the rate.
+
+The free energy $f$ can be removed. Since $\ln Z_L-2^{-d}\ln Z_{2L}=D_L-2^{-d}D_{2L}$, Theorem~\ref{th:main} gives:
+
+\begin{corollary}\label{co:two}
+Let $d\ge3$. For large $L$ the difference $\ln Z_L-2^{-d}\ln Z_{2L}$ tends to $0$ for $K<K_c$ and to $(1-2^{-d})\ln2$ for $K>K_c$, exponentially fast in both cases.
+\end{corollary}
+
+So the partition functions of two large boxes show on which side of the transition a coupling lies. For the cubic lattice the two limits are $0$ and $\frac78\ln2=0.6065$.
+
+\emph{What is new.} Part~(a) is close to well-known facts. It follows from the transfer matrix, and also from a theorem of Ruozzi~\cite{Ruozzi2012} on covers of networks. Both inequalities for double covers also follow from an identity in a preprint of this month by Watanabe~\cite{Watanabe2026}. Our proofs are different and short, and a machine has checked them. Part~(c) is a consequence of the theorem of Duminil-Copin, Goswami and Raoufi~\cite{DGR2020}, which made all couplings above $K_c$ accessible. We have not found~(b), (c) or~(d) in the literature, but our search was short.
+
+\section{Two inequalities for double covers}\label{sec:cover}
+
+A \emph{network} is a finite set of atoms and a finite set of bonds $e$ with couplings $K_e\ge0$, and $Z(G)=\sum_\sigma\exp(\sum_{e=xy}K_e\sigma_x\sigma_y)$. A \emph{double cover} $G_\varepsilon$ is given by a sign $\varepsilon_e=\pm1$ for every bond. It has two copies of every atom, one on each of two sheets, and two copies of every bond. If $\varepsilon_e=1$, the two copies of the bond stay on their sheets. If $\varepsilon_e=-1$, each copy joins $x$ on one sheet to $y$ on the other.
+
+\begin{lemma}\label{le:cover}
+$Z(G_\varepsilon)\le Z(G)^2$ for every finite network with $K_e\ge0$ and all signs $\varepsilon$.
+\end{lemma}
+
+\begin{proof}
+Call the spins on the two sheets $\sigma_x$ and $\tau_x$, and let $\alpha_x=\sigma_x\tau_x$. A bond $xy$ with $\varepsilon=1$ contributes
+\[
+\sigma_x\sigma_y+\tau_x\tau_y=(1+\alpha_x\alpha_y)\,\sigma_x\sigma_y
+\]
+and a bond with $\varepsilon=-1$ contributes
+\[
+\sigma_x\tau_y+\tau_x\sigma_y=(1+\alpha_x\alpha_y)\,\alpha_x\,\sigma_x\sigma_y .
+\]
+So $Z(G_\varepsilon)$ is a sum over $\alpha$. For fixed $\alpha$ it is the partition function of a network with the couplings $K_e(1+\alpha_x\alpha_y)\ge0$, in which some bonds carry an additional sign $\alpha_x$. If $\varepsilon=1$ for all bonds, there are no additional signs, and the sum is $Z(G)^2$. It remains to show that signs never make a partition function larger. With $e^{Js}=\cosh J+s\sinh J$ for $s=\pm1$, the partition function becomes a sum over sets $S$ of bonds,
+\[
+\sum_S\ \prod_{e\notin S}\cosh J_e\,\prod_{e\in S}(\pm\sinh J_e)\ \sum_\sigma\prod_{e=xy\in S}\sigma_x\sigma_y .
+\]
+The last sum is $0$ or $2^{|V|}$, where $|V|$ is the number of atoms. So each term is largest without signs.
+\end{proof}
+
+The inequality is wrong for negative couplings. A hexagon is a double cover of a triangle, and for $K<0$ it has the larger partition function.
+
+Now let $M=\sum_x\sigma_x$ be the total magnetization of a network $G$ with $|V|$ atoms, and let
+\[
+X(G)=\frac{\avg{M^2}_G}{|V|}
+\]
+be its fluctuation per atom.
+
+\begin{lemma}\label{le:mag}
+$\displaystyle X(G_\varepsilon)\le\frac{Z(G)^2}{Z(G_\varepsilon)}\,X(G)$ for every finite network with $K_e\ge0$ and all signs $\varepsilon$.
+\end{lemma}
+
+\begin{proof}
+In the variables of the last proof the magnetization of both sheets is $\sum_x(1+\alpha_x)\sigma_x$, and its square is $\sum_{x,y}(1+\alpha_x)(1+\alpha_y)\,\sigma_x\sigma_y$. The factors $(1+\alpha_x)(1+\alpha_y)$ are not negative. We put this square in front of the exponential functions. The sums over $\sigma$ now contain $\sigma_x\sigma_y$ in addition, and they are again $0$ or $2^{|V|}$. So once more each term is largest without signs. Without signs there are two separate copies of $G$ with the magnetizations $M_1$ and $M_2$, and $\avg{(M_1+M_2)^2}=2\avg{M^2}_G$, because $\avg{M_1M_2}=\avg{M}_G^2=0$. Hence $Z(G_\varepsilon)\avg{M^2}_{G_\varepsilon}\le2\,Z(G)^2\avg{M^2}_G$, and $G_\varepsilon$ has $2|V|$ atoms.
+\end{proof}
+
+\emph{Periodic boxes.} A periodic box with the sides $2L_1,L_2,\dots,L_d$ is a double cover of the box with the sides $L_1,\dots,L_d$: the bonds that close the first direction go over to the other sheet. After doubling all $d$ sides, one after the other, Lemma~\ref{le:cover} gives $Z_{2L}\le Z_L^{2^d}$. Hence $L^{-d}\ln Z_L$ does not grow along $L,2L,4L,\dots$, and its limit $f$ is not larger than its first term. This proves Theorem~\ref{th:main}(a). For $X_L=X(\Lambda_L)$ Lemma~\ref{le:mag} gives in the same way $X_{2L}\le(Z_L^{2^d}/Z_{2L})\,X_L$. The free energy $f$ drops out of the quotient, and
+\begin{equation}\label{eq:step}
+\ln X_{2L}-\ln X_L\le2^dD_L-D_{2L}\qquad\text{for all }K\ge0 .
+\end{equation}
+So if the correction is small, the magnetization of the larger box hardly fluctuates more than that of the smaller one, per atom. For a ring of atoms, $d=1$, both sides are equal.
+
+The same argument works for boxes with different sides. We shall use
+\begin{equation}\label{eq:box}
+\ln Z(L_1,\dots,L_d)\ge L_1\cdots L_d\,f(K).
+\end{equation}
+
+\section{How the box enters}
+
+The derivative of $\ln Z_L$ with respect to $K$ is $dL^de_L$, where $e_L=\avg{\sigma_a\sigma_b}_L$ is the correlation of two neighbours $a,b$ in the box. The function $f$ is convex, so it has a derivative for all $K$ outside a countable set, and there $f'=d\lim_{M\to\infty} e_M$.
+
+Let $B_n(a)$ be the cube of all atoms $x\in\Z^d$ with $\max_i|x_i-a_i|\le n$. We write $\avg{\cdot}^\free_n$ for the averages in $B_n(a)$ without the rest of the lattice, and $\avg{\cdot}^+_n$ if all atoms outside are held at $+1$. Let
+\[
+\Delta_n(K)=\avg{\sigma_a\sigma_b}^+_n-\avg{\sigma_a\sigma_b}^\free_n .
+\]
+
+\begin{lemma}\label{le:delta}
+Let $L\ge4$ and $n=\lfloor L/2\rfloor-1$. Then $|D_L'(K)|\le dL^d\,\Delta_n(K)$ wherever $f$ has a derivative.
+\end{lemma}
+
+\begin{proof}
+Since $2n+1\le L-1$, the cube $B_n(a)$ fits into the periodic box $\Lambda_M$ for every $M\ge L$, and at least one atom of the box lies outside. By Griffiths' inequality~\cite{Griffiths1967,KS1968} correlations do not fall if bonds are added. So $\avg{\sigma_a\sigma_b}_M$ is at least $\avg{\sigma_a\sigma_b}^\free_n$. If we tie all atoms outside together by infinitely strong bonds, we get the cube with the same spin on all outer atoms. This gives the upper bound $\avg{\sigma_a\sigma_b}^+_n$. So $e_L$ and $f'/d=\lim_Me_M$ lie in the same interval of length $\Delta_n$.
+\end{proof}
+
+Everything now depends on how much the centre of a cube feels the state of the atoms outside.
+
+\section{Above the critical temperature}\label{sec:hot}
+
+Let $0<K<K_c$ and $t=\tanh K$, and let $G(x)=\avg{\sigma_0\sigma_x}$ be the correlation in the infinite lattice.
+
+\emph{Two facts about $G$.} By Griffiths' inequality $G((j+k)e_1)\ge G(je_1)G(ke_1)$. So $m(K)$ is the infimum of $-\frac1n\ln G(ne_1)$, and $G(ne_1)\le e^{-mn}$. If $\max_i|x_i|=n$, we may assume $x_1=n$. The points $x$ and $2ne_1-x$ are mirror images, therefore $G(x)^2=G(x)\,G(2ne_1-x)\le G(2ne_1)\le e^{-2mn}$. Hence
+\begin{equation}\label{eq:G}
+G(x)\le e^{-m\max_i|x_i|}\qquad\text{for all }x.
+\end{equation}
+
+\emph{The upper bound.} The inequality of Griffiths, Hurst and Sherman~\cite{GHS1970} gives
+\begin{equation}\label{eq:ghs}
+\Delta_n\le\avg{\sigma_a}^+_n\,\avg{\sigma_b}^+_n .
+\end{equation}
+To see this, multiply the couplings between $B_n(a)$ and the atoms outside by a number $s$. With $h_y$ for the sum of these couplings at the atom $y$, the inequality says
+\[
+\frac{d}{ds}\avg{\sigma_a\sigma_b}=\sum_yh_y\big(\avg{\sigma_a\sigma_b\sigma_y}-\avg{\sigma_a\sigma_b}\avg{\sigma_y}\big)
+\le\avg{\sigma_a}\frac{d}{ds}\avg{\sigma_b}+\avg{\sigma_b}\frac{d}{ds}\avg{\sigma_a},
+\]
+and the integral from $s=0$ to $s=1$ is~\eqref{eq:ghs}. The inequality of Simon and Lieb~\cite{Simon1980,Lieb1980} gives
+\begin{equation}\label{eq:SL}
+\avg{\sigma_a}^+_n\le\sum_{y\in B_n(a)}\ \sum_{z\notin B_n(a),\,z\sim y}t\,\avg{\sigma_a\sigma_y}^\free_n .
+\end{equation}
+There are $2d(2n+1)^{d-1}$ pairs $(y,z)$, and by~\eqref{eq:G} each correlation is at most $e^{-mn}$. For $b$, which is one step closer to the surface, the same holds with $e^{-m(n-1)}$. Since $2n+1<L$ and $2n-1\ge L-4$,
+\[
+\Delta_n(K)\le4d^2L^{2d-2}\,t^2\,e^{-m(K)(L-4)} .
+\]
+For $K'\le K$ we have $\tanh K'\le t$ and $m(K')\ge m(K)$. So Lemma~\ref{le:delta} and $D_L(0)=0$ give, with an integral from $0$ to $K$, the upper bound in Theorem~\ref{th:main}(b).
+
+\emph{The lower bound.} Let $T$ be the transfer matrix of $\Lambda_L$ in the first direction. It acts on the functions of the $L^{d-1}$ spins of one layer, and $Z(M,L,\dots,L)=\tr T^M$. It is symmetric, and it is positive semidefinite because the matrix $e^{Kss'}$ with $s,s'=\pm1$ has the eigenvalues $2\cosh K$ and $2\sinh K$. Let $\lambda_0$ be its largest eigenvalue, with the positive eigenvector $\psi$, and let $\lambda_1$ be its largest eigenvalue on functions that change sign when all spins are turned over. Then $Z_L\ge\lambda_0^L+\lambda_1^L$. By~\eqref{eq:box} $\ln\lambda_0=\lim_M\frac1M\ln Z(M,L,\dots,L)\ge L^{d-1}f$. Together
+\begin{equation}\label{eq:low}
+D_L(K)\ge\ln\Big(1+\Big(\frac{\lambda_1}{\lambda_0}\Big)^{L}\Big).
+\end{equation}
+This holds for every $K>0$. On the endless cylinder with the cross-section $(\Z/L\Z)^{d-1}$ the correlation of two atoms $x,y$ at the distance $n$ along the axis is $(\psi,\sigma_x(T/\lambda_0)^n\sigma_y\psi)$. The functions $\sigma_x\psi$ and $\sigma_y\psi$ change sign when all spins are turned over, and they have length $1$. So
+\begin{equation}\label{eq:cyl}
+\avg{\sigma_x\sigma_y}_{\mathrm{cyl}}\le\Big(\frac{\lambda_1}{\lambda_0}\Big)^{n}.
+\end{equation}
+Let $\epsilon>0$. There are a number $n$ and a finite piece $P$ of $\Z^d$ that contains $0$ and $ne_1$ such that $\avg{\sigma_0\sigma_{ne_1}}^\free_P\ge e^{-(m+\epsilon)n}$, because $G$ is the limit of the correlations in finite pieces. If $L$ is larger than $P$, the cylinder contains all shifted copies $P+jne_1$. By Griffiths' inequality the correlation at the distance $kn$ on the cylinder is at least $e^{-(m+\epsilon)kn}$ for every $k$. With~\eqref{eq:cyl} $\lambda_1/\lambda_0\ge e^{-(m+\epsilon)}$, and with~\eqref{eq:low}
+\[
+D_L(K)\ge\ln\big(1+e^{-(m+\epsilon)L}\big)\ge\tfrac12e^{-(m+\epsilon)L}\qquad\text{for all large }L .
+\]
+Both bounds together prove Theorem~\ref{th:main}(b).\hfill$\square$
+
+\section{Below the critical temperature}\label{sec:cold}
+
+Let $d\ge3$. For $K\to\infty$ and fixed $L$ only the two states with all spins equal count, so $\ln Z_L-dL^dK\to\ln2$. By part~(a) $0\le f-dK\le M^{-d}(\ln Z_M-dM^dK)$ for every $M$, and the right-hand side tends to $M^{-d}\ln2$. Hence $f-dK\to0$ and
+\begin{equation}\label{eq:end}
+\lim_{K\to\infty}D_L(K)=\ln2\qquad\text{for every }L .
+\end{equation}
+With Lemma~\ref{le:delta}
+\begin{equation}\label{eq:cold}
+|D_L(K)-\ln2|\le dL^d\int_K^\infty\Delta_n(K')\,dK',\qquad n=\lfloor L/2\rfloor-1 .
+\end{equation}
+
+We use the random clusters of Fortuin and Kasteleyn~\cite{FK1972} with $q=2$ and $p=1-e^{-2K}$. If the atoms on the surface of $B_n(a)$ are tied together (wired) or not (free), the correlation of $a$ and $b$ follows from the probability that the bond $ab$ is open, $\phi[ab]=\frac p2(1+\avg{\sigma_a\sigma_b})$. Tying the surface together gives larger correlations than fixing the atoms outside. So
+\[
+\Delta_n\le\frac2p\big(\phi^{\mathrm{wired}}_n[ab]-\phi^{\free}_n[ab]\big).
+\]
+Duminil-Copin, Goswami and Raoufi~\cite{DGR2020} proved that for every $K>K_c$ there is $c>0$ such that this difference is at most $e^{-cn}$ for large $n$. We also need that $c$ does not go to zero when $K'$ runs through $[K,\infty)$, and their proof gives this. It covers the cube with blocks of a fixed size $k$ and uses only two properties of the finite cube $\Lambda_{2k}$:
+\begin{enumerate}[label=(\roman*)]
+\item for every state outside, the block $\Lambda_k$ is \emph{good} with a probability above $1-\varepsilon$, that is, it has a cluster that touches all its faces, and every open path of length $k$ in the block belongs to it;
+\item the sum over the bonds $e$ of $\Lambda_k$ of $\phi^{\mathrm{wired}}_{2k}[e]-\phi^{\free}_{2k}[e]$ is below $\varepsilon$.
+\end{enumerate}
+Here $\varepsilon$ depends only on $d$. If both hold for some $k$, then the difference above is at most $e^{-n/(16k)}$ for all large $n$. For each $K>K_c$ they hold for some $k$, by theorems of Pisztora~\cite{Pisztora1996} and Bodineau~\cite{Bodineau2005} and by the main step of~\cite{DGR2020}. Now (i) and (ii) are finitely many statements about continuous functions of $K$. So the same $k$ serves a whole neighbourhood of $K$. For large $K$ they hold with one $k$ as well, because all bonds of $\Lambda_{2k}$ are open with a probability that tends to $1$. The rest of $[K,\infty)$ is compact, and finitely many neighbourhoods cover it. So there are $c>0$ and $n_0$ with
+\begin{equation}\label{eq:uni}
+\Delta_n(K')\le\frac2p\,e^{-cn}\qquad\text{for all }K'\ge K\text{ and }n\ge n_0 .
+\end{equation}
+
+For large $K'$ there is a second bound. The bond $ab$ belongs to a square of four bonds inside $B_n(a)$. By Griffiths' inequality $\avg{\sigma_a\sigma_b}^\free_n$ is at least the correlation in this square alone, which is $(t+t^3)/(1+t^4)$ with $t=\tanh K'$. So
+\[
+\Delta_n(K')\le1-\frac{t+t^3}{1+t^4}=\frac{(1-t)(1-t^3)}{1+t^4}\le3(1-t)^2\le12\,e^{-4K'} .
+\]
+A number that is below two bounds is below their geometric mean. So the integral in~\eqref{eq:cold} is at most a constant times $e^{-cn/2}$. This proves Theorem~\ref{th:main}(c), and the corollary follows.\hfill$\square$
+
+\section{At the critical point}\label{sec:crit}
+
+One fact about $K_c$ is needed. The right-hand side of~\eqref{eq:SL} is at least $1$ at $K=K_c$, for every $n\ge1$. Otherwise it would also be below $1$ at a slightly larger $K$, and then the correlations there would decay exponentially~\cite{Simon1980,Lieb1980,DCT2016}. But above $K_c$ there is a spontaneous magnetization. An atom on the surface of $B_n(0)$ has at most $d$ neighbours outside, and $\tanh K_c<1$. So at $K_c$
+\begin{equation}\label{eq:fact}
+\sum_{\max_i|y_i|=n}\avg{\sigma_0\sigma_y}^\free_n\ge\frac1d\qquad\text{for all }n\ge1 .
+\end{equation}
+In a periodic box all atoms are alike, so $X_L=\sum_y\avg{\sigma_0\sigma_y}_L$. By Griffiths' inequality the correlations in the box are at least those in the cubes $B_n(0)$ with $n\le L/2-1$. We add up~\eqref{eq:fact} for these $n$ and obtain $X_L(K_c)\ge(L-3)/(2d)$.
+
+Take a size $L_0\ge4$. The sum of~\eqref{eq:step} over $L=L_0,2L_0,\dots,2^{k-1}L_0$ is
+\[
+\ln X_{2^kL_0}-\ln X_{L_0}\le(2^d-1)\sum_{j<k}D_{2^jL_0}+D_{L_0}-D_{2^kL_0} .
+\]
+At $K_c$ the left-hand side is at least $k\ln2-C$ with a number $C$ that does not depend on $k$, and $D_{2^kL_0}\ge0$. We divide by $k$ and let $k$ grow:
+\begin{equation}\label{eq:average}
+\liminf_{k\to\infty}\ \frac1k\sum_{j<k}D_{2^jL_0}(K_c)\ge\frac{\ln2}{2^d-1} .
+\end{equation}
+So even the average of the correction over the sizes $L_0,2L_0,4L_0,\dots$ stays away from zero. This proves Theorem~\ref{th:main}(d).\hfill$\square$
+
+For $d=3$ the bound is $0.099$, and the simulation in Section~\ref{sec:numbers} gives $0.62$. The proof also connects the correction with an exponent. If $D_L(K_c)$ tends to $D_*$ and $X_L(K_c)$ grows like $L^{2-\eta}$, then $(2-\eta)\ln2\le(2^d-1)D_*$. For a single size we know less. By~\eqref{eq:fact} there is an atom $y$ with $y_1=n=\lfloor L/2\rfloor-1$ and $\avg{\sigma_0\sigma_y}^\free_n\ge c_1n^{-(d-1)}$. With~\eqref{eq:cyl} $(\lambda_1/\lambda_0)^n\ge c_1n^{-(d-1)}$, and since $L\le2n+3$, \eqref{eq:low} gives $D_L(K_c)\ge c\,L^{-2(d-1)}$ for all $L\ge4$.
+
+\section{Numbers}\label{sec:numbers}
+
+Figure~\ref{fig:one} and Table~\ref{tab:one} show the correction for cubes. For $L=2,3,4$ the partition function is a sum over the $2^{L^2}$ states of a layer and can be computed exactly. For larger cubes we simulated the magnet with the rule of Metropolis, with 512 independent copies at once~\cite{JR1981}. The derivative of $\ln Z_L$ is the mean energy, which we integrated from a hot start, where $D_L$ is negligible. For $K\le K_c$ the free energy $f$ is known from its exact series in $\tanh K$ up to the power $46$~\cite{A001393,Arisue2003}. We continued it with the known form of its coefficients, and at $K_c=0.221654626$~\cite{Ferrenberg2018} it gives $f=0.77785005$. For $K>K_c$ we took $f$ from the cubes with $16^3$ and $32^3$ atoms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_count.pdf}
+\caption{(a) The correction $D_L$ for periodic cubes with $L^3$ atoms. It goes to $\ln1=0$ on the hot side of $K_c$ and to $\ln2$ on the cold side. (b) The same numbers on a logarithmic scale against the size of the cube. Full symbols: $D_L$ for $K<K_c$. The lines are not fits but formula~\eqref{eq:wave} with the measured inverse correlation length. Open symbols: $D_L-\ln2$ for $K>K_c$; the dashed lines join them. The values for $L=3,4$ are exact, the others are simulated, with statistical error bars. Values below three times their error are left out.}
+\label{fig:one}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+$L$ & 2 & 3 & 4 & 5 & 6 & 8 & 10 & 12 & 16\\
+\midrule
+$D_L$ & 0.70529 & 0.67424 & 0.64534 & 0.6312(2) & 0.6249(2) & 0.6212(3) & 0.6208(6) & 0.6192(6) & 0.621(1)\\
+\bottomrule
+\end{tabular}
+\caption{The correction $D_L$ of the periodic cube with $L^3$ atoms at $K_c=0.221654626$. The values for $L\le4$ are exact, the others are simulated. The number in brackets is the statistical error of the last digits. For $L=2$ two neighbours are joined by two bonds.}
+\label{tab:one}
+\end{table}
+
+\emph{Hot side.} The picture of one disturbance that runs around the box can be made quantitative. In the transfer matrix the lightest states above the ground state are waves with a momentum $q$ along the layer. If they have the energies $\omega(q)$ of a free particle on the lattice, the first correction is
+\begin{equation}\label{eq:wave}
+D_L\approx3L^2\int_{[-\pi,\pi]^2}\frac{d^2q}{(2\pi)^2}\,e^{-L\,\omega(q)},\qquad
+\sinh^2\frac{\omega(q)}2=\sinh^2\frac m2+\sin^2\frac{q_1}2+\sin^2\frac{q_2}2 .
+\end{equation}
+This is derived, not proved. There is nothing to fit, because $m$ can be measured from the correlation of whole planes in one large box. At $K=0.18$ we found $m=0.774(3)$. Formula~\eqref{eq:wave} then gives $0.0328$ and $0.0084$ for $L=6$ and $L=8$, and the simulation gives $0.0356(2)$ and $0.0086(3)$.
+
+\emph{Cold side.} Close to $K_c$ the correction first grows beyond $\ln2=0.6931$. For $L=8$ it reaches about $0.739$ at $K\approx0.228$. Then it falls to $\ln2$ from above. At $K=0.26$ the distance is $0.0715$, $0.0333$, $0.0114(2)$ and $0.0031(4)$ for $L=3,4,5,6$, and $0.0001(8)$ for $L=8$.
+
+\emph{At $K_c$.} The values in Table~\ref{tab:one} settle quickly. A fit with one power of $1/L$ to the values from $L=5$ on gives $0.6198(3)$. We estimate
+\begin{equation}\label{eq:star}
+\lim_{L\to\infty}D_L(K_c)=0.620(2),
+\end{equation}
+if the limit exists. The larger error allows for the slowest correction, which is expected to fall like $L^{-0.83}$ and is hidden in the noise. An earlier simulation gave $0.625(5)$~\cite{Mon1989,Yurishchev1997}. The plane has $\ln(2^{1/4}+2^{-1/2})=0.6399$ at its critical point~\cite{FF1969}. For the cube we know no formula. That the correction settles at all is special. If every atom is joined to every other one with the same strength, it grows without limit at the critical point, like $\frac14\ln N$ for $N$ atoms.
+
+\section{The machine check}\label{sec:lean}
+
+The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked Section~\ref{sec:cover} and the last step of Section~\ref{sec:crit}. The file \texttt{Covering.lean} has 713 lines, contains no gaps and uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The program \texttt{leanchecker} passed the finished proof to the kernel of Lean once more. Table~\ref{tab:lean} shows what was checked. In Lean a periodic box is built as in the text: a ring of $L_1$ copies of a ring of $L_2$ copies of \dots\ of one atom.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
+\toprule
+name in Lean & statement\\
+\midrule
+\texttt{lift\_le} & Lemma~\ref{le:cover}, for every finite network and all signs.\\
+\texttt{lift\_W\_le} & Lemma~\ref{le:mag}, in the form $Z(G_\varepsilon)\avg{M^2}_{G_\varepsilon}\le2\,Z(G)^2\avg{M^2}_G$.\\
+\texttt{box\_double}, \texttt{box\_chi} & $Z'\le Z^{2^d}$ and $X'\le(Z^{2^d}/Z')\,X$ if all sides of a periodic box are doubled, for all sides, every $d$ and $K\ge0$.\\
+\texttt{correction\_nonneg} & Along the boxes with the sides $2^kL_i$ the free energy per atom falls to a limit $f$, and $\ln Z\ge(\text{number of atoms})\cdot f$ for each of these boxes.\\
+\texttt{critical\_sum} & If $X\ge c\,2^k$ for these boxes, the first $n$ corrections add up to at least $n\ln2/(2^d-1)-C$.\\
+\texttt{critical\_correction} & So under this condition the corrections do not tend to zero.\\
+\bottomrule
+\end{tabular}
+\caption{What Lean has checked. That the limit $f$ does not depend on the first box is a textbook fact, which Lean has not checked.}
+\label{tab:lean}
+\end{table}
+
+Parts~(b) and~(c) of Theorem~\ref{th:main} are not checked by Lean, and in~(d) the growth of $X$ at $K_c$ is an assumption there. For these we use published theorems that are not in Mathlib.
+
+\section{What is not shown}
+
+There is no formula for $K_c$, for $f$ or for a critical exponent in this paper. At $K=K_c$ we have not proved that $D_L$ stays bounded or that it has a limit, and we cannot exclude that it is small for some single sizes. For $K>K_c$ we do not know the rate at which $D_L$ approaches $\ln2$, and the constants in Theorem~\ref{th:main}(c) are not explicit. For $K$ close to $K_c$ the box has to be larger than the correlation length before the theorem says anything about it.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to number~42, the corrections of finite boxes. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 27 December 2026. No human expert has checked them yet. We read~\cite{DGR2020} through automatic summaries of its text. The identity in~\cite{Watanabe2026} we found when the proofs were finished, and we read it in the same way. The classical inequalities are quoted from our general knowledge of the literature, with checked references. A reader should compare the proof in~\cite{DGR2020} with the way it is used in Section~\ref{sec:cold}.
+
+The paper comes with the folder \texttt{lean}, which has the proof for Lean and a text that explains how to run it, and with the folder \texttt{programs}. There \texttt{tm.c} computes the exact partition functions, \texttt{msc.c} is the simulation, and \texttt{check.py} repeats the numbers of this paper from the stored results.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{FF1969} A.~E.~Ferdinand, M.~E.~Fisher, Bounded and inhomogeneous Ising models. I. Specific-heat anomaly of a finite lattice, \emph{Phys. Rev.} \textbf{185} (1969) 832. \href{https://doi.org/10.1103/PhysRev.185.832}{doi:10.1103/PhysRev.185.832}
+
+\bibitem{PF1983} V.~Privman, M.~E.~Fisher, Finite-size effects at first-order transitions, \emph{J. Stat. Phys.} \textbf{33} (1983) 385. \href{https://doi.org/10.1007/BF01009803}{doi:10.1007/BF01009803}
+
+\bibitem{BK1990} C.~Borgs, R.~Koteck\'y, A rigorous theory of finite-size scaling at first-order phase transitions, \emph{J. Stat. Phys.} \textbf{61} (1990) 79. \href{https://doi.org/10.1007/BF01013955}{doi:10.1007/BF01013955}
+
+\bibitem{BI1992} C.~Borgs, J.~Z.~Imbrie, Finite-size scaling and surface tension from effective one dimensional systems, \emph{Commun. Math. Phys.} \textbf{145} (1992) 235. \href{https://doi.org/10.1007/BF02099138}{doi:10.1007/BF02099138}
+
+\bibitem{ABF1987} M.~Aizenman, D.~J.~Barsky, R.~Fern\'andez, The phase transition in a general class of Ising-type models is sharp, \emph{J. Stat. Phys.} \textbf{47} (1987) 343. \href{https://doi.org/10.1007/BF01007515}{doi:10.1007/BF01007515}
+
+\bibitem{Luescher1986} M.~L\"uscher, Volume dependence of the energy spectrum in massive quantum field theories. I. Stable particle states, \emph{Commun. Math. Phys.} \textbf{104} (1986) 177. \href{https://doi.org/10.1007/BF01211589}{doi:10.1007/BF01211589}
+
+\bibitem{Ruozzi2012} N.~Ruozzi, The Bethe partition function of log-supermodular graphical models, in \emph{Advances in Neural Information Processing Systems} \textbf{25} (2012) 117. \href{https://arxiv.org/abs/1202.6035}{arXiv:1202.6035}
+
+\bibitem{Watanabe2026} Y.~Watanabe, A covering conjecture for the first Lee--Yang zero of the ferromagnetic Ising model, preprint (2026). \href{https://arxiv.org/abs/2612.02542}{arXiv:2612.02542}
+
+\bibitem{DGR2020} H.~Duminil-Copin, S.~Goswami, A.~Raoufi, Exponential decay of truncated correlations for the Ising model in any dimension for all but the critical temperature, \emph{Commun. Math. Phys.} \textbf{374} (2020) 891. \href{https://doi.org/10.1007/s00220-019-03633-y}{doi:10.1007/s00220-019-03633-y}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967) 478. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{KS1968} D.~G.~Kelly, S.~Sherman, General Griffiths' inequalities on correlations in Ising ferromagnets, \emph{J. Math. Phys.} \textbf{9} (1968) 466. \href{https://doi.org/10.1063/1.1664600}{doi:10.1063/1.1664600}
+
+\bibitem{GHS1970} R.~B.~Griffiths, C.~A.~Hurst, S.~Sherman, Concavity of magnetization of an Ising ferromagnet in a positive external field, \emph{J. Math. Phys.} \textbf{11} (1970) 790. \href{https://doi.org/10.1063/1.1665211}{doi:10.1063/1.1665211}
+
+\bibitem{Simon1980} B.~Simon, Correlation inequalities and the decay of correlations in ferromagnets, \emph{Commun. Math. Phys.} \textbf{77} (1980) 111. \href{https://doi.org/10.1007/BF01982711}{doi:10.1007/BF01982711}
+
+\bibitem{Lieb1980} E.~H.~Lieb, A refinement of Simon's correlation inequality, \emph{Commun. Math. Phys.} \textbf{77} (1980) 127. \href{https://doi.org/10.1007/BF01982712}{doi:10.1007/BF01982712}
+
+\bibitem{FK1972} C.~M.~Fortuin, P.~W.~Kasteleyn, On the random-cluster model. I. Introduction and relation to other models, \emph{Physica} \textbf{57} (1972) 536. \href{https://doi.org/10.1016/0031-8914(72)90045-6}{doi:10.1016/0031-8914(72)90045-6}
+
+\bibitem{Pisztora1996} \'A.~Pisztora, Surface order large deviations for Ising, Potts and percolation models, \emph{Probab. Theory Relat. Fields} \textbf{104} (1996) 427. \href{https://doi.org/10.1007/BF01198161}{doi:10.1007/BF01198161}
+
+\bibitem{Bodineau2005} T.~Bodineau, Slab percolation for the Ising model, \emph{Probab. Theory Relat. Fields} \textbf{132} (2005) 83. \href{https://doi.org/10.1007/s00440-004-0391-6}{doi:10.1007/s00440-004-0391-6}
+
+\bibitem{DCT2016} H.~Duminil-Copin, V.~Tassion, A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model, \emph{Commun. Math. Phys.} \textbf{343} (2016) 725. \href{https://doi.org/10.1007/s00220-015-2480-z}{doi:10.1007/s00220-015-2480-z}
+
+\bibitem{JR1981} L.~Jacobs, C.~Rebbi, Multi-spin coding: a very efficient technique for Monte Carlo simulations of spin systems, \emph{J. Comput. Phys.} \textbf{41} (1981) 203. \href{https://doi.org/10.1016/0021-9991(81)90089-9}{doi:10.1016/0021-9991(81)90089-9}
+
+\bibitem{A001393} The On-Line Encyclopedia of Integer Sequences, High temperature series for spin-1/2 Ising free energy on the simple cubic lattice. \href{https://oeis.org/A001393}{oeis.org/A001393}
+
+\bibitem{Arisue2003} H.~Arisue, T.~Fujiwara, Algorithm of the finite-lattice method for high-temperature expansion of the Ising model in three dimensions, \emph{Phys. Rev. E} \textbf{67} (2003) 066109. \href{https://doi.org/10.1103/PhysRevE.67.066109}{doi:10.1103/PhysRevE.67.066109}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Mon1989} K.~K.~Mon, Monte Carlo studies of critical free energies and the simple-cubic Ising model, \emph{Phys. Rev. B} \textbf{39} (1989) 467. \href{https://doi.org/10.1103/PhysRevB.39.467}{doi:10.1103/PhysRevB.39.467}
+
+\bibitem{Yurishchev1997} M.~A.~Yurishchev, Critical finite-size-scaling amplitudes of a fully anisotropic three-dimensional Ising model, preprint (1996). \href{https://arxiv.org/abs/cond-mat/9612219}{arXiv:cond-mat/9612219}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\end{thebibliography}
+
+\end{document}

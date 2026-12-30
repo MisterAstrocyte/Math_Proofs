@@ -1,0 +1,30 @@
+/* 512 independent copies of a periodic cube L^3 (L even), Metropolis with one bit for each copy. Mean of E = sum over all bonds, for each K.
+   use: ./msc L sweeps thermal seed K1 K2 ...    prints L K <E> error var, error from 512 copies; histogram-free */
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+#include <math.h>
+typedef uint64_t V __attribute__((vector_size(64)));
+static V s0,s1,s2,s3;
+static inline V rng(void){ V r=s0+s3; V t=s1<<17; s2^=s0; s3^=s1; s1^=s2; s0^=s3; s2^=t; s3=(s3<<45)|(s3>>19); return r^(r>>31)*0x9e3779b97f4a7c15ULL; }
+static uint64_t sm(uint64_t*x){uint64_t z=(*x+=0x9e3779b97f4a7c15ULL);z=(z^(z>>30))*0xbf58476d1ce4e5b9ULL;z=(z^(z>>27))*0x94d049bb133111ebULL;return z^(z>>31);}
+#define PB 26
+static uint32_t pb;
+static inline V rp(void){ V r={0}; /* each bit is 1 with probability pb/2^PB */ for(int i=0;i<PB;i++){ V w=rng(); r=(pb>>i&1)?(r|w):(r&w);} return r; }
+int main(int c,char**v){int L=atoi(v[1]);long n=atol(v[2]),th=atol(v[3]);uint64_t sd=strtoull(v[4],0,10);int N=L*L*L;V*q=aligned_alloc(64,64*(size_t)N);int*nb=malloc(24*N),*ord=malloc(4*N);
+ for(int i=0;i<8;i++){s0[i]=sm(&sd);s1[i]=sm(&sd);s2[i]=sm(&sd);s3[i]=sm(&sd);}
+ int k=0;for(int p=0;p<2;p++)for(int z=0;z<L;z++)for(int y=0;y<L;y++)for(int x=0;x<L;x++)if((x+y+z)%2==p)ord[k++]=x+L*(y+L*z);
+ for(int z=0;z<L;z++)for(int y=0;y<L;y++)for(int x=0;x<L;x++){int i=x+L*(y+L*z),*b=nb+6*i;b[0]=(x+1)%L+L*(y+L*z);b[1]=x+L*((y+1)%L+L*z);b[2]=x+L*(y+L*((z+1)%L));b[3]=(x+L-1)%L+L*(y+L*z);b[4]=x+L*((y+L-1)%L+L*z);b[5]=x+L*(y+L*((z+L-1)%L));}
+ int CB=16;V*cnt=aligned_alloc(64,64*32);
+ for(int a=5;a<c;a++){double K=atof(v[a]);pb=(uint32_t)floor(exp(-4*K)*(1u<<PB)+0.5);double Keff=-log(pb/(double)(1u<<PB))/4;for(int i=0;i<N;i++)q[i]=rng();/* start: half of the copies ordered */ for(int i=0;i<N;i++)for(int l=0;l<4;l++)q[i][l]=0;
+  static double sum[512];memset(sum,0,sizeof sum);double tot=0,tot2=0;long meas=0;
+  for(long t=-th;t<n;t++){
+   for(int j=0;j<N;j++){int i=ord[j];const int*b=nb+6*i;V s=q[i],d0=s^q[b[0]],d1=s^q[b[1]],d2=s^q[b[2]],d3=s^q[b[3]],d4=s^q[b[4]],d5=s^q[b[5]];
+    /* number of broken bonds: a + 2b + 4c */ V x=d0^d1^d2,y=(d0&d1)|(d2&(d0^d1)),X=d3^d4^d5,Y=(d3&d4)|(d5&(d3^d4)),a0=x^X,ca=x&X,b0=y^Y^ca,c0=(y&Y)|(ca&(y^Y));
+    V r1=rp(),r2=rp(),r3=rp(); V ge3=c0|(b0&a0),two=b0&~a0&~c0,one=a0&~b0&~c0,zero=~(a0|b0|c0); q[i]=s^(ge3|(two&r1)|(one&r1&r2)|(zero&r1&r2&r3)); }
+   if(t>=0&&t%2==0){ /* broken bonds of each copy, added up in bit planes */ V pl[20];memset(pl,0,sizeof pl);
+    for(int i=0;i<N;i++){const int*b=nb+6*i;V d0=q[i]^q[b[0]],d1=q[i]^q[b[1]],d2=q[i]^q[b[2]];V lo=d0^d1^d2,hi=(d0&d1)|(d2&(d0^d1));V cr=pl[0]&lo;pl[0]^=lo;V x=pl[1]^hi^cr;V c2=(pl[1]&hi)|(cr&(pl[1]^hi));pl[1]=x;for(int m=2;m<20;m++){V z=pl[m]&c2;pl[m]^=c2;c2=z;uint64_t any=0;if(m%3==0){for(int l=0;l<8;l++)any|=c2[l];if(!any)break;}}}
+    meas++;for(int l=0;l<8;l++)for(int bt=0;bt<64;bt++){int e=0;for(int m=0;m<20;m++)e|=(int)(pl[m][l]>>bt&1)<<m;double E=3.0*N-2.0*e;sum[64*l+bt]+=E;tot+=E;tot2+=E*E;}}}
+  double M=512.0*meas,m=tot/M,va=0;for(int i=0;i<512;i++){double z=sum[i]/meas-m;va+=z*z;}printf("%d %.10f %.6f %.6f %.4f\n",L,Keff,m,sqrt(va/511/512),tot2/M-m*m);fflush(stdout);}
+}
