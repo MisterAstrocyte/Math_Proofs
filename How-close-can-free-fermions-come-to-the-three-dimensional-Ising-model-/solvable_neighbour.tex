@@ -1,0 +1,438 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={How close can free fermions come to the three-dimensional Ising model?},pdfauthor={Viet Dang}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\ZI}{Z_{\mathrm{Ising}}}
+\newcommand{\ZF}{Z_{\mathrm F}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathcal E}
+\DeclareMathOperator{\Pf}{Pf}
+\DeclareMathOperator{\artanh}{artanh}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{How close can free fermions come\\ to the three-dimensional Ising model?}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{27 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+
+\begin{abstract}
+\noindent
+The Ising model in the plane can be solved because a free fermion adds up its closed loops with the right signs. In space this is not possible for all loops at once. We ask how close one can come. We consider all models with one free fermion for each end of a bond, on any network, with arbitrary complex pair weights of size at most one at the atoms. If every atom has six bonds, we prove that no such model has a zero of its partition function for $\tanh K<1/(1+2\sqrt2)$, that is for $K<0.26740$. So it has no phase transition there. The cubic Ising model is ordered for $K>0.25273$, by a theorem of Fr\"ohlich, Simon and Spencer. Hence none of these models has its transition where the Ising model has it. The same holds in every higher dimension.
+
+The limit cannot be improved. It is reached by the model in which the fermion points along the bonds, which Itoi and Asano, Itoi and Kojima have solved as a random walk with a spin factor. We compare this model with the Ising model. It counts all loops of up to six steps correctly, its free energy is a lower bound for that of the Ising model at every temperature, and at the critical point of the Ising model it contains $87.5\%$ of what the loops contribute. Its own critical point follows the rule $1/\tanh K^*=\sum\sin(\theta/2)$, with the angles $\theta$ between one bond of an atom and its other bonds. For the honeycomb, the square and the triangular lattice the same rule gives the exact critical points of the Ising model.
+
+The proof assistant Lean~4 has checked the limit, for every finite network, and that it is reached. This does not solve the three-dimensional Ising model. It closes one way.
+\end{abstract}
+
+\section{Introduction}
+
+Without a magnetic field, the Ising model in the plane is solved~\cite{Onsager1944}. One reason can be stated in a few words. The partition function is a sum over patterns of closed loops, and a free fermion can add up closed loops~\cite{KacWard1952,Kasteleyn1963,Fisher1966}. The fermion gives every loop a sign or a phase. In the plane the phases can be arranged so that every pattern counts with $+1$, as it does in the Ising model.
+
+On the cubic lattice this fails. Gobron proved that a single Pfaffian of this kind gives the partition function only if the network is planar~\cite{Gobron2013}. For other networks there are formulas with a sum of many Pfaffians, and for the cubic lattice their number grows exponentially with the number of atoms~\cite{ReggeZecchina2000}. Three days before this paper was written, Ma posted a preprint on the same obstacle for the transfer matrix. It gives a lower bound for the error that one makes if the whole spectrum of this matrix is divided into the spectra of a few free-fermion sectors~\cite{Ma2026}.
+
+A simpler question stays open. If one free fermion cannot be exact, how close can it come? It could be wrong in detail and still have its transition at the same temperature. The question came up in an earlier paper~\cite{Twin}. There the Ising model belongs to a family of gauge theories with $k$ colours, and for odd $k$ the theory is one free fermion.
+
+The answers are these.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{There is a limit.} No free model on a network with six bonds at every atom has a transition for $\tanh K<1/(1+2\sqrt2)$ (Theorem~\ref{th:limit}).
+\item \emph{The limit is reached} by one model on the cubic lattice, which we call the \emph{neighbour} of the Ising model (Theorem~\ref{th:reached}).
+\item \emph{The Ising model is out of reach.} It orders before any free model can (Theorem~\ref{th:out}).
+\item \emph{The neighbour is a floor.} Its free energy has a closed formula and lies below that of the Ising model at every temperature (Theorem~\ref{th:floor}).
+\item \emph{One rule} gives the critical point of the neighbour on many lattices. In the plane it is that of the Ising model itself (Proposition~\ref{pr:rule}).
+\end{enumerate}
+
+Much of this has roots in earlier work. The neighbour was solved by Itoi~\cite{Itoi1994} and by Asano, Itoi and Kojima~\cite{Asano1995} as a random walk with a spin factor, a lattice version of Polyakov's idea~\cite{Polyakov1988}. They give its free energy, its critical point and its exponents, but they do not compare it with the Ising model. Another solvable fermion model is due to Camp~\cite{Camp1973}. He wrote the transfer matrix of the Ising model in $d$ dimensions with fermions and kept only the terms of second order. For $d=3$ the critical point of his model is $K=0.30469$, further from the Ising model than the $0.26740$ found here. If some couplings are imaginary, there are also Ising models in space that free fermions solve exactly~\cite{Wang2023}. For real pair weights the limit is an inequality of Pick~\cite{Gregory1993}. For planar networks Lis used the norm of the Kac--Ward operator to find temperatures without a transition~\cite{Lis2014}. We have not found the limit for complex weights in the literature, nor that it is reached, nor the comparison with the Ising model. Our search was short, and the paper has not been refereed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_neighbour.pdf}
+\caption{The neighbour of the cubic Ising model. (a)~One bond of an atom (thick) and its angles $\theta$ to the five other bonds. (b)~What the closed loops add to the free energy per atom. The solid line is the Ising model up to its critical point, computed from its series. The dashed line is the neighbour up to its own critical point, computed from~\eqref{eq:floor}. In the shaded region the Ising model is known to be ordered~\cite{FSS1976}. (c)~The rule of Proposition~\ref{pr:rule} against the critical points of the Ising model for seven lattices (Table~\ref{tab:lattices}). Circles are lattices in the plane, squares are lattices in space. On the line the rule is exact.}
+\label{fig:neighbour}
+\end{figure}
+
+\section{The models}
+
+\subsection{The Ising model as a sum over loops}
+
+A \emph{network} $G=(V,E)$ consists of a finite set $V$ of atoms and a finite set $E$ of bonds. The bond $e$ has the coupling $K_e\ge0$, and we write $T_e=\tanh K_e$. Let $\E(G)$ be the set of all sets $S\subset E$ of bonds such that an even number of ends of $S$ lies at each atom. Such an $S$ is a pattern of closed loops. Then~\cite{Waerden1941}
+\begin{equation}\label{eq:ising}
+\ZI=\sum_{\sigma\in\{1,-1\}^V}\exp\Big(\sum_eK_e\,\sigma\sigma'\Big)=2^{|V|}\Big(\prod_e\cosh K_e\Big)\sum_{S\in\E(G)}\;\prod_{e\in S}T_e ,
+\end{equation}
+where $\sigma$ and $\sigma'$ are the spins at the two ends of $e$. Every pattern counts with a plus.
+
+\subsection{Free models}\label{sec:free}
+
+Every bond has two ends. For an end $h$ let $v(h)$ be its atom, $\bar h$ the other end of the same bond, and $T_h$ the number $T_e$ of this bond. We take one anticommuting variable $\chi_h$ for each end. A \emph{free model} on $G$ is given by
+\begin{itemize}
+\item an antisymmetric complex matrix $M^v$ for each atom $v$, whose rows and columns are the ends at $v$, with $|M^v_{hh'}|\le1$,
+\item a number $s_h$ with $|s_h|=1$ for each end, with $s_{\bar h}=-s_h$.
+\end{itemize}
+The matrices $M^v$ may differ from atom to atom. Let $A_{hh'}=\sqrt{T_h}\,M^v_{hh'}\sqrt{T_{h'}}$ if $h$ and $h'$ lie at the same atom $v$, and zero otherwise. Let $J_{h\bar h}=s_h$, and zero otherwise. The partition function is
+\begin{equation}\label{eq:free}
+\ZF=\frac1{\Pf J}\int\D\chi\;\exp\Big(\tfrac12\sum_{h,h'}\chi_h\,(A+J)_{hh'}\,\chi_{h'}\Big)=\frac{\Pf(A+J)}{\Pf J} .
+\end{equation}
+Then $\ZF^2=\det(A+J)/\det J$, and $|\det J|=1$. The couplings may also be complex. If we multiply out the bonds, we get a sum over the same patterns as in~\eqref{eq:ising}.
+
+\begin{lemma}\label{lem:loops}
+There are numbers $\varepsilon(S)$ with $|\varepsilon(S)|=1$ such that
+\begin{equation}\label{eq:loops}
+\ZF=\sum_{S\in\E(G)}\varepsilon(S)\prod_{e\in S}T_e\prod_{v\in V}\Pf\big(M^v|_{S_v}\big).
+\end{equation}
+Here $S_v$ is the set of ends of $S$ at the atom $v$, and $M^v|_{S_v}$ is the part of $M^v$ with these rows and columns.
+\end{lemma}
+
+If all weights in~\eqref{eq:loops} besides the $T_e$ are $+1$, the free model is the Ising model, up to the factors in front of~\eqref{eq:ising}. On planar networks this is possible.
+
+The condition $|M^v_{hh'}|\le1$ is needed to compare temperatures. Without it one could move a factor from $T_e$ to the $M^v$. In the Ising model a loop that passes an atom gets the factor one there.
+
+\subsection{The neighbour}\label{sec:neighbour}
+
+Let the network be drawn in space with straight bonds, such that no two bonds of an atom have the same direction. Let $n_h$ be the unit vector that points from the atom $v(h)$ along the bond of $h$. For each end choose a unit vector $w_h=(w_{h,1},w_{h,2})\in\C^2$ that points in this direction, $(n_h\cdot\tau)\,w_h=w_h$ with the Pauli matrices $\tau$. For two ends at one atom let
+\begin{equation}\label{eq:neighbour}
+M_{hh'}=\frac{\det(w_h,w_{h'})}{|\det(w_h,w_{h'})|} .
+\end{equation}
+The vector $\theta(w)=(-\bar w_2,\bar w_1)$ points in the opposite direction. So $w_{\bar h}=c_h\,\theta(w_h)$ with $|c_h|=1$, and since $\theta(\theta(w))=-w$, we have $c_{\bar h}=-c_h$. We take $s_h=-c_h$. This is a free model. We call it the \emph{neighbour}.
+
+It is easier to picture as a walk. Let $d$ be a bond with a direction, and let $u_d\in\C^2$ be a unit vector that points along $d$. A walk that goes along $d$ and then along $d'$ gets the phase
+\begin{equation}\label{eq:step}
+W_{dd'}=\frac{\langle u_d,u_{d'}\rangle}{|\langle u_d,u_{d'}\rangle|}
+\end{equation}
+if $d'$ starts where $d$ ends and does not go straight back, and $W_{dd'}=0$ otherwise. The matrix $-J^{-1}A$ is this step matrix with the factor $T$ for each bond, so $\ZF^2=\det(1-TW)$ for equal couplings. The phase of a closed walk is half of the solid angle that its directions enclose on the sphere. In the plane this gives the signs of Kac and Ward.
+
+For the cubic lattice we can write the model down explicitly. Let the ends at an atom be $+x,-x,+y,-y,+z,-z$ in this order, and let $\omega=(1+i)/\sqrt2$. Then
+\begin{equation}\label{eq:octa}
+M=\begin{pmatrix}0&-1&-\omega&-\omega&-1&-1\\1&0&\bar\omega&-\bar\omega&1&-1\\\omega&-\bar\omega&0&-1&i&-1\\\omega&\bar\omega&1&0&1&-i\\1&-1&-i&-1&0&-1\\1&1&1&i&1&0\end{pmatrix},\qquad s=(1,-1,1,-1,1,-1).
+\end{equation}
+This choice is the neighbour or its mirror image, which has the complex conjugate weights and the same partition function.
+
+\section{Results}
+
+Let $c_z$ be the largest norm $\|M\|$ of an antisymmetric complex $z\times z$ matrix whose entries have absolute value at most one. Here $\|M\|$ is the largest factor by which $M$ stretches a vector.
+
+\begin{lemma}\label{lem:norm}
+For every $z\ge2$
+\begin{equation}\label{eq:norm}
+c_z\le\min\Big\{\sqrt{\tfrac{z(z-1)}2}\,,\;\tfrac1{12}\big((4+3\sqrt2)\,z-12+6\sqrt2\big)\Big\}.
+\end{equation}
+For $z=3$, $4$ and $6$ this is sharp: $c_3=\sqrt3$, $c_4=\sqrt6$ and $c_6=1+2\sqrt2$.
+\end{lemma}
+
+\begin{theorem}[no transition below the limit]\label{th:limit}
+Let $G$ be a finite network with at most $z$ ends at every atom, and take any free model on $G$. If $|T_e|\le t$ for all bonds and $t\,c_z<1$, then $\ZF\neq0$. Moreover:
+\begin{enumerate}[label=(\alph*)]
+\item $\big|\ln|\ZF|\big|\le|E|\,\ln\dfrac1{1-t\,c_z}$. So for equal couplings the free energy per atom of any sequence of growing networks, if it has a limit, is analytic in $T$ for $|T|<1/c_z$.
+\item All correlations of two fermions decay exponentially. If the shortest path from $v(h)$ to $v(h')$ has $n\ge1$ bonds, then
+\[
+\big|\big((A+J)^{-1}\big)_{hh'}\big|\le\frac{(t\,c_z)^{n-1}}{1-t\,c_z}.
+\]
+\end{enumerate}
+\end{theorem}
+
+For the cubic lattice this means: no free model has a transition for $\tanh K<1/(1+2\sqrt2)=0.261204$, that is for
+\begin{equation}\label{eq:Kstar}
+K<K^*=\tfrac12\ln\Big(1+\frac1{\sqrt2}\Big)=0.267400 .
+\end{equation}
+
+\begin{theorem}[the limit is reached]\label{th:reached}
+On a cubic box of any size with periodic ends, the partition function of the neighbour is zero for $\tanh K=1/(1+2\sqrt2)$.
+\end{theorem}
+
+\begin{theorem}[the Ising model is out of reach]\label{th:out}
+Let $d\ge3$. There is an interval of couplings $K$ in which the Ising model on the lattice $\Z^d$ is ordered, while $c_{2d}\tanh K<1$, so that Theorem~\ref{th:limit} holds for every free model on a network with at most $2d$ ends at each atom. For $d=3$ the interval contains all $K$ with $0.252732<K<0.267399$.
+\end{theorem}
+
+So no free model on the cubic lattice has its transition at the critical point of the Ising model. This does not depend on simulations. They put the point at $K_c=0.221654626(5)$~\cite{Ferrenberg2018}, and two recent preprints prove that it lies below $0.2294$~\cite{Qiu2026,Patel2026}. In the plane there is no contradiction. There the Ising model itself is a free model, and $\tanh K_c$ is $1/\sqrt3$ for the honeycomb lattice, exactly the limit $1/c_3$.
+
+\begin{theorem}[a floor in closed form]\label{th:floor}
+Let $T=\tanh K$, $g=4\sqrt2-5$ and $c_i=\cos p_i$, and let
+\begin{equation}\label{eq:D}
+\begin{split}
+D(p)={}&1+3T^2+3T^4+g^2T^6-2T\,(1-2T^2-gT^4)\,(c_1+c_2+c_3)\\
+&+8(\sqrt2-1)\,T^4\,(c_1c_2+c_2c_3+c_3c_1)+8(2-\sqrt2)\,T^3\,c_1c_2c_3 .
+\end{split}
+\end{equation}
+Then the free energy per atom of the Ising model on the cubic lattice satisfies for every $K\ge0$
+\begin{equation}\label{eq:floor}
+f_{\mathrm{Ising}}(K)\;\ge\;\ln2+3\ln\cosh K+\frac12\int_{[-\pi,\pi]^3}\frac{d^3p}{(2\pi)^3}\,\ln D(p).
+\end{equation}
+For $0\le T\le1$ the function $D$ is positive, except at $p=0$ for $K=K^*$. Close to this point
+\begin{equation}\label{eq:gap}
+D(p)=\frac{36}{(1+2\sqrt2)^4}\Big(p^2+9\,\Big(\frac{T-T^*}{T^*}\Big)^2\Big)+\dots,\qquad T^*=\frac1{1+2\sqrt2}.
+\end{equation}
+\end{theorem}
+
+The right-hand side of~\eqref{eq:floor} is the free energy of the neighbour, with the factors in front of~\eqref{eq:ising}. The formula~\eqref{eq:D} is the one of Asano, Itoi and Kojima. By~\eqref{eq:gap} the correlation length of the neighbour grows like $T^*/(3|T-T^*|)$. So its exponent is $\nu=1$, as they found. The Ising model has $\nu\approx0.630$~\cite{Ferrenberg2018}.
+
+\begin{proposition}[one rule]\label{pr:rule}
+Let a periodic network be drawn in space with straight bonds, such that all atoms look the same up to a rotation or a reflection, and all bonds of an atom are equivalent. Suppose also that for each bond of an atom there is a rotation about this bond, not by a full turn, that maps the bonds of the atom to each other. Let $\theta$ be the angles between one bond of an atom and its other bonds. Then the partition function of the neighbour is zero for
+\begin{equation}\label{eq:rule}
+\frac1{\tanh K^*}=\sum_{\text{other bonds}}\sin\frac\theta2 .
+\end{equation}
+\end{proposition}
+
+For the cubic lattice the sum is $4\sin45^\circ+\sin90^\circ=1+2\sqrt2$ (Figure~\ref{fig:neighbour}a). For a lattice in the plane with $z=3$, $4$ or $6$ bonds it is $\cot(\pi/2z)$, that is $\sqrt3$, $1+\sqrt2$ and $2+\sqrt3$. These are the exact critical points of the Ising model on the honeycomb, the square and the triangular lattice. In space the rule holds for the neighbour only. Table~\ref{tab:lattices} shows seven lattices.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrlllll@{}}
+\toprule
+Lattice & $z$ & $\sum\sin(\theta/2)$ & neighbour & Ising model & no free model & source\\
+ & & & $\tanh K^*$ & $\tanh K_c$ & below & for $K_c$\\
+\midrule
+honeycomb & 3 & $\sqrt3$ & $0.577350$ & $0.577350$ & $0.577350$ (reached) & exact\\
+square & 4 & $1+\sqrt2$ & $0.414214$ & $0.414214$ & $0.408248$ & exact\\
+triangular & 6 & $2+\sqrt3$ & $0.267949$ & $0.267949$ & $0.261204$ & exact\\
+\midrule
+diamond & 4 & $\sqrt6$ & $0.408248$ & $0.353764$ & $0.408248$ (reached) & \cite{Lundow2009,Lundow2018}\\
+cubic & 6 & $1+2\sqrt2$ & $0.261204$ & $0.218095$ & $0.261204$ (reached) & \cite{Ferrenberg2018}\\
+body-centred cubic & 8 & $1+\sqrt3+\sqrt6$ & $0.192993$ & $0.156086$ & $0.192226$ & \cite{Lundow2009,Lundow2018}\\
+face-centred cubic & 12 & $3+\sqrt2+2\sqrt3$ & $0.126931$ & $0.101718$ & $0.125790$ & \cite{Yu2015}\\
+\bottomrule
+\end{tabular}
+\caption{The rule~\eqref{eq:rule} for seven lattices. The last column of numbers is $1/c_z$ or, for $z=8$ and $12$, the bound from Lemma~\ref{lem:norm}. In the plane the values of the Ising model are exact, in space they come from simulations.}
+\label{tab:lattices}
+\end{table}
+
+\section{How close is the neighbour?}\label{sec:numbers}
+
+\emph{Loops.} If the free energies are written as $\ln2+3\ln\cosh K+\ln\Lambda(T)$, then $\Lambda$ counts the patterns of loops per atom. From~\eqref{eq:D} one gets exactly
+\begin{align*}
+\Lambda_{\text{neighbour}}&=1+3T^4+22T^6+(72+48\sqrt2)\,T^8+(474+312\sqrt2)\,T^{10}+\dots\\
+&\approx1+3T^4+22T^6+139.9\,T^8+915.2\,T^{10}+6091\,T^{12}+\dots\\
+\Lambda_{\text{Ising}}&=1+3T^4+22T^6+192\,T^8+2046\,T^{10}+24853\,T^{12}+\dots
+\end{align*}
+The coefficients of the Ising model are from~\cite{Arisue2003}. All loops of up to six steps count correctly. The first mistake comes at eight steps. On a single cube of eight atoms, which is a planar network, the neighbour is exact.
+
+\emph{Free energy.} At $K_c=0.221654626$ the part without loops, $\ln2+3\ln\cosh K$, is $0.766248$. The Ising model has $f=0.777850$. We computed this from the $23$ known coefficients of its series, and continued the series with the known exponent $\alpha$ and three corrections. The neighbour has $f=0.776394$. So the neighbour contains $87.5\%$ of the part of the loops. At $K=0.20$ it is $94.2\%$ and at $K=0.15$ it is $98.8\%$. For comparison, independent layers of the solved square lattice give the lower bound $0.768752$ at $K_c$. For low temperatures the floor~\eqref{eq:floor} is poor. For $K>0.2818$ the simple bound $f\ge3K$ from one ordered state is better.
+
+\emph{Is it the closest one?} In one sense yes: no free model has an earlier transition. For the free energy we only have a numerical search. We looked for the free model with the largest free energy at $K_c$ among those for which all weights in~\eqref{eq:loops} have absolute value at most one. With the same weights at every atom, $240$ random starts gave nothing better than the neighbour, and neither did $418$ starts with eight different atoms in the cell and one free direction for each bond end. We do not have a proof.
+
+\section{Proofs}
+
+\subsection{Lemma~\ref{lem:loops}}
+
+The exponential in~\eqref{eq:free} is the product of $\exp(\frac12\chi A\chi)$ and $\prod_e(1+s_h\chi_h\chi_{\bar h})$, with one end $h$ of each bond $e$. Let $S$ be the set of bonds for which we take the term $1$ from the second product. The variables at the ends of $S$ must then come from the first product, and no others may. At the atom $v$ we need the coefficient of $\prod_{h\in S_v}\chi_h$ in $\exp(\frac12\chi A\chi)$. It is $\Pf(A|_{S_v})=\prod_{h\in S_v}\sqrt{T_h}\,\Pf(M^v|_{S_v})$, and zero if $S_v$ has an odd number of elements. Each bond of $S$ has two ends, so the square roots give $\prod_{e\in S}T_e$. The order of the variables, the factors $s_h$ and $1/\Pf J$ give a number of absolute value one.\qed
+
+\subsection{Lemma~\ref{lem:norm}}
+
+Let $M$ be antisymmetric with $|M_{ab}|\le1$, let $m=\|M\|$, and let $v$ be a unit vector with $\|Mv\|=m$. Put $u=\overline{Mv}/m$. This is a unit vector, and
+\begin{equation}\label{eq:pairing}
+m=\sum_{a,b}u_aM_{ab}v_b=\sum_{a<b}M_{ab}\,(u_av_b-u_bv_a).
+\end{equation}
+
+\emph{First bound.} Since $v^TMv=0$, the vectors $u$ and $v$ are orthogonal. Since $v^TMu=-u^TMv=-m$, we have $\|Mu\|\ge m$, hence $\|Mu\|=m$. So $M$ stretches two orthogonal unit vectors by $m$, and $2m^2\le\sum_{a,b}|M_{ab}|^2\le z(z-1)$.
+
+\emph{Second bound.} By~\eqref{eq:pairing} $m\le\sum_{a<b}|u_av_b-u_bv_a|$. For each $a$ we read the pair $(u_a,v_a)\in\C^2$ as a spinor. Let $r_a=|u_a|^2+|v_a|^2$, so that $\sum_ar_a=2$, and let $n_a$ be the unit vector in the direction in which the spinor points. If $r_a=0$, any $n_a$ will do. Then
+\begin{equation}\label{eq:area}
+|u_av_b-u_bv_a|=\tfrac12\sqrt{r_ar_b}\;|n_a-n_b| .
+\end{equation}
+Now let $x=n_a\cdot n_b$, so that $|n_a-n_b|=\sqrt{2-2x}$. For $-1\le x\le1$
+\begin{equation}\label{eq:cert}
+\sqrt{2-2x}\;\le\;q(x)=\sqrt2-\tfrac{\sqrt2}2\,x-\big(\tfrac{3\sqrt2}2-2\big)\,x^2 .
+\end{equation}
+Indeed, with $y=\sqrt{2-2x}\in[0,2]$ and $\kappa=\frac{3\sqrt2}2-2>0$ the difference is
+\[
+q(x)-y=\tfrac\kappa4\,(y-\sqrt2)^2\,(2-y)\,(y+2+2\sqrt2)\ge0 .
+\]
+We use~\eqref{eq:cert} for all pairs $a\neq b$. Let $\rho_a=\sqrt{r_a}$. In the sum over all $a,b$, including $a=b$, the linear term of $q$ gives $\sum_{a,b}\rho_a\rho_b\,n_a\cdot n_b=|\sum_a\rho_an_a|^2\ge0$. For the quadratic term let $Q=\sum_a\rho_a\,n_an_a^T$, a $3\times3$ matrix with trace $R=\sum_a\rho_a$. Then $\sum_{a,b}\rho_a\rho_b(n_a\cdot n_b)^2=\sum_{i,j}Q_{ij}^2\ge\frac13R^2$. Both terms have a negative factor in $q$, and $R^2\le z\sum_ar_a$. Therefore
+\[
+\sum_{a\neq b}\rho_a\rho_b\,|n_a-n_b|\le\Big(\sqrt2-\frac\kappa3\Big)R^2-q(1)\sum_ar_a\le\Big(\Big(\frac{\sqrt2}2+\frac23\Big)z-(2-\sqrt2)\Big)\sum_ar_a .
+\]
+By~\eqref{eq:area} the left-hand side is $4\sum_{a<b}|u_av_b-u_bv_a|\ge4m$, and $\sum_ar_a=2$. This is the second bound in~\eqref{eq:norm}.
+
+\emph{Sharp cases.} Let $n_1,\dots,n_z$ be unit vectors with $\sum_an_a=0$, let $(u_a,v_a)$ be spinors in these directions with $r_a=2/z$, and let $M_{ab}$ be the complex conjugate of $u_av_b-u_bv_a$ divided by its absolute value. Since $\sum_an_a=0$, $u$ and $v$ are unit vectors. So $\|M\|\ge u^TMv=\frac1z\sum_{a<b}|n_a-n_b|$. For an equilateral triangle this is $\frac13\cdot3\sqrt3=\sqrt3$. For a regular tetrahedron it is $\frac14\cdot6\sqrt{8/3}=\sqrt6$. For a regular octahedron it is $\frac16\,(12\sqrt2+3\cdot2)=1+2\sqrt2$.\qed
+
+\subsection{Theorem~\ref{th:limit}}
+
+The matrix $J$ keeps all lengths. The matrix $A$ consists of the blocks $\sqrt T\,M^v\sqrt T$, so $\|A\|\le t\,c_z<1$. In $A+J=J(1+J^{-1}A)$ the second factor has all its singular values between $1-t\,c_z$ and $1+t\,c_z$. So the determinant is not zero. There are $2|E|$ singular values, and $|\ZF|$ is the square root of their product. This gives (a), because $\ln(1+x)\le-\ln(1-x)$ for $0\le x<1$. For equal couplings $\ln\ZF$ is analytic for $|T|<1/c_z$ and zero at $T=0$, and its real part per atom is bounded on every smaller disc, uniformly in the network. So limits are analytic. For (b) we write
+\[
+(A+J)^{-1}=\sum_{k\ge0}(-J^{-1}A)^k\,J^{-1} .
+\]
+The matrix $J^{-1}$ goes from one end of a bond to the other, and $A$ stays at the same atom. So the term with the number $k$ connects ends whose atoms are joined by a walk along $k+1$ bonds. For the given ends only $k\ge n-1$ contributes, and $\|(J^{-1}A)^k\|\le(t\,c_z)^k$.\qed
+
+\subsection{Proposition~\ref{pr:rule} and Theorem~\ref{th:reached}}
+
+Let $\eta\in\C^2$ be fixed, and let $\phi_d=\langle u_d,\eta\rangle$ for each bond $d$ with a direction. We apply the step matrix~\eqref{eq:step}:
+\[
+(W\phi)_d=\sum_{d'}\frac{\langle u_d,u_{d'}\rangle\langle u_{d'},\eta\rangle}{|\langle u_d,u_{d'}\rangle|}
+=\Big\langle u_d,\;\sum_{d'}\frac{1+n_{d'}\cdot\tau}{2\,|\langle u_d,u_{d'}\rangle|}\,\eta\Big\rangle ,
+\]
+because $u_{d'}$ belongs to the projection $\frac12(1+n_{d'}\cdot\tau)$. The sum is over all $d'$ that leave the end of $d$, without the one that goes back. By assumption these directions are mapped to each other by a rotation about the axis $n_d$, and the numbers $|\langle u_d,u_{d'}\rangle|$ do not change. So the part of $\sum_{d'}n_{d'}/|\langle u_d,u_{d'}\rangle|$ at a right angle to $n_d$ is zero. Since $\langle u_d,(n_d\cdot\tau)\,\eta\rangle=\langle u_d,\eta\rangle$ and $\frac12(1+n_d\cdot n_{d'})=|\langle u_d,u_{d'}\rangle|^2$, we get
+\[
+(W\phi)_d=\lambda\,\phi_d,\qquad\lambda=\sum_{d'}|\langle u_d,u_{d'}\rangle| .
+\]
+The walk arrives in the direction $n_d$. Seen from the atom, the bond on which it came has the direction $-n_d$. If $\theta$ is its angle to $n_{d'}$, then $|\langle u_d,u_{d'}\rangle|=\cos\frac{\pi-\theta}2=\sin\frac\theta2$. By assumption $\lambda$ is the same for all $d$. So $\det(1-TW)=0$ for $T=1/\lambda$, on every periodic piece of the lattice.
+
+For the cubic lattice $\lambda=4\sin45^\circ+\sin90^\circ$. This is Theorem~\ref{th:reached}. Lean has checked it for the weights~\eqref{eq:octa}, with the vector $\phi=(1,-1,i,-1,0,-\sqrt2)/\sqrt2$ at every atom.\qed
+
+\subsection{Theorem~\ref{th:out}}
+
+Let
+\[
+G_d=\int_{[-\pi,\pi]^d}\frac{d^dp}{(2\pi)^d}\,\Big(1-\frac1d\sum_{i=1}^d\cos p_i\Big)^{-1}.
+\]
+By the infrared bound of Fr\"ohlich, Simon and Spencer~\cite{FSS1976} the Ising model on $\Z^d$ is ordered for $K>G_d/2d$, if $d\ge3$. It remains to compare this with the limit $\artanh(1/c_{2d})$.
+
+For $d=3$ Watson's integral is $G_3=1.5163861$~\cite{Watson1939}, so $G_3/6=0.2527310$ and $\tanh(G_3/6)=0.247484<0.261204=1/c_6$.
+
+For $d\ge4$ we use the first bound of Lemma~\ref{lem:norm}, $1/c_{2d}\ge1/\sqrt{d(2d-1)}>1/(\sqrt2\,d)$. It is enough that $G_d<\sqrt2$, because then $\tanh(G_d/2d)<G_d/2d<1/(\sqrt2\,d)$. Numerically $G_4=1.23947$. Moreover $G_d$ decreases with $d$: it is $\int_0^\infty e^{d\,\varphi(s/d)}\,ds$ with $\varphi(x)=\ln(e^{-x}I_0(x))$, where $I_0$ is Bessel's function. The function $\varphi$ is convex and $\varphi(0)=0$, so $d\,\varphi(s/d)$ decreases if $d$ grows.\qed
+
+\subsection{Theorem~\ref{th:floor}}
+
+Take the neighbour with the weights~\eqref{eq:octa} on the periodic box with $L^3$ atoms. For the waves $e^{ip\cdot x}$ the matrix $A+J$ splits into blocks of size six, $TM+J(p)$. Here $J(p)$ connects opposite ends with the numbers $s_h\,e^{\pm ip_i}$, and its determinant is one. So $\ZF^2=\prod_pD(p)$ with $D(p)=\det(TM+J(p))$. Multiplying out the determinant gives~\eqref{eq:D}. We did this by computer algebra with whole numbers, without rounding.
+
+\emph{Positive.} The function $D$ is linear in each of the numbers $c_1,c_2,c_3\in[-1,1]$. So its smallest value for a given $T$ is taken at a corner, where all $c_i=\pm1$. There
+\begin{align*}
+D(1,1,1)&=\big((1-(1+2\sqrt2)\,T)\,(1+(\sqrt2-1)\,T)^2\big)^2,\\
+D(1,1,-1)&=g^2\,(T+\sqrt2+1)^2\,\Big(T^2-\frac{3\sqrt2+2}7\,T+\frac{\sqrt2+3}7\Big)^2,\\
+D(1,-1,-1)&=g^2\,(T-\sqrt2-1)^2\,\Big(T^2+\frac{3\sqrt2+2}7\,T+\frac{\sqrt2+3}7\Big)^2,\\
+D(-1,-1,-1)&=\big((1+(1+2\sqrt2)\,T)\,(1-(\sqrt2-1)\,T)^2\big)^2 .
+\end{align*}
+The two quadratic polynomials have no real zeros. So for $0\le T\le1$ the only zero is that of $D(1,1,1)$ at $T=T^*$. The expansion~\eqref{eq:gap} is Taylor's.
+
+\emph{Floor.} For $T\neq T^*$ the function $\ln D$ is continuous. Hence $L^{-3}\ln|\ZF|$ converges to half of its average over all waves. Next we use Lemma~\ref{lem:loops}. For the matrix~\eqref{eq:octa} the Pfaffian of four of the six ends has the absolute value $1$ three times and $\sqrt2-1$ twelve times. The Pfaffian of all six ends has the absolute value $4\sqrt2-5$. So all weights in~\eqref{eq:loops} are at most one in size, and
+\[
+|\ZF|\le\sum_{S\in\E(G)}T^{|S|}=\frac{\ZI}{2^{L^3}(\cosh K)^{3L^3}} .
+\]
+This gives~\eqref{eq:floor} for $K\neq K^*$. For $K=K^*$ it follows because both sides are continuous in $K$.\qed
+
+\section{The machine check}\label{sec:lean}
+
+The proof assistant Lean~4~\cite{Lean2021}, version 4.33.0, with the library Mathlib~\cite{Mathlib2020}, has checked the limit for every finite network and every $z$, the proof that it is reached on every periodic cubic box, and the sizes of the weights of the neighbour. The two files are \texttt{TwinBound.lean} and \texttt{SharpLimit.lean}. Table~\ref{tab:lean} lists the names.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.60\textwidth}@{}}
+\toprule
+Statement & Name in Lean\\
+\midrule
+Lemma~\ref{lem:norm}, first bound & \texttt{pairs}\\
+Lemma~\ref{lem:norm}, second bound & \texttt{on\_sphere}, \texttt{area}, \texttt{below}, \texttt{spread}, \texttt{areas}, \texttt{sharp\_norm}, \texttt{limit\_six}\\
+Theorem~\ref{th:limit}, $\ZF\neq0$ & \texttt{free\_twin\_no\_zero}, \texttt{free\_twin\_no\_zero\_sharp}, \texttt{six\_sharp}\\
+Theorem~\ref{th:reached} & \texttt{octa\_still}, \texttt{limit\_is\_reached}, \texttt{cubic\_box}\\
+Weights of the neighbour at most one & \texttt{octa\_size}, \texttt{octa\_four}, \texttt{octa\_six}\\
+Real weights $\pm1$, limit $2-\sqrt3$ & \texttt{sign\_twin\_no\_zero}\\
+\bottomrule
+\end{tabular}
+\caption{The statements that Lean has checked and their names. The names \texttt{pairs}, \texttt{free\_twin\_no\_zero} and \texttt{sign\_twin\_no\_zero} stand in \texttt{TwinBound.lean}, the others in \texttt{SharpLimit.lean}.}
+\label{tab:lean}
+\end{table}
+
+\medskip
+\noindent\begin{minipage}{\textwidth}
+This is Theorem~\ref{th:limit} for six bonds at every atom, written without special characters. \texttt{V} is any finite set of atoms:
+{\small
+\begin{verbatim}
+theorem six_sharp (m : V -> Fin 6 -> Fin 6 -> Complex)
+    (hm : forall x a b, m x b a = - m x a b) (h1 : forall x a b, |m x a b| <= 1)
+    (r : V x Fin 6 -> Complex) (t : Real) (hr : forall i, |r i| ^ 2 <= t)
+    (t0 : 0 <= t) (ht : t < 1 / (1 + 2 * sqrt 2))
+    (p : Equiv.Perm (V x Fin 6)) (s : V x Fin 6 -> Complex)
+    (hs : forall i, |s i| = 1) : (atoms m r + bonds p s).det != 0
+\end{verbatim}
+}
+\noindent
+Here \texttt{atoms m r} is the matrix $A$ with $r_h=\sqrt{T_h}$, and \texttt{bonds p s} is the matrix $J$, where \texttt{p} sends every end to the other end of its bond. An atom with fewer than six bonds gets extra ends whose weights are zero.
+\end{minipage}
+\medskip
+
+There is no gap (\texttt{sorry}) in the files, and the theorems depend only on the three standard axioms of Lean (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The program \texttt{leanchecker}, which passes the finished proofs to the kernel of Lean once more, accepts both files. Not checked by Lean are Lemma~\ref{lem:loops}, the parts (a) and (b) of Theorem~\ref{th:limit}, Theorem~\ref{th:out}, Theorem~\ref{th:floor} apart from the sizes of the weights, Proposition~\ref{pr:rule} apart from the cubic lattice, and the numbers in Section~\ref{sec:numbers}. The theorem of Fr\"ohlich, Simon and Spencer is quoted.
+
+\section{What is not shown}
+
+\begin{itemize}
+\item \emph{The solution of the model.} The neighbour is another model. Its critical point $K^*=0.2674$ is not that of the Ising model, and its exponent $\nu=1$ is not either. Nothing here gives a formula for the three-dimensional Ising model.
+\item \emph{Other fermions.} The limit holds for one fermion at each end of a bond and for pair weights of size at most one. Models with more fermions, with larger pair weights or with forces between the fermions are not covered. The Ising model itself can be written with fermions that act on each other.
+\item \emph{The closest model.} We do not know a proof that the neighbour has the largest free energy among all free models with weights of size at most one.
+\item \emph{Other lattices.} For the diamond, body-centred and face-centred cubic lattices the comparison in Table~\ref{tab:lattices} rests on simulations. That the zero of Proposition~\ref{pr:rule} is the first one is proved for the honeycomb, the diamond and the cubic lattice by Lemma~\ref{lem:norm}. For the other lattices we checked it at $20\,000$ random waves.
+\end{itemize}
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author asked for the critical points of the solvable members of the family in~\cite{Twin}, and then for a proof of the sharp limit in Lean and for this paper. The proofs, the programs and the text were produced by Claude, an AI model made by Anthropic, in a conversation with the author on 27 December 2026. No human expert has checked them yet. We read the papers~\cite{Itoi1994,Asano1995,Gobron2013} only through automatic summaries of their preprints. Of~\cite{Ma2026,Camp1973,Wang2023,Lis2014} we read only the abstracts, and Pick's inequality we know from papers that quote it.
+
+The paper comes with the files \texttt{TwinBound.lean} and \texttt{SharpLimit.lean}, a text that explains how to run Lean on them, and the program \texttt{check\_neighbour.py}, which repeats the numbers of this paper apart from the search in Section~\ref{sec:numbers}.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+
+\bibitem{KacWard1952} M.~Kac, J.~C.~Ward, A combinatorial solution of the two-dimensional Ising model, \emph{Phys. Rev.} \textbf{88} (1952) 1332. \href{https://doi.org/10.1103/PhysRev.88.1332}{doi:10.1103/PhysRev.88.1332}
+
+\bibitem{Kasteleyn1963} P.~W.~Kasteleyn, Dimer statistics and phase transitions, \emph{J. Math. Phys.} \textbf{4} (1963) 287. \href{https://doi.org/10.1063/1.1703953}{doi:10.1063/1.1703953}
+
+\bibitem{Fisher1966} M.~E.~Fisher, On the dimer solution of planar Ising models, \emph{J. Math. Phys.} \textbf{7} (1966) 1776. \href{https://doi.org/10.1063/1.1704825}{doi:10.1063/1.1704825}
+
+\bibitem{Gobron2013} T.~Gobron, Graph theory and Pfaffian representations of Ising partition function, preprint (2013). \href{https://arxiv.org/abs/1312.7289}{arXiv:1312.7289}
+
+\bibitem{ReggeZecchina2000} T.~Regge, R.~Zecchina, Combinatorial and topological approach to the 3D Ising model, \emph{J. Phys. A} \textbf{33} (2000) 741. \href{https://doi.org/10.1088/0305-4470/33/4/308}{doi:10.1088/0305-4470/33/4/308}
+
+\bibitem{Ma2026} Q.~Ma, Can the three-dimensional Ising model be solved by free fermions?, preprint of 24 December 2026. \href{https://doi.org/10.5281/zenodo.25590089}{doi:10.5281/zenodo.25590089}
+
+\bibitem{Twin} V.~Dang, The Ising model as a strongly coupled $\mathrm{SO}(k)$ gauge theory with one Majorana fermion: an exact lattice duality, checked by a proof assistant, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{Itoi1994} C.~Itoi, Smooth paths on three-dimensional lattice, \emph{Phys. Rev. Lett.} \textbf{73} (1994) 3335. \href{https://doi.org/10.1103/PhysRevLett.73.3335}{doi:10.1103/PhysRevLett.73.3335}
+
+\bibitem{Asano1995} M.~Asano, C.~Itoi, S.~Kojima, Random walk construction of spinor fields on a three-dimensional lattice, \emph{Nucl. Phys. B} \textbf{448} (1995) 533. \href{https://doi.org/10.1016/0550-3213(95)00294-3}{doi:10.1016/0550-3213(95)00294-3}
+
+\bibitem{Polyakov1988} A.~M.~Polyakov, Fermi--Bose transmutations induced by gauge fields, \emph{Mod. Phys. Lett. A} \textbf{3} (1988) 325. \href{https://doi.org/10.1142/S0217732388000398}{doi:10.1142/S0217732388000398}
+
+\bibitem{Camp1973} W.~J.~Camp, Ising transfer matrix and a $d$-dimensional fermion model, \emph{Phys. Rev. B} \textbf{8} (1973) 4307. \href{https://doi.org/10.1103/PhysRevB.8.4307}{doi:10.1103/PhysRevB.8.4307}
+
+\bibitem{Wang2023} Z.~Wang, K.~R.~A.~Hazzard, Topological correlations in three-dimensional classical Ising models: An exact solution with a continuous phase transition, \emph{Phys. Rev. Research} \textbf{5} (2023) 013086. \href{https://doi.org/10.1103/PhysRevResearch.5.013086}{doi:10.1103/PhysRevResearch.5.013086}
+
+\bibitem{Gregory1993} D.~A.~Gregory, S.~J.~Kirkland, B.~L.~Shader, Pick's inequality and tournaments, \emph{Linear Algebra Appl.} \textbf{186} (1993) 15. \href{https://doi.org/10.1016/0024-3795(93)90281-R}{doi:10.1016/0024-3795(93)90281-R}
+
+\bibitem{Lis2014} M.~Lis, Phase transition free regions in the Ising model via the Kac--Ward operator, \emph{Commun. Math. Phys.} \textbf{331} (2014) 1071. \href{https://doi.org/10.1007/s00220-014-2061-6}{doi:10.1007/s00220-014-2061-6}
+
+\bibitem{FSS1976} J.~Fr\"ohlich, B.~Simon, T.~Spencer, Infrared bounds, phase transitions and continuous symmetry breaking, \emph{Commun. Math. Phys.} \textbf{50} (1976) 79. \href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}
+
+\bibitem{Waerden1941} B.~L.~van der Waerden, Die lange Reichweite der regelm\"a{\ss}igen Atomanordnung in Mischkristallen, \emph{Z. Phys.} \textbf{118} (1941) 473. \href{https://doi.org/10.1007/BF01342928}{doi:10.1007/BF01342928}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Qiu2026} Z.~Qiu, Upper and lower bounds for the critical point of the three-dimensional Ising model, preprint (2026). \href{https://arxiv.org/abs/2611.31872}{arXiv:2611.31872}
+
+\bibitem{Patel2026} R.~Patel, A narrower interval for the critical coupling of the simple cubic Ising ferromagnet, preprint (2026). \href{https://doi.org/10.5281/zenodo.25026906}{doi:10.5281/zenodo.25026906}
+
+\bibitem{Lundow2009} P.~H.~Lundow, K.~Markstr\"om, A.~Rosengren, The Ising model for the bcc, fcc and diamond lattices: A comparison, \emph{Philos. Mag.} \textbf{89} (2009) 2009. \href{https://doi.org/10.1080/14786430802680512}{doi:10.1080/14786430802680512}
+
+\bibitem{Lundow2018} P.~H.~Lundow, I.~A.~Campbell, The Ising universality class in dimension three: Corrections to scaling, \emph{Physica A} \textbf{511} (2018) 40. \href{https://doi.org/10.1016/j.physa.2018.06.087}{doi:10.1016/j.physa.2018.06.087}
+
+\bibitem{Yu2015} U.~Yu, Critical temperature of the Ising ferromagnet on the fcc, hcp, and dhcp lattices, \emph{Physica A} \textbf{419} (2015) 75. \href{https://doi.org/10.1016/j.physa.2014.10.001}{doi:10.1016/j.physa.2014.10.001}
+
+\bibitem{Arisue2003} H.~Arisue, T.~Fujiwara, Algorithm of the finite-lattice method for high-temperature expansion of the Ising model in three dimensions, \emph{Phys. Rev. E} \textbf{67} (2003) 066109. \href{https://doi.org/10.1103/PhysRevE.67.066109}{doi:10.1103/PhysRevE.67.066109}
+
+\bibitem{Watson1939} G.~N.~Watson, Three triple integrals, \emph{Q. J. Math.} \textbf{10} (1939) 266. \href{https://doi.org/10.1093/qmath/os-10.1.266}{doi:10.1093/qmath/os-10.1.266}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\end{thebibliography}
+
+\end{document}
