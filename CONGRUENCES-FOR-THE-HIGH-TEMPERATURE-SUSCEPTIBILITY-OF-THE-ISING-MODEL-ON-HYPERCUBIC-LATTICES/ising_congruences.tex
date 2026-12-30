@@ -1,0 +1,308 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,microtype,enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\bd}{\partial}
+\newcommand{\sd}{\mathbin{\triangle}}
+\newcommand{\ord}{\nu_2}
+\newcommand{\avg}[1]{\langle #1\rangle}
+
+\title[Congruences for the Ising susceptibility]{Congruences for the high-temperature susceptibility\\ of the Ising model on hypercubic lattices}
+\author[Viet Dang]{Viet Dang\\ Dresden, Germany}
+\date{27 December 2026}
+\subjclass[2020]{82B20, 05A15, 05E18}
+\keywords{Ising model, susceptibility, high-temperature series, congruences, Lean}
+
+\begin{document}
+
+\begin{abstract}
+The zero-field susceptibility of the nearest-neighbour Ising model on $\Z^d$ is a power series in $v=\tanh K$ with integer coefficients $\chi_n$. We prove two arithmetic laws for these coefficients. First, $\chi_n\equiv 2d$ modulo $2^{2+\ord(d(d-1))}$ for all $n\ge1$ and $d\ge2$, where $\ord$ denotes the exponent of $2$. This power of two is the largest possible in every dimension. Second, $2d$ divides $n\chi_n$. On the simple cubic lattice, therefore, every coefficient leaves the remainder $6$ modulo $8$, and the remainder $6$ modulo $24$ whenever $3\nmid n$. On the square lattice the first law proves the simplest of the functional equations modulo powers of two that Guttmann and Maillard found numerically. The proofs count bond sets and use only the symmetries of the hypercube. They need no solution of the model. For $d=3$ the proof assistant Lean has checked both laws.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Place a spin $\sigma_x=\pm1$ on each site of $\Z^d$ and let nearest neighbours interact with the reduced coupling $K$. Without a field, the susceptibility
+\begin{equation}\label{eq:chi}
+  \chi(v)=\sum_{r\in\Z^d}\avg{\sigma_0\sigma_r}=1+\sum_{n\ge1}\chi_nv^n,\qquad v=\tanh K,
+\end{equation}
+has a high-temperature series with integer coefficients. No closed form of $\chi$ is known in any dimension $d\ge2$. The coefficients have been computed to high order because they locate the critical point and give the critical exponent~$\gamma$: to order $32$ on the simple cubic lattice~\cite{AFT,A002913}, to more than $5000$ terms on the square lattice~\cite{GJMP}, and to order $20$ as polynomials in $d$~\cite{BP}. For the simple cubic lattice the series begins
+\[
+  \chi=1+6v+30v^2+150v^3+726v^4+3510v^5+16710v^6+79494v^7+\cdots.
+\]
+We show that these integers obey simple arithmetic laws. Write $\ord(k)$ for the exponent of $2$ in the integer $k\ne0$.
+
+\begin{theorem}\label{thm:A}
+Let $d\ge2$. For every $n\ge1$,
+\[
+  \chi_n\equiv 2d \pmod{2^{\,2+\ord(d(d-1))}} .
+\]
+For $n=2$ the congruence fails modulo the next power of two.
+\end{theorem}
+
+\begin{theorem}\label{thm:B}
+Let $d\ge1$. For every $n\ge1$, the number $n\chi_n$ is divisible by $2d$.
+\end{theorem}
+
+The modulus in Theorem~\ref{thm:A} is $8$ if $d\equiv2,3\pmod 4$, it is $16$ if $d\equiv4,5\pmod 8$, and it is at least $32$ in the remaining dimensions. For $d=1$ all coefficients equal~$2$. The two theorems combine as follows.
+
+\begin{corollary}\label{cor:C}
+Let $d\ge2$ and let $d'$ be the largest odd divisor of $d$. If $n\ge1$ is coprime to $d'$, then
+\[
+  \chi_n\equiv2d\pmod{2^{\,2+\ord(d(d-1))}\,d'} .
+\]
+In particular, on the simple cubic lattice $\chi_n\equiv6\pmod 8$ for all $n\ge1$, and $\chi_n\equiv6\pmod{24}$ if $3\nmid n$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:B} gives $d'\mid n\chi_n$, hence $d'\mid\chi_n$, and $d'\mid 2d$. Combine this with Theorem~\ref{thm:A}. The two moduli are coprime.
+\end{proof}
+
+The condition on $n$ cannot be dropped: on the simple cubic lattice $\chi_9=1769686\equiv22\pmod{24}$.
+
+\subsection*{Relation to earlier work}
+Guttmann and Maillard~\cite{GM} studied the square lattice modulo powers of primes. From more than $2000$ coefficients they found that the series, written in the variable $\frac12\sinh2K$, satisfies simple functional equations modulo small powers of two. They call these equations conjectures. A later paper with $5043$ coefficients states: ``No rigorous proof of this result exists''~\cite{GJMP}. Corollary~\ref{cor:square} below proves the first of these equations, which concerns $\chi$ modulo~$8$. Li et al.~\cite{LLQS} reduce the partition function of the simple cubic lattice modulo two in order to exclude linear differential equations. We have found no congruence for the susceptibility in three or more dimensions in the literature.
+
+\subsection*{Idea of the proof}
+The coefficients count sets of bonds. The hyperoctahedral group, which permutes the coordinates and changes their signs, acts on these sets, and most orbits have a size divisible by a high power of two. The remaining sets are very symmetric. Parity excludes some of them. The others come in families, one for each choice of $k$ coordinates, and the binomial coefficients $\binom dk$ and $\binom{d-1}k$ supply the missing factors of two. Theorem~\ref{thm:B} follows from a cyclic group of order $2d$ that fixes no bond.
+
+\section{Bond sets and finite domains}
+
+Let $B_d$ be the group of the $2^dd!$ signed permutations of the coordinates of $\Z^d$, and let $e_1,\dots,e_d$ be the unit vectors. A \emph{symmetric domain of radius $R\ge1$} is a finite set $\Lambda\subset\Z^d$ that is invariant under $B_d$ and meets the first axis in $\{-R,\dots,R\}\,e_1$. The cube $\{-R,\dots,R\}^d$ and the ball $\{|x|_1\le R\}$ are examples. A \emph{bond} of $\Lambda$ is a pair $\{x,y\}\subset\Lambda$ with $|x-y|_1=1$.
+
+For a set $E$ of bonds let $\bd E$ be the set of sites that touch an odd number of bonds of $E$. Then $\bd(E\sd E')=\bd E\sd\bd E'$, where $\sd$ is the symmetric difference. Every finite graph has an even number of vertices of odd degree. We call this the \emph{parity rule}. We call $E$ \emph{closed} if $\bd E=\emptyset$. For $r\in\Lambda$ put
+\[
+  Z_r=\sum_{E:\ \bd E=\{0\}\sd\{r\}}v^{|E|},\qquad C=Z_0=\sum_{F\ \text{closed}}v^{|F|},\qquad A=\sum_{r\in\Lambda}Z_r .
+\]
+These are polynomials with integer coefficients, and $C$ has the constant term~$1$. Van der Waerden's expansion~\cite{vdW}, see also~\cite{FV}, gives $\avg{\sigma_0\sigma_r}_\Lambda=Z_r/C$ for free boundary conditions. Hence the susceptibility of the central site is
+\[
+  \chi_\Lambda=\sum_{r\in\Lambda}\avg{\sigma_0\sigma_r}_\Lambda=\frac AC\in\Z[[v]] .
+\]
+
+\begin{theorem}\label{thm:finite}
+Let $\Lambda$ be a symmetric domain of radius $R$ in $\Z^d$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $d\ge2$, then $\displaystyle\chi_\Lambda\equiv1+2d\sum_{m=1}^{R}v^m\pmod{2^{\,2+\ord(d(d-1))}}$.
+\item If $d\ge1$, then $\displaystyle v\,\frac{\mathrm d\chi_\Lambda}{\mathrm dv}\equiv0\pmod{2d}$.
+\end{enumerate}
+\end{theorem}
+
+Congruences between power series are meant coefficient by coefficient. The next lemma leads from finite domains to $\Z^d$.
+
+\begin{lemma}\label{lem:domain}
+Let $\Lambda$ and $\Lambda'$ be finite subsets of $\Z^d$ that contain the ball $\{|x|_1\le N\}$. Then the coefficients of $v^n$ in $\chi_\Lambda$ and $\chi_{\Lambda'}$ agree for all $n\le N$.
+\end{lemma}
+
+\begin{proof}
+Let $A,C$ belong to $\Lambda$ and $A',C'$ to $\Lambda'$. We show that $C'A$ and $CA'$ agree up to the order $N$. Dividing by $CC'$, which has the constant term $1$, then proves the claim.
+
+The coefficient of $v^n$ in $C'A$ counts pairs $(F,E)$ with $|F|+|E|=n$, where $F$ is a closed set of bonds of $\Lambda'$ and $E$ is a set of bonds of $\Lambda$ with $\bd E=\{0\}\sd\{r\}$ for some $r\in\Lambda$. Let $W$ be the set of sites that are joined to $0$ by bonds of $F\cup E$. Exchange $F$ and $E$ outside $W$: let $F_1$ consist of the bonds of $F$ inside $W$ and the bonds of $E$ outside $W$, and let $E_1$ consist of the bonds of $E$ inside $W$ and the bonds of $F$ outside $W$. At most $n\le N$ bonds are present, so all bonds inside $W$ lie in the ball and belong to both domains. Therefore $F_1$ lies in $\Lambda$ and $E_1$ in $\Lambda'$. By the parity rule, applied to the bonds of $E$ inside $W$, the site $r$ lies in $W$. So $F_1$ is closed and $\bd E_1=\{0\}\sd\{r\}$. The map keeps $|F|+|E|$ and the union $F\cup E$, hence also $W$. The same exchange, applied to $(F_1,E_1)$, returns $(F,E)$. This is a bijection onto the pairs that the coefficient of $v^n$ in $CA'$ counts.
+\end{proof}
+
+The common value of these coefficients is the coefficient $\chi_n$ of the series~\eqref{eq:chi}. If we apply Theorem~\ref{thm:finite} to a cube of radius $R\ge n$, we obtain the congruence of Theorem~\ref{thm:A} and all of Theorem~\ref{thm:B}. It remains to see that the modulus is the best possible. A single bond at $0$ gives $\chi_1=2d$. By the parity rule each component of a set with $\bd E=\{0,r\}$ that has an odd site has two of them, so two bonds with the ends $0$ and $r$ form a path, and there are $2d(2d-1)$ such paths. A closed set has at least four bonds. So $\chi_2=2d(2d-1)$ and
+\begin{equation}\label{eq:sharp}
+  \chi_2-\chi_1=4d(d-1).
+\end{equation}
+The exponent of $2$ in this number is exactly $2+\ord(d(d-1))$.
+
+\section{Proof of the first law}
+
+Fix $d\ge2$ and a symmetric domain $\Lambda$ of radius $R$. Let $T\cong(\Z/2)^d$ be the group of sign changes $t=(\varepsilon_1,\dots,\varepsilon_d)$, $\varepsilon_i=\pm1$, and $S_d$ the group of permutations of the coordinates. Permutations normalise $T$. For a subgroup $K\le T$ let
+\[
+  I(K)=\{\,i:\ \varepsilon_i=1\text{ for all }t\in K\,\}
+\]
+be the set of coordinates that $K$ never flips. Since $K\subset\{\varepsilon_i=1\ \text{for}\ i\in I(K)\}$, the index satisfies
+\begin{equation}\label{eq:index}
+  [T:K]\ \ge\ 2^{|I(K)|}.
+\end{equation}
+
+We use the following counting principle twice. Let $T$ and $S_d$ act compatibly on a finite set $X$, that is, let their semidirect product act. For $K\le T$ let $X_K$ be the set of $x\in X$ with the stabiliser $K$ in $T$. As $T$ is commutative, it acts on $X_K$, and all orbits there have the size $[T:K]$, so $[T:K]$ divides $|X_K|$. A permutation $\pi$ maps $X_K$ to $X_{\pi K\pi^{-1}}$, and $I(\pi K\pi^{-1})=\pi I(K)$. The conjugates of $K$ under $S_d$ are therefore distributed evenly over the subsets of $\{1,\dots,d\}$ with $k=|I(K)|$ elements, and their number is a multiple of $\binom dk$. Hence
+\begin{equation}\label{eq:count}
+  \Bigl|\bigcup_{\pi\in S_d}X_{\pi K\pi^{-1}}\Bigr|\quad\text{is a multiple of}\quad\binom dk\,|X_K|,\quad\text{and}\quad [T:K]\ \text{divides}\ |X_K|.
+\end{equation}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/symmetry_steps.pdf}
+  \caption{The three symmetry steps, drawn for $d=2$. (a)~Lemma~\ref{lem:axis}: exchanging the bonds on the segment $S$ turns a set $E$ with the ends $0$ and $r=me_1$ into a closed set $F$, here with $m=3$. (b)~A closed set $F$ and its image under the sign change $t_j$. If $F$ is its own image, the bonds beside the axis meet each site of the axis in pairs, and no bond of $F$ lies on the axis. (c)~Lemma~\ref{lem:mirror}: if a set is symmetric under the mirror through $0$ and $r$, the bonds that leave the mirror meet each of its sites in pairs.}
+  \label{fig:steps}
+\end{figure}
+
+\begin{lemma}[on an axis]\label{lem:axis}
+For $1\le m\le R$ we have $Z_{me_1}\equiv v^mC\pmod{2^{\,1+\ord(d-1)}}$.
+\end{lemma}
+
+\begin{proof}
+Let $S$ be the set of the $m$ bonds between $0$ and $me_1$ on the axis. The map $E\mapsto F=E\sd S$ is a bijection from the sets with $\bd E=\{0,me_1\}$ to the closed sets (Figure~\ref{fig:steps}a), and $|E|=|F|+m-2|F\cap S|$. Therefore
+\[
+  Z_{me_1}-v^mC=\sum_{F\ \text{closed},\ F\cap S\neq\emptyset}\bigl(v^{|F|+m-2|F\cap S|}-v^{|F|+m}\bigr).
+\]
+Fix $a,b\ge1$ and let $X$ be the set of all closed $F$ with $|F|=a$ and $|F\cap S|=b$. It suffices to show that $2^{1+\ord(d-1)}$ divides $|X|$.
+
+Let $T'$ be the group of sign changes and $S'$ the group of permutations of the $d-1$ coordinates $2,\dots,d$. They fix the axis site by site, so they act on $X$. Let $K$ be the stabiliser in $T'$ of some $F\in X$, and define $I(K)\subset\{2,\dots,d\}$ as before. We claim that $I(K)\ne\emptyset$. Otherwise, for each $j\ge2$ some $t\in K$ flips the coordinate $j$. This $t$ fixes every site $p$ of the axis and exchanges the bonds $\{p,p+e_j\}$ and $\{p,p-e_j\}$, so $F=tF$ contains both or neither. Hence $F$ has an even number of bonds beside the axis at $p$, and since $F$ is closed, also an even number of bonds on the axis at $p$. But the axis meets $\Lambda$ in a path, and a non-empty set of bonds of a path has a left-most bond, whose left site touches only this one (Figure~\ref{fig:steps}b). So $F$ has no bond on the axis, which contradicts $F\cap S\ne\emptyset$.
+
+Let $k=|I(K)|\ge1$. By \eqref{eq:index} and \eqref{eq:count}, applied to $T'$ and $S'$, the sets $F$ whose stabiliser is conjugate to $K$ contribute a multiple of $2^k\binom{d-1}k$ to $|X|$. From $k\binom{d-1}k=(d-1)\binom{d-2}{k-1}$ we get
+\[
+  \ord\Bigl(2^k\tbinom{d-1}k\Bigr)\ \ge\ k-\ord(k)+\ord(d-1)\ \ge\ 1+\ord(d-1).\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[on a mirror]\label{lem:mirror}
+Let $r=ae_i+be_j$ with $i\ne j$ and $|a|=|b|\neq0$, and let $s$ be the reflection $x_i\mapsto\eta x_j$, $x_j\mapsto\eta x_i$ with $\eta=ab/|ab|$, which fixes $0$ and $r$. No set $E$ of bonds of $\Lambda$ satisfies both $\bd E=\{0,r\}$ and $sE=E$.
+\end{lemma}
+
+\begin{proof}
+Let $H=\{x\in\Lambda:\ x_i=\eta x_j\}$ be the set of sites that $s$ fixes. A bond at $p\in H$ in one of the directions $\pm e_i,\pm e_j$ leaves $H$. The reflection permutes these bonds and fixes none of them, so if $sE=E$, then $E$ contains an even number of them (Figure~\ref{fig:steps}c). The parity of $p$ in $E$ is thus decided by the bonds of $E$ within $H$. Such bonds change neither $x_i$ nor $x_j$. Let $H_0$ be the set of $x\in H$ with $x_i=x_j=0$. It contains $0$ but not $r$. The bonds of $E$ within $H_0$ form a finite graph in which $0$ is the only site of odd degree. This contradicts the parity rule.
+\end{proof}
+
+It follows that $Z_r$ has even coefficients for these $r$, since the sets $E$ with $\bd E=\{0,r\}$ come in pairs $E,sE$.
+
+\begin{lemma}[off the axes]\label{lem:off}
+For each $n$, the number of pairs $(r,E)$ with $|E|=n$, $\bd E=\{0,r\}$ and at least two nonzero coordinates of $r\in\Lambda$ is divisible by $2^{\,2+\ord(d(d-1))}$.
+\end{lemma}
+
+\begin{proof}
+Let $X$ be the set of these pairs, let $K$ be the stabiliser in $T$ of some $(r,E)\in X$, and let $k=|I(K)|$. No nonzero coordinate of $r$ is flipped by $K$, so $k\ge2$. From $k(k-1)\binom dk=d(d-1)\binom{d-2}{k-2}$ we get
+\begin{equation}\label{eq:binom}
+  \ord\Bigl(\tbinom dk\Bigr)\ \ge\ \ord(d(d-1))-\ord(k(k-1)).
+\end{equation}
+Because of \eqref{eq:count} it suffices to show that $\ord(|X_K|)-\ord(k(k-1))\ge2$.
+
+\emph{Case $k\ge3$.} By \eqref{eq:index}, $\ord(|X_K|)\ge k$. Only one of $k$ and $k-1$ is even, so $\ord(k(k-1))\le\log_2k$. This is at most $k-2$ for $k\ge4$, and $\ord(3\cdot2)=1$.
+
+\emph{Case $k=2$ and $[T:K]\ge8$.} Then $\ord(|X_K|)\ge3$ and $\ord(k(k-1))=1$.
+
+\emph{Case $k=2$ and $[T:K]=4$.} Let $I(K)=\{i,j\}$. Then $K=\{\varepsilon_i=\varepsilon_j=1\}$, and every $(r,E)\in X_K$ has $r=ae_i+be_j$ with $a,b\ne0$. We show that the $T$-orbits in $X_K$, which have four elements each, come in pairs. Then $8$ divides $|X_K|$, and the claim follows as in the previous case. If $|a|\ne|b|$, let $\varphi(r,E)=(\pi r,\pi E)$, where $\pi$ exchanges the coordinates $i$ and $j$. If $|a|=|b|$, let $\varphi(r,E)=(r,s_rE)$ with the reflection $s_r$ of Lemma~\ref{lem:mirror}. Both $\pi$ and $s_r$ normalise $K$, so $\varphi$ is an involution of $X_K$. It maps $T$-orbits to $T$-orbits, because $\pi$ normalises $T$ and $s_{tr}=ts_rt^{-1}$ for $t\in T$. It fixes no orbit. For $|a|\neq|b|$ this is clear, since $T$ preserves $|r_i|$. For $|a|=|b|$ suppose that $(r,s_rE)=(tr,tE)$ with $t\in T$. Then $t$ fixes $r$, so $\varepsilon_i=\varepsilon_j=1$ and $t\in K$. Hence $s_rE=tE=E$, which Lemma~\ref{lem:mirror} excludes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}\textup{(i)}]
+By symmetry, the $2d$ sites $\pm me_i$ have the same polynomial $Z_{me_1}$. Lemma~\ref{lem:off} gives
+\[
+  A\equiv C+2d\sum_{m=1}^RZ_{me_1}\pmod{2^{\,2+\ord(d(d-1))}} .
+\]
+By Lemma~\ref{lem:axis}, $2dZ_{me_1}\equiv2dv^mC$ modulo $2^{\,1+\ord(d)+1+\ord(d-1)}$, which is the same modulus. So $A\equiv C\,(1+2d\sum_{m=1}^Rv^m)$. The series $C$ has the constant term $1$ and is invertible in $\Z[[v]]$.
+\end{proof}
+
+\section{Proof of the second law}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}\textup{(ii)}]
+Let $\rho\in B_d$ be the map $e_1\mapsto e_2\mapsto\cdots\mapsto e_d\mapsto-e_1$. It has the order $2d$, and $\rho^d=-1$. No power $\rho^k$ with $0<k<2d$ maps a bond to itself. For $k\ne d$ it changes the axis to which the bond is parallel. For $k=d$ it maps $\{x,x+e_i\}$ to $\{-x,-x-e_i\}$, and these two bonds agree only if $2x=-e_i$, which has no solution in $\Z^d$.
+
+Let $Y_n$ be the set of all sets $E$ of $n$ bonds of $\Lambda$ with $\bd E=\{0\}\sd\{r\}$ for some $r\in\Lambda$. The coefficient of $v^n$ in $A$ is $|Y_n|$. The cyclic group generated by $\rho$ acts on $Y_n$. If the stabiliser of $E$ has $j$ elements, it acts on the $n$ bonds of $E$, and no element except the identity fixes a bond. So $j$ divides $n$. The orbit of $E$ has $2d/j$ elements, and $n\cdot2d/j$ is a multiple of $2d$. Summing over the orbits, we find that $2d$ divides $n|Y_n|$. The same argument applies to the closed sets.
+
+With $\theta=v\,\frac{\mathrm d}{\mathrm dv}$ this says $\theta A\equiv\theta C\equiv0\pmod{2d}$. From $A=\chi_\Lambda C$ we obtain $C\,\theta\chi_\Lambda=\theta A-\chi_\Lambda\,\theta C\equiv0\pmod{2d}$, and $C$ is invertible.
+\end{proof}
+
+The number $2d$ is the largest that divides $n\chi_n$ for all $n$, since $\chi_1=2d$.
+
+\section{The square lattice}
+
+Guttmann and Maillard~\cite{GM} use the variable $x=\frac12\sinh2K=v/(1-v^2)$. They observed that all coefficients of $\chi$ in this variable, apart from the constant term, are divisible by $4$. They also found that $G=(\chi-1)/4$ satisfies the equation in the following corollary, their equation~(36).
+
+\begin{corollary}\label{cor:square}
+For $d=2$ the series $G(x)=(\chi-1)/4$ has integer coefficients, and
+\[
+  G(x)\equiv G(x^2)+x\pmod2,\qquad\text{that is,}\qquad G(x)\equiv x+x^2+x^4+x^8+x^{16}+\cdots\pmod2 .
+\]
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:A} with $d=2$ gives $\chi\equiv1+4y\pmod8$ with $y=v/(1-v)$. Since $v\in x\Z[[x]]$, the series $G$ has integer coefficients in $x$, and $G\equiv y\pmod2$. Modulo $2$ we have
+\[
+  y+y^2=\frac{v(1-v)+v^2}{(1-v)^2}\equiv\frac v{1-v^2}=x .
+\]
+Hence $y\equiv x+y^2\equiv x+y(x^2)\pmod2$. Iteration gives the second form.
+\end{proof}
+
+Their further equations concern $\chi$ modulo $16$ and higher powers of two. Theorem~\ref{thm:A} does not reach them: for $d=2$ the modulus $8$ is the best possible for a constant remainder, by~\eqref{eq:sharp}.
+
+\section{Checks}
+
+\subsection*{Published coefficients}
+Butera and Pernici~\cite{BP} give $\chi_n$ for $n\le20$ as a polynomial in $2d$. We evaluated these polynomials for $2\le d\le200$. All $3980$ values with $1\le n\le20$ agree with Theorems~\ref{thm:A} and~\ref{thm:B} and Corollary~\ref{cor:C}. Table~\ref{tab:data} shows the first of them. The $32$ known coefficients of the simple cubic lattice~\cite{A002913} also obey both laws, up to $\chi_{32}=3883554493872938687622$. Of the ten that have $3\mid n$, six do not leave the remainder $6$ modulo $24$: they belong to $n=9,15,18,21,24,27$.
+
+\begin{table}[t]
+\caption{The first coefficients in low dimensions, from the polynomials in~\cite{BP}. Each coefficient leaves the remainder in the third column when it is divided by the modulus in the second.}
+\label{tab:data}
+\centering
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$d$ & modulus & remainder & $\chi_1$ & $\chi_2$ & $\chi_3$ & $\chi_4$ & $\chi_5$ & $\chi_6$\\
+\midrule
+2 & 8 & 4 & 4 & 12 & 36 & 100 & 276 & 740\\
+3 & 8 & 6 & 6 & 30 & 150 & 726 & 3510 & 16710\\
+4 & 16 & 8 & 8 & 56 & 392 & 2696 & 18536 & 126536\\
+5 & 16 & 10 & 10 & 90 & 810 & 7210 & 64170 & 568970\\
+6 & 8 & 4 & 12 & 132 & 1452 & 15852 & 173052 & 1884972\\
+7 & 8 & 6 & 14 & 182 & 2366 & 30590 & 395486 & 5105870\\
+8 & 32 & 16 & 16 & 240 & 3600 & 53776 & 803280 & 11987600\\
+9 & 32 & 18 & 18 & 306 & 5202 & 88146 & 1493586 & 25291026\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Finite domains}
+Theorem~\ref{thm:finite} can be tested without any series. For the ball $\{|x|_1\le2\}$ we computed the polynomials $Z_r$ exactly by summing over all spins, for $2\le d\le10$. Both parts of the theorem hold, as do Lemma~\ref{lem:axis} and the parity statement after Lemma~\ref{lem:mirror}. In each of these dimensions the difference $A-C\,(1+2dv+2dv^2)$ is not divisible by the next power of two. The program \texttt{checks.py} repeats both tests.
+
+\subsection*{Formal proof for the simple cubic lattice}
+For $d=3$ we wrote the proof for the proof assistant Lean~4~\cite{Lean}, version 4.33.0, without the library Mathlib. It is in the file \texttt{SusceptibilityLaw.lean}. The file defines \texttt{chi n} as the coefficient of $v^n$ in $A/C$ for the cube of radius $n$ and proves the following statements.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\texttt{first\_law} & $\chi_n\equiv6\pmod8$ for all $n\ge1$\\
+\texttt{second\_law} & $3\mid\chi_n$ if $3\nmid n$\\
+\texttt{magnet\_law} & $\chi_n\equiv6\pmod{24}$ if $3\nmid n$\\
+\texttt{chi\_box} & the cubes of all radii $R\ge n$ give the same $\chi_n$
+\end{tabular}
+\end{center}
+The proof depends only on the three standard axioms of Lean (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Two things are not formalised: the proof for general $d$, and van der Waerden's identity $\avg{\sigma_0\sigma_r}_\Lambda=Z_r/C$, which connects the counts with the model. For $d=3$ the first two statements in the table together are equivalent to Theorems~\ref{thm:A} and~\ref{thm:B}, apart from the optimality of the modulus.
+
+\section{Open questions}
+
+\begin{enumerate}[leftmargin=*]
+\item Guttmann and Maillard have functional equations for the square lattice modulo $16$, $32$ and higher powers of two. Can one prove them by counting bond sets? Do similar equations hold for $d\ge3$?
+\item The proofs use only the point group of the lattice. Which laws do they give for the triangular, the body-centred and the face-centred cubic lattice?
+\item Is there a law for odd primes that divide $d-1$? For $d=4$ the remainder of $\chi_n$ modulo $3$ is $2$ for $n\le8$, but $\chi_9$ breaks this pattern.
+\end{enumerate}
+
+\subsection*{Use of artificial intelligence}
+This work was done in a conversation with Claude (Anthropic), a large language model. The author chose the subject and the problems. Claude found the laws, wrote the proofs, the Lean file, the test program and the text, and searched the literature. No expert has yet checked the proofs for general $d$.
+
+\subsection*{Files}
+The Lean file \texttt{SusceptibilityLaw.lean} and the program \texttt{checks.py} accompany this paper.
+
+\begin{thebibliography}{99}
+
+\bibitem{A002913} OEIS Foundation Inc., Sequence A002913 (high-temperature series for the Ising susceptibility on the simple cubic lattice), \emph{The On-Line Encyclopedia of Integer Sequences}, \url{https://oeis.org/A002913}.
+
+\bibitem{AFT} H.~Arisue, T.~Fujiwara, K.~Tabata, Higher orders of the high-temperature expansion for the Ising model in three dimensions, \emph{Nucl.\ Phys.\ B Proc.\ Suppl.} \textbf{129--130} (2004), 774--776. \href{https://doi.org/10.1016/S0920-5632(03)02709-9}{doi:10.1016/S0920-5632(03)02709-9}.
+
+\bibitem{BP} P.~Butera, M.~Pernici, High-temperature expansions of the higher susceptibilities for the Ising model in general dimension $d$, \emph{Phys.\ Rev.\ E} \textbf{86} (2012), 011139. \href{https://doi.org/10.1103/PhysRevE.86.011139}{doi:10.1103/PhysRevE.86.011139}.
+
+\bibitem{FV} S.~Friedli, Y.~Velenik, \emph{Statistical Mechanics of Lattice Systems: A Concrete Mathematical Introduction}, Cambridge University Press, 2017. \href{https://doi.org/10.1017/9781316882603}{doi:10.1017/9781316882603}.
+
+\bibitem{GJMP} A.~J.~Guttmann, I.~Jensen, J.-M.~Maillard, J.~Pantone, Is the full susceptibility of the square-lattice Ising model a differentially algebraic function?, \emph{J.\ Phys.\ A: Math.\ Theor.} \textbf{49} (2016), 504002. \href{https://doi.org/10.1088/1751-8113/49/50/504002}{doi:10.1088/1751-8113/49/50/504002}.
+
+\bibitem{GM} A.~J.~Guttmann, J.-M.~Maillard, Automata and the susceptibility of the square lattice Ising model modulo powers of primes, \emph{J.\ Phys.\ A: Math.\ Theor.} \textbf{48} (2015), 474001. \href{https://doi.org/10.1088/1751-8113/48/47/474001}{doi:10.1088/1751-8113/48/47/474001}. Equation numbers refer to \href{https://arxiv.org/abs/1507.02872}{arXiv:1507.02872v2}.
+
+\bibitem{LLQS} J.~Li, Y.~Li, Y.~Qi, H.-Y.~Sun, Differential transcendence and non-holonomicity of the three-dimensional Ising model, preprint (2026), \href{https://arxiv.org/abs/2612.02396}{arXiv:2612.02396}.
+
+\bibitem{Lean} L.~de~Moura, S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{vdW} B.~L.~van der Waerden, Die lange Reichweite der regelm\"a\ss igen Atomanordnung in Mischkristallen, \emph{Z.\ Physik} \textbf{118} (1941), 473--488. \href{https://doi.org/10.1007/BF01342928}{doi:10.1007/BF01342928}.
+
+\end{thebibliography}
+
+\end{document}
