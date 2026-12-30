@@ -1,0 +1,352 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{question}{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\belowcaptionskip}{5pt}
+\newcommand{\ua}{\uparrow}
+\newcommand{\da}{\downarrow}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+
+\title{Two holes can bind without the fermion sign:\\ a counterexample on an unweighted graph, checked in Lean}
+\author{Viet Dang\\ \small Dresden, Germany}
+\date{27 December 2026}
+
+\begin{document}
+\emergencystretch=2em
+\maketitle
+
+\begin{abstract}
+\noindent
+Take the repulsive Hubbard model on a finite graph and delete the minus sign of the electrons: equal electrons still never share a site, but exchanging them no longer changes the sign of the state. Can two holes still bind, that is, can $\Delta_b=2E(a,a-1)-E(a,a)-E(a-1,a-1)$ be positive? With equal hopping on every edge, the same $U>0$ on every site and no site energies, no connected graph with up to eight sites shows it according to an exhaustive computation, and it is excluded at small $U$, at $U=\infty$, and at one electron per site on an odd number of sites. We show that it is nevertheless possible. On a graph with 27 sites and 38 edges, at $U=3t$ and with two electrons of each spin, $\Delta_b\ge 1.04\cdot10^{-4}\,t$. The proof is a certificate in whole numbers, and the kernel of the proof assistant Lean~4 has checked it. The mechanism is elementary. Small clusters joined by long paths act as sites of different depth, the electrons sit still, and only superexchange is left. For the resulting chain of four spins the bond has a closed form that is always positive. We also give the gap in the underlying reflection inequality of Lieb and Schupp explicitly for this chain. The binding is weak, and it needs electrons that hardly move. It says nothing about a uniform layer.
+\end{abstract}
+
+\section{Introduction}
+
+Let $E(a,b)$ be the lowest energy of $a$ electrons with spin up and $b$ with spin down in the Hubbard model on a finite graph. Two holes bind, relative to $a+a$ electrons, if
+\begin{equation}\label{bond}
+  \Delta_b \;=\; 2E(a,a-1)-E(a,a)-E(a-1,a-1)\;>\;0 .
+\end{equation}
+In two copies of the graph it is then cheaper to have both holes in one copy than one in each. That a purely repulsive model can do this on small clusters has been known for a long time \cite{White1992,Fye1990,Tsai2006}, and it has been studied as a possible root of superconductivity. Chakravarty, Chayes and Kivelson proved that it does not happen at $U=\infty$ \cite{Chakravarty1991}. In mathematical physics the same question is known as the convexity of the ground state energy in the number of electrons. Di Marino, Lewin and Nenna showed that it fails for electrons in the field of six fixed nuclei with small fractional charges, with $N=3$ as here, and that the same holds for bosons \cite{DiMarino2024}. Ayers has a counterexample for other long-range repulsions \cite{Ayers2024}. For spinless fermions on a line with a convex repulsion Corso has proved convexity \cite{Corso2026}.
+
+Here we ask what the \emph{fermion sign} has to do with it. If one deletes the sign, all matrix elements between different configurations are $\le0$, the ground state is positive, and there is no interference left that a pair could avoid. In a bosonic $t$--$J$ model, for example, pairing of holes has been traced to a many-body Berry phase, and it was found to vanish where this phase is switched off \cite{Zhang2024}. It is natural to guess that a repulsion alone, without any sign, never binds. In an earlier stage of this work we had made this guess ourselves, for graphs with equal edges and one value of $U$, and we had much support for it (Proposition~\ref{known} and Section~\ref{computed}). The guess is false.
+
+\begin{theorem}\label{main}
+Let $G$ be the graph with $27$ vertices and $38$ edges of Figure~\ref{fig:net}(a). For the Hubbard model without the fermion sign on $G$, with hopping $t=1$ on every edge, $U=3$ on every site and no site energies,
+\[
+  2E(2,1)-E(2,2)-E(1,1)\;\ge\;0.000104 .
+\]
+\end{theorem}
+
+The proof is a finite calculation with whole numbers (Section~\ref{proof}). It has been checked by the kernel of Lean~4 \cite{Lean4} (Section~\ref{lean}). Section~\ref{row} explains where the graph comes from: a row of four sites, two of them deeper, binds two holes by superexchange alone. Section~\ref{knots} replaces depths by clusters. Section~\ref{computed} lists what we computed but did not prove, and Section~\ref{open} what this does and does not mean.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/net27.pdf}
+\caption{(a) The graph $G$ of Theorem~\ref{main}: four complete graphs $K_4$ in a row, joined by three paths with three inner vertices each, and one pendant vertex at each of the two inner clusters. All 38 edges have the same strength. The area of a disc shows the mean number of electrons on the site in the ground state with $2+2$ electrons at $U=3t$. (b) The bond of two holes on $G$, from exact diagonalization, without the fermion sign (circles) and for real electrons (squares). Positive values mean binding.}
+\label{fig:net}
+\end{figure}
+
+\section{The model and what was known}\label{model}
+
+Let $G=(V,\mathcal E)$ be a finite graph with $n$ vertices. A configuration is a pair $(A,B)$ of subsets of $V$ with $|A|=a$ and $|B|=b$, the sites of the electrons with spin up and down. For an edge $e=\{i,j\}$ with exactly one end in $A$ let $A^e$ be the set in which this electron has moved to the other end. The model without the sign acts on real functions $\psi(A,B)$ by
+\begin{equation}\label{H}
+ (H\psi)(A,B)=\Bigl(U\,|A\cap B|+\sum_{i\in A}V_i+\sum_{i\in B}V_i\Bigr)\psi(A,B)
+ -t\!\!\sum_{e:\,|e\cap A|=1}\!\!\psi(A^e,B)-t\!\!\sum_{e:\,|e\cap B|=1}\!\!\psi(A,B^e).
+\end{equation}
+Equivalently, it describes two kinds of hard-core bosons with a repulsion between the kinds. $E(a,b)$ is the lowest eigenvalue. The Hubbard model for electrons differs only in signs of the hopping terms, so its lowest energy is never below $E(a,b)$. On a path the two agree, since equal electrons cannot pass each other. We set $t=1$. A graph with equal edges, one value of $U$ and all $V_i=0$ is called \emph{uniform} below.
+
+\begin{proposition}\label{known}
+For connected uniform graphs without the fermion sign, $\Delta_b\le0$ holds
+\begin{enumerate}
+\item[(i)] at $U=\infty$, if $2a\le n$;
+\item[(ii)] at small $U$: $\Delta_b\le -U/n+O(U^2)$;
+\item[(iii)] for every $U>0$ if $n=2a-1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) At $U=\infty$ no site is shared. Let $\varphi>0$ be the ground state of $a+b$ equal hard-core bosons with energy $E_{a+b}$. Then $\varphi(A\cup B)$ is a positive eigenvector for the two kinds, so by Lemma~\ref{gss} below $E(a,b)=E_{a+b}$. $E_N$ is convex in $N$ by a theorem of Jiang on token graphs \cite{Jiang2026}.
+
+(ii) Let $\varrho_k(i)$ be the density of $k$ equal particles at the site $i$. To first order $E(a,b)=E_a+E_b+U\sum_i\varrho_a(i)\varrho_b(i)$. Hence $\Delta_b=-U\sum_i(\varrho_a(i)-\varrho_{a-1}(i))^2$, and the differences add up to one, so Cauchy's inequality gives $-U/n$.
+
+(iii) Exchange occupied and empty sites for spin down. The hopping keeps its form, and $U|A\cap B|=U|A|-U|A\cap B^{c}|$. So $E(a,b)=Ua+F(a,n-b)$, where $F$ is the lowest energy with an \emph{attraction}, and $F(p,q)=F(q,p)$. For an attraction Lieb's argument \cite{Lieb1989} gives $2F(p,q)\ge F(p,p)+F(q,q)$. With $n=2a-1$ one has $E(a,a)+E(a-1,a-1)=U(2a-1)+2F(a,a-1)$ and $2E(a,a-1)=E(a,a-1)+E(a-1,a)=U(2a-1)+F(a,a)+F(a-1,a-1)$.
+\end{proof}
+
+\section{A row of four sites}\label{row}
+
+\subsection{Different depths are enough}
+
+Take the path with four vertices and let the two inner sites lie lower by $d$: $V=(0,-d,-d,0)$. Every site has the same $U$.
+
+\begin{theorem}\label{rowthm}
+Fix $x>1$ and let $U=xd$. As $d\to\infty$,
+\begin{equation}\label{rowlimit}
+ \Delta_b=\Bigl(\tfrac12\bigl(\beta+\sqrt{4\alpha^2-2\alpha\beta+\beta^2}\bigr)-\sqrt{\alpha^2-\alpha\beta+\beta^2}\Bigr)\frac{1}{d}+O(d^{-2}),
+ \qquad \alpha=\frac{4x}{x^2-1},\quad \beta=\frac4x ,
+\end{equation}
+and the number in brackets is positive. For $U=2d$ it is $(10-2\sqrt{13})/3\approx0.930$. For $d=24$ and $U=48$ one has $\Delta_b\ge0.0194$.
+\end{theorem}
+
+The last statement is checked in Lean. On a path the sign plays no role, so the theorem holds for electrons as well. It shows that Corso's theorem \cite{Corso2026} for spinless fermions does not extend to spin-$\tfrac12$ fermions on a lattice with a finite repulsion on the site.
+
+\begin{proof}[Proof of the limit]
+Divide $H$ by $d$. The hopping is then a perturbation of size $1/d$ of a diagonal operator, and all energies are given by finite-dimensional perturbation theory. Since $x>1$, no site is doubly occupied to leading order. With $2+2$ electrons each site holds one. With $2+1$ both inner sites and one of the outer ones are occupied, and with $1+1$ both inner ones. The leading energy is $-2d$ in all three cases and cancels in $\Delta_b$.
+
+To second order in the hopping two things happen. An inner electron next to an empty outer site gains $1/d$. This occurs $0$, $1$ and $2$ times in the three cases and cancels, since $2\cdot1-0-2=0$. Neighbouring electrons with opposite spin exchange \cite{Anderson1959}: on a link with coupling $J$ the symmetric combination of $\ua\da$ and $\da\ua$ has the energy $-J$, and all other states $0$. The couplings are
+\[
+ J_{\rm in}=\frac{4}{U}=\frac{\beta}{d},\qquad J_{\rm out}=\frac{2}{U-d}+\frac{2}{U+d}=\frac{4U}{U^2-d^2}=\frac{\alpha}{d}.
+\]
+The two positions of the single hole are connected only in third order. The claim now follows from Lemma~\ref{swaps}.
+\end{proof}
+
+\begin{lemma}\label{swaps}
+Let $a,b>0$ and $r,s\ge0$ with $r^2=a^2-ab+b^2$ and $s^2=4a^2-2ab+b^2$. The rows of two, three and four spins with the couplings $(b)$, $(a,b)$ and $(a,b,a)$ have the lowest energies
+\[
+ E_2=-b,\qquad E_3=-\tfrac12(a+b)-\tfrac12 r,\qquad E_4=-a-\tfrac12b-\tfrac12 s ,
+\]
+and $2E_3-E_4-E_2=\tfrac12(b+s)-r>0$.
+\end{lemma}
+
+\begin{proof}
+Let the position of the spins up label the states. The following vectors have positive entries and are eigenvectors with these energies, so by Lemma~\ref{gss} below they are ground states. Three spins, one up, at the first, second, third place: $a/(b+r),\,1,\,b/(a+r)$. Four spins, two up, at the places $\{1,2\},\{3,4\}$: $b/(2a+s)$; at $\{1,3\},\{2,4\}$: $1$; at $\{2,3\},\{1,4\}$: $2a/(b+s)$. The eigenvalue equations reduce to
+\[
+ \frac{a^2}{b+r}+\frac{b^2}{a+r}=r
+\]
+and to the same identity with $2a$ in place of $a$. For the sign, square twice: $(b+s)^2-4r^2=2b\,(s-(b-a))$ and $s^2-(b-a)^2=3a^2>0$.
+\end{proof}
+
+The effect needs large depths, because a single hole can lower its energy in third order by moving to the other end (Table~\ref{tab:row}). The best bond for this row is $\Delta_b=0.0207$ at $d=28.4$ and $U=48.2$.
+
+\begin{table}[t]
+\centering
+\caption{The row of four sites with $U=2d$: exact bond, and its ratio to $0.930/d$. For $d\ge1000$ the energies were calculated with 30 digits.}
+\label{tab:row}
+\begin{tabular}{lrrrrrrr}
+\toprule
+$d$ & 10 & 12 & 24 & 48 & 100 & 1000 & 10\,000\\
+\midrule
+$\Delta_b$ & $-0.0111$ & $0.0034$ & $0.0195$ & $0.0145$ & $0.00817$ & $0.000918$ & $0.0000929$\\
+ratio & $-0.12$ & $0.04$ & $0.50$ & $0.75$ & $0.88$ & $0.988$ & $0.9988$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{One hole breaks the mirror, the second repairs it}
+
+There is a reason behind the sign in Lemma~\ref{swaps}. Cut the row in the middle. Without a hole the two halves are mirror images, each with an outer and an inner spin. With two holes they are mirror images again, one spin each. With one hole they differ. That unlike halves cost more than the mean of the like ones is the inequality of Lieb and Schupp \cite{LiebSchupp1999,LiebSchupp2000,Schupp2002}, an offspring of reflection positivity \cite{DLS1978}. For uniform Heisenberg chains it reads $2E_{m+n}\ge E_{2m}+E_{2n}$ \cite{Wojtkiewicz2005,Wojtkiewicz2015}, and our case is $m=2$, $n=1$. What we add is the reading in terms of holes, and an explicit gap.
+
+Let a link of type $(q,c)$ act on two neighbouring spins as follows: if they are opposite it swaps them with the amplitude $-q$ and adds the energy $-c$, and if they are equal it does nothing. A coupling $J$ as above is $q=c=J/2$. Consider the rows with the links $(q_b,c_b)$; $(q_a,c_a),(q_b,c_b)$; and $(q_a,c_a),(q_b,c_b),(q_a,c_a)$, with lowest energies $E_2,E_3,E_4$ for one, one and two spins up.
+
+\begin{theorem}\label{mirror}
+Let $y,z,x$ be the amplitudes of a ground state of the row of three for the single spin up at the outer, the inner and the third place, and let $m^2=y^2+z^2$ with $m>0$. Then
+\begin{equation}\label{gap}
+ (2E_3-E_4-E_2)\,(x^2+y^2+z^2)\;\ge\;2c_b\,\frac{y^4}{m^2}+2q_b\,\frac{x\,(m-z)^2}{m}.
+\end{equation}
+If $q_a,q_b>0$ and $c_b\ge0$, the right-hand side is positive, whatever $c_a$ is. So $2E_3-E_4-E_2>0$.
+\end{theorem}
+
+\begin{proof}
+Read the state as a table whose rows are the arrangements of the left half and whose columns are those of the right half, seen in the mirror and with all spins reversed. Its two polar parts are trial states for the two symmetric rows. For four spins it has the entries $x$ at $\{3,4\}$, $y^2/m$ at $\{1,3\}$, $z^2/m$ at $\{2,4\}$, $yz/m$ at $\{1,4\}$ and $\{2,3\}$, and $0$ at $\{1,2\}$. For two spins it has $m$ and $x$ for the spin up at the first and second place. Both have the norm $x^2+m^2$. Their energies are
+\begin{align*}
+ Q_4&=-2c_am^2-c_b\frac{y^4+z^4}{m^2}-c_bx^2-4q_ayz-2q_b\frac{z^2x}{m},\\
+ Q_2&=-c_b(x^2+m^2)-2q_bxm ,\\
+ Q_3&=-c_am^2-c_bz^2-c_bx^2-2q_ayz-2q_bxz=E_3\,(x^2+m^2).
+\end{align*}
+Now $E_4(x^2+m^2)\le Q_4$ and $E_2(x^2+m^2)\le Q_2$, and $2Q_3-Q_4-Q_2$ is exactly the right-hand side of \eqref{gap}. If $q_a,q_b>0$ the ground state of the row of three can be chosen with $x,y,z>0$ (Perron and Frobenius), and then $m>z$.
+\end{proof}
+
+The same mirror proves the opposite in Proposition~\ref{known}(iii). There it stands between the electrons with spin up and the empty sites of spin down, and the state with one hole is the symmetric one.
+
+\section{From depths to edges}\label{knots}
+
+Theorem~\ref{rowthm} uses site energies. In a uniform graph the edges can take their place. The idea to let small clusters stand in for sites comes from hardness proofs. We met it in a manuscript of OpenAI's collection, where groups of nuclei act as the sites of a Hubbard chain whose exchange then imitates a given spin model \cite{OpenAI2026}.
+
+\paragraph{Depth.} One electron on $K_4$ has the energy $-3$. Let a path start at one of its vertices. Outside the cluster the amplitude falls as $\lambda^j$ with $\lambda+1/\lambda=\varepsilon$, where $-\varepsilon$ is the energy. For $\varepsilon=3$ this gives $\lambda=(3-\sqrt5)/2\approx0.38$. To leading order each path lowers the energy by $\lambda/4$. In a row of four clusters the inner ones hold two paths and the outer ones one, so the inner ones lie deeper. A pendant vertex at each inner cluster increases the difference. For the clusters of $G$, cut out with their paths, it is $d_{\rm eff}=0.155$.
+
+\paragraph{Weak hopping.} A path with $l$ inner vertices between two clusters transmits the effective hopping
+\[
+ t_{\rm eff}\approx w\,\frac{\lambda^{-1}-\lambda}{\lambda^{-(l+1)}-\lambda^{\,l+1}},
+\]
+where $w\approx\tfrac14$ is the weight of the electron on the vertex at which the path starts. It decreases by the factor $\lambda$ with every further vertex, while $d_{\rm eff}$ stays. So $d_{\rm eff}/t_{\rm eff}$ can be made as large as one likes.
+
+\paragraph{Price.} Two electrons on the same inner cluster cost $0.48$ more than two on different ones, at $U=3$. This is about three times $d_{\rm eff}$ and corresponds to $x>1$ in Theorem~\ref{rowthm}.
+
+\medskip
+For long paths only the exchange between neighbouring clusters should remain, and then Theorem~\ref{mirror} applies. It has to be used in its general form, because two equal hard-core bosons can pass each other on a cluster, so $c$ and $q$ differ. Table~\ref{tab:paths} compares the exact bond with this picture. We calculated $q$ and $c$ of each link from the two clusters that it joins, with all their paths. In all cases $0.89<c/q<0.93$. The ratio goes to one, and what is missing shrinks by about $0.36\approx\lambda$ with each vertex, as one expects from the third-order motion of a single hole. We have not turned this into a theorem. Theorem~\ref{main} does not depend on it.
+
+\begin{table}[t]
+\centering
+\caption{Four clusters $K_4$ joined by paths with $l$ inner vertices, with one pendant vertex at each inner cluster, $U=3$. The third column is $2E_3-E_4-E_2$ for the rows of spins of Theorem~\ref{mirror} with the calculated $q$ and $c$, the fourth the exact bond on the graph.}
+\label{tab:paths}
+\begin{tabular}{rrlll}
+\toprule
+$l$ & sites & exchange alone & exact $\Delta_b$ & ratio\\
+\midrule
+3 & 27 & $3.58\cdot10^{-4}$ & $1.05\cdot10^{-4}$ & 0.29\\
+4 & 30 & $4.86\cdot10^{-5}$ & $3.63\cdot10^{-5}$ & 0.75\\
+5 & 33 & $6.50\cdot10^{-6}$ & $5.91\cdot10^{-6}$ & 0.91\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/row4.pdf}
+\caption{(a) The row of four sites of Theorem~\ref{rowthm}. All sites have the same $U$, the inner two lie lower by $d$. (b) The bond of two holes for $U=2d$. Solid: exact. Dashed: the leading term $0.930\,t^2/d$, which contains exchange only.}
+\label{fig:row}
+\end{figure}
+
+\section{Proof of Theorem~\ref{main}}\label{proof}
+
+Upper bounds for $E(2,2)$ and $E(1,1)$ come from trial states. The lower bound for $E(2,1)$ uses a standard fact, which is where the missing sign helps.
+
+\begin{lemma}\label{gss}
+Let $H$ be a real symmetric matrix with $H_{st}\le0$ for $s\ne t$, and let $p$ be a vector with positive entries such that $(Hp)_s\ge e\,p_s$ for all $s$. Then $\ip{\psi}{H\psi}\ge e\,\ip{\psi}{\psi}$ for all real $\psi$.
+\end{lemma}
+
+\begin{proof}
+For $s\ne t$ we have $2\psi_s\psi_t\le\psi_s^2\,p_t/p_s+\psi_t^2\,p_s/p_t$. Multiply by $H_{st}\le0$ and add up all pairs. This gives $\ip{\psi}{H\psi}\ge\sum_s\psi_s^2\,(Hp)_s/p_s\ge e\sum_s\psi_s^2$.
+\end{proof}
+
+With $2+2$, $2+1$ and $1+1$ electrons the graph $G$ has $351^2=123\,201$, $351\cdot27=9\,477$ and $27^2=729$ configurations. We calculated the ground states numerically and rounded them to whole numbers. For $2+2$ and $1+1$ electrons the entries have at most $24$ binary digits, and for $2+1$ at most $45$. From then on all arithmetic is exact. The results are
+\begin{equation}\label{bounds}
+ E(2,2)\le-12.704897878,\qquad E(1,1)\le-6.508708804,\qquad E(2,1)\ge-9.606751011 ,
+\end{equation}
+and therefore $\Delta_b\ge 2(-9.606751011)+12.704897878+6.508708804=0.00010466$. For the third bound one has to check $9\,477$ inequalities between whole numbers, one for each configuration. \qed
+
+\section{The formal proof}\label{lean}
+
+The statements above that carry the argument have been formalized in Lean~4 \cite{Lean4} (version 4.33.0), without its library Mathlib. Table~\ref{tab:lean} shows the correspondence. The definitions that a reader has to compare with Section~\ref{model} are short. Up to notation they are:
+
+\begin{small}
+\begin{verbatim}
+def arr : Nat -> Nat -> List Nat            -- k equal electrons on n places
+  | _, 0 => [0]                             -- (bit i is one: place i is taken)
+  | 0, _ + 1 => []
+  | n + 1, k + 1 => arr n (k + 1) ++ (arr n k).map (fun A => A + 2 ^ n)
+def oneEnd (b : Bond) (A : Nat) : Bool := A.testBit b.1 != A.testBit b.2
+def hop (b : Bond) (A : Nat) : Nat := A ^^^ 2 ^ b.1 ^^^ 2 ^ b.2
+
+def plus (K) [Field K] (n) (bonds) (U) (V) (a b) : Model (Nat x Nat) K where
+  states := (arr n a).flatMap (fun A => (arr n b).map (fun B => (A, B)))
+  cost   := fun s => cost n U V s.1 s.2     -- U per shared place, plus heights
+  moves  := bonds.map (fun e => <1, fun s => oneEnd e s.1,
+                                    fun s => (hop e s.1, s.2)>)
+         ++ bonds.map (fun e => <1, fun s => oneEnd e s.2,
+                                    fun s => (s.1, hop e s.2)>)
+
+def Lowest (M : Model S K) (E : K) : Prop :=
+  (forall psi, E * M.norm psi <= M.energy psi) /\
+  exists psi, 0 < M.norm psi /\ M.energy psi = E * M.norm psi
+
+theorem net27_binds (h22 : (net27 K 2 2).Lowest E22)
+    (h21 : (net27 K 2 1).Lowest E21) (h11 : (net27 K 1 1).Lowest E11) :
+    104 <= 1000000 * (2 * E21 - E22 - E11)
+\end{verbatim}
+\end{small}
+
+\noindent
+$K$ is an arbitrary linearly ordered field. The real numbers are one. A second theorem, \lean{net27\_certificate}, states the three bounds \eqref{bounds} with their trial states and does not mention lowest energies. It has content over the rational numbers as well, where a lowest energy need not exist.
+
+\begin{table}[t]
+\centering
+\caption{What Lean has checked. All theorems use only the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.}
+\label{tab:lean}
+\begin{tabular}{lll}
+\toprule
+Here & Name in Lean & Remark\\
+\midrule
+Theorem \ref{main} & \lean{net27\_binds}, \lean{net27\_certificate} & complete\\
+Theorem \ref{rowthm} & \lean{rowOfFour\_binds} & only $d=24$, $U=48$\\
+Lemma \ref{swaps} & \lean{glue\_two}, \lean{glue\_three}, & complete\\
+ & \lean{glue\_four}, \lean{swaps\_bind} & \\
+Theorem \ref{mirror} & \lean{mirror}, \lean{mirror\_binds} & assumes $x,y,z>0$\\
+Lemma \ref{gss} & \lean{Model.lower\_bound} & for reversible moves\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The large tables are checked by evaluation inside the kernel. The option \lean{native\_decide}, which would trust compiled code, is not used. Building everything takes about seven minutes on one core and up to 4~GB of memory. The separate program \lean{leanchecker} has replayed all files. As a control we changed the constant $104$ to $106$, and in another run we made one entry of the table for $E(2,1)$ smaller by ten per cent. Lean refused both.
+
+Not checked by Lean are: that the definitions above describe the model of Section~\ref{model}, which a reader can compare, that a real symmetric matrix has a lowest eigenvalue, the theorem of Perron and Frobenius, the limit $d\to\infty$ in Theorem~\ref{rowthm}, Proposition~\ref{known}, and everything in Sections~\ref{knots} and \ref{computed}.
+
+\section{Computed, not proved in Lean}\label{computed}
+
+\begin{itemize}
+\item \textbf{Small graphs.} For all $12\,112$ connected graphs with two to eight vertices, all fillings up to one electron per site and \emph{all} $U>0$ at once, $\Delta_b<0$ without the sign. This rests on bounds in floating-point arithmetic with a rigorous account of the rounding. With the sign, 238 of the $11\,235$ graphs with four, six or eight vertices bind near half filling at one of the prices $U=1,2,4,8,16$.
+\item \textbf{A smaller graph.} A search found a graph with 26 vertices and 39 edges (Appendix~\ref{app}) with $\Delta_b\ge0.000142$ at $U=4$. The certificate is of the same kind and was checked in exact arithmetic, but not in Lean. With 20 to 25 vertices the search found nothing, which proves nothing.
+\item \textbf{A tree.} Take four stars in a row with $12,20,20,12$ leaves and join neighbouring stars by an edge between leaves. This tree with 68 vertices has $\Delta_b=0.0000739$ at $U=20$.
+\item \textbf{Real electrons on $G$.} With the fermion sign the bond at $U=3$ is $0.000122$, only slightly larger. On this graph the sign is not what binds (Figure~\ref{fig:net}(b)).
+\item \textbf{Range.} On $G$ the bond without the sign is positive for $U$ between about $1.5$ and $8$, with the maximum $0.000125$ near $U=2.2$.
+\end{itemize}
+
+The numbers in this section come from Lanczos and Arnoldi calculations. The bond on $G$ and on the tree was obtained with two programs that share no code.
+
+\section{What it means, and what stays open}\label{open}
+
+A repulsion that is the same on every site can bind two holes with no help from the fermion sign and no help from unequal edges. So neither sign nor inhomogeneous parameters are necessary. The pair found here is of a special kind, however. The electrons sit still, one on each cluster, and all that is left is exchange. In a layer all sites are alike and holes move fast. Nothing here suggests that such a layer pairs without the sign.
+
+We searched the literature on pair binding, on the convexity problem and on inequalities for spin chains, and found no uniform graph of this kind. The search was not exhaustive.
+
+\begin{question}
+Can two holes bind without the sign on a uniform graph \emph{near one electron per site}? For an odd number of sites Proposition~\ref{known}(iii) excludes it at $n=2a-1$. Our examples have four electrons on many sites.
+\end{question}
+\begin{question}
+What is the smallest uniform graph that binds without the sign? It has between 9 and 26 vertices, if the small-graph calculation of Section~\ref{computed} is accepted.
+\end{question}
+\begin{question}
+Is $\Delta_b/t$ bounded for uniform graphs by a number much smaller than with the sign? The largest value we have seen is $2.2\cdot10^{-4}$, for a row of four stars with $16,24,24,16$ leaves at $U=13$, calculated with one program only. For the row of four with free depths it is $0.0207$.
+\end{question}
+
+\section*{Contributions and use of AI}
+The author set the problem, chose the bodies of mathematics from which techniques were taken, and directed the work. Claude (Anthropic) carried out the calculations, found the counterexample, wrote the proofs, the Lean code and this text. The result has not been refereed, and no human expert has checked it. The formal proof is meant to make such a check easy.
+
+\section*{Files}
+The archive \lean{pair\_files.zip} contains the Lean project (\lean{PairWithoutSign}), the program that makes its tables, an independent check of both graphs in exact arithmetic, and the search programs. To check the formal proof, install Lean 4.33.0 and run \lean{lake build} in the folder of the project.
+
+\appendix
+\section{Edge lists}\label{app}
+\noindent\textbf{$G$, 27 vertices, 38 edges.} Clusters $\{0,1,2,3\}$, $\{4,5,6,7\}$, $\{9,10,11,12\}$, $\{14,15,16,17\}$, each a complete graph; paths $2$--$18$--$19$--$20$--$5$, $6$--$21$--$22$--$23$--$10$, $11$--$24$--$25$--$26$--$15$; pendant edges $4$--$8$ and $9$--$13$.
+
+\medskip
+\noindent\textbf{26 vertices, 39 edges.} 0--1, 0--2, 0--3, 1--2, 1--3, 2--3, 2--8, 4--5, 4--6, 4--7, 4--11, 5--6, 5--7, 6--7, 6--11, 7--10, 8--22, 9--10, 9--21, 11--25, 12--24, 12--25, 13--14, 13--15, 13--16, 14--15, 14--16, 15--16, 15--21, 17--18, 17--19, 17--20, 17--24, 18--19, 18--20, 19--20, 19--24, 20--23, 22--23.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{Anderson1959} P.~W.~Anderson, New approach to the theory of superexchange interactions, \textit{Phys. Rev.} \textbf{115}, 2--13 (1959). \href{https://doi.org/10.1103/PhysRev.115.2}{doi:10.1103/PhysRev.115.2}
+\bibitem{Ayers2024} P.~W.~Ayers, Energy is not a convex function of particle number for $r^{-k}$ interparticle potentials with $k>\log_34$, \textit{J. Chem. Phys.} \textbf{160}, 044110 (2024). \href{https://doi.org/10.1063/5.0179137}{doi:10.1063/5.0179137}
+\bibitem{Chakravarty1991} S.~Chakravarty, L.~Chayes, S.~A.~Kivelson, Absence of pair binding in the $U=\infty$ Hubbard model, \textit{Lett. Math. Phys.} \textbf{23}, 265--270 (1991). \href{https://doi.org/10.1007/BF00398823}{doi:10.1007/BF00398823}
+\bibitem{Corso2026} T.~Carvalho Corso, Ground-state energy is always convex in the number of electrons for one dimensional systems, preprint (2026). \href{https://arxiv.org/abs/2611.40980}{arXiv:2611.40980}
+\bibitem{DiMarino2024} S.~Di Marino, M.~Lewin, L.~Nenna, Ground state energy is not always convex in the number of electrons, \textit{J. Phys. Chem. A} \textbf{128}, 10697--10706 (2024). \href{https://doi.org/10.1021/acs.jpca.4c06345}{doi:10.1021/acs.jpca.4c06345}
+\bibitem{DLS1978} F.~J.~Dyson, E.~H.~Lieb, B.~Simon, Phase transitions in quantum spin systems with isotropic and nonisotropic interactions, \textit{J. Stat. Phys.} \textbf{18}, 335--383 (1978). \href{https://doi.org/10.1007/BF01106729}{doi:10.1007/BF01106729}
+\bibitem{Fye1990} R.~M.~Fye, M.~J.~Martins, R.~T.~Scalettar, Binding of holes in one-dimensional Hubbard chains, \textit{Phys. Rev. B} \textbf{42}, 6809--6812 (1990). \href{https://doi.org/10.1103/PhysRevB.42.6809}{doi:10.1103/PhysRevB.42.6809}
+\bibitem{Jiang2026} W.~Jiang, Discrete concavity of token-graph spectral radii via Lorentzian semigroups, preprint (2026). \href{https://arxiv.org/abs/2609.25037}{arXiv:2609.25037}
+\bibitem{Lean4} L.~de Moura, S.~Ullrich, The Lean 4 theorem prover and programming language, in \textit{Automated Deduction -- CADE 28}, 625--635 (2021). \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+\bibitem{Lieb1989} E.~H.~Lieb, Two theorems on the Hubbard model, \textit{Phys. Rev. Lett.} \textbf{62}, 1201--1204 (1989). \href{https://doi.org/10.1103/PhysRevLett.62.1201}{doi:10.1103/PhysRevLett.62.1201}
+\bibitem{LiebSchupp1999} E.~H.~Lieb, P.~Schupp, Ground state properties of a fully frustrated quantum spin system, \textit{Phys. Rev. Lett.} \textbf{83}, 5362--5365 (1999). \href{https://doi.org/10.1103/PhysRevLett.83.5362}{doi:10.1103/PhysRevLett.83.5362}
+\bibitem{LiebSchupp2000} E.~H.~Lieb, P.~Schupp, Singlets and reflection symmetric spin systems, \textit{Physica A} \textbf{279}, 378--385 (2000). \href{https://doi.org/10.1016/S0378-4371(99)00521-X}{doi:10.1016/S0378-4371(99)00521-X}
+\bibitem{OpenAI2026} OpenAI, QMA-hardness of continuum Coulomb energy with unit nuclear charges, manuscript written by an AI model, in the collection \url{https://github.com/openai/math} (2026).
+\bibitem{Schupp2002} P.~Schupp, Quantum systems exactly, habilitation thesis (2002). \href{https://arxiv.org/abs/math-ph/0206021}{arXiv:math-ph/0206021}
+\bibitem{Tsai2006} W.-F.~Tsai, S.~A.~Kivelson, Superconductivity in inhomogeneous Hubbard models, \textit{Phys. Rev. B} \textbf{73}, 214510 (2006). \href{https://doi.org/10.1103/PhysRevB.73.214510}{doi:10.1103/PhysRevB.73.214510}
+\bibitem{White1992} S.~R.~White, S.~Chakravarty, M.~P.~Gelfand, S.~A.~Kivelson, Pair binding in small Hubbard-model molecules, \textit{Phys. Rev. B} \textbf{45}, 5062--5065 (1992). \href{https://doi.org/10.1103/PhysRevB.45.5062}{doi:10.1103/PhysRevB.45.5062}
+\bibitem{Wojtkiewicz2005} J.~Wojtkiewicz, Some properties of frustrated spin systems: extensions and applications of Lieb--Schupp approach, preprint (2004). \href{https://arxiv.org/abs/cond-mat/0410244}{arXiv:cond-mat/0410244}
+\bibitem{Wojtkiewicz2015} J.~Wojtkiewicz, R.~Skolasi\'nski, Inequalities between ground-state energies of Heisenberg models, \textit{Physica A} \textbf{419}, 134--144 (2015). \href{https://doi.org/10.1016/j.physa.2014.09.042}{doi:10.1016/j.physa.2014.09.042}
+\bibitem{Zhang2024} H.-K.~Zhang, J.-X.~Zhang, J.-S.~Xu, H.-C.~Jiang, Z.-Y.~Weng, Quantum-interference-induced pairing in bosonic doped antiferromagnets, preprint (2024). \href{https://arxiv.org/abs/2409.15424}{arXiv:2409.15424}
+\end{thebibliography}
+\end{document}
