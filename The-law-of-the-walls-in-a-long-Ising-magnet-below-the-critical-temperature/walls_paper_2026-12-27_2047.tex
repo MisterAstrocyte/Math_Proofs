@@ -1,0 +1,439 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The law of the walls in a long Ising magnet below the critical temperature},pdfauthor={Viet Dang}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\free}{\mathrm{free}}
+\newcommand{\Th}{\hat T}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ms}{m^*}
+\DeclareMathOperator{\tr}{tr}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{The law of the walls in a long Ising magnet\\ below the critical temperature}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{27 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+
+\begin{abstract}
+\noindent
+Below its critical temperature a long thin magnet consists of stretches that point up and stretches that point down. We prove how the walls between them are distributed, for the Ising model on the tube $(\Z/L\Z)^{d-1}\times\Z$, for every $d\ge3$ and every temperature below the critical one. When $L$ grows, the numbers of walls in separate stretches of the tube become independent and follow Poisson's law. The only number in this law is the distance $a_L$ of the two highest levels of the transfer matrix: there are $a_L/2$ walls per layer. If the tube is closed to a ring by bonds of the opposite sign, there must be a wall. Then there is exactly one, as long as the ring is much shorter than $1/a_L$ and much longer than $L^{d-1}$. All its places are equally likely, and the magnetization is uniformly distributed. Each wall takes at most $CL^{d-1}$ layers, while the distances between walls grow exponentially.
+
+That the two highest levels are almost equal was known: from Borgs and Imbrie for low temperatures, and since this week from Q.~Ma for every temperature below the critical one in three dimensions. We give a short proof. It uses an inequality between the partition functions of a network with a wall, without a wall, and of its double cover, the middle one of three such inequalities that we prove. The proof assistant Lean~4 has checked the three inequalities and the bound for the number of walls. Computed and simulated tubes agree with the law. The shape of a single wall is not treated.
+\end{abstract}
+
+\section{The result}\label{sec:result}
+
+\emph{The tube.} Let $\Lambda=(\Z/L\Z)^{d-1}$ be the cross-section, with $A=L^{d-1}$ atoms. A layer has a state $s=(s_x)_{x\in\Lambda}$ with $s_x=\pm1$, and $H(s)$ is the sum of $s_xs_y$ over all bonds $xy$ of $\Lambda$. The weight of two neighbouring layers is given by the transfer matrix
+\[
+T(s,s')=\exp\Big(\tfrac K2H(s)+K\sum_{x}s_xs'_x+\tfrac K2H(s')\Big),\qquad K>0 .
+\]
+A \emph{ring} of $M$ layers has the partition function $Z_M=\tr T^M$. If the $A$ bonds that close it have the coupling $-K$ instead of $K$, we speak of a ring with a \emph{seam}. Its partition function is $Z_M^-=\tr(T^MR)$ with $(Rf)(s)=f(-s)$. The matrix $T$ is symmetric and positive definite, all its entries are positive, and it commutes with $R$. So it has levels $\lambda_0>\lambda_1\ge\lambda_2\ge\dots>0$ and orthonormal states $\psi_0,\psi_1,\dots$, each of them even or odd under $R$, with $\psi_0>0$. Let
+\[
+a=a_L=\ln\frac{\lambda_0}{\lambda_1},\qquad \Th=T/\lambda_0 .
+\]
+For $M\to\infty$ the ring becomes the endless tube. Its layers $X_n$ form a stationary Markov chain: the probability of the states $s_0,\dots,s_n$ in a row is $\psi_0(s_0)\Th(s_0,s_1)\cdots\Th(s_{n-1},s_n)\psi_0(s_n)$.
+
+\emph{What is a wall?} Let $m(s)=\frac1A\sum_xs_x$ be the magnetization of a layer. It fluctuates, and a single layer with the wrong sign is no wall. A better sign of the phase is the function
+\[
+g=\psi_1/\psi_0 .
+\]
+The mean magnetization $n$ layers after a layer in the state $s$ is $b\,g(s)\,e^{-an}$ up to a much smaller rest, with a number $b$ that does not depend on $s$ and is chosen positive. So $g(s)\approx1$ means that the tube goes on upwards from here, and $g(s)\approx-1$ that it goes on downwards. Let $\delta_L>0$ be numbers that tend to $0$. We call the layer \emph{settled up} if $g(s)\ge1-\delta_L$, \emph{settled down} if $g(s)\le-1+\delta_L$, and \emph{unsettled} otherwise. A \emph{wall} is a piece of the tube between two settled layers of different kinds that has only unsettled layers inside. It \emph{begins} at the first of the two settled layers, and its \emph{thickness} is the number of unsettled layers in it. In a ring with a seam we go around once and turn all spins over when we pass the seam. So a ring has an even number of walls, and with a seam an odd number, if at least one layer is settled.
+
+Let $K_c$ be the critical coupling of $\Z^d$ and $\ms=\ms(K)$ the spontaneous magnetization, which is positive for $K>K_c$.
+
+\begin{theorem}[The law of the walls]\label{th:walls}
+Let $d\ge3$ and $K>K_c$. There are $\delta_L\to0$ and a constant $C$ such that for $L\to\infty$ the following holds.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Settled layers.} In the endless tube the probability that a layer is unsettled tends to $0$. For every $\epsilon>0$ the probability that a layer is settled up with $|m-\ms|>\epsilon$ or settled down with $|m+\ms|>\epsilon$ tends to $0$ as well.
+\item \emph{The endless tube.} Take $k$ disjoint stretches with the lengths $t_1/a_L,\dots,t_k/a_L$. The numbers of walls that begin in them converge jointly in law to independent Poisson variables with the means $t_1/2,\dots,t_k/2$.
+\item \emph{Rings.} Let $Ma_L\to s$ with $0<s<\infty$. The number of walls in the ring of $M$ layers converges in law to a Poisson variable with the mean $s/2$ that is conditioned to be even. With a seam it is conditioned to be odd.
+\item \emph{One wall.} Let $M/L^{d-1}\to\infty$ and $Ma_L\to0$. The ring with a seam has exactly one wall, with a probability that tends to~$1$. All $M$ places of this wall are equally likely, and the magnetization per atom converges in law to the uniform distribution on $[-\ms,\ms]$.
+\item \emph{Thin walls.} With a probability that tends to~$1$, all walls in {\normalfont(b), (c), (d)} are thinner than $CL^{d-1}$ layers.
+\end{enumerate}
+Moreover $e^{-3KL^{d-1}}\le a_L\le e^{-cL}$ for all large $L$, with a constant $c>0$.
+\end{theorem}
+
+So the distances between walls are exponentially large, and by~(e) the walls are thin in comparison. In the limit of~(b) the distance from one wall to the next has an exponential distribution with the mean $2/a_L$.
+
+\emph{What was known.} Privman and Fisher~\cite{PF1983} described this picture in 1983 and drew conclusions for the size dependence of long magnets. In the plane the two levels are known exactly~\cite{AML1973}. For low temperatures Borgs and Imbrie~\cite{BI1992} determined the highest levels with great precision, for much more general models. For $d=3$ and every $K>K_c$, Ma~\cite{MaTension} has just proved that $\lambda_1$ is simple and odd, that $\lambda_2/\lambda_0$ stays below a number smaller than~$1$, and that $a_L=\exp(-\tau L^2+o(L^2))$ with the surface tension $\tau$. He also found the limit law of the magnetization of rings with $Ma_L\to s$, which is the law of the time average of the process behind~(c). His preprint has the date of 20 December 2026. We found it when our proof of the two levels was finished. That proof is different, and our new point is the walls. We have not found an earlier statement about the number and the places of the walls for all $K>K_c$. For magnets on a line with a weak force of long range such a law was proved by Cassandro, Orlandi and Presutti~\cite{COP1993}.
+
+\emph{Three inequalities.} One step in our proof of the two levels uses networks. Let $G$ be a finite network of atoms and bonds $e=xy$ with couplings $K_e\ge0$, let $\varepsilon_e=\pm1$ be signs, and let
+\[
+Z=\sum_\sigma\exp\Big(\sum_{e=xy}K_e\sigma_x\sigma_y\Big),\qquad Z^-=\sum_\sigma\exp\Big(\sum_{e=xy}\varepsilon_eK_e\sigma_x\sigma_y\Big).
+\]
+The double cover $G'$ has two copies of every atom, on two sheets. A bond $xy$ with $\varepsilon=1$ joins $x$ and $y$ on each sheet. A bond with $\varepsilon=-1$ joins $x$ on each sheet with $y$ on the other. Let $Z'$ be the partition function of $G'$ with the couplings $K_e\ge0$. If for each bond with $\varepsilon_e=-1$ one of its two copies gets the coupling $-K_e$, the partition function becomes $Z'^-$.
+
+\begin{theorem}\label{th:three}
+For every finite network with couplings $K_e\ge0$ and every choice of signs
+\begin{equation}\label{eq:three}
+Z'^-\ \le\ Z\,Z^-\ \le\ Z'\ \le\ \tfrac12\big(Z^2+(Z^-)^2\big).
+\end{equation}
+In particular $Z^-_{2M}\le Z_MZ^-_M\le Z_{2M}\le\frac12\big(Z_M^2+(Z_M^-)^2\big)$ for rings of layers with any network as cross-section.
+\end{theorem}
+
+The inequality in the middle was proved by Xu~\cite{Xu2026} in a preprint of 24 December 2026, with another method. It is also stated in~\cite{Eidolve}. We found it independently. The last inequality is sharper than $Z'\le Z^2$, which is a case of a theorem of Ruozzi~\cite{Ruozzi2012}. The first and the last one we have not found in the literature.
+
+\section{Networks with a wall}\label{sec:three}
+
+\emph{Proof of Theorem~\ref{th:three}.} Let $\sigma$ and $\tau$ be the spins of two copies of the atoms, and $\alpha_x=\sigma_x\tau_x$. Each of the four quantities is a sum over $\alpha$ and $\sigma$ of the exponential of a sum over the bonds. A bond with $\varepsilon=1$ contributes $K_e(1+\alpha_x\alpha_y)\sigma_x\sigma_y$ in all four cases. A bond with $\varepsilon=-1$ contributes
+\begin{equation}\label{eq:terms}
+\begin{array}{ll}
+K_e(1+\alpha_x\alpha_y)\cdot\sigma_x\sigma_y&\text{in }Z^2,\\[2pt]
+K_e(1+\alpha_x\alpha_y)\cdot(-\sigma_x\sigma_y)&\text{in }(Z^-)^2,\\[2pt]
+K_e(1+\alpha_x\alpha_y)\cdot\alpha_x\sigma_x\sigma_y&\text{in }Z',\\[2pt]
+K_e(1-\alpha_x\alpha_y)\cdot\sigma_x\sigma_y&\text{in }ZZ^-,\\[2pt]
+K_e(1-\alpha_x\alpha_y)\cdot(\pm\alpha_y\sigma_x\sigma_y)&\text{in }Z'^-.
+\end{array}
+\end{equation}
+For $Z'$ this follows from $\sigma_x\tau_y+\tau_x\sigma_y=(\alpha_x+\alpha_y)\sigma_x\sigma_y$, and for $Z'^-$ from $\sigma_x\tau_y-\tau_x\sigma_y=(\alpha_y-\alpha_x)\sigma_x\sigma_y$.
+
+For numbers $J_e\ge0$ and signs $\eta_e$ let $S(\eta)=\sum_\sigma\exp(\sum_eJ_e\eta_e\sigma_x\sigma_y)$. With $e^{J\eta\sigma\sigma'}=\cosh J+\eta\sigma\sigma'\sinh J$ we get
+\begin{equation}\label{eq:loops}
+S(\eta)=\sum_t c_t\prod_{e\in t}\eta_e,\qquad c_t\ge0,
+\end{equation}
+where $t$ runs over all sets of bonds. So $S(\eta)\le S(1)$. For fixed $\alpha$ the last two lines of~\eqref{eq:terms} have the same numbers $J_e$ and differ by signs only. This proves the first inequality. For the last one, fix $\alpha$ and let $\eta_e=\alpha_x$ and $\zeta_e=-\alpha_x$ on the bonds with $\varepsilon=-1$, and $\eta_e=\zeta_e=1$ elsewhere. The sum of $S(\eta)$ over $\alpha$ is $Z'$, and so is the sum of $S(\zeta)$, because $\alpha$ and $-\alpha$ give the same $J_e$. The sums of $S(1)$ and $S(\eta\zeta)$ are $Z^2$ and $(Z^-)^2$. For each $t$ the two products $p=\prod_{e\in t}\eta_e$ and $q=\prod_{e\in t}\zeta_e$ are $\pm1$, and $p+q\le1+pq$ because $(1-p)(1-q)\ge0$. So $S(\eta)+S(\zeta)\le S(1)+S(\eta\zeta)$ by~\eqref{eq:loops}.
+
+For the inequality in the middle we read the pair $(\sigma_x,\tau_x)$ as a clock with four states, $v_x=\frac{\sigma_x+\tau_x}2+i\,\frac{\sigma_x-\tau_x}2\in\{1,i,-1,-i\}$. Then
+\[
+\sigma_x\sigma_y+\tau_x\tau_y=2\,\mathrm{Re}(v_x\bar v_y),\quad
+\sigma_x\tau_y+\tau_x\sigma_y=2\,\mathrm{Re}(v_xv_y),\quad
+\sigma_x\sigma_y-\tau_x\tau_y=2\,\mathrm{Re}(-i\,v_xv_y).
+\]
+For $w\in\{1,i,-1,-i\}$ we have $e^{2K\,\mathrm{Re}\,w}=\cosh^2\!K+\sinh K\cosh K\,(w+\bar w)+\sinh^2\!K\,w^2$. If we multiply this out over all bonds, $Z'$ becomes a sum of products of powers of the $v_x$ and $\bar v_x$ with coefficients that are not negative. The sum of such a product over all states is $0$ or the number of states. $ZZ^-$ is the same sum, but each coefficient is multiplied by a power of $i$. That cannot make a real sum larger.
+
+A ring of $2M$ layers is the double cover of a ring of $M$ layers whose closing bonds have $\varepsilon=-1$. This proves the second statement.\hfill$\square$
+
+In one dimension the first and the last inequality of~\eqref{eq:three} are equalities.
+
+\emph{A rule for the levels.} Let any network be the cross-section, let $e_0>e_1\ge\dots$ be the even and $o_1\ge o_2\ge\dots$ the odd levels of $T$. With $Z_M=\sum e_i^M+\sum o_i^M$ and $Z_M^-=\sum e_i^M-\sum o_i^M$ the first two inequalities say
+\[
+\sum_{i<j}(o_io_j)^M\ \le\ \sum_{i<j}(e_ie_j)^M\ \le\ \sum_{i\le j}(o_io_j)^M\qquad\text{for all }M\ge1 .
+\]
+For $M\to\infty$ only the largest products count, so $o_1o_2\le e_0e_1\le o_1^2$. Let $a\le a'$ be the first two gaps to odd levels, $\ln(e_0/o_1)$ and $\ln(e_0/o_2)$, and $b=\ln(e_0/e_1)$ the first gap to an even level. Then
+\begin{equation}\label{eq:rule}
+2a\ \le\ b\ \le\ a+a' .
+\end{equation}
+The first half has been known for a long time in a similar form. It says that two disturbances of the hot magnet do not attract each other enough to form a bound state~\cite{Spencer1974}.
+
+\emph{Two remarks.} (i) The quotient $X$ of $\avg{(\sum\sigma_x)^2}$ and the number of atoms satisfies $X(G')\le(Z^2/Z')\,X(G)$~\cite[Lemma~4]{FSpaper}. With~\eqref{eq:three} this gives $X(G')\le(Z/Z^-)\,X(G)$. Let $W=\ln(Z/Z^-)$ be the price of a wall in a periodic box. We double the three sides of a cube one after the other, and $X$ grows at most by the factor $e^{W_1+W_2+W_3}$, with the prices for a wall across the side that is doubled next. At $K_c$ the fluctuation $X$ grows at least like the side of the cube~\cite{Simon1980,Lieb1980}. So the mean of $W_1+W_2+W_3$ over the sides $L,2L,\dots,2^{k-1}L$ stays above $\ln2$ in the limit $k\to\infty$: walls keep a price at the critical point.
+
+(ii) A film has a finite thickness $M$ and a very large area. Close it across its thickness with or without a seam, and let $\theta_M^\pm$ be the logarithm of its partition function per unit area, minus $Mf$ with the free energy per atom $f$. By~\eqref{eq:three} $\theta^-_{2M}\le\theta^+_M+\theta^-_M\le\theta^+_{2M}$. At $K_c$ one expects $\theta_M^\pm\approx-\Delta_\pm M^{1-d}$ with universal numbers $\Delta_+<0<\Delta_-$. If this is true, then
+\begin{equation}\label{eq:films}
+1-2^{1-d}\ \le\ \frac{\Delta_-}{|\Delta_+|}\ \le\ \frac1{1-2^{1-d}},
+\end{equation}
+which is the interval from $\frac34$ to $\frac43$ for $d=3$. The lower bound is due to Xu~\cite{Xu2026}. In our simulation the quotient is $1.214(2)$ for $M=4$ and $1.204(3)$ for $M=6$.
+
+\section{The two highest levels}\label{sec:levels}
+
+We write $(\cdot,\cdot)$ for the inner product and $\norm\cdot$ for the norm of functions on the states of a layer, and also for the norm of a matrix. A function also stands for the diagonal matrix with its values. Let $u=\lambda_1/\lambda_0=e^{-a}$, and let $P_0,P_1$ be the projections on $\psi_0,\psi_1$.
+
+\begin{proposition}\label{pr:levels}
+Let $d\ge3$ and $K>K_c$. There are $c,\kappa>0$ and $L_0$ such that for all $L\ge L_0$
+\begin{enumerate}[label=(\alph*)]
+\item $\psi_1$ is odd, and $e^{-3KA}\le a_L\le e^{-cL}$;
+\item $\sum_{i\ge2}(\lambda_i/\lambda_0)^M\le e^{-\kappa M}$ for every $M\ge L$.
+\end{enumerate}
+With the right sign of $\psi_1$ we have $\norm{m\psi_0-\ms\psi_1}\to0$ and $\norm{m\psi_1-\ms\psi_0}\to0$ for $L\to\infty$.
+\end{proposition}
+
+By~(b) $\lambda_2/\lambda_0\le e^{-\kappa}$. So $\Th^n=P_0+u^nP_1+E_n$ with $\norm{E_n}\le e^{-\kappa n}$ for $n\ge1$, and for $n\ge L$ this also bounds the sum of all eigenvalues of $E_n$.
+
+\begin{proof}
+\emph{Step 1: long boxes.} Let $B$ be a periodic box with the sides $M,L,\dots,L$ and $M\ge L$, let $|B|=MA$, and let $D(B)=\ln Z(B)-|B|f$ with the free energy $f$ per atom of the infinite lattice. There are $c_1>0$ and $L_0$ with
+\begin{equation}\label{eq:box}
+|D(B)-\ln2|\le|B|\,e^{-c_1L}\qquad\text{for all }L\ge L_0\text{ and }M\ge L .
+\end{equation}
+For cubes this is Theorem~1(c) of~\cite{FSpaper}, and the proof is the same: Let $\Delta_n(K)$ be the difference between the correlations of two neighbouring atoms $x,y$ in the cube $\{z:\max_i|z_i-x_i|\le n\}$ with all atoms outside up, and with no atoms outside. For $n=\lfloor L/2\rfloor-1$ the cube fits into $B$. By Griffiths' inequalities~\cite{Griffiths1967,KS1968} the correlation of $x$ and $y$ in $B$ and the one in the infinite lattice lie in the same interval of the length $\Delta_n$. So $|dD(B)/dK|\le d\,|B|\,\Delta_n$. For $K\to\infty$ only two states count, and $D(B)\to\ln2$. Duminil-Copin, Goswami and Raoufi~\cite{DGR2020} proved that $\Delta_n$ falls exponentially for each $K>K_c$, with the help of~\cite{Pisztora1996,Bodineau2005}. As explained in~\cite[Section~5]{FSpaper}, the rate can be chosen uniformly on $[K,\infty)$, and the integral of $\Delta_n$ over $[K,\infty)$, multiplied by $d$, is at most $e^{-c_1L}$ for large $L$.
+
+\emph{Step 2: sums of powers.} Let $u_i=\lambda_i/\lambda_0$ and $\gamma=\ln\lambda_0-Af$. Then $e^{D(B)}=e^{\gamma M}\sum_iu_i^M$. Since $D(B)\ge0$ for every periodic box~\cite[formula~(3)]{FSpaper}, $\gamma=\lim_MD(B)/M\ge0$. With $M=\lceil e^{c_1L/2}\rceil$ the bound~\eqref{eq:box} gives $D(B)\le1$ for large $L$, hence $\gamma\le e^{-c_1L/2}$. Now take $M=L$ and $M=2L$. We get
+\[
+\Big|\sum_iu_i^L-2\Big|\le\delta,\qquad\Big|\sum_iu_i^{2L}-2\Big|\le\delta,\qquad\delta=e^{-c_2L},
+\]
+with some $c_2>0$ and all large $L$. Let $x_i=u_i^L$ for $i\ge1$. Then $\sum x_i\le1+\delta$ and $\sum x_i^2\ge1-\delta$. Since $\sum x_i^2\le x_1\sum x_i$, we have $x_1\ge\frac{1-\delta}{1+\delta}\ge1-2\delta$, and all other $x_i$ add up to at most $3\delta$. This is the upper bound in~(a). For $M\ge L$ we have $\sum_{i\ge2}u_i^M\le(\sum_{i\ge2}x_i)^{M/L}\le(3\delta)^{M/L}$, and this is~(b).
+
+\emph{Step 3: $\psi_1$ is odd.} By the inequality in the middle of~\eqref{eq:three}
+\[
+\frac{Z_L^-}{Z_L}\le\frac{Z_{2L}}{Z_L^2}=\frac{\sum_iu_i^{2L}}{(\sum_iu_i^L)^2}\longrightarrow\frac12 .
+\]
+On the other hand $Z_L^-/Z_L=\sum_i\pm u_i^L/\sum_iu_i^L$ with the sign $-$ for the odd states. If $\psi_1$ were even, this would tend to $1$.
+
+\emph{Step 4: the lower bound for $a_L$.} Turning the sign of $A$ bonds changes no weight by more than the factor $e^{2KA}$. So $Z_M^-\ge e^{-2KA}Z_M$, and with~(b) $1-u^M+e^{-\kappa M}\ge e^{-2KA}$ for $M\ge L$. For $M=\lceil(2KA+\ln2)/\kappa\rceil$ this gives $Ma\ge1-u^M\ge\frac12e^{-2KA}$, and $a\ge e^{-3KA}$ for large $L$.
+
+\emph{Step 5: shifts of the cross-section.} Let $s_x$ be the spin at the atom $x\in\Lambda$ and $b=(\psi_0,s_0\psi_1)$. The correlation of the atom $0$ of one layer and the atom $x$ of the layer $n$ steps further on is
+\[
+(s_0\psi_0,\Th^ns_x\psi_0)=u^n\,(\psi_0,s_0\psi_1)(\psi_1,s_x\psi_0)+O(e^{-\kappa n}).
+\]
+For $x=0$ it is at least the correlation in a cube of the side $L$ without atoms outside. For fixed $n$ and $L\to\infty$ this tends to the correlation of two atoms at the distance $n$ in the state of the infinite lattice with free sides. For $K>K_c$ this state is the mean of the two pure phases~\cite{Bodineau2006}, so its correlations are at least $\ms{}^2$ by Griffiths' inequality. Hence $\liminf_Lb^2\ge\ms{}^2-O(e^{-\kappa n})$ for every $n$, that is $\liminf_Lb^2\ge\ms{}^2$. A shift of $\Lambda$ by $x$ commutes with $T$, and $\lambda_1$ is simple. So it multiplies $\psi_1$ by a sign $\omega_x$, and $(\psi_1,s_x\psi_0)=\omega_xb$. By Griffiths' inequality the correlation is not negative, so $\omega_x=1$. Therefore $(\psi_0,m\psi_1)=b$, and we choose the sign of $\psi_1$ such that $b>0$.
+
+\emph{Step 6: the square of the magnetization.} Let $m_n^+$ be the magnetization at the centre of the cube $\{z:\max_i|z_i|\le n\}$ with all atoms outside up. It falls to $\ms$ for $n\to\infty$. Take two atoms $x,y$ of one layer whose distance is larger than $2n+1$ in one of the directions, in the endless tube or in a ring of at least $L$ layers. If we tie all atoms outside the two cubes around them together, their correlation does not fall, and it becomes $(m_n^+)^2$. So the mean of $m(X_0)^2$ is at most $(m_n^+)^2+(4n+3)^{d-1}/A$. For $L\to\infty$ and then $n\to\infty$ its upper limit is at most $\ms{}^2$. In the endless tube this mean is $(\psi_0,m^2\psi_0)$, which is at least $(\psi_0,m\psi_1)^2=b^2$. So it tends to $\ms{}^2$, and also $b\to\ms$. In the ring of $L$ layers the mean is $\sum_iu_i^L(\psi_i,m^2\psi_i)/\sum_iu_i^L$. Since $\sum_iu_i^L\to2$ and $u^L\to1$, the upper limit of $(\psi_1,m^2\psi_1)$ is at most $2\ms{}^2-\ms{}^2$. Hence
+\[
+\norm{m\psi_0-\ms\psi_1}^2=(\psi_0,m^2\psi_0)-2\ms b+\ms{}^2\to0,
+\]
+and the same with $\psi_0$ and $\psi_1$ exchanged.
+\end{proof}
+
+For $d=3$, parts~(a) and~(b) and $b\to\ms$ are also contained in Theorem~3 of~\cite{MaTension} and its proof.
+
+\section{Walls}\label{sec:walls}
+
+\subsection*{Settled layers}
+
+Let $\avg f=\sum_s\psi_0(s)^2f(s)$ be the mean of $f(X_0)$ in the endless tube. In particular $\avg{g^2}=1$. The last statement of Proposition~\ref{pr:levels} says that
+\[
+\avg{(m-\ms g)^2}\to0\qquad\text{and}\qquad\avg{(mg-\ms)^2}\to0 .
+\]
+Since $|m|\le1$, the difference $m^2-\ms{}^2=m(m-\ms g)+\ms(mg-\ms)$ tends to $0$ in probability. So $|m|\to\ms$, and since $\ms>0$ also $|g|\to1$ in probability. Choose $\delta_L\to0$ so slowly that the probability of $|g|<1-\delta_L$ tends to $0$. Let $U$, $D$ and $B$ be the sets of the layers that are settled up, settled down and unsettled. On $U$ we have $|m-\ms|\le|m-\ms g|+\ms|g-1|\to0$ in probability, and the same with the other sign holds on $D$. This proves part~(a) of Theorem~\ref{th:walls}.
+
+We need one more consequence. Since $\avg{g^2}=1$ and $|g|\to1$ in probability, $\avg{|g|}\to1$ and $\avg{(|g|-1)^2}\to0$. Let $\psi_\pm=(\psi_0\pm\psi_1)/\sqrt2$. Then
+\begin{equation}\label{eq:pure}
+\norm{\one_U\psi_+-\psi_+}\to0,\qquad\norm{\one_U\psi_-}\to0,\qquad\norm{\one_D\psi_--\psi_-}\to0,\qquad\norm{\one_D\psi_+}\to0 .
+\end{equation}
+For example $\norm{\one_U\psi_-}^2=\frac12\avg{\one_U(1-g)^2}\le\frac12\avg{(1-|g|)^2}$.
+
+\subsection*{The number of walls per layer}
+
+For two settled layers $s,s'$ let
+\[
+W(s,s')=\psi_0(s)\sum_{j\ge0}\big[(\Th\one_B)^j\Th\big](s,s')\,\psi_0(s') .
+\]
+This is the probability that a given layer of the endless tube is $s$ and the next settled layer after it is $s'$. So $W$ is symmetric and $\sum_{s'}W(s,s')=\psi_0(s)^2$.
+
+\begin{lemma}\label{le:trace}
+For every function $f$ on the states of a layer
+\[
+\frac12\sum_{s,s'\in U\cup D}W(s,s')\,(f(s)-f(s'))^2\ \le\ \frac12\sum_{s,s'}\psi_0(s)\Th(s,s')\psi_0(s')\,(f(s)-f(s'))^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Because of $\Th\psi_0=\psi_0$ the right-hand side is $(F,(1-\Th)F)$ with $F=f\psi_0$. We minimize this over all $F$ with the given values on the settled layers. At the minimum $(1-\Th)F$ vanishes on $B$, that is $\one_BF=(1-\one_B\Th\one_B)^{-1}\one_B\Th\one_{U\cup D}F$. The value there is $(F,(1-\hat W)F)$ for $F$ on the settled layers, with $\hat W=\sum_j\one_{U\cup D}(\Th\one_B)^j\Th\one_{U\cup D}$. This is the left-hand side, because $\sum_{s'}W(s,s')=\psi_0(s)^2$.
+\end{proof}
+
+For $f=g$ the right-hand side is $(\psi_1,(1-\Th)\psi_1)=1-u\le a$. If $s\in U$ and $s'\in D$, or the other way round, then $(g(s)-g(s'))^2=(|g(s)|+|g(s')|)^2$. This is at least $4(1-\delta_L)^2$ and at least $4|g(s)g(s')|$. So
+\begin{equation}\label{eq:rate}
+w:=\sum_{s\in U,\,s'\in D}W(s,s')\le\frac a{4(1-\delta_L)^2},\qquad
+w_g:=\sum_{s\in U,\,s'\in D}W(s,s')\,|g(s)g(s')|\le\frac a4 .
+\end{equation}
+The number $w$ is the probability that a wall from up to down begins at a given layer. For the walls from down to up it is the same. So there are at most $\frac a2(1-\delta_L)^{-2}$ walls per layer. This upper bound is the main point: a lower bound will come from the levels alone, and both agree.
+
+\subsection*{Unsettled stretches are short}
+
+Let $\rho=\norm{\one_B\Th\one_B}$. Since $|g|<1$ on $B$, we have $\rho\le\norm{\one_B\psi_0}^2+\norm{\one_B\psi_1}^2+e^{-\kappa}\le2\avg{\one_B}+e^{-\kappa}$, and this is below $e^{-\kappa/2}$ for large $L$. In the endless tube $J$ given successive layers are all unsettled with the probability $(\one_B\psi_0,(\one_B\Th\one_B)^{J-1}\one_B\psi_0)\le\rho^{J-1}$. In a ring of $M\ge J+L$ layers, with or without a seam, this probability is at most $\rho^{J-1}\sum_iu_i^{M-J+1}/z_\pm\le3\rho^{J-1}/z_\pm$ with
+\[
+z_\pm=\lambda_0^{-M}Z_M^\pm=1\pm u^M+r_M,\qquad|r_M|\le e^{-\kappa M}.
+\]
+Here and below the sign $-$ belongs to the ring with a seam, and $Z_M^+=Z_M$. From now on let $J=\lceil CA\rceil$ with $C=8K/\kappa$. Then
+\begin{equation}\label{eq:J}
+\rho^{J-1}\le e^{\kappa/2}\,e^{-4KA}\qquad\text{and}\qquad Ja\to0,\quad e^{-\kappa J}/a\to0,\quad\rho^{J-1}/a\to0,
+\end{equation}
+by the bounds for $a$ in Proposition~\ref{pr:levels}. In a tube of $O(1/a)$ layers there are $J$ successive unsettled layers with a probability of the order $\rho^{J-1}/a\to0$. The same holds for rings with $Ma\to s>0$. For the ring with a seam, $Ma\to0$ and $M/A\to\infty$ we have $z_-\ge\frac12Ma$ for large $L$, and the probability is at most $M\cdot3\rho^{J-1}/z_-\le6\rho^{J-1}/a\to0$. This proves part~(e).
+
+\subsection*{The endless tube}
+
+Let $\xi(t)$, $t\in\mathbb R$, be the process that takes the values up and down with equal probability and changes its value at the points of a Poisson process with the rate $\frac12$. It keeps its value over the time $t$ with the probability $\frac12(1+e^{-t})$. Let $t_0<t_1<\dots<t_r$ and $n_j=\lfloor t_j/a\rfloor$. With $\Th^{n}=P_0+u^{n}P_1+E_{n}$ and~\eqref{eq:pure} the probability that the layers $n_0,\dots,n_r$ are settled with given signs,
+\[
+(\psi_0,\one_{\pm}\Th^{n_1-n_0}\one_{\pm}\Th^{n_2-n_1}\cdots\one_\pm\psi_0)\qquad(\one_\pm\text{ is }\one_U\text{ or }\one_D),
+\]
+tends to the probability that $\xi$ has these values at $t_0,\dots,t_r$. In the basis $\psi_+,\psi_-$ the matrix $P_0+e^{-t}P_1$ has the entries $\frac12(1+e^{-t})$ on the diagonal and $\frac12(1-e^{-t})$ beside it, and $\psi_0=(\psi_++\psi_-)/\sqrt2$.
+
+Now let $N$ be the number of walls that begin in a stretch of the length $t/a$. Put $r+1$ equally spaced layers $n_0,\dots,n_r$ on it, and let $N_r$ be the number of sign changes from one of them to the next if all of them are settled, and $N_r=0$ if not. Between two settled layers of different signs a wall must begin, so $N\ge N_r$ always. By~\eqref{eq:rate} the mean of $N$ is at most $\frac t2(1-\delta_L)^{-2}$. The mean of $N_r$ tends to $\frac r2(1-e^{-t/r})\ge\frac t2-\frac{t^2}{4r}$. Therefore
+\begin{equation}\label{eq:close}
+\limsup_{L\to\infty}\ P(N\ne N_r)\ \le\ \limsup_{L\to\infty}\ \mathrm E(N-N_r)\ \le\ \frac{t^2}{4r}.
+\end{equation}
+The same bound holds for the number of changes of $\xi$ in the time $t$ and on the $r+1$ points. For $L\to\infty$ the law of $N_r$ converges to the law of the changes of $\xi$ on these points. With $r\to\infty$ the law of $N$ converges to the law of the number of changes of $\xi$, which is Poisson's law with the mean $t/2$. For several disjoint stretches the same argument works at once, with points at all their ends. This proves part~(b).
+
+\subsection*{Rings}
+
+For a wall from up to down with $j$ unsettled layers put $Q_j=\one_U(\Th\one_B)^j\Th\one_D$. The probability that such a wall begins at a given layer of the ring is
+\[
+\tr(Q_j\Th^{M-j-1}R^{\pm})/z_\pm=\big[(\psi_0,Q_j\psi_0)\pm u^{M-j-1}(\psi_1,Q_j\psi_1)+r_j\big]/z_\pm,\qquad|r_j|\le e^{-\kappa(M-j-1)},
+\]
+where $R^+=1$ and $R^-=R$. The sum of $(\psi_0,Q_j\psi_0)$ over $j$ is $w$, and the sum of $-(\psi_1,Q_j\psi_1)$ is $w_g$. Each term satisfies $-(\psi_1,Q_j\psi_1)\ge(1-\delta_L)^2(\psi_0,Q_j\psi_0)$. Let $N_J$ be the number of walls of the ring that are thinner than $J$. With~\eqref{eq:rate} its mean satisfies
+\begin{equation}\label{eq:ring}
+\mathrm E^+N_J\le\frac{2M}{z_+}\Big[\frac{a\,(1-(1-\delta_L)^2u^M)}{4(1-\delta_L)^2}+r\Big],\qquad
+\mathrm E^-N_J\le\frac{2M}{z_-}\Big[\frac a{4(1-\delta_L)^2}+u^{M-J}\,\frac a4+r\Big],
+\end{equation}
+with $r=\sum_{j<J}|r_j|\le e^{-\kappa(M-J)}/(1-e^{-\kappa})$.
+
+\emph{Proof of part~{\normalfont(c)}.} Let $Ma\to s$. Then $u^M$ and $u^{M-J}$ tend to $e^{-s}$, and $Mr\to0$. The upper limits of the two means are at most
+\[
+\frac s2\cdot\frac{1-e^{-s}}{1+e^{-s}}=\mu\tanh\mu\qquad\text{and}\qquad\frac s2\cdot\frac{1+e^{-s}}{1-e^{-s}}=\mu\coth\mu,\qquad\mu=\frac s2 .
+\]
+These are the means of a Poisson variable with the mean $\mu$ that is conditioned to be even or odd. As in the endless tube, the probabilities for the signs of finitely many layers converge, now to those of $\xi$ on a circle of the length $s$, conditioned on an even or an odd number of changes. The argument that led to~\eqref{eq:close} works again, with $N_J$ in the place of $N$ and with $N_r=0$ also if there are $J$ successive unsettled layers. By part~(e) the law of the number of all walls has the same limit as the law of $N_J$.
+
+\emph{Proof of part~{\normalfont(d)}.} Let $Ma\to0$ and $M/A\to\infty$. Then $z_-=Ma\,(1+o(1))$ and $r/a\to0$ by the lower bound for $a$. So~\eqref{eq:ring} gives $\limsup\mathrm E^-N_J\le1$. By part~(e) all walls are thinner than $J$, up to a probability that tends to $0$. Then there is a settled layer, and the number of walls is odd. An odd number whose mean is at most $1+o(1)$ is equal to $1$ with a probability that tends to~$1$.
+
+The law of the ring with a seam does not change if we move the seam by one layer. So all $M$ places are equally likely if there is exactly one wall.
+
+For the magnetization let $F$ be any set of states of a layer. The probability that a given layer of the ring with a seam is in $F$ is $q_M/z_-$ with $q_M=\avg{\one_F}-u^M\avg{g^2\one_F}+r_M'$ and $|r'_M|\le e^{-\kappa M}$. It is at most $1$ for the ring of $J$ layers too, and $z_-\le1-u^J+e^{-\kappa J}$ for that ring. So $q_J\le1-u^J+e^{-\kappa J}$, which gives $\avg{(1-g^2)\one_F}\le1-u^J+2e^{-\kappa J}\le(J+1)a$ for large $L$. We put this into $q_M$ and find
+\[
+\frac{q_M}{z_-}\le\frac{Ma\,\avg{\one_F}+(J+1)a+e^{-\kappa M}}{Ma\,(1+o(1))}=\avg{\one_F}+O\Big(\frac{A}{M}\Big)+o(1).
+\]
+So a set of layers that is rare in the endless tube is also rare in this ring. Take for $F$ the exceptional layers of part~(a). The mean share of these layers in the ring tends to $0$. If there is one wall and it begins at the layer $Y$ after the seam, the magnetization per atom is $\pm\ms(1-2Y/M)$, up to an error that tends to $0$ in probability. Both signs are equally likely and $Y/M$ is uniformly distributed on $[0,1]$ in the limit. This proves part~(d) and Theorem~\ref{th:walls}.\hfill$\square$
+
+\section{Numbers}\label{sec:numbers}
+
+\emph{Exact numbers.} For $d=3$ and $L\le5$ the transfer matrix has at most $2^{25}$ rows, and one can compute $\psi_0$, $\psi_1$ and $g$. Table~\ref{tab:one} compares the number of walls with Theorem~\ref{th:walls} for the fixed value $\delta=0.1$. The theorem demands that two quotients tend to $1$: the number $2w$ of walls per layer divided by $a/2$, and $-2\ln\mu/a$, if the probability of having no wall in $n$ layers falls like $\mu^n$. For tubes that are only $5$ atoms wide both quotients are already between $0.99$ and $1.02$. The first one may exceed $1$ slightly, because $\delta$ is fixed here; the bound~\eqref{eq:rate} allows $1/(1-\delta)^2=1.23$. A wall has about one unsettled layer, and often none.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$L$ & $K$ & $a_L$ & share of settled layers & $2w\,/\,(a/2)$ & $-2\ln\mu\,/\,a$ & unsettled layers in a wall\\
+\midrule
+3 & 0.26 & 0.1915 & 0.7007 & 0.722 & 0.822 & 1.69\\
+3 & 0.28 & 0.1120 & 0.8067 & 0.841 & 0.909 & 1.38\\
+3 & 0.30 & 0.0634 & 0.8815 & 0.917 & 0.955 & 1.13\\
+\addlinespace
+4 & 0.26 & 0.0648 & 0.8326 & 0.891 & 0.940 & 1.76\\
+4 & 0.28 & 0.0218 & 0.9647 & 0.994 & 0.997 & 0.95\\
+4 & 0.30 & 0.0070 & 0.9881 & 1.005 & 1.002 & 0.76\\
+\addlinespace
+5 & 0.26 & 0.0177 & 0.9529 & 0.993 & 0.997 & 1.40\\
+5 & 0.28 & 0.0028 & 0.9957 & 1.016 & 1.008 & 0.77\\
+5 & 0.30 & 0.000439 & 0.9996 & 1.013 & 1.007 & 0.48\\
+\bottomrule
+\end{tabular}
+\caption{Exact numbers for the endless tube with the cross-section $L\times L$, with $\delta=0.1$.}
+\label{tab:one}
+\end{table}
+
+We also computed the first gaps $a$, $a'$ and $b$ of the rule~\eqref{eq:rule} for 22 pairs $(L,K)$ with $2\le L\le5$ and $0.18\le K\le0.30$. The rule holds for all of them.
+
+\emph{Simulations.} For wider tubes we used the cluster algorithm of Swendsen and Wang~\cite{SW1987}. The function $g$ is out of reach there. Instead a layer counts as settled up or down if its magnetization is above or below a threshold, $\pm0.35$ for $K=0.24$, $\pm0.38$ for $K=0.25$ and $\pm0.40$ for $K=0.26$, about half of $\ms$. Figure~\ref{fig:walls} shows the results for rings of $512$ and $256$ layers. The curves and open symbols are not fitted to the counted walls. They follow from the single number $a$, which we took from the correlation of the layers. For $8\times8\times512$ atoms at $K=0.24$ it is $a=$~$0.00818(4)$, so $Ma=$~$4.19(2)$. The means of the numbers of walls are $2.035(7)$ in the simulation and $2.031$ in the prediction $\mu\tanh\mu$. In the ring with a seam ($8\times8\times256$ atoms, $K=0.26$) all but four of the $160\,000$ measured states had exactly one wall. The magnetization is uniformly distributed between $-0.76$ and $0.76$: the $60$ bars of Figure~\ref{fig:walls}(c) in this range differ from their mean by $0.4\,\%$ (standard deviation).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_walls.pdf}
+\caption{Simulated rings with $d=3$. (a) The number of walls in rings of $512$ layers. Bars: simulation. Open circles: Poisson's law, conditioned to be even, with the mean $Ma/2$. (b) The distance between neighbouring walls in the ring with $8\times8\times512$ atoms. Line: prediction $\frac a2\cosh(\frac a2(M-x))/\sinh\frac{aM}2$. (c) The magnetization per atom of a ring with a seam, which has exactly one wall. Line: uniform distribution on $[-\ms,\ms]$ with the measured $\ms$. The error bars show the standard error from eight independent runs, where they are larger than the symbols.}
+\label{fig:walls}
+\end{figure}
+
+\emph{Films.} For~\eqref{eq:films} we integrated the energy of films with $4\times40\times40$ and $6\times60\times60$ atoms from $K=0$ to $K_c=0.221654626$~\cite{Ferrenberg2018}, with the free energy per atom $f=0.77785005$ from~\cite{FSpaper}. The products $M^2\theta^+_M$ and $M^2\theta^-_M$ are $0.1706(2)$ and $-0.2071(2)$ for $M=4$, and $0.1580(3)$ and $-0.1901(3)$ for $M=6$. For thick films the first one should tend to $|\Delta_+|=0.1520(2)$~\cite{Vasilyev2009}.
+
+\section{The machine check}\label{sec:lean}
+
+The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked Theorem~\ref{th:three} and the central calculation in two steps of the proof of Theorem~\ref{th:walls}. The file \texttt{Walls.lean} has 757 lines and builds on the file \texttt{Covering.lean} of~\cite{FSpaper}. There are no gaps, and only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used. The program \texttt{leanchecker} passed the finished proof to the kernel of Lean once more.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
+\toprule
+name in Lean & statement\\
+\midrule
+\texttt{cover\_wall\_le}, \texttt{wall\_le\_cover}, \texttt{cover\_le\_squares}, \texttt{cover\_any\_wall\_le} & The three inequalities of Theorem~\ref{th:three}, for every finite network, all couplings $K_e\ge0$ and all signs. For $Z'^-$ it does not matter which of the two copies of a bond gets the coupling $-K_e$.\\
+\addlinespace[3pt]
+\texttt{ring\_wall}, \texttt{ring\_two\_walls}, \texttt{ring\_squares}, \texttt{rings\_any} & The same for rings of $M$ and $2M$ copies of any network. All bonds may have the same coupling, or each one its own. Periodic boxes of any dimension are a special case.\\
+\addlinespace[3pt]
+\texttt{ring\_chi} & $X(G')\le(Z/Z^-)\,X(G)$ for these rings, with the same coupling for all bonds.\\
+\addlinespace[3pt]
+\texttt{two\_levels}, \texttt{two\_levels\_unique} & The step from the two sums in Step~2 of Section~\ref{sec:levels} to exactly one more level near the top.\\
+\addlinespace[3pt]
+\texttt{wall\_rate}, \texttt{wall\_rate\_down} & $w\le(1-u)/(4(1-\delta)^2)$, the first half of~\eqref{eq:rate}, for both kinds of walls. Here $w$ is expressed by the probability $h(s)$ that the first settled layer from $s$ on is settled up.\\
+\bottomrule
+\end{tabular}
+\caption{What Lean has checked.}
+\label{tab:lean}
+\end{table}
+
+\emph{What Lean has not checked.} Lean speaks about networks and about finite lists of numbers. It has not checked that the partition function of a ring is $\tr T^M$, or that the tube satisfies the conditions of \texttt{two\_levels} and \texttt{wall\_rate}. The second half of~\eqref{eq:rate}, which Theorem~\ref{th:walls}(c) and~(d) need, and all other steps of Sections~\ref{sec:levels} and~\ref{sec:walls} are not checked either. Some of them use published theorems that are not in Mathlib. Most of Section~\ref{sec:walls} is our own argument.
+
+\section{What is not shown}
+
+This paper counts walls and locates them. It says nothing about the shape of a wall, about its height above different places of the cross-section, or about the transition at which it becomes rough. For low temperatures and $d=3$ there are deep results on this. Dobrushin~\cite{Dobrushin1972} proved that a horizontal wall is flat, Gheissari and Lubetzky~\cite{GL2021} studied its highest point, and Laslier and Lubetzky~\cite{LL2026} proved in November 2026 that a tilted wall fluctuates like a Gaussian free field. For $d\ge4$ a horizontal wall is flat at every temperature below the critical one~\cite{NoRough2026}. For $d=3$ and temperatures between the roughening point and the critical one we know of no such result.
+
+The bound $CL^{d-1}$ for the thickness is certainly far from the truth. The constants $c$ and $C$ are not explicit, and the theorem says nothing about how large $L$ has to be. For $K$ close to $K_c$ the tube has to be much wider than the correlation length. There is no formula for $K_c$, for $a_L$ or for a critical exponent here.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to number~29, the probability distributions of interface fluctuations. It answers the part that asks for the number and the place of the walls. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 27 December 2026. No human expert has checked them yet.
+
+We found the preprints~\cite{Xu2026,MaTension} when the proofs of Theorem~\ref{th:three} and of the two levels were finished. We read the parts of them that concern this paper. The project~\cite{Eidolve} we know only from an excerpt. We read~\cite{DGR2020} through automatic summaries of its text. The classical results are quoted from our general knowledge of the literature, with checked references.
+
+The paper comes with the folder \texttt{lean}, which has the proof for Lean and a text that explains how to run it, and with the folder \texttt{programs}. There \texttt{walls.c} and \texttt{levels.c} compute the exact numbers, \texttt{tube.c} and \texttt{films.c} are the simulations, and \texttt{check.py} tests the inequalities on random networks and repeats the numbers of this paper from the stored results.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{PF1983} V.~Privman, M.~E.~Fisher, Finite-size effects at first-order transitions, \emph{J. Stat. Phys.} \textbf{33} (1983) 385. \href{https://doi.org/10.1007/BF01009803}{doi:10.1007/BF01009803}
+
+\bibitem{AML1973} D.~B.~Abraham, A.~Martin-L\"of, The transfer matrix for a pure phase in the two-dimensional Ising model, \emph{Commun. Math. Phys.} \textbf{32} (1973) 245. \href{https://doi.org/10.1007/BF01645595}{doi:10.1007/BF01645595}
+
+\bibitem{BI1992} C.~Borgs, J.~Z.~Imbrie, Finite-size scaling and surface tension from effective one dimensional systems, \emph{Commun. Math. Phys.} \textbf{145} (1992) 235. \href{https://doi.org/10.1007/BF02099138}{doi:10.1007/BF02099138}
+
+\bibitem{MaTension} Q.~Ma, Surface tension in the three-dimensional Ising model: Lee--Yang zeros, Fisher zeros, and tunneling, preprint, dated 20 December 2026. \href{https://doi.org/10.5281/zenodo.25590151}{doi:10.5281/zenodo.25590151}
+
+\bibitem{COP1993} M.~Cassandro, E.~Orlandi, E.~Presutti, Interfaces and typical Gibbs configurations for one-dimensional Kac potentials, \emph{Probab. Theory Relat. Fields} \textbf{96} (1993) 57. \href{https://doi.org/10.1007/BF01195883}{doi:10.1007/BF01195883}
+
+\bibitem{Xu2026} S.~Xu, Signed Ising double covers and thickness differences of the critical film pressure, preprint of 24 December 2026. \href{https://doi.org/10.5281/zenodo.25602305}{doi:10.5281/zenodo.25602305}
+
+\bibitem{Eidolve} Eidolve, The three-dimensional Ising model, project on GitHub, excerpt read on 27 December 2026. \href{https://github.com/Eidolve/3D-Ising-model}{github.com/Eidolve/3D-Ising-model}
+
+\bibitem{Ruozzi2012} N.~Ruozzi, The Bethe partition function of log-supermodular graphical models, in \emph{Advances in Neural Information Processing Systems} \textbf{25} (2012) 117. \href{https://arxiv.org/abs/1202.6035}{arXiv:1202.6035}
+
+\bibitem{Spencer1974} T.~Spencer, The absence of even bound states for $\lambda(\varphi^4)_2$, \emph{Commun. Math. Phys.} \textbf{39} (1974) 77. \href{https://doi.org/10.1007/BF01609172}{doi:10.1007/BF01609172}
+
+\bibitem{FSpaper} V.~Dang, The finite-size correction of the Ising model counts its phases, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{Simon1980} B.~Simon, Correlation inequalities and the decay of correlations in ferromagnets, \emph{Commun. Math. Phys.} \textbf{77} (1980) 111. \href{https://doi.org/10.1007/BF01982711}{doi:10.1007/BF01982711}
+
+\bibitem{Lieb1980} E.~H.~Lieb, A refinement of Simon's correlation inequality, \emph{Commun. Math. Phys.} \textbf{77} (1980) 127. \href{https://doi.org/10.1007/BF01982712}{doi:10.1007/BF01982712}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967) 478. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{KS1968} D.~G.~Kelly, S.~Sherman, General Griffiths' inequalities on correlations in Ising ferromagnets, \emph{J. Math. Phys.} \textbf{9} (1968) 466. \href{https://doi.org/10.1063/1.1664600}{doi:10.1063/1.1664600}
+
+\bibitem{DGR2020} H.~Duminil-Copin, S.~Goswami, A.~Raoufi, Exponential decay of truncated correlations for the Ising model in any dimension for all but the critical temperature, \emph{Commun. Math. Phys.} \textbf{374} (2020) 891. \href{https://doi.org/10.1007/s00220-019-03633-y}{doi:10.1007/s00220-019-03633-y}
+
+\bibitem{Pisztora1996} \'A.~Pisztora, Surface order large deviations for Ising, Potts and percolation models, \emph{Probab. Theory Relat. Fields} \textbf{104} (1996) 427. \href{https://doi.org/10.1007/BF01198161}{doi:10.1007/BF01198161}
+
+\bibitem{Bodineau2005} T.~Bodineau, Slab percolation for the Ising model, \emph{Probab. Theory Relat. Fields} \textbf{132} (2005) 83. \href{https://doi.org/10.1007/s00440-004-0391-6}{doi:10.1007/s00440-004-0391-6}
+
+\bibitem{Bodineau2006} T.~Bodineau, Translation invariant Gibbs states for the Ising model, \emph{Probab. Theory Relat. Fields} \textbf{135} (2006) 153. \href{https://doi.org/10.1007/s00440-005-0457-0}{doi:10.1007/s00440-005-0457-0}
+
+\bibitem{SW1987} R.~H.~Swendsen, J.-S.~Wang, Nonuniversal critical dynamics in Monte Carlo simulations, \emph{Phys. Rev. Lett.} \textbf{58} (1987) 86. \href{https://doi.org/10.1103/PhysRevLett.58.86}{doi:10.1103/PhysRevLett.58.86}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Vasilyev2009} O.~Vasilyev, A.~Gambassi, A.~Macio{\l}ek, S.~Dietrich, Universal scaling functions of critical Casimir forces obtained by Monte Carlo simulations, \emph{Phys. Rev. E} \textbf{79} (2009) 041142. \href{https://doi.org/10.1103/PhysRevE.79.041142}{doi:10.1103/PhysRevE.79.041142}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{Dobrushin1972} R.~L.~Dobrushin, Gibbs state describing coexistence of phases for a three-dimensional Ising model, \emph{Theory Probab. Appl.} \textbf{17} (1973) 582. \href{https://doi.org/10.1137/1117073}{doi:10.1137/1117073}
+
+\bibitem{GL2021} R.~Gheissari, E.~Lubetzky, Tightness and tails of the maximum in 3D Ising interfaces, \emph{Ann. Probab.} \textbf{49} (2021) 732. \href{https://doi.org/10.1214/20-AOP1459}{doi:10.1214/20-AOP1459}
+
+\bibitem{LL2026} B.~Laslier, E.~Lubetzky, GFF for 3D Ising interfaces in three moves of Tetris, preprint (2026). \href{https://arxiv.org/abs/2611.16943}{arXiv:2611.16943}
+
+\bibitem{NoRough2026} J.~Jiang, S.~Lang, No roughening transition for the Ising model on $\mathbb Z^d$ with $d\ge4$, preprint (2026). \href{https://arxiv.org/abs/2611.27805}{arXiv:2611.27805}
+
+\end{thebibliography}
+
+\end{document}
