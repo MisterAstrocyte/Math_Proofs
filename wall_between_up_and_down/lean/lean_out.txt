@@ -1,0 +1,8 @@
+'Rough.vert_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rough.bubble_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rough.line_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rough.line_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rough.mixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rough.gen_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rough.wall_is_height_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rough.clean_weight' depends on axioms: [propext, Classical.choice, Quot.sound]

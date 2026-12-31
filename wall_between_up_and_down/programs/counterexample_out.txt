@@ -1,0 +1,25 @@
+1. Two columns, four layers above and four below the wall, 16 spins.  e^(2K)=12 between the columns, e^(2b)=7/2 from column 0 to a side wall, the same Kz everywhere
+   e^(2 Kz) from 10 to 15
+      column 0: 0.557653922 -> 0.557652514 falls, 0.875569240 -> 0.875988322, 0.966537879 -> 0.966981144, 0.992506283 -> 0.992878276
+      column 1: 0.494370358 -> 0.494653145, 0.849862366 -> 0.850872182, 0.957654951 -> 0.958844127, 0.989205623 -> 0.990300344
+   a mean spin falls: True
+2. Three columns in a row without side walls, two layers above and two below, 12 spins.  e^(2K)=22; e^(2 Kz)=1000 in the outer columns, small in the middle one (column 0)
+   middle column from 1 to 11/10, the outer ones fixed
+      column 0: 0.206456662 -> 0.206605790, 0.616790392 -> 0.617429371
+      column 1: 0.207311555 -> 0.207302693 falls, 0.619344389 -> 0.619412081
+      column 2: 0.207311555 -> 0.207302693 falls, 0.619344389 -> 0.619412081
+   a mean spin falls: True
+   all three times 11/10, from 6/5, 1000, 1000
+      column 0: 0.206719693 -> 0.206824059, 0.617915995 -> 0.618360796
+      column 1: 0.207295971 -> 0.207289855 falls, 0.619463606 -> 0.619510702
+      column 2: 0.207295971 -> 0.207289855 falls, 0.619463606 -> 0.619510702
+   a mean spin falls: True
+3. The cubic lattice itself: the same K for all bonds inside the layers and to the side walls.  Smallest dm/dKz, divided by 1-m^2, over all atoms above the wall and 81 pairs (K,Kz)
+   base 1 x 2, 3 layers on each side: 1.8e-08 at K=1.1, Kz=1.5   no violation
+   base 1 x 3, 4 layers on each side: 1.8e-08 at K=1.1, Kz=1.5   no violation
+   base 1 x 5, 4 layers on each side: 1.8e-08 at K=1.1, Kz=1.5   no violation
+   base 2 x 2, 4 layers on each side: 3.7e-08 at K=1.1, Kz=1.5   no violation
+   base 2 x 3, 4 layers on each side: 3.7e-08 at K=1.1, Kz=1.5   no violation
+   base 3 x 3, 2 layers on each side: 3.8e-08 at K=1.1, Kz=1.5   no violation
+   base 3 x 3, 4 layers on each side: 3.7e-08 at K=1.1, Kz=1.5   no violation
+   base 3 x 3, 7 layers on each side: 3.7e-08 at K=1.1, Kz=1.5   no violation

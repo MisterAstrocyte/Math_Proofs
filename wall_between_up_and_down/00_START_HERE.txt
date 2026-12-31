@@ -1,0 +1,32 @@
+PAPER 21
+The wall in an Ising magnet with strong vertical bonds becomes as wide as one likes
+Dang Van Viet, Dresden. 28 December 2026, 20:14, version 2.
+
+IN ONE SENTENCE
+If the bonds inside the layers are weak, the wall between up and down becomes as wide as one likes when the bonds from layer to layer grow stronger.
+
+HOW SURE
+Proved on paper, Lean checked a step. Lean has checked the comparison with a height model, with its error.
+
+PLEASE NOTE
+- A rough wall at fixed bonds stays a conjecture.
+- Version 1 had a conjecture for bonds of any strengths. It is false: 16 spins are a counterexample.
+- It uses K_c < 0.22939 from an unrefereed preprint.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+wall_paper_2026-12-28_2014.pdf (in this folder)
+Its name in the chat was wall_paper_2026-12-28_2014.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  earlier/fence_paper_2026-12-28_1515.pdf  =  ../magnetization_fence/fence_paper_2026-12-28_1515.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  figures/
+  lean/
+  programs/
+  wall_paper_2026-12-28_2014.tex
+
+The name of this folder in the chat was wall_between_up_and_down.

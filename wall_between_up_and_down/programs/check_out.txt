@@ -1,0 +1,44 @@
+1. Wall against the height model: exact enumeration
+   magnets 149  min[P(no bubbles)-exp(-delta)] = 2.01e-04  min[1-exp(-delta)-TV] = 2.57e-04  min slack of 1<=G<=prod sum C C q^k = -4.44e-16
+   sorting never lowers the energy sum, one distance k at a time: min gain 0.0e+00
+2. Dictionary: step energy U(n)=2 sum_k J(k)(|n-k|-|k|), second difference 4J(n)
+   max error 1.4210854715202004e-14  constant J up to R=6: U(n)/(2J) = [0, 1, 4, 9, 16, 25, 36]
+3. Mean spins fall when the box grows (heights, and more columns)
+   smallest drop 2.27e-07
+4. Height at one atom: log-concave law and p0 <= (1+2 Var)^(-1/2)
+   min p_k^2/(p_k-1 p_k+1)-1 = -4.22e-15   min slack = 6.10e-04
+5. An Ising column = one uniform step times an independent bubble chain
+   largest error 8.3e-16, smallest probability of the bubble chain 0.0e+00
+6. Mean spins of the upper layers when Kz grows, random bonds: these tests find no violation, but there are some, see counterexample.py; the conjecture is only about equal bonds
+   networks, smallest increase: (700, np.float64(-3.3306690738754696e-16))
+6b. Covariance of a spin above the wall with the terms f_j, strengths kappa_j of the f_j chosen freely
+   strengths rising outwards: smallest covariance -7.2e-15   (600 magnets)
+   strengths falling outwards: smallest covariance -1.3e-02   - a counterexample, so the order matters
+7. The price of a wall: d/dK ln(Z++/Z+-) >= 2A min(m+)^2, and products of seams
+   boxes 52  min slack of the derivative 1.38e-02, min of product/(product of means)-1 0.00e+00, seam against turned half: relative error 5.3e-15
+   the mean over a fixed seam grows with the box: True
+8. The limits with the constant a of the companion paper: 1-M^2 <= exp(-2a(K-Kc)). Plane, a = 2.91421, against Yang and Onsager
+   a = 2.91421, min(M^2 - limit) 9.78e-10, min(exact surface tension 2K+ln tanh K - lower limit) 4.00e-09
+   space: a(Kc) for Kc = 0.21717 and 0.2293911: 5.45072 5.28094, falling in between: True
+   the lower limit falls when Kc grows (a fixed): True
+   the comparison with separate planes is better for K > 0.5837
+9. Base of 4 x 4 columns, exact transfer matrix (65536 states per layer), sides fixed like the outside
+   mean spin of a central atom in the layers 1,2,3 above the wall; H=5; last column: height model (Kz infinite)
+   K=0.0866 0.02362 0.03106 0.07517 0.14956 0.16486 0.16514 0.16515 | layer 2: 0.0352 0.0704 0.2128 0.4229 0.4643 0.4651 0.4651 | increasing: True
+   K=0.2000 0.19970 0.24385 0.31067 0.34860 0.35434 0.35444 0.35444 | layer 2: 0.3038 0.4910 0.6860 0.7769 0.7897 0.7900 0.7900 | increasing: True
+   K=0.3000 0.52348 0.55189 0.57720 0.58959 0.59145 0.59148 0.59148 | layer 2: 0.6954 0.8347 0.9117 0.9417 0.9458 0.9459 0.9459 | increasing: True
+   K=0.4400 0.87097 0.87291 0.87464 0.87554 0.87568 0.87568 0.87568 | layer 2: 0.9328 0.9679 0.9868 0.9946 0.9957 0.9957 0.9957 | increasing: True
+10. The price of a wall per atom, cubic lattice, K=Kz: proved limits  lower(K) <= tau(K) <= upper(K)
+   K       lower   (from the magnetization, from planes)   upper    lower without the preprint bound (Kc <= 0.230706, a = 5.2639)
+   0.2400  0.00115  (0.00115, 0.00000)   0.20441   0.00088
+   0.2500  0.00418  (0.00418, 0.00000)   0.23598   0.00367
+   0.2750  0.01883  (0.01883, 0.00000)   0.31840   0.01779
+   0.3000  0.04168  (0.04168, 0.00000)   0.40195   0.04021
+   0.3500  0.10483  (0.10483, 0.00000)   0.56200   0.10272
+   0.4000  0.18310  (0.18310, 0.00000)   0.70738   0.18058
+   0.4407  0.25358  (0.25358, 0.00005)   0.81530   0.25084
+   0.5000  0.36272  (0.36272, 0.22806)   0.95979   0.35977
+   0.6000  0.57834  (0.55563, 0.57834)   1.18253   0.57834
+   0.8000  1.19058  (0.95231, 1.19058)   1.59660   1.19058
+   1.0000  1.72766  (1.35191, 1.72766)   1.99932   1.72766
+time 6 s

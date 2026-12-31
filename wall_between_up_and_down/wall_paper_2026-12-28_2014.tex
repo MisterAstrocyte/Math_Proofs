@@ -1,0 +1,375 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\Kz}{K_z}
+\newcommand{\Z}{\mathbb Z}
+\DeclareMathOperator{\Var}{Var}
+\hypersetup{pdftitle={The wall in an Ising magnet with strong vertical bonds becomes as wide as one likes},pdfauthor={Viet Dang}}
+\title{The wall in an Ising magnet with strong vertical bonds\\ becomes as wide as one likes}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+Below its critical temperature a magnet can carry a part that points up on top of a part that points down. Between them lies a wall. Is this wall flat, or does it get rough, so that it wanders up and down without limit? For the magnet in space with equal bonds simulations find a rough wall from $0.544$ of the critical temperature upwards. That such a rough phase exists at fixed finite bonds is not proved, and we do not prove it. We prove a statement about strong vertical bonds. Let $K$ be the strength of the bonds inside the layers and $\Kz$ that of the bonds from layer to layer, both divided by the temperature. Fix $K\le\frac18\ln2$. Then the mean spin of the $z$-th layer above the wall is at most $Cz/\sqrt{\Kz}$, while the magnet far from the wall becomes completely ordered. So the wall becomes as wide as one likes when $\Kz$ grows. For $K>0.4407$ it keeps a sharp step for every $\Kz$; this part is due to van Beijeren. The tool is a comparison with an explicit error: in a box with $|B|$ columns and $2H$ layers the wall is a height model, up to an error of at most $|B|H^2e^{-4\Kz}$ in every probability. The proof assistant Lean~4 has checked this comparison. We also give explicit lower and upper limits for the surface tension of the magnet with equal bonds at every temperature below the critical one. Finally we state a conjecture for the cubic lattice: stronger vertical bonds never lower the mean spins above the wall. It passed all exact tests, and it would imply that a rough phase exists. For bonds of different strengths the statement is false; we give an example with $16$ spins.
+\end{abstract}
+
+\section{The question and the answers}\label{sec:result}
+
+\emph{The question.} Three of the open questions about the three-dimensional Ising magnet concern its walls: describe the walls between up and down, characterize the point where a wall gets rough, and find cases in which a wall looks like a Gaussian free field, the random surface with the bell curve as its law. Take a magnet below its critical temperature and hold the atoms at the top up and those at the bottom down. Somewhere in between lies a wall. At low temperature it is flat, with a few steps: Dobrushin~\cite{Dobrushin1972} proved this in 1972. Closer to the critical temperature it should get rough. Its height then fluctuates more and more when the magnet gets larger, and no layer is preferred. Van Beijeren~\cite{vanBeijeren1975} proved that the wall is flat for all bond strengths above $0.4407$, the critical value of the plane; a small improvement to $0.43932$ is in~\cite{Theorems}. Simulations of Hasenbusch and Pinn~\cite{HP1997} find the change at $0.40758(1)$, that is at $0.544$ of the critical temperature. In four and more dimensions the wall is never rough below the critical temperature~\cite{JiangLang2026}. \emph{That a wall in space is rough for some fixed finite bonds has not been proved, and this paper does not prove it either.}
+
+\emph{Setting.} The atoms sit at the points $(x,z)$, where $x$ runs over the square lattice $\Z^2$ and the whole number $z$ is the height. Each atom has a spin $\sigma(x,z)=\pm1$. Neighbours in a layer are tied with the strength $K>0$, neighbours above each other with the strength $\Kz>0$; both are divided by the temperature. So the probability of a state is proportional to
+\begin{equation}\label{eq:weight}
+\exp\Big(K\sum\sigma(x,z)\sigma(y,z)+\Kz\sum\sigma(x,z)\sigma(x,z+1)\Big),
+\end{equation}
+with sums over all pairs of neighbours. The usual magnet has $K=\Kz$, and its critical value is $\Kc=0.22165$ (measured). A \emph{box} consists of a finite set $B\subset\Z^2$ of columns, the base, and of the heights $1-H\le z\le H$. All spins outside the box are fixed: up for $z\ge1$ and down for $z\le0$. This forces a wall, and by symmetry it lies on average between the layers $0$ and $1$. Let $m_z$ be the mean spin in the layer $z\ge1$ above the column $x=0$, in the limit of large boxes. (We show below that the limit exists.) If $m_z>0$ for some $z$, the wall is called \emph{localized}: it remembers its place, no matter how large the magnet is. If $m_z=0$ for all $z$, it wanders without limit. Let $M$ be the spontaneous magnetization, the mean spin of the magnet far from any wall, if all spins far outside point up.
+
+\begin{theorem}[Strong vertical bonds]\label{th:wide}
+\begin{enumerate}[label=(\alph*)]
+\item Let $0<K\le\frac18\ln2=0.0866$. There is a number $C$ that depends only on $K$ such that for all $\Kz>0$ and all $z\ge1$
+\begin{equation}\label{eq:wide}
+0\le m_z\le\frac{C\,z}{\sqrt{\Kz}} ,\qquad\text{while}\qquad M\ge\Big(1-\frac1{\sinh^2(2K)\,\sinh^2(2\Kz)}\Big)^{1/8} .
+\end{equation}
+The second number tends to $1$ for $\Kz\to\infty$. The formula for it holds as soon as $\sinh(2K)\sinh(2\Kz)>1$. So for large $\Kz$ the number of layers above the wall with $m_z<\frac12M$ is at least a constant times $\sqrt{\Kz}$.
+\item (van Beijeren) For $K>\frac12\ln(1+\sqrt2)=0.4407$ we have $m_1\ge(1-\sinh(2K)^{-4})^{1/8}>0$ for every $\Kz>0$.
+\end{enumerate}
+\end{theorem}
+
+In words: with weak bonds inside the layers the step from down to up is spread over more and more layers when the vertical bonds get stronger. With strong bonds inside the layers it stays sharp. Part~(a) does not say that the wall wanders without limit at a fixed $\Kz$. The number $\frac18\ln2$ is not sharp. The proof works for each $K$ at which the solid-on-solid model, defined next, is rough. Simulations find this for $K<0.40304(1)$~\cite{HP1997}.
+
+\emph{The tool.} If $\Kz$ is large, broken vertical bonds are rare. Each column must have at least one: a column that is down at the bottom and up at the top changes its sign an odd number of times. We say that a column has a \emph{bubble} if it changes its sign more than once. Without bubbles the wall is given by one whole number for each column, the height $h_x$: the spins up to the height $h_x$ point down, the spins above it point up. The energy inside the layers then only counts steps, and~\eqref{eq:weight} becomes the \emph{solid-on-solid model}: whole numbers $h_x$ with $|h_x|\le H$ for $x\in B$, $h_x=0$ outside $B$, and
+\begin{equation}\label{eq:sos}
+\mu_{B,H}(h)=\frac1{Z}\exp\Big(-2K\sum_{\{x,y\}}|h_x-h_y|\Big),
+\end{equation}
+where the sum runs over the neighbours $x,y$ with at least one of them in $B$. That this model appears for $\Kz\to\infty$ in a fixed box has been known for a long time. We need an error that is explicit in the size of the box.
+
+\begin{theorem}[The wall is a height model]\label{th:tv}
+Let the base $B$ be any finite set of columns, with any bonds $K_{xy}\ge0$ between them and to the fixed columns outside, and
+\[
+\delta=|B|\,H^2\,e^{-4\Kz} .
+\]
+\begin{enumerate}[label=(\alph*)]
+\item The probability that no column has a bubble is at least $e^{-\delta}$.
+\item Given that there is no bubble, the heights have the law of the solid-on-solid model~\eqref{eq:sos}, with $K_{xy}$ in place of $K$. For every event its probability in the box and its probability in the state without bubbles differ by at most $1-e^{-\delta}\le\delta$.
+\end{enumerate}
+\end{theorem}
+
+Lean has checked Theorem~\ref{th:tv} (Section~\ref{sec:lean}). The box may grow exponentially with $\Kz$ while the error still tends to zero. This is the reason for Theorem~\ref{th:wide}: at the scale $e^{\Kz/2}$ the wall is still a solid-on-solid surface, and this surface is already rough there.
+
+\emph{The price of a wall.} Now let all bonds have the strength $K$, in $d\ge2$ dimensions. In a box with $A$ columns let $Z^{++}$ be the sum of the weights~\eqref{eq:weight} if all outer spins point up, and $Z^{+-}$ if the outer spins point up above and down below. The price of the wall per atom is $\tau=\lim\frac1A\ln(Z^{++}/Z^{+-})$ for large boxes; it is called the surface tension. It is zero for $K\le\Kc$ and positive for $K>\Kc$~\cite{LebowitzPfister1981}. We make this quantitative.
+
+\begin{theorem}[Limits for the surface tension]\label{th:tension}
+\begin{enumerate}[label=(\alph*)]
+\item Let $a>0$ be a number for which $M(K)^2\ge1-e^{-2a(K-\Kc)}$ holds at every $K\ge\Kc$. Then for every box and every $K\ge\Kc$
+\begin{equation}\label{eq:low}
+\frac1A\ln\frac{Z^{++}}{Z^{+-}}\ \ge\ 2(K-\Kc)-\frac1a\big(1-e^{-2a(K-\Kc)}\big),
+\end{equation}
+and so $\tau(K)$ is at least the right-hand side. It is positive for $K>\Kc$, and it falls when $\Kc$ is replaced by a larger number.
+\item In space let $T$ be the set of the vertical bonds between two neighbouring layers over a rectangle of columns, inside a box in which all outer spins point up. The mean value $\avg{\,\cdot\,}^+$ in this box satisfies
+\begin{equation}\label{eq:up}
+\tau(K)\ \le\ -\frac1{|T|}\ln\Big\langle\prod_{b\in T}e^{-2K\sigma_b\sigma_b'}\Big\rangle^{\!+},
+\end{equation}
+where $\sigma_b,\sigma_b'$ are the spins at the ends of the bond $b$.
+\end{enumerate}
+\end{theorem}
+
+The companion paper~\cite{Fence} proves that $a=\frac{1-t_{\mathrm c}g_{\mathrm c}}{t_{\mathrm c}(1-t_{\mathrm c})}$ is allowed, with $t_{\mathrm c}=\tanh\Kc$ and the correlation $g_{\mathrm c}$ of two neighbours at $\Kc$. For the cubic lattice it gives $a\ge5.2639$ and $\Kc\le0.230706$ without measured numbers. With the bound $\Kc<0.2293911$ from a preprint of Qiu~\cite{Qiu2026}, which nobody has refereed, it gives $a\ge5.2809$. So for example
+\[
+\tau(K)\ \ge\ 2(K-0.2293911)-0.18937\,\big(1-e^{-10.5618\,(K-0.2293911)}\big)\qquad\text{for }K\ge0.2293911 .
+\]
+Table~\ref{tab:tension} and Figure~\ref{fig:tension} show the limits. The upper one comes from~\eqref{eq:up} with a full layer of $4\times4$ columns. For $K>0.584$ a simpler lower limit is better: cut all bonds in one direction inside the layers. By Griffiths' inequality this lowers the price of the wall, and what remains are separate planes with Onsager's value $2K+\ln\tanh K$~\cite{Onsager1944}.
+
+\begin{table}[t]\centering\small
+\caption{Limits for the surface tension $\tau$ of the cubic lattice with equal bonds $K$. First line: the larger one of~\eqref{eq:low} with $a=5.2809$, $\Kc<0.2293911$, and of the value of separate planes (marked by $*$). Second line: the same with $a=5.2639$, $\Kc\le0.230706$, without a preprint. Third line: \eqref{eq:up} from a box of $4\times4$ columns with $8$ layers, for $K<0.3$ with $12$ layers. Computed in double precision, not with interval arithmetic.}\label{tab:tension}
+\begin{tabular}{lccccccccc}\toprule
+$K$ & $0.25$ & $0.275$ & $0.30$ & $0.35$ & $0.40$ & $0.4407$ & $0.50$ & $0.60$ & $0.80$\\\midrule
+lower & $0.004$ & $0.018$ & $0.041$ & $0.104$ & $0.183$ & $0.253$ & $0.362$ & $0.578^*$ & $1.190^*$\\
+lower, no preprint & $0.003$ & $0.017$ & $0.040$ & $0.102$ & $0.180$ & $0.250$ & $0.359$ & $0.578^*$ & $1.190^*$\\
+upper & $0.236$ & $0.319$ & $0.402$ & $0.562$ & $0.708$ & $0.816$ & $0.960$ & $1.183$ & $1.597$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.78\textwidth]{figures/fig_tension.pdf}
+\caption{The proved limits for the price of the wall per atom, for the cubic lattice with equal bonds. The true value lies in the shaded region. The lower limit uses $\Kc<0.2293911$; the triangle shows the measured $\Kc=0.22165$. The dashed line is the lower limit from separate planes where it is the weaker one.}\label{fig:tension}
+\end{figure}
+
+\emph{A conjecture.} All our exact computations agree with the following statement about the cubic lattice.
+
+\begin{conjecture}\label{conj:M}
+In every box of the cubic lattice, with one strength $K\ge0$ for all bonds inside the layers, also for those to the fixed spins at the sides, the mean spin of each atom above the wall ($z\ge1$) does not fall when $\Kz$ grows.
+\end{conjecture}
+
+\begin{theorem}[What would follow]\label{th:cond}
+Suppose that Conjecture~\ref{conj:M} is true, and let $K\le\frac18\ln2$. Then $m_z=0$ for all $z$ and every $\Kz>0$. So for $\sinh(2K)\sinh(2\Kz)>1$ the magnet is ordered, and its wall is not localized.
+\end{theorem}
+
+This would be a rough phase of the magnet in space at fixed finite bonds. The conjecture would also give more: for every $\Kz$, also for the usual magnet, the wall would lose its localization wherever the solid-on-solid model does. The measured values agree with this: the usual magnet gets rough at $0.40758(1)$ and the solid-on-solid model at $0.40304(1)$~\cite{HP1997}. The first version of this paper stated the conjecture for all bonds $K_{xy}\ge0$ inside the layers. That is false. Section~\ref{sec:conj} gives a counterexample, describes the tests, and says why the usual inequalities are not enough for a proof.
+
+Section~\ref{sec:more} has two smaller results: a magnet that changes with its size and whose columns have a Gaussian free field as their limit, and an exact splitting of a column with bubbles.
+
+\section{The wall is a height model}\label{sec:tv}
+
+\begin{proof}[Proof of Theorem~\ref{th:tv}]
+Fixed columns outside $B$ are treated like the others; they are sorted at the height $0$ and have no bubble. The height of a column is defined for every state by its number of up spins: if $p$ of its $2H$ free spins point up, let $h_x=H-p$. A column without a bubble is \emph{sorted}: down up to the height $h_x$, up above it.
+
+\emph{Sorting.} Take two columns $x,y$. The number of heights where their spins differ is at least the difference of their numbers of up spins, that is $|h_x-h_y|$. If both columns are sorted, one of them lies above the other everywhere, and the number is equal to $|h_x-h_y|$. So
+\begin{equation}\label{eq:sort}
+\sum_z\sigma(x,z)\sigma(y,z)\ \le\ 2H-2|h_x-h_y| ,\qquad\text{with equality for sorted columns.}
+\end{equation}
+Among all states with given heights the sorted one has the largest weight inside the layers.
+
+\emph{Counting.} A column with $m$ bubbles changes its sign $1+2m$ times. Each change costs the factor $e^{-2\Kz}$, so it has the vertical weight $q^m$ relative to a sorted column, with $q=e^{-4\Kz}$. How many columns have $p$ up spins, $r=2H-p$ down spins and $m$ bubbles? The down spins form $m+1$ groups, and only the lowest one may be empty. This gives $\binom rm$ possibilities, and in the same way the up spins give $\binom pm$. So all columns with the same height have together at most the vertical weight
+\begin{equation}\label{eq:bubbles}
+\sum_m\binom rm\binom pm q^m\ \le\ \sum_m\frac{(rpq)^m}{(m!)^2}\ \le\ e^{rpq}\ \le\ e^{H^2q},
+\end{equation}
+because $rp\le H^2$ for $r+p=2H$.
+
+\emph{Together.} By~\eqref{eq:sort} and~\eqref{eq:bubbles}, for each choice of the heights the weights of all states with these heights add up to at most $e^{\delta}$ times the weight of the sorted one. Sum over the heights: the sum of all weights is at most $e^\delta$ times the sum over the states without a bubble. This is~(a). By~\eqref{eq:sort} the weight of a state without a bubble is a constant times $\exp(-2\sum K_{xy}|h_x-h_y|)$. So these states have the law of the solid-on-solid model. Let $P_0\ge e^{-\delta}$ be the probability of no bubble, and let $\mu$ and $\rho$ be the laws of the state without and with a bubble. The law in the box is $P_0\,\mu+(1-P_0)\,\rho$. For every event it differs from $\mu$ by $(1-P_0)(\rho-\mu)$, which is at most $1-P_0$ in absolute value.
+\end{proof}
+
+\section{Wide walls}\label{sec:wide}
+
+\emph{Larger boxes have smaller mean spins.} We use the folding of van Beijeren~\cite{vanBeijeren1975}. For $z\ge1$ let
+\[
+s(x,z)=\tfrac12\big(\sigma(x,z)+\sigma(x,1-z)\big),\qquad t(x,z)=\tfrac12\big(\sigma(x,z)-\sigma(x,1-z)\big).
+\]
+One of the two is $0$ and the other is $\pm1$. The bonds inside the layers $z$ and $1-z$ give together $2K(ss'+tt')$, and the vertical bonds give $2\Kz(ss'+tt')$. The bond between the layers $0$ and $1$ gives $\Kz(s^2-t^2)=\Kz(1-2t^2)$. Outside the box $t=1$ and $s=0$. If we turn all $s$ into $-s$, nothing changes. So the mean of $\sigma(x,z)$ is the mean of $t(x,z)$.
+
+\begin{lemma}\label{le:box}
+If we fix $t=1$ at some atoms, the mean of $t$ at every other atom does not fall, and all these means are at least $0$. So the mean spin $\avg{\sigma(x,z)}$, $z\ge1$, does not grow when the box grows, in $B$ or in $H$. The limit $m_z$ exists and is at most the value in every box.
+\end{lemma}
+\begin{proof}
+Let $D$ be the set of the atoms with $t\ne0$. For given $D$ there are two separate ferromagnets with spins $\pm1$: $t$ on $D$, with fields $\ge0$ from outside, and $s$ on the other atoms. By the inequalities of Griffiths~\cite{Griffiths1967,KellySherman1968} the logarithm of the sum of the weights of a ferromagnet is a supermodular function of the set of its atoms: adding an atom multiplies the sum by a mean value of products of spins with coefficients $\ge0$, and this mean grows with the set. The term with $t^2$ is linear in $D$. So the law of $D$ satisfies the condition of Fortuin, Kasteleyn and Ginibre~\cite{FKG1971}: increasing functions of $D$ are positively correlated. The mean $\avg{t_i}_D$ for given $D$ is $\ge0$ and increases with $D$, by Griffiths again. For the mean $E$ over $D$ we get
+\[
+\avg{t_it_j}\ \ge\ E\big[\avg{t_i}_D\avg{t_j}_D\big]\ \ge\ \avg{t_i}\avg{t_j} .
+\]
+So a field on $t_j$ does not lower $\avg{t_i}$. An infinite field fixes $t_j=1$. Fixing $t=1$ in all layers above $H'$ or in all columns outside $B'$ gives the smaller box.
+\end{proof}
+
+In a sorted column $\sigma(x,z)=1$ exactly if $z>h_x$. Since $h$ and $-h$ are equally likely, the mean of $\sigma(0,z)$ in the solid-on-solid model is $\mu_{B,H}(|h_0|\le z-1)$. With Lemma~\ref{le:box} and Theorem~\ref{th:tv} this gives for every box
+\begin{equation}\label{eq:finite}
+0\ \le\ m_z\ \le\ \mu_{B,H}\big(|h_0|\le z-1\big)+|B|\,H^2\,e^{-4\Kz} .
+\end{equation}
+
+\emph{One height.} Let $p_k=\mu(h_0=k)$ in the solid-on-solid model on $B$ without the condition $|h|\le H$.
+
+\begin{lemma}\label{le:one}
+{\normalfont(a)} $p_k^2\ge p_{k-1}p_{k+1}$ for all $k$, so $p_k\le p_0$. {\normalfont(b)} $p_0\le(1+2\Var h_0)^{-1/2}$.
+\end{lemma}
+\begin{proof}
+(a) Let $w(h)$ be the weight in~\eqref{eq:sos}, for all whole numbers. For two fields $h$ and $g$ let $h\wedge g$ and $h\vee g$ be the smaller and the larger value at each atom. For a convex function $U$ we have $U(h_x-h_y)+U(g_x-g_y)\ge U((h\wedge g)_x-(h\wedge g)_y)+U((h\vee g)_x-(h\vee g)_y)$. So $w(h)\,w(g-1)\le w(h\wedge g)\,w(h\vee g-1)$ for fields with $h=0$ and $g=1$ outside $B$. The four functions theorem of Ahlswede and Daykin~\cite{AhlswedeDaykin1978}, applied to the fields $h$ with $h_0=k+1$ and $g$ with $g_0=k$, gives $p_{k+1}\,p_{k-1}\le p_k\,p_k$. Since $p_k=p_{-k}$, the largest value is $p_0$.
+
+(b) Let $g_k=p_0\,r^{|k|}$ with the $r$ for which these numbers add up to $1$, that is $p_0=(1-r)/(1+r)$. By~(a) $p_k/g_k$ is log-concave for $k\ge0$, it starts with the value $1$, and the sums over $p_k$ and over $g_k$ agree. So $p_k-g_k$ changes its sign at most once for $k\ge0$, from $+$ to $-$. Therefore $\sum k^2p_k\le\sum k^2g_k=2r/(1-r)^2$. Finally $p_0^{-2}=(1+r)^2/(1-r)^2=1+4r/(1-r)^2\ge1+2\Var h_0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:wide}(a)]
+\emph{Quoted theorems.} Lammers and Ott~\cite[Theorems 2.5 and 2.7]{LammersOtt2023} proved for the weight $e^{-\beta|h_x-h_y|}$ on a planar lattice in which each atom has at most $n$ neighbours: if $\beta\le(\ln2)/n$, the variance of $h_0$ tends to infinity when the base grows. Here $\beta=2K$ and $n=4$. Lammers~\cite[Theorem 4]{Lammers2022} proved in a preprint that it is then at least $T\ln N$ for the base $B=(-N,N)^2$ and all $N\ge8000$, with a number $T>0$ that does not depend on $\beta$. So by Lemma~\ref{le:one}
+\begin{equation}\label{eq:log}
+\mu_B(|h_0|\le z-1)\ \le\ (2z-1)\,p_0\ \le\ \frac{2z-1}{\sqrt{1+2T\ln N}} .
+\end{equation}
+
+\emph{Finite height.} In the model without the condition $|h|\le H$ the mean of $\exp(\frac\beta2\sum|h_x-h_y|)$ is $Z(\beta/2)/Z(\beta)$, where $Z(\beta)$ is the sum of all weights. We have $Z(\beta)\ge1$. In $Z(\beta/2)$ we keep only the bonds of a tree that ties each atom of $B$ to the border; this makes the sum larger, and it becomes $\coth(\beta/4)^{|B|}$. Since $\max|h|\le\sum|h_x-h_y|$, the probability of $\max|h|>H$ is at most $e^{-\beta H/2}\coth(\beta/4)^{|B|}$. It is below $\frac12$ if $H=c\,|B|$ with a suitable whole number $c$ that depends only on $K$. Then the condition $|h|\le H$ at most doubles the probability in~\eqref{eq:log}.
+
+\emph{Choice of the box.} Let $N$ be the largest whole number below $e^{\Kz/2}$. Then $|B|\le4N^2$, and the error in~\eqref{eq:finite} is $c^2|B|^3e^{-4\Kz}\le64\,c^2e^{-\Kz}$. If $N\ge8000$, the first term in~\eqref{eq:finite} is at most twice~\eqref{eq:log}, which is at most a constant times $z/\sqrt{\Kz}$. Both together give~\eqref{eq:wide}. For the smaller $\Kz$ the bound holds with a large enough $C$, because $m_z\le1$.
+
+\emph{Far from the wall.} By Griffiths' inequality $M$ does not grow if we cut bonds. Cut all bonds in one of the two directions inside the layers. The magnet falls apart into planes with the bonds $K$ and $\Kz$. Their magnetization is the one in~\eqref{eq:wide}~\cite{Yang1952,Chang1952}. For large $\Kz$ we have $M\ge\frac12$. If then $m_z\ge\frac12M\ge\frac14$, $z\ge\sqrt{\Kz}/(4C)$. This is the last claim.
+\end{proof}
+
+Without the preprint~\cite{Lammers2022} the proof still gives $m_z\to0$ for $\Kz\to\infty$ and every fixed $z$, but no speed.
+
+\begin{proof}[Proof of Theorem~\ref{th:wide}(b)]
+This is van Beijeren's argument. Consider the box with the heights from $1-H$ to $1+H$, which is symmetric around the layer $1$. It is the box with the heights from $-H$ to $H+1$ with the spins of the layer $-H$ fixed to $-1$, and this does not raise any mean spin. So its mean spins in the layer $1$ are at most those of that box, and it is enough to bound them from below. Fold at the layer $1$: for $j\ge1$ let $s$ and $t$ be half the sum and half the difference of $\sigma(x,1+j)$ and $\sigma(x,1-j)$. The spins $\sigma$ of the layer $1$ are tied to $s$ with $2\Kz\sigma s$, and all other terms are $2K(ss'+tt')$ and $2\Kz(ss'+tt')$. As in Lemma~\ref{le:box}, the set of the atoms with $s\ne0$ satisfies the condition of~\cite{FKG1971}. The mean of $\sigma$ for given set increases with it, the mean of $t$ decreases. So $\avg{\sigma t}\le\avg\sigma\avg t$, and fixing all $t=1$ does not raise $\avg\sigma$. Then all $s$ are $0$, and what is left is the layer $1$ alone: a plane with the bonds $K$ and up spins around it. Its mean spin is at least the spontaneous magnetization $(1-\sinh(2K)^{-4})^{1/8}$ of the plane~\cite{Yang1952}.
+\end{proof}
+
+\begin{remark}
+The proof of~(a) also describes finite magnets. For $8000\le N\le e^{\Kz/2}$ and $H=c\,|B|$ each single height of the wall has a probability of at most a constant times $1/\sqrt{\ln N}$. In this sense the wall is rough up to the size $e^{\Kz/2}$.
+\end{remark}
+
+\section{The price of a wall}\label{sec:tension}
+
+\begin{proof}[Proof of Theorem~\ref{th:tension}(a)]
+Lebowitz and Pfister~\cite{LebowitzPfister1981} proved $d\tau/dK\ge2M^2$. We write the argument down for a box. Let $\alpha$ be the spins if all outer spins point up, and $\beta$ the spins with the outer spins up above and down below. Take both together, independent of each other, and let $u=\frac12(\alpha+\beta)$, $v=\frac12(\alpha-\beta)$. The exponent of the weight is $2K\sum(uu'+vv')$, and $u,v\ge0$ outside. At one atom the mean of every product of powers of $u$ and $v$ is $\ge0$. If we expand the exponential, we see that all means of products are $\ge0$, in particular $\avg{u_iv_j}\ge0$. For two atoms $i,j$
+\[
+\avg{\alpha_i\alpha_j}-\avg{\beta_i\beta_j}=2\avg{u_iv_j}+2\avg{v_iu_j}\ \ge\ \big|2\avg{v_iu_j}-2\avg{u_iv_j}\big|=\big|\avg{\alpha_i}\avg{\beta_j}-\avg{\beta_i}\avg{\alpha_j}\big| .
+\]
+Let $W=\ln(Z^{++}/Z^{+-})$. Its derivative $W'(K)$ is the sum of the left-hand side over all bonds of the box, and each term is $\ge0$. We keep the vertical bonds. In one column let $r_z=\avg{\beta_z}/\avg{\alpha_z}$. It is $-1$ below the box and $1$ above it, and $\avg{\alpha_z}\ge M$ by Griffiths. So the sum over the column is at least $M^2\sum_z|r_{z+1}-r_z|\ge2M^2$. Hence $W'\ge2AM^2$, and with $W(\Kc)\ge0$
+\[
+\frac WA\ \ge\ 2\int_{\Kc}^{K}M(k)^2\,dk\ \ge\ 2\int_{\Kc}^K\big(1-e^{-2a(k-\Kc)}\big)\,dk .
+\]
+This is~\eqref{eq:low}. The last integral falls when $\Kc$ is replaced by a larger number, because the integrand and the interval get smaller.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:tension}(b)]
+A state of a box in space whose outer spins all point up is the same as a set $P$ of unit squares without border, the walls between unequal neighbours. Its weight is proportional to $\theta^{|P|}$ with $\theta=e^{-2K}$. The factor $e^{-2K\sigma_b\sigma_b'}$ is $1/\theta$ if the square across the bond $b$ belongs to $P$, and $\theta$ if not. So the product over $T$ replaces $|P|$ by $|P\triangle T|$, where $T$ also stands for the set of its squares and $\triangle$ for the symmetric difference. So the mean in~\eqref{eq:up} is $\sum_P\theta^{|P\triangle T|}/\sum_P\theta^{|P|}$. This is the mean of the product of the spins along the border of $T$ in Wegner's gauge theory~\cite{Wegner1971} with the coupling $K^*$, $\tanh K^*=\theta$. Griffiths' inequality holds in this theory. It says that the mean for two disjoint sets of bonds is at least the product of the two means, and that the mean for a fixed set does not fall when the box grows.
+
+If $T$ consists of all $A$ bonds of the box between the layers $0$ and $1$, turning over all spins with $z\le0$ shows that the mean is $Z^{+-}/Z^{++}$. Now fill this layer of a large box with shifted copies of the rectangle $T$, up to a rest along the border whose share tends to $0$. The mean for each copy in the large box is at least the mean for $T$ in the small box, if the small box around the copy fits into the large one. The product of these means gives~\eqref{eq:up}.
+\end{proof}
+
+\section{The conjecture and its tests}\label{sec:conj}
+
+\begin{proof}[Proof of Theorem~\ref{th:cond}]
+Fix a box. For $\Kz\to\infty$ the mean of $\sigma(0,z)$ tends to $\mu_{B,H}(|h_0|\le z-1)$ by Theorem~\ref{th:tv}. By the conjecture it is at most this number for every $\Kz$, and so is $m_z$ by Lemma~\ref{le:box}. Let first $H$ and then $B$ grow. By the theorems of Lammers and Ott and Lemma~\ref{le:one} the right-hand side tends to $0$. The magnet is ordered by~\eqref{eq:wide}.
+\end{proof}
+
+\emph{Tests.} We computed the mean spins exactly, with all states of the magnet. (1)~For $700$ random small magnets with up to $12$ free spins, up to $5$ columns and up to $10$ layers, with random bonds from weak to very strong, each at $9$ values of $\Kz$, no mean spin above the wall fell. We took this for good evidence, also for bonds of different strengths. It was not, as the counterexample below shows. (2)~For a base of $4\times4$ columns with $10$ layers, $160$ free spins, we used the transfer matrix with its $65536$ states of a layer. Table~\ref{tab:conj} shows the results. (3)~For the cubic lattice with bases up to $3\times3$ columns and up to $14$ layers we computed the derivative of every mean spin with respect to $\Kz$ at $81$ pairs $(K,\Kz)$. All derivatives above the wall are positive.
+
+\begin{table}[t]\centering\small
+\caption{Mean spin of a central atom in the first layer above the wall, base $4\times4$, $10$ layers, for growing vertical bonds. Computed exactly in double precision. The last column is the solid-on-solid model.}\label{tab:conj}
+\begin{tabular}{lccccccc}\toprule
+$K$ & $\Kz=0.1$ & $0.25$ & $0.5$ & $1$ & $2$ & $3$ & $\infty$\\\midrule
+$0.0866$ & $0.0236$ & $0.0311$ & $0.0752$ & $0.1496$ & $0.1649$ & $0.1651$ & $0.1651$\\
+$0.2$ & $0.1997$ & $0.2439$ & $0.3107$ & $0.3486$ & $0.3543$ & $0.3544$ & $0.3544$\\
+$0.3$ & $0.5235$ & $0.5519$ & $0.5772$ & $0.5896$ & $0.5915$ & $0.5915$ & $0.5915$\\
+$0.44$ & $0.8710$ & $0.8729$ & $0.8746$ & $0.8755$ & $0.8757$ & $0.8757$ & $0.8757$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{A counterexample for bonds of different strengths.} An evolutionary search among $393\,000$ small magnets, which kept the ones with the smallest derivative and changed them a little, found violations at once. The simplest one, checked with exact fractions, has two columns and $2\cdot4$ layers. The bond between the columns has $e^{2K}=12$. The first column is also tied to a side wall, with fixed spins $+1$ above and $-1$ below, by a bond with $e^{2b}=\frac72$. The second column is not. If $e^{2\Kz}$ grows from $10$ to $15$, the mean spin of the first column in the first layer above the wall falls from $0.557653922$ to $0.557652514$. The effect is much larger if the columns may have different vertical strengths. Take three columns in a row with $2\cdot2$ layers, $e^{2K}=22$, and vertical bonds with $e^{2\Kz}=1000$ in the two outer columns. If one strengthens the vertical bonds of the middle column alone, from $e^{2\Kz}=1$ to $1.1$, the outer columns fall in the first layer from $0.2073115$ to $0.2073027$. A picture for this: a middle column with weak vertical bonds follows its neighbours in each layer and helps to keep the step between them sharp. When it gets stiffer, it helps less.
+
+So a proof of the conjecture has to use that all bonds inside the layers are equal. Inequalities that hold for arbitrary bonds, as those of Griffiths do, cannot be enough. We tried several ways and did not find a proof. The program \texttt{counterexample.py} repeats the examples and the tests~(3), and \texttt{search.py} the search.
+
+\section{Two further statements}\label{sec:more}
+
+\emph{Bonds between different heights.} Theorem~\ref{th:tv} and its proof stay the same if a spin is also tied to spins of the neighbouring columns at other heights. Let the bond between $\sigma(x,z)$ and $\sigma(y,z+k)$ have the strength $J(|k|)\ge0$ for neighbouring columns $x,y$. For each $k$ the number of heights $z$ with $\sigma(x,z)\ne\sigma(y,z+k)$ is at least $|h_x-h_y+k|$, with equality for sorted columns. So the wall is, up to the same error, a height model with the weight
+\begin{equation}\label{eq:U}
+\begin{gathered}
+\exp\Big(-\sum_{\{x,y\}}U(h_x-h_y)\Big),\qquad U(n)=2\sum_kJ(|k|)\big(|n-k|-|k|\big),\\
+U(n+1)-2U(n)+U(n-1)=4J(|n|).
+\end{gathered}
+\end{equation}
+Every even convex step energy $U$ with $U(0)=0$ belongs to such a magnet. If $J(|k|)=J$ for $|k|\le R$ and $0$ beyond, then $U(n)=2Jn^2$ for $|n|\le R$. This is the \emph{discrete Gaussian model}. (Lean has checked Theorem~\ref{th:tv} only for bonds inside the layers.)
+
+\begin{theorem}[A Gaussian limit for a magnet that changes with its size]\label{th:gauss}
+This statement is about a sequence of magnets. Their vertical bonds and the reach of their bonds grow with the size. Let the base be a periodic square with the side $\ell_N=\ell^N$. Tie each spin with the strength $J$ to all spins of the four neighbouring columns whose heights differ by at most $R_N$. Let $H_N=\ell_N^4$, $R_N\ge2H_N$ and $\Kz(N)\ge(\frac52+\varepsilon)\ln\ell_N$ with $\varepsilon>0$, with the spins up above the box and down below it. There are a whole number $\ell>1$ and $J_0>0$ such that for all $J\le J_0$ the following holds. Let $S_x$ be the sum of the free spins of the column $x$. For every smooth function $f$ on the torus $[0,1]^2$ with the integral $0$ the numbers $\ell_N^{-2}\sum_xf(x/\ell_N)\,S_x$, with $f$ corrected by a constant so that its sum over the base is $0$, converge in law to a Gaussian variable with the mean $0$ and the variance
+\[
+\frac{1+\eta(J)}J\,\big(f,(-\Delta)^{-1}f\big),\qquad\eta(J)\to0\text{ exponentially in }1/J\text{ for }J\to0 .
+\]
+\end{theorem}
+\begin{proof}
+For $|h|\le H_N$ the height model is the discrete Gaussian model. A step $n$ between two neighbouring columns has the weight $e^{-2Jn^2}$. The error in Theorem~\ref{th:tv} is at most $|B|H_N^2e^{-4\Kz}=\ell_N^{10}e^{-4\Kz}$. This is at most $\ell_N^{-4\varepsilon}$, which tends to $0$.
+
+On the periodic base a common shift of all heights is free as long as $|h|\le H_N$. So the law of $h_x-h_0$ is the discrete Gaussian law $Q$ on the torus, weighted with the number of possible shifts, $\max(0,2H_N+1-o)$, where $o$ is the difference of the largest and the smallest height. Its distance to $Q$ is at most $E_Q[o]/(2H_N+1-E_Q[o])$. As in Section~\ref{sec:wide}, the mean of $\exp(J\sum(h_x-h_y)^2)$ under $Q$ is at most $C_J^{|B|}$, and $o\le\sum|h_x-h_y|\le\sum(h_x-h_y)^2$. So $E_Q[o]\le|B|\ln C_J/J$, which is of the order $\ell_N^2$ and small against $H_N$.
+
+Bauerschmidt, Park and Rodriguez~\cite[Theorem 1.1]{BPR2024} proved for the heights $2\pi h$ of the discrete Gaussian model on these tori, with the weight $\exp(-\frac{\pi^2}{2\beta}\sum(h_x-h_y)^2)$ and $\beta\ge\beta_0$, that the logarithm of the mean of $\exp(\ell_N^{-2}\sum f(x/\ell_N)2\pi h_x)$ tends to $2\beta'(f,(-\Delta)^{-1}f)$, with $\beta'=\beta+O(e^{-c\beta})$. This gives convergence in law. Our weight belongs to $\beta=\pi^2/(4J)$. Since $S_x=-2h_x$, the variance is $4\beta'/\pi^2$.
+\end{proof}
+
+For fixed bonds a Gaussian limit of a flat rough wall is open. For tilted walls at low temperature Laslier and Lubetzky~\cite{LaslierLubetzky2026} proved such a limit for the usual magnet.
+
+\begin{proposition}[A column with bubbles]\label{pr:split}
+Take a single column of $n-1$ free spins with the vertical bonds $\Kz$, down below and up above, and no other bonds. It has $n$ places where the sign can change. Then $\sigma(z)=\sigma_p(z)\,b(z)$, where $\sigma_p$ is a sorted column with its step at the place $p$, $p$ is uniform on the $n$ places, and $b$ is a chain of signs that is independent of $p$, starts and ends with $+1$, and is a mixture of Ising chains with ferromagnetic bonds.
+\end{proposition}
+\begin{proof}
+The set $D$ of the places of change is a random set with an odd number of elements and a probability proportional to $q^{|D|}$, $q=e^{-2\Kz}$. Let $r=(1-q)/(1+q)=\tanh\Kz$. For a set $A$ of $j$ places the mean of $(-1)^{|D\cap A|}$ is $(r^j-r^{n-j})/(1-r^n)$. For one uniform place it is $1-2j/n$. Up to a constant factor the quotient is
+\[
+\frac{r^j-r^{n-j}}{n-2j}=\ln\frac1r\int_0^1(r^{1-u})^j\,(r^u)^{n-j}\,du .
+\]
+The terms for $u$ and $1-u$ together are $\lambda^n(\rho^j+\rho^{n-j})$ with $\lambda=\max(r^u,r^{1-u})$ and the quotient $\rho\le1$ of the smaller and the larger of the two. The number $\rho^j$ belongs to independent changes with the probability $\frac12(1-\rho)$ at each place, and $\rho^{n-j}$ to the same law multiplied by $(-1)^{|D|}$. Their sum belongs to a law without negative weights on the sets with an even number of elements. The mean of a product of independent factors is the product of the means. So $D$ is the symmetric difference of one uniform place and an independent even set.
+\end{proof}
+
+So a column has a well-defined height $p$ even if it has bubbles, and in the free column height and bubbles are independent. With bonds between the columns this independence is lost. We could not turn the proposition into a proof of roughness.
+
+\section{What Lean has checked}\label{sec:lean}
+
+Lean is a program that checks proofs down to the axioms of mathematics~\cite{Lean2021}; Mathlib is its library~\cite{Mathlib2020}. The file \texttt{Rough.lean} has 474 lines. It contains Theorem~\ref{th:tv} for every finite number of columns, every number $N$ of free spins in a column, all bonds $K_{xy}\ge0$ inside the layers, and bonds to fixed columns outside that are sorted (all at the same height). For $N=2H$ its error is the $\delta$ of Theorem~\ref{th:tv}. The main statements are:
+\begin{itemize}
+\item \texttt{line\_le}, \texttt{line\_eq}: the sorting inequality~\eqref{eq:sort} and its equality for sorted columns;
+\item \texttt{gen\_eq}, \texttt{bubble\_sum}: the number of columns with given bubbles and the bound~\eqref{eq:bubbles};
+\item \texttt{mixture}: the last step of the proof;
+\item \texttt{clean\_weight}: a state without bubbles has the weight of the solid-on-solid model;
+\item \texttt{wall\_is\_height\_model}: both parts of Theorem~\ref{th:tv}.
+\end{itemize}
+The proofs use only the three usual axioms of Lean. Lean has not checked anything else in this paper: not the limit of large boxes, not Theorems~\ref{th:wide}, \ref{th:tension}, \ref{th:cond} and~\ref{th:gauss}, not Proposition~\ref{pr:split}, and no number.
+
+\section{What was known, what is new, what is open}\label{sec:open}
+
+\emph{Known.} The flat wall at low temperature is due to Dobrushin~\cite{Dobrushin1972}, the flat wall above $0.4407$ to van Beijeren~\cite{vanBeijeren1975}. Simulations of the usual magnet and of the solid-on-solid model go back to Weeks, Gilmer and Leamy~\cite{WGL1973}. That the solid-on-solid model is rough for weak bonds was proved by Fröhlich and Spencer~\cite{FroehlichSpencer1981}; Ott and Schweiger~\cite{OttSchweiger2025} report a gap there for the variance and close it, in a preprint. We use the proofs of Lammers and Ott~\cite{LammersOtt2023} and of Lammers~\cite{Lammers2022}. That the solid-on-solid model is the limit of the wall for $\Kz\to\infty$ in a fixed box is standard. The sorting of columns, with the inequality~\eqref{eq:sort}, is also a step in the work of Laslier and Lubetzky~\cite{LaslierLubetzky2026} of November 2026. They say in their introduction that the predicted change from a flat to a rough wall remains unproved. The inequality $d\tau/dK\ge2M^2$ is by Lebowitz and Pfister~\cite{LebowitzPfister1981}. Bricmont, Fontaine and Lebowitz~\cite{BFL1982} also studied the surface tension and roughening; we could not read their paper.
+
+\emph{New, as far as we know.} The explicit error in Theorem~\ref{th:tv} and its check by Lean; Theorem~\ref{th:wide}(a); the explicit form of the limits in Theorem~\ref{th:tension} with the numbers in Table~\ref{tab:tension}, where the bound for $M$ comes from~\cite{Fence}; Conjecture~\ref{conj:M} with Theorem~\ref{th:cond} and the counterexample for unequal bonds; Theorem~\ref{th:gauss}, as a statement about a magnet, and Proposition~\ref{pr:split}.
+
+\emph{Open.} Is there a rough wall at fixed finite bonds? We do not know a proof. Conjecture~\ref{conj:M} would give one. Theorem~\ref{th:wide} covers only $K\le0.0866$, while the true limit should be near $0.403$. The lower limit for the surface tension is weak close to the critical temperature: it falls like $(K-\Kc)^2$, while $(K-\Kc)^{1.26}$ is expected. A Gaussian limit of a rough flat wall is open at fixed bonds. All this is about temperatures below the critical one. About the critical temperature itself a preprint without review by Huang~\cite{Huang2026} claims that the spin field in space has a scaling limit that is not Gaussian. We have not checked it, and nothing here uses it.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to number~28, ``3D Ising interfaces'', number~30, ``roughening transition'', and number~34, ``Gaussian free-field connections''. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 28 December 2026. This is the second version of that day. The first one stated Conjecture~\ref{conj:M} too generally; the idea to let a search attack it came from the program AlphaEvolve of Google DeepMind. No human expert has checked them yet. We read~\cite{LammersOtt2023,Lammers2022,OttSchweiger2025,BPR2024,LaslierLubetzky2026,JiangLang2026,HP1997} in part, and of~\cite{LebowitzPfister1981} the abstract. Of~\cite{vanBeijeren1975,Dobrushin1972,BFL1982,WGL1973,FroehlichSpencer1981} and of the older classical papers we looked up only the records; their results are quoted from our general knowledge of the literature. The bound of~\cite{Qiu2026} and the preprint~\cite{Huang2026} were looked up for the companion papers. We may have missed earlier versions of our statements.
+
+The paper comes with the folder \texttt{lean}, which has the proof for Lean and a text that explains how to run it, and with the folder \texttt{programs}. There \texttt{check.py} tests the inequalities of this paper on small magnets with all their states, and it computes the numbers of both tables and of the figure (\texttt{limits.txt}).
+
+\begin{thebibliography}{99}\small
+
+\bibitem{Dobrushin1972} R.~L.~Dobrushin, Gibbs state describing coexistence of phases for a three-dimensional Ising model, \emph{Theory Probab. Appl.} \textbf{17} (1973) 582. \href{https://doi.org/10.1137/1117073}{doi:10.1137/1117073}
+
+\bibitem{vanBeijeren1975} H.~van~Beijeren, Interface sharpness in the Ising system, \emph{Commun. Math. Phys.} \textbf{40} (1975) 1. \href{https://doi.org/10.1007/BF01614092}{doi:10.1007/BF01614092}
+
+\bibitem{Theorems} V.~Dang, What can be proved about the three-dimensional Ising model? Theorems for a list of open problems, 27 December 2026, not published.
+
+\bibitem{HP1997} M.~Hasenbusch, K.~Pinn, Computing the roughening transition of Ising and solid-on-solid models by BCSOS model matching, \emph{J. Phys. A} \textbf{30} (1997) 63. \href{https://doi.org/10.1088/0305-4470/30/1/006}{doi:10.1088/0305-4470/30/1/006}, \href{https://arxiv.org/abs/cond-mat/9605019}{arXiv:cond-mat/9605019}
+
+\bibitem{JiangLang2026} J.~Jiang, S.~Lang, No roughening transition for the Ising model on $\mathbb Z^d$ with $d\ge4$, preprint (2026). \href{https://arxiv.org/abs/2611.27805}{arXiv:2611.27805}
+
+\bibitem{LebowitzPfister1981} J.~L.~Lebowitz, C.~E.~Pfister, Surface tension and phase coexistence, \emph{Phys. Rev. Lett.} \textbf{46} (1981) 1031. \href{https://doi.org/10.1103/PhysRevLett.46.1031}{doi:10.1103/PhysRevLett.46.1031}
+
+\bibitem{Fence} V.~Dang, A closed fence for the magnetization of the Ising magnet in space, 28 December 2026, not published. A copy comes with this paper.
+
+\bibitem{Qiu2026} Z.~Qiu, Upper and lower bounds for the critical point of the three-dimensional Ising model, preprint (2026). \href{https://arxiv.org/abs/2611.31872}{arXiv:2611.31872}
+
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967) 478. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{KellySherman1968} D.~G.~Kelly, S.~Sherman, General Griffiths' inequalities on correlations in Ising ferromagnets, \emph{J. Math. Phys.} \textbf{9} (1968) 466. \href{https://doi.org/10.1063/1.1664600}{doi:10.1063/1.1664600}
+
+\bibitem{FKG1971} C.~M.~Fortuin, P.~W.~Kasteleyn, J.~Ginibre, Correlation inequalities on some partially ordered sets, \emph{Commun. Math. Phys.} \textbf{22} (1971) 89. \href{https://doi.org/10.1007/BF01651330}{doi:10.1007/BF01651330}
+
+\bibitem{AhlswedeDaykin1978} R.~Ahlswede, D.~E.~Daykin, An inequality for the weights of two families of sets, their unions and intersections, \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{43} (1978) 183. \href{https://doi.org/10.1007/BF00536201}{doi:10.1007/BF00536201}
+
+\bibitem{LammersOtt2023} P.~Lammers, S.~Ott, Delocalisation and absolute-value-FKG in the solid-on-solid model, \emph{Probab. Theory Relat. Fields} \textbf{188} (2024) 63. \href{https://doi.org/10.1007/s00440-023-01202-y}{doi:10.1007/s00440-023-01202-y}
+
+\bibitem{Lammers2022} P.~Lammers, A dichotomy theory for the height functions of the BKT transition, preprint (2022). \href{https://arxiv.org/abs/2211.14365}{arXiv:2211.14365}
+
+\bibitem{Yang1952} C.~N.~Yang, The spontaneous magnetization of a two-dimensional Ising model, \emph{Phys. Rev.} \textbf{85} (1952) 808. \href{https://doi.org/10.1103/PhysRev.85.808}{doi:10.1103/PhysRev.85.808}
+
+\bibitem{Chang1952} C.~H.~Chang, The spontaneous magnetization of a two-dimensional rectangular Ising model, \emph{Phys. Rev.} \textbf{88} (1952) 1422. \href{https://doi.org/10.1103/PhysRev.88.1422}{doi:10.1103/PhysRev.88.1422}
+
+\bibitem{Wegner1971} F.~J.~Wegner, Duality in generalized Ising models and phase transitions without local order parameters, \emph{J. Math. Phys.} \textbf{12} (1971) 2259. \href{https://doi.org/10.1063/1.1665530}{doi:10.1063/1.1665530}
+
+\bibitem{BPR2024} R.~Bauerschmidt, J.~Park, P.-F.~Rodriguez, The Discrete Gaussian model, I. Renormalisation group flow at high temperature, \emph{Ann. Probab.} \textbf{52} (2024) 1253. \href{https://doi.org/10.1214/23-AOP1658}{doi:10.1214/23-AOP1658}
+
+\bibitem{LaslierLubetzky2026} B.~Laslier, E.~Lubetzky, GFF for 3D Ising interfaces in three moves of Tetris, preprint (2026). \href{https://arxiv.org/abs/2611.16943}{arXiv:2611.16943}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{WGL1973} J.~D.~Weeks, G.~H.~Gilmer, H.~J.~Leamy, Structural transition in the Ising-model interface, \emph{Phys. Rev. Lett.} \textbf{31} (1973) 549. \href{https://doi.org/10.1103/PhysRevLett.31.549}{doi:10.1103/PhysRevLett.31.549}
+
+\bibitem{FroehlichSpencer1981} J.~Fr\"ohlich, T.~Spencer, The Kosterlitz--Thouless transition in two-dimensional abelian spin systems and the Coulomb gas, \emph{Commun. Math. Phys.} \textbf{81} (1981) 527. \href{https://doi.org/10.1007/BF01208273}{doi:10.1007/BF01208273}
+
+\bibitem{OttSchweiger2025} S.~Ott, F.~Schweiger, Quantitative delocalization for solid-on-solid models at high temperature and arbitrary tilt, preprint (2025). \href{https://arxiv.org/abs/2505.16804}{arXiv:2505.16804}
+
+\bibitem{BFL1982} J.~Bricmont, J.-R.~Fontaine, J.~L.~Lebowitz, Surface tension, percolation, and roughening, \emph{J. Stat. Phys.} \textbf{29} (1982) 193. \href{https://doi.org/10.1007/BF01020782}{doi:10.1007/BF01020782}
+
+\bibitem{Huang2026} T.~C.~Huang, Construction of the three-dimensional Ising conformal field theory, preprint, version 2, 16 December 2026. \href{https://hexagonmath.org/2612.02399}{Hexagon 2612.02399v2}
+
+\end{thebibliography}
+
+\end{document}
