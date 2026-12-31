@@ -1,0 +1,27 @@
+PAPER 28
+The magnet of the plane is the only solution near its point
+Dang Van Viet, Dresden. 31 December 2026, 12:46, version 2.
+
+IN ONE SENTENCE
+In the plane the three proofs can be put together: near its point (1/8 for the spin, 1 for the energy) the magnet is the only solution.
+
+HOW SURE
+Computer proof with known theorems. A computer proof with 42 functionals, and known theorems of others. Lean has checked the last steps.
+
+PLEASE NOTE
+- Nothing is shown for the magnet in space.
+- Version 1 is in 09_earlier_versions. The theorems are the same.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+plane_magnet.pdf (in this folder)
+Its name in the chat was plane_magnet.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.md
+  lean/
+  plane_magnet.tex
+  programs/
+
+The name of this folder in the chat was report_143/plane_magnet.

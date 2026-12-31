@@ -24,7 +24,7 @@
 \hypersetup{pdftitle={The magnet of the plane is the only solution near its point},pdfauthor={Dang Van Viet}}
 \title{The magnet of the plane\\ is the only solution near its point}
 \author{Dang Van Viet\\[2pt] \normalsize Dresden, Germany\\ \normalsize \href{mailto:viet.dang.de@gmail.com}{viet.dang.de@gmail.com}}
-\date{31 December 2026}
+\date{31 December 2026 (version 2)}
 \begin{document}
 \maketitle
 \vspace{-4mm}
@@ -44,7 +44,7 @@ The critical Ising magnet in space has two basic numbers: the scaling dimension 
 \item[(U)] \emph{Uniqueness.} There is only one.
 \item[(A)] \emph{Atoms.} The magnet made of atoms on a lattice, seen from far away at its critical point, is this solution.
 \end{itemize}
-In space all three are open.
+In space all three are open: they are not proved in a refereed text, and not proved by us. (A preprint of 338 pages by T.~C.~Huang~\cite{Huang2} claims that the magnet in space has exactly one scaling limit and that this limit is conformal. If this is right, the limit solves the crossing equations. The preprint is not refereed. We have read 72 pages and found no error there~\cite{P8}, and we use nothing from it.)
 
 \emph{The question of this paper.} In the plane the critical Ising magnet is exactly solved, with $s=\frac18$ and $e=1$. Can the three proofs be put together there? And how does the last step work, the step from a small region to one point?
 
@@ -382,7 +382,7 @@ For the magnet in space (E), (U) and (A) are open. We compare step by step.
 
 \emph{The way of the edge.} At the edge two functionals of infinite order do the last step, without any norm of $T$ states. This needs a protected field, a gap behind it, and few fields. In space $T$ has the protected dimension $3$, and the next field with spin 2 has $\Delta\approx5.5$~\cite{SD}. But the number of heavy fields is probably too large for functionals of this kind with finitely many outer fields~\cite[Section 10.4]{P2}.
 
-\emph{Existence and atoms.} In the plane both come from the exact solution with free fermions. In space there is no exact solution of the lattice model. What is known about its scaling limits is discussed in~\cite{P3}.
+\emph{Existence and atoms.} In the plane both come from the exact solution with free fermions. In space we know no exact solution of the lattice model from which one could read off its scaling limit. What is known about its scaling limits is discussed in~\cite{P3,P4,P6,P8}: every one is invariant under rotations, and none is Gaussian. (Both statements were proposed by others, among them Wang~\cite{Wang} and Chang, Liu, Ma and Xu~\cite{CLMX}; the full credit is in~\cite{P4,P8}. No proof is refereed.)
 
 \section{What is known, tests, and weak points}\label{sec:circle-known}
 
@@ -396,14 +396,16 @@ For the magnet in space (E), (U) and (A) are open. We compare step by step.
 
 \section{How this paper was made, and its files}\label{sec:circle-made}
 
-The author asked Claude, an AI model made by Anthropic, what is missing for an exact definition of the numbers of the magnet. The statements, the proofs, the programs and the text were made by Claude in a long conversation with the author in December 2026. A second instance of Claude read the proofs and tested the determinants and the two short functionals with its own programs. No human expert has checked this paper yet.
+The author asked Claude, an AI model made by Anthropic, what is missing for an exact definition of the numbers of the magnet. The statements, the proofs, the programs and the text were made by Claude in a long conversation with the author in December 2026. A second instance of Claude read the proofs and tested the determinants and the two short functionals with its own programs. No human expert has checked this paper yet. The package \texttt{plane\_magnet.zip} contains this text, the folder \texttt{programs} with outputs and data, the folder \texttt{lean}, and a \texttt{README.md} that says how to run them.
 \begin{itemize}
 \item \texttt{certificates.json}: the 42 functionals of Proposition~\ref{th:circle-c}. \texttt{prove.py} (with \texttt{ball.py}) proves all of them and checks that the regions are covered, in about 10 seconds. \texttt{second.py} is the second proof program.
 \item \texttt{gram.py}: the determinants of Section~\ref{sec:circle-norms}, in exact fractions, one second. \texttt{local.py}: Table~\ref{tab:circle-first}.
 \item \texttt{Point.lean}: \texttt{island\_to\_point}, \texttt{one\_is\_small}, \texttt{crossing\_sign} and \texttt{edge\_pfaffian}, with the signs of the five determinants. No gaps, and only the three standard axioms of Lean.
-\item \texttt{cover.py} and \texttt{lpc.py}: the search with linear programming. \texttt{three.py} and \texttt{edge.py}: the numbers in Sections~\ref{sec:circle-finite} and~\ref{sec:circle-edge}. \texttt{test\_exact.py}, \texttt{test\_random.py}, \texttt{test\_dense.py}, \texttt{check\_formulas.py}: the tests.
+\item \texttt{cover.py} and \texttt{lpc.py}: the search with linear programming. \texttt{three.py} and \texttt{edge.py}: the numbers in Sections~\ref{sec:circle-finite} and~\ref{sec:circle-edge}. \texttt{test\_exact.py}, \texttt{test\_random.py}, \texttt{test\_dense.py}, \texttt{check\_formulas.py}: the tests. \texttt{negative\_control.txt}: false claims that the checker refuses.
 \end{itemize}
-Of~\cite{CHI} we read the introduction with its theorems. The other papers are cited for known facts; we did not read them again.
+Of~\cite{CHI} we read the introduction with its theorems. How much we read of~\cite{Wang}, \cite{CLMX} and~\cite{Huang2} is said in~\cite{P4,P8}. The other papers are cited for known facts; we did not read them again.
+
+\emph{What has changed in version 2.} The theorems, their numbers and the proofs are the same. Section~\ref{sec:circle-intro} names a claim about the magnet in space, and Section~\ref{sec:circle-space} says what is known by now about its scaling limits. The references name the packages.
 
 \appendix
 
@@ -483,14 +485,16 @@ The search is a linear program in ordinary numbers. The unknowns are the $a_{mn}
 \end{itemize}
 \begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}\setlength{\parsep}{2pt}
 \bibitem{Chang} C.-H.~Chang, V.~Dommes, R.~S.~Erramilli, P.~Kravchuk, M.~S.~Mitchell, D.~Poland, D.~Simmons-Duffin, Spectra and correlators in the 3d Ising CFT, preprint (17 December 2026). \href{https://arxiv.org/abs/2612.29505}{arXiv:2612.29505}
-\bibitem{P3} Dang Van Viet, Three missing proofs for the numbers of the critical Ising magnet: partial results, manuscript with programs and Lean files (31 December 2026).
+\bibitem{P3} Dang Van Viet, Three missing proofs for the numbers of the critical Ising magnet: partial results, version 2, manuscript (31 December 2026). Text, programs, data and Lean files: package \texttt{three\_proofs.zip}.
+\bibitem{Huang2} T.~C.~Huang (listed contributor), Construction of the three-dimensional Ising conformal field theory, preprint, 338 pages, Hexagon 2612.02399v2 (15 December 2026). \href{https://hexagonmath.org/pdf/2612.02399v2}{hexagonmath.org/pdf/2612.02399v2}
+\bibitem{P8} Dang Van Viet, The critical Ising magnet in space is never the free field: a checked and shortened proof, and what follows, manuscript (31 December 2026). Text, programs and Lean files: package \texttt{never\_free.zip}.
 \bibitem{BPZ} A.~A.~Belavin, A.~M.~Polyakov, A.~B.~Zamolodchikov, Infinite conformal symmetry in two-dimensional quantum field theory, \emph{Nucl. Phys. B} \textbf{241} (1984) 333. \href{https://doi.org/10.1016/0550-3213(84)90052-X}{doi:10.1016/0550-3213(84)90052-X}
 \bibitem{FQS} D.~Friedan, Z.~Qiu, S.~Shenker, Conformal invariance, unitarity, and critical exponents in two dimensions, \emph{Phys. Rev. Lett.} \textbf{52} (1984) 1575. \href{https://doi.org/10.1103/PhysRevLett.52.1575}{doi:10.1103/PhysRevLett.52.1575}
 \bibitem{FQS2} D.~Friedan, Z.~Qiu, S.~Shenker, Details of the non-unitarity proof for highest weight representations of the Virasoro algebra, \emph{Commun. Math. Phys.} \textbf{107} (1986) 535. \href{https://doi.org/10.1007/BF01205483}{doi:10.1007/BF01205483}
 \bibitem{CHI} D.~Chelkak, C.~Hongler, K.~Izyurov, Conformal invariance of spin correlations in the planar Ising model, \emph{Ann. of Math.} \textbf{181} (2015) 1087. \href{https://doi.org/10.4007/annals.2015.181.3.5}{doi:10.4007/annals.2015.181.3.5}, \href{https://arxiv.org/abs/1202.2838}{arXiv:1202.2838}
 \bibitem{FST} P.~Furlan, G.~M.~Sotkov, I.~T.~Todorov, Two-dimensional conformal quantum field theory, \emph{Riv. Nuovo Cimento} \textbf{12} (1989) no.~6, 1. \href{https://doi.org/10.1007/BF02742979}{doi:10.1007/BF02742979}
 \bibitem{Mack} G.~Mack, Convergence of operator product expansions on the vacuum in conformal invariant quantum field theory, \emph{Commun. Math. Phys.} \textbf{53} (1977) 155. \href{https://doi.org/10.1007/BF01609130}{doi:10.1007/BF01609130}
-\bibitem{P2} Dang Van Viet, Convergence of the numerical conformal bootstrap II: islands of several scalars, manuscript with programs and Lean files (31 December 2026).
+\bibitem{P2} Dang Van Viet, Convergence of the numerical conformal bootstrap II: islands of several scalars, manuscript (31 December 2026). Text, programs and Lean files: package \texttt{bootstrap\_islands.zip}.
 \bibitem{RRTV} R.~Rattazzi, V.~S.~Rychkov, E.~Tonni, A.~Vichi, Bounding scalar operator dimensions in 4D CFT, \emph{J. High Energy Phys.} \textbf{12} (2008) 031. \href{https://doi.org/10.1088/1126-6708/2008/12/031}{doi:10.1088/1126-6708/2008/12/031}
 \bibitem{Arb} F.~Johansson, Arb: Efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017) 1281. \href{https://doi.org/10.1109/TC.2017.2690633}{doi:10.1109/TC.2017.2690633}
 \bibitem{Kac} V.~G.~Kac, Contravariant form for infinite-dimensional Lie algebras and superalgebras, in \emph{Group Theoretical Methods in Physics}, Lecture Notes in Physics \textbf{94}, Springer (1979) 441. \href{https://doi.org/10.1007/3-540-09238-2_102}{doi:10.1007/3-540-09238-2\_102}
@@ -508,5 +512,9 @@ The search is a linear program in ordinary numbers. The unknowns are the $a_{mn}
 \bibitem{Aizenman82} M.~Aizenman, Geometric analysis of $\varphi^4$ fields and Ising models. Parts I and II, \emph{Commun. Math. Phys.} \textbf{86} (1982) 1. \href{https://doi.org/10.1007/BF01205659}{doi:10.1007/BF01205659}
 \bibitem{Reehorst} M.~Reehorst, Region bounds, error margins and certified positivity in the numerical conformal bootstrap; or the first mathematically rigorous bounds on the 3d Ising CFT critical exponents, preprint (14 October 2026). \href{https://arxiv.org/abs/2610.20701}{arXiv:2610.20701}
 \bibitem{SD} D.~Simmons-Duffin, The lightcone bootstrap and the spectrum of the 3d Ising CFT, \emph{J. High Energy Phys.} \textbf{03} (2017) 086. \href{https://doi.org/10.1007/JHEP03(2017)086}{doi:10.1007/JHEP03(2017)086}
+\bibitem{P4} Dang Van Viet, Every scaling limit of the critical Ising magnet is invariant under rotations: a short proof, version 2, manuscript (31 December 2026). Text, programs, data and Lean files: package \texttt{rotations.zip}.
+\bibitem{P6} Dang Van Viet, The critical Ising magnet seen from far away: all distances, conformal symmetry, and the second number, version 2, manuscript (31 December 2026). Text, programs, data and Lean files: package \texttt{far\_views.zip}.
+\bibitem{Wang} G.~Wang, Strict infrared decay, non-Gaussianity and rotational invariance in the critical three-dimensional Ising model, preprint, Hexagon 2612.02303 (15 December 2026). \href{https://hexagonmath.org/pdf/2612.02303}{hexagonmath.org/pdf/2612.02303}
+\bibitem{CLMX} C.-M.~Chang, R.~Liu, W.-J.~Ma, F.~Xu, From the 3D lattice Ising model to the Ising CFT. I. A non-Gaussian interacting quantum field theory, preprint, Hexagon 2612.02172v1 (15 December 2026). \href{https://hexagonmath.org/pdf/2612.02172v1}{hexagonmath.org/pdf/2612.02172v1}
 \end{thebibliography}
 \end{document}
