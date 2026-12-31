@@ -1,0 +1,30 @@
+PAPER 19
+Corrections to scaling in a hierarchical magnet: exact exponents and a magnet without the leading correction
+Dang Van Viet, Dresden. 28 December 2026, 15:54.
+
+IN ONE SENTENCE
+For a simplified (hierarchical) magnet the exponent of the leading correction is proved with many digits, 0.65573628645472598495…, and one such magnet has no leading correction at all.
+
+HOW SURE
+Computer proof with whole numbers. The programs bound every rounding error. Lean has checked two identities, not the programs.
+
+PLEASE NOTE
+- For the cubic magnet nothing is proved here. There is only a measurement.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+corrections_paper_2026-12-28_1554.pdf (in this folder)
+Its name in the chat was corrections_paper_2026-12-28_1554.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  earlier/paths_paper_2026-12-28_1531.pdf  =  ../zooming_out_paths/paths_paper_2026-12-28_1531.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  corrections_paper_2026-12-28_1554.tex
+  figures/
+  lean/
+  programs/
+
+The name of this folder in the chat was corrections_to_scaling.

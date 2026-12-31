@@ -1,0 +1,438 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm,top=22mm,bottom=22mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\bc}{\beta_{\mathrm c}}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\qs}{q^*}
+\newcommand{\rs}{r^*}
+\newcommand{\gs}{g^*}
+\newcommand{\EE}{\mathbf E}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\lb}{\bar\lambda}
+\hypersetup{pdftitle={Corrections to scaling in a hierarchical magnet: exact exponents and a magnet without the leading correction},pdfauthor={Viet Dang}}
+\title{Corrections to scaling in a hierarchical magnet:\\ exact exponents and a magnet without the leading correction}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\setlength{\textfloatsep}{11pt plus 3pt minus 2pt}\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\begin{document}
+\vspace*{-14mm}
+{\let\newpage\relax\maketitle}
+\vspace{-6mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+At its critical temperature a very large magnet has a definite shape of its fluctuations. A finite magnet of side $L$ misses this limit by an amount that dies out like $L^{-\omega}$, the correction to scaling. How large is $\omega$, what do the corrections of different magnets have in common, and is there a magnet without the leading one? We answer these questions with proof for Dyson's hierarchical magnet in dimension three, in which the step from a block to a block of twice the size is an explicit map. \emph{For the cubic lattice we prove nothing}; there we only add a measurement. The results: (1)~There is a hierarchical magnet with the spins $1,0,-1$ for which the leading correction vanishes. The weight of the empty state $0$ is proved with $16$ digits; about one atom in four carries a spin. (2)~$\omega=0.65573628645472598495\ldots$, and later exponents have proved digits as well. (3)~The corrections of the fourth and the sixth moment have the ratio $9.72304630481723\ldots$ for every such magnet that has a leading correction. (4)~Two exponents of the odd perturbations are exactly $\frac52$ and $\frac12$, for a reason that holds in every dimension $d>2$. (5)~On the complete graph, where every atom sees every other one, we compute the leading correction for general atoms. There it never vanishes.
+
+Points (1) to (3) rest on programs that calculate with whole numbers and bound every rounding error. The proof assistant Lean~4 has checked the two identities behind point~(4), but not these programs. Some of the exponents were calculated before without proof, and our digits agree.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:result}
+
+\emph{What a correction to scaling is.} Take a magnet of $N$ atoms at its critical temperature and let $S$ be the sum of its spins. The shape of the fluctuations of $S$ can be described by ratios of mean values, for instance
+\[
+q=\frac{\avg{S^4}}{\avg{S^2}^2},\qquad r=\frac{\avg{S^6}}{\avg{S^2}^3} .
+\]
+When the magnet grows, $q$ and $r$ tend to limits $\qs$ and $\rs$ that are the same for large classes of magnets. This is called universality. But a finite magnet is not yet at the limit; the difference dies out like
+\begin{equation}\label{eq:corr}
+q_L-\qs\approx B\,L^{-\omega},
+\end{equation}
+where $L$ is the side of the magnet. The exponent $\omega$ belongs to the whole class. The number $B$ belongs to the single magnet. These differences limit how well critical exponents can be read off from simulations or experiments~\cite{Wegner1972}.
+
+\emph{The questions.} In the language of the renormalization group one looks at larger and larger blocks. A small disturbance of the limit grows or shrinks like $L^y$. Disturbances with $y>0$ are called relevant; the temperature and an outer magnetic field are of this kind. Those with $y<0$ are called irrelevant, and the largest of them gives $\omega=-y$. We ask three questions about the magnet in space: what are all these exponents, what do the corrections of different magnets have in common, and is there a magnet with $B=0$? Such a magnet is called \emph{improved}. For the cubic lattice improved magnets are found by simulation and are used for the most precise measurements~\cite{Hasenbusch2010}.
+
+\emph{What this paper does not do.} All theorems here are about two other magnets: Dyson's hierarchical magnet in dimension three, and the complete graph. For the cubic lattice we have only measured numbers (Section~\ref{sec:cube}). A preprint without review~\cite{Huang2026} claims a construction of the limit at the critical point of the cubic lattice; we have not checked it and use nothing of it.
+
+\emph{The hierarchical magnet}~\cite{Dyson1969}. The magnet of level $0$ is one atom with the spin $S$. The magnet of level $n+1$ consists of two magnets of level $n$; the spins add up, and a block of $2^k$ atoms with the total spin $s$ lowers the energy by $\frac12\kappa^ks^2$. With $\kappa=2^{-5/3}$ this is the model of dimension three: a block of $2^k$ atoms gets the side $L=2^{k/3}$. The letter $\beta$ stands for one divided by the temperature. The atoms may have different spins with different weights, as long as $s$ and $-s$ have the same weight. We write $q_n$, $r_n$ for the ratios of the magnet of level $n$, that is, after $n$ doublings.
+
+In~\cite{Universality} it is proved, with a check by Lean, that six magnets of this kind have the same limit law at their critical temperatures and the same exponent $\gamma=1.29914073\ldots$ We call a magnet \emph{critical at} $\beta$ if it tends to this limit law; the exact meaning is in Section~\ref{sec:map}. This paper is about the approach to the limit.
+
+\begin{theorem}[A magnet without the leading correction]\label{th:improved}
+Let an atom have the spins $1,0,-1$ with the weights $\frac12,g,\frac12$.
+\begin{enumerate}[label=(\alph*)]
+\item There is a number $\gs$ with
+\[
+3.06872629755242420975<\gs<3.06872629755242440975
+\]
+such that the magnet with $g=\gs$ is critical at exactly one $\bc=2.4739137271976705(3)$, and there its leading correction vanishes: $B=0$. The differences $q_n-\qs$ and $r_n-\rs$ then die out at least like $L^{-y}$ for every $y<3.17995$.
+\item For the seven magnets of Table~\ref{tab:amp} the leading correction does not vanish. $B$ is negative for the first six and positive for the last one.
+\end{enumerate}
+\end{theorem}
+
+So before the forces are switched on, the improved magnet has a spin on $24.58\,\%$ of its atoms, about one in four; the others are empty. If one writes the weights as $e^{-Ds^2}$, as is usual, then the improved magnet has $D^*=\ln2\gs=1.814409769278972\ldots$ Figure~\ref{fig:corr} shows what this means. For the spins $\pm1$ every doubling multiplies the distance from the limit by $0.859$, for the improved magnet by $0.480$. After $40$ doublings the first is wrong by $10^{-3}$, the second by $10^{-13}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_corrections.pdf}
+\caption{Without its leading correction a magnet reaches the limit much faster. (a)~The distance of $q_n=\avg{S^4}/\avg{S^2}^2$ from its limit $\qs$ at the critical temperature, for three hierarchical magnets. Every second doubling is shown. The dashed lines fall by the factors $\lambda_2=2^{-\omega/3}$ and $\lambda_3$ of Theorems~\ref{th:spec} and~\ref{th:ratio}. (b)~The strength $B$ of the first correction for the spins $1,0,-1$, against the share of empty atoms before the forces are switched on. Dots: proved values of Table~\ref{tab:amp}. Triangle: the magnet of Theorem~\ref{th:improved}(a). The line connects twelve values that were calculated with ordinary methods, without proof.}\label{fig:corr}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Seven magnets of Dyson's kind: $q_n=\qs+B\lambda_2^n$ up to smaller terms, where $\lambda_2^n=L^{-\omega}$. All spins of a list have the same weight; the last magnet is the one of Theorem~\ref{th:improved} with $g=4$. The last digit of $B$ can be wrong by one. The program proves $40$ digits of $\bc$; here are $20$.}\label{tab:amp}
+\begin{tabular}{@{}lll@{}}
+\toprule
+spins of an atom & $\bc$ & $B$\\
+\midrule
+$1,-1$ & $1.17903017044626973251$ & $-0.52875964$\\
+$1,0,-1$ & $1.49922609179237345947$ & $-0.45064934$\\
+$1,0,0,-1$ & $1.75437795668522358779$ & $-0.37190913$\\
+$3,1,-1,-3$ & $0.19017208906354276255$ & $-0.41529231$\\
+$2,1,0,-1,-2$ & $0.46509700828066449330$ & $-0.39695654$\\
+$2,1,-1,-2$ & $0.41128352437512858249$ & $-0.45716248$\\
+$1,0$ (eight times), $-1$ & $2.70337964190001841883$ & $+0.21168824$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The exponents are the numbers $y$ for which one doubling multiplies a small disturbance of the limit law by $2^{y/3}$. A disturbance is \emph{even} if it treats up and down alike, and \emph{odd} if it changes its sign with the spins.
+
+\begin{theorem}[The exponents]\label{th:spec}
+The disturbances of the common limit law have $26$ even factors $2^{y/3}$ above $10^{-8}$ and $25$ odd ones above $2\cdot10^{-8}$, also when complex numbers are allowed. All of them are real, positive and simple. Table~\ref{tab:spec} gives the first ones. In particular the first correction has
+\[
+\omega=0.6557362864547259849507(1),\qquad\lambda_2=2^{-\omega/3}=0.859411649182008057546725031(4).
+\]
+Even and odd exponents alternate, for the first $24$ pairs.
+\end{theorem}
+
+\begin{table}[t]
+\centering\small
+\caption{The exponents $y$ of the hierarchical magnet in dimension three. All digits are proved; the last one can be wrong by one. The last two columns are $3-\Delta$ with the dimensions $\Delta$ that are calculated in~\cite{SimmonsDuffin2017} for the cubic lattice, without proof; the number in brackets is what the equation of motion suggests for the shift.}\label{tab:spec}
+\renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}rllll@{}}
+\toprule
+ & \multicolumn{2}{c}{hierarchical magnet} & \multicolumn{2}{c}{cubic lattice, for comparison}\\
+ & even & odd & even & odd\\
+\midrule
+0 & $3$ (number of atoms) & $\frac52$ (field), exact & $3$ & $\phantom-2.48185$\\[2.5pt]
+1 & $1.53947909843134986137$ & $\frac12$ (shift), exact & $\phantom-1.58737$ & $(0.48185)$\\
+2 & $-0.65573628645472598495$ & $-1.88667267124844043395$ & $-0.8297$ & $-2.291$\\
+3 & $-3.17995266409055157399$ & $-4.52431019402583869089$ & & \\
+4 & $-5.91212121407325492916$ & $-7.33751015551829532969$ & & \\
+5 & $-8.79591951121492444006$ & $-10.28369303151968853181$ & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[One ratio for all magnets]\label{th:ratio}
+For every critical magnet there is a number $B$ such that for every $\nu>\lambda_2$
+\[
+q_n=\qs+B\lambda_2^n+O(\nu^{2n}),\qquad r_n=\rs+R\,B\lambda_2^n+O(\nu^{2n}),
+\]
+with one and the same number $R$ for all of them:
+\[
+R=9.7230463048172387(6),\quad\qs=2.4964184483873241(1),\quad\rs=8.9888603183161266(1).
+\]
+If $B=0$, then both differences are $O(\nu^n)$ for every $\nu>\lambda_3=0.4796373\ldots$, where $\lambda_3$ belongs to the exponent $-3.17995\ldots$
+\end{theorem}
+
+The same holds for every pair of smooth functions of such ratios. For the numbers $a=(3-q)/6$ and $c=(r-15q+30)/120$, which appear in~\cite{Paths}, the ratio of the corrections of $c$ and $a$ is $0.2638476847591380(2)$. A small change of the temperature moves the pair $(a,c)$ in a slightly different direction, with the slope $0.2762485609926567(2)$. So the correction to scaling pushes a magnet almost along the path on which a change of the temperature would move it, but not exactly.
+
+\begin{theorem}[Two exact odd exponents]\label{th:odd}
+Take $\kappa=2^{-1-2/d}$, which is the hierarchical magnet of dimension $d>2$. Every fixed point of the doubling map, except the trivial one, has the odd exponents $y=\frac{d+2}2$ and $y=\frac{d-2}2$. For $d=3$ these are $\frac52$ and $\frac12$.
+\end{theorem}
+
+The first one belongs to an outer field, the second one to a shift of all spins together with a field. Such a shift only renames the spin values, so its exponent has no effect that can be measured; it is called redundant~\cite{Wegner1974}. The fixed points are the possible limit laws (with a finite norm in the sense of Section~\ref{sec:map}); the trivial one is $S=0$.
+
+\begin{theorem}[The complete graph]\label{th:cw}
+Let $n$ atoms have the energy $-S^2/2n$. Let the law of a single atom be symmetric with finitely many values, let $k_2,k_4,k_6$ be its cumulants, and assume that $k_4<0$ and that $y^2/2k_2>\ln\EE e^{ys}$ for all $y\ne0$, where $s$ is the spin of a single atom. Then $\bc=1/k_2$. Put
+\[
+\qs=\frac{\Gamma(\frac14)^4}{8\pi^2}=2.18843961\ldots,\qquad x=\sqrt{\frac{\abs{k_4}}{24k_2^2}},\qquad\tau=-\frac{k_6}{720\,k_2^3x^3}.
+\]
+Let $q_n$ and $r_n$ belong to $n$ atoms at $\bc$. For $n\to\infty$ one has $q_n\to\qs$, $r_n\to3\qs$ and
+\begin{align}
+\sqrt n\,(q_n-\qs)&\to-\sqrt{\qs}\,\big[(3-\tfrac54\qs)\,\tau+4\,(3-\qs)\,x\big],\label{eq:cwq}\\
+\sqrt n\,(r_n-3\qs)&\to-\sqrt{\qs}\,\big[\tfrac94\,\tau+12\,\qs\,x\big].\label{eq:cwr}
+\end{align}
+The two limits are never both zero.
+\end{theorem}
+
+So on the complete graph no magnet is improved at its critical temperature. There is also no universal ratio there: for the spins $\pm1$ the two limits are $-1.02492$ and $-8.14008$, with the ratio $7.942$; for the spins $1,0,-1$ with $60\,\%$ empty atoms the ratio is $8.193$. The reason is that two different corrections have the same size $n^{-1/2}$. In the hierarchical magnet there is only one leading correction, so one weight can tune it away. The condition on $y^2/2k_2$ says that the transition is an ordinary one, without a jump.
+
+\emph{The cube, measured.} In simulated cubes with $8^3$ to $32^3$ atoms the ratio of the corrections of $c$ and $a$ is $0.511(3)$. The slope of the path is $0.5236(9)$~\cite{Paths}. The picture is the same: the correction runs almost along the path, a little flatter.
+
+\section{The doubling map}\label{sec:map}
+
+\emph{The map.} For the magnet of level $n$ at $\beta$ let $\varphi=(\beta\kappa^n)^{1/2}S$ and
+\begin{equation}\label{eq:h}
+h_l=\frac1{l!}\Big\langle\Big(\frac{\varphi^2}2\Big)^l\Big\rangle,\qquad l=0,1,2,\dots,\qquad\text{so}\quad q=\frac{2h_0h_2}{h_1^2},\quad r=\frac{6h_0^2h_3}{h_1^3}.
+\end{equation}
+For sequences $f,g$ let
+\[
+Q(f,g)_m=\sum_{k,p\ge0}\kappa^{k+p}A(k,p)\binom{k+p}mf_kg_p,\qquad A(k,p)=\binom{2k+2p}{2k}\frac{k!\,p!}{(k+p)!}.
+\]
+The sequence of the doubled magnet is $Q(h,h)/Q(h,h)_0$ \cite[first lemma]{Universality}. It is convenient not to divide. Since $Q(ch,ch)=c^2Q(h,h)$, the limit law $h^*$ of~\cite{Universality}, which is a fixed point of the doubling, has exactly one multiple $H=\mathrm{const}\cdot h^*$ with $Q(H,H)=H$. The derivative of $h\mapsto Q(h,h)$ at $H$ is the linear map $\Lambda f=2\,Q(H,f)$. Its eigenvalues are the factors for even disturbances. $H$ itself is an eigenvector with the eigenvalue $2$: the number of atoms doubles. An odd disturbance is described by the numbers $g_l=\avg{\varphi^{2l+1}}/(2^ll!)$, where the mean value is taken with the disturbance as a signed law. The same calculation as for $Q$ gives
+\[
+(\Lambda g)_m=2\sqrt\kappa\,\sum_{k,p\ge0}\kappa^{k+p}A(k,p+1)\binom{k+p}mH_kg_p .
+\]
+We measure sequences by $\norm f_\sigma=\sum_l\sigma^l\abs{f_l}$, with $\sigma=\frac{43}{25}$ as in~\cite{Universality}, and in some calculations with $\sigma=\frac52$. A magnet is \emph{critical at} $\beta$ if its sequences tend to $h^*$ in the norm with $\sigma=\frac{43}{25}$. Then all its moments tend to those of the limit law. By~\cite{Universality} each of the first six magnets of Table~\ref{tab:amp} is critical at exactly one $\beta$.
+
+\begin{lemma}\label{lem:norm}
+$A(k,p)\le2^{k+p}$ and $A(k,p+1)\le2^{k+p+1}$. For $\sigma\ge2\kappa/(1-2\kappa)=1.7024\ldots$ one has $\norm{Q(f,g)}_\sigma\le\norm f_\sigma\norm g_\sigma$. For larger $\sigma$ the map $\Lambda$ is compact, on even and on odd sequences. Its eigenvectors with eigenvalues that are not zero have a finite norm for every $\sigma$, so its spectrum does not depend on $\sigma$. The same holds for every $\kappa<\frac12$ in place of $2^{-5/3}$.
+\end{lemma}
+\begin{proof}
+$A(k,p+1)=A(k,p)\frac{2k+2p+1}{2p+1}$, and the same with $k$ and $p$ exchanged. So $A(k,p+1)\ge A(k+1,p)$ exactly for $k\ge p$, and for fixed $k+p$ the largest value is in the middle. There $A(k,k)/A(k-1,k-1)=4-(2k-1)^{-2}<4$ and $A(k,k+1)=A(k,k)\frac{4k+1}{2k+1}\le2A(k,k)$. This gives the first claim. Next, $\sum_m\sigma^m\binom{k+p}m=(1+\sigma)^{k+p}$, so $\norm{Q(f,g)}_\sigma\le\sum_{k,p}(2\kappa(1+\sigma))^{k+p}\abs{f_k}\abs{g_p}$, and $2\kappa(1+\sigma)\le\sigma$ is the condition on $\sigma$. The same estimate bounds $\norm{Q(f,g)}_{\sigma'}$ by $\norm f_\sigma\norm g_\sigma$ for $\sigma'=\sigma/2\kappa-1$, and $\sigma'>\sigma$ when $\sigma$ is above the limit. The step from $\sigma'$ to $\sigma$ is compact. An eigenvector climbs from $\sigma$ to $\sigma'$, from there to $\sigma''$, and so on without limit. The odd case has one more factor $2\sqrt\kappa$.
+\end{proof}
+
+\section{The two exact exponents}\label{sec:odd}
+
+\begin{proof}[Proof of Theorem~\ref{th:odd}]
+Let $Z$ be a random number with the standard bell curve. For an even sequence $f$ let $\Phi_f(z)=\sum_lf_lz^{2l}/(2l-1)!!$, and for an odd one $\Phi_g(z)=\sum_lg_lz^{2l+1}/(2l+1)!!$. By~\eqref{eq:h} this is $\avg{e^{z\varphi}}$. Since $(2l-1)!!\ge2^ll!/(2l+1)$ and since $H$ has a finite norm for every $\sigma$ (Lemma~\ref{lem:norm}, applied to $H=\frac12\Lambda H$), the function $\Phi=\Phi_H$ satisfies $\abs{\Phi(z)}\le C_\varepsilon e^{\varepsilon\abs z^2}$ for every $\varepsilon>0$. So all mean values below exist, and one may differentiate under them.
+
+Two independent magnets have the total spin $\varphi_1+\varphi_2$. In the new unit it is $X=\sqrt\kappa(\varphi_1+\varphi_2)$, and the new block has the weight $e^{X^2/2}=\EE e^{ZX}$. Hence the doubling is
+\[
+\Phi_{Q(f,g)}(z)=\EE\big[\Phi_f(\sqrt\kappa(z+Z))\,\Phi_g(\sqrt\kappa(z+Z))\big],
+\]
+and in particular
+\begin{equation}\label{eq:fix}
+\Phi(z)=\EE\big[\Phi(\sqrt\kappa(z+Z))^2\big],\qquad(\Lambda\Psi)(z)=2\,\EE\big[\Phi(\sqrt\kappa(z+Z))\,\Psi(\sqrt\kappa(z+Z))\big]
+\end{equation}
+for even and odd $\Psi$. \emph{First}, we differentiate the left equation: $\Phi'=2\sqrt\kappa\,\EE[\Phi\Phi']=\sqrt\kappa\,\Lambda\Phi'$. So
+\[
+\Lambda\Phi'=\kappa^{-1/2}\,\Phi' .
+\]
+\emph{Second}, for $\Psi(z)=z\Phi(z)$ the right equation gives $2\sqrt\kappa\,\big(z\,\EE[\Phi^2]+\EE[Z\,\Phi(\sqrt\kappa(z+Z))^2]\big)$. By partial integration $\EE[Z\,F(z+Z)]=\frac d{dz}\EE[F(z+Z)]$, and with~\eqref{eq:fix}
+\[
+\Lambda(z\Phi)=2\sqrt\kappa\,(z\Phi+\Phi') .
+\]
+So $\Lambda$ maps the plane spanned by $\Phi'$ and $z\Phi$ into itself, with the eigenvalues $\kappa^{-1/2}=2^{(d+2)/2d}$ and $2\sqrt\kappa=2^{(d-2)/2d}$. In dimension $d$ a doubling is a step $L\to2^{1/d}L$, so these are the exponents $\frac{d+2}2$ and $\frac{d-2}2$. The plane is really a plane: if $\Phi'=cz\Phi$, then $\Phi=\mathrm{const}\cdot e^{cz^2/2}$, and the bound for $\Phi$ forces $c=0$; this is the trivial fixed point $H=(1,0,0,\dots)$.
+\end{proof}
+
+If the limit law has the density $p(\varphi)$, then $\Phi'$ belongs to $\varphi\,p(\varphi)$, the effect of a field, and $z\Phi$ to $-p'(\varphi)$, the effect of a shift. The eigenvector for $2\sqrt\kappa$ is $z\Phi-\Phi'/(2^{2/d}-1)$.
+
+\section{The spectrum}\label{sec:spec}
+
+\begin{proof}[Proof of Theorem~\ref{th:spec}]
+\emph{(i) The fixed point.} Let $\bar x$ be the explicit sequence of $72$ numbers in the file \texttt{data\_72.json}, followed by zeros, and $\bar\Lambda=2Q(\bar x,\cdot)$. We use $\sigma=\frac52$ and the map $\mathcal N(x)=x-J(Q(x,x)-x)$. Here $J$ is an explicit $72\times72$ matrix on the first $72$ entries, close to the inverse of $\bar\Lambda-1$, and $-1$ on the rest. The norm of a linear map is its largest column. The columns $p<72$ of $\bar\Lambda$ are finite and are calculated completely. For $p\ge72$ the unit sequence $e_p$ has
+\[
+\frac{\norm{\bar\Lambda e_p}}{\norm{e_p}}=2\sum_{k<72}\bar x_kA(k,p)\,\kappa^{k+p}(1+\sigma)^{k+p}\sigma^{-p},
+\]
+and this falls with $p$, because each term is multiplied by $\frac{2k+2p+1}{2p+1}\cdot\frac{\kappa(1+\sigma)}\sigma<1$; so $p=72$ is the worst case. The program finds
+\[
+\norm{J(Q(\bar x,\bar x)-\bar x)}\le Y=8.1\cdot10^{-31},\qquad\norm{1-J(\bar\Lambda-1)}\le Z_1=1.8\cdot10^{-12},\qquad\norm J\le130 .
+\]
+With $\varrho=2Y$ one has $Y+Z_1\varrho+130\,\varrho^2\le\varrho$ and $Z_1+260\,\varrho<1$. So $\mathcal N$ maps the ball of radius $\varrho$ around $\bar x$ into itself and contracts it, and there is exactly one $H$ with $Q(H,H)=H$ in this ball ($J$ is invertible because $J(\bar\Lambda-1)$ is).
+
+It is the fixed point of~\cite{Universality}: the region $\mathcal R$ of that paper contains only one, and the program checks that $\bar x/\bar x_0$ lies in $\mathcal R$. It allows deviations of $4\cdot10^{-6}$ and $4\cdot10^{-4}$ in two directions; ours are $3\cdot10^{-20}$ and $3\cdot10^{-7}$.
+
+\emph{(ii) The eigenvalues.} Let $P$ be an explicit matrix whose first $72$ columns are close to eigenvectors, followed by the unit matrix. Let $S$ be an explicit matrix close to its inverse, with $\norm{1-SP}\le\varepsilon=2\cdot10^{-46}$. In the new basis $\Lambda$ is $\mathrm{diag}(\lb_0,\dots,\lb_{71},0,0,\dots)+E$, and the column $j$ of $E$ has at most the norm
+\[
+\rho_j=\frac{\norm{S\,(\Lambda Pe_j-\lb_jPe_j)}}{1-\varepsilon},
+\]
+where the distance of $H$ from $\bar x$ is included. The program calculates these numbers. They are $4\cdot10^{-27}$ for $j=2$ and grow slowly with $j$; beyond $71$ they are at most $7\cdot10^{-13}$. If a complex number $z$ differs from every $\lb_j$ by more than $\rho_j$ and has $\abs z>7\cdot10^{-13}$, then $\norm{E\,(z-\mathrm{diag})^{-1}}<1$, and $z$ is not in the spectrum. So the spectrum lies in the discs around the $\lb_j$ with the radii $\rho_j$. When $E$ is switched on continuously from $0$, no eigenvalue can jump from one group of discs into another that is disjoint from it~\cite{Kato}. The $26$ largest even discs and the $25$ largest odd ones are disjoint from all others, so each contains exactly one simple eigenvalue. It is real, because $\Lambda$ is real and the disc is symmetric. The other discs lie in $\abs z\le10^{-8}$ and $\abs z\le2\cdot10^{-8}$. The table and the alternation follow by comparing intervals.
+\end{proof}
+
+Two tests of the program: the first two odd discs, with the radii $3\cdot10^{-27}$ and $1.1\cdot10^{-26}$, contain the exact numbers $2^{5/6}$ and $2^{1/6}$ of Theorem~\ref{th:odd}, and the eigenvalues add up to the sum of the diagonal, $5.278715959\ldots$ (even) and $4.266827210\ldots$ (odd).
+
+\section{How a critical magnet approaches the limit}\label{sec:ratio}
+
+From here on we need only even sequences and $\sigma=\frac{43}{25}$. Let $e_i$ be the eigenvector of $\Lambda$ for $\lambda_i$ and $\ell_i$ the linear function with $\ell_i(\Lambda f)=\lambda_i\ell_i(f)$ and $\ell_i(e_j)=\delta_{ij}$. Here $e_0$ is a multiple of $H$. We divide the sequence of a magnet by $\ell_0$ of it and write it as $e_0+y$ with $\ell_0(y)=0$. Let $u_i=\ell_i(y)$, and let $w$ be the rest of $y$ after $e_1u_1+e_2u_2+e_3u_3$ is taken away. With $\theta=\ell_0(H)$ one doubling gives
+\begin{equation}\label{eq:step}
+y'=\frac{\Lambda y+\theta\,\big(Q(y,y)-\ell_0(Q(y,y))\,e_0\big)}{1+\theta\,\ell_0(Q(y,y))} .
+\end{equation}
+So $u_i'=\lambda_iu_i$ and $w'=\Lambda w$, up to errors of at most $C\abs y^2$ in total, where $\abs y=\abs{u_1}+\abs{u_2}+\abs{u_3}+\norm w$ and $y$ is small.
+
+\begin{proof}[Proof of Theorem~\ref{th:ratio}]
+Let $y_n\to0$ belong to a critical magnet. Since $\lambda_1>1$ and $u_1(n)$ stays bounded, the recursion can be solved backwards: $u_1(n)=\sum_{j\ge0}\lambda_1^{-j-1}O(\abs{y_{n+j}}^2)$. So $\abs{u_1(n)}\le C's_n^2$ with $s_n=\sup_{j\ge n}\abs{y_j}$. Let $v$ be the part of $y$ without $u_1$, measured in a norm in which $\Lambda$ shrinks it by a factor below any chosen number above $\lambda_2$, and $m_n=\sup_{j\ge n}\abs{v_j}$. For large $n$ we get $s_n\le C''m_n$ and $m_{n+1}\le(\nu_0+C'''m_n)\,m_n$ for any chosen $\nu_0>\lambda_2$. Hence $y_n=O(\nu^n)$ for every $\nu>\lambda_2$.
+
+Now take $\nu$ with $\lambda_2<\nu$ and $\nu^2<\lambda_2$. From $u_2(n+1)=\lambda_2u_2(n)+O(\nu^{2n})$ it follows that $A=\lim\lambda_2^{-n}u_2(n)$ exists and that $u_2(n)=A\lambda_2^n+O(\nu^{2n})$. The other components obey the same recursion with factors of at most $\lambda_3=0.4796\ldots$, which is smaller than $\lambda_2^2=0.7385\ldots$, or are given by $u_1=O(s_n^2)$. So they are $O(\nu^{2n})$, and
+\[
+y_n=A\,\lambda_2^n\,e_2+O(\nu^{2n}) .
+\]
+For a larger $\nu$ the statement is weaker. If $A=0$, then $u_2(n)$ can be solved backwards as well, $u_2(n)=\sum_{j\ge0}\lambda_2^{-j-1}O(\abs{y_{n+j}}^2)=O(s_n^2)$, where the sum converges because $\nu^2<\lambda_2$. The first argument with $\lambda_3$ in place of $\lambda_2$ gives $y_n=O(\nu^n)$ for every $\nu>\lambda_3$.
+
+The ratios $q$ and $r$ in~\eqref{eq:h} are smooth functions of $y$ near $0$. So the theorem holds with $B=A\,dq(e_2)$ and $R=dr(e_2)/dq(e_2)$, where $dq$ and $dr$ are the derivatives at the fixed point. The program encloses $H$ and $e_2$ and from them $\qs$, $\rs$, $R$ and $dq(e_2)\ne0$.
+\end{proof}
+
+\section{The improved magnet}\label{sec:improved}
+
+In this section all constants are explicit. The sign of $e_2$ is chosen so that $dq(e_2)>0$. Then $A$ and $B$ have the same sign.
+
+\begin{lemma}[More weight, less spin]\label{lem:mono}
+For every level $n$ and every $l$ the number $h_l$ does not decrease when $\beta$ grows, and it does not increase when $g$ grows.
+\end{lemma}
+\begin{proof}
+The first claim is proved in~\cite{Universality} with an inequality of Ginibre~\cite{Ginibre1970}: for two independent copies of the magnet the variables $s_i+s_i'$ and $s_i-s_i'$ have no negative mixed moments, and so the covariance of $S^{2l}$ with the square of the spin of any block is not negative. A single atom is a block too. The derivative of $\avg{S^{2l}}$ with respect to $\ln g$ is the covariance of $S^{2l}$ with the number of empty atoms, that is, with $N-\sum_is_i^2$. So it is at most zero.
+\end{proof}
+
+\begin{lemma}[Constants]\label{lem:const}
+In~\eqref{eq:step} one has $\norm{\Lambda w}\le\mu\norm w$ with $\mu=0.60316<\lambda_2$, and for $\abs y\le2\cdot10^{-5}$ the errors are at most $C\abs y^2$ with $C=59.26$.
+\end{lemma}
+\begin{proof}
+This is a calculation (program \texttt{local.py}). It uses six explicit vectors $P_j$ and six explicit linear functions $S_j$ with $200$ entries, $S_i(P_j)=\delta_{ij}$ up to $10^{-49}$, and it needs a bound for their distance from the exact $e_i$ and $\ell_i$.
+
+For $\ell_i$, $i\le3$, write $\ell_i=S_i+\sum_{j\ne i}a_jS_j+\zeta$ with $\zeta(P_j)=0$ for all $j$. The residuals $\eta_j=S_j\Lambda-\lb_jS_j$ are at most $4\cdot10^{-30}$, and on the common kernel of the $S_j$ one has $\norm{\Lambda w}\le0.2041\norm w$. Applying $\ell_i\Lambda=\lambda_i\ell_i$ to $P_k$ and to $w$ in this kernel gives
+\[
+(\lambda_i-\lb_k)\,a_k=\ell_i\big((\Lambda-\lb_k)P_k\big),\qquad\lambda_i\,\zeta(w)=\big(\eta_i+\textstyle\sum_ja_j\eta_j\big)(w)+\zeta(\Lambda w).
+\]
+All differences $\lambda_i-\lb_k$ and $\lambda_i-0.2041$ are above $0.2$ in size. So the $a_k$ and $\zeta$ are of the order $10^{-28}$, and $\norm{\ell_i-S_i}\le7\cdot10^{-28}$. The $e_i$ are treated in the same way in the basis of Section~\ref{sec:spec}; they are known up to $3\cdot10^{-17}$, and $e_0$ up to $2\cdot10^{-27}$. Then $\mu$ is the largest column of $\Lambda$ on the space of the $w$. The quadratic error is bounded with Lemma~\ref{lem:norm} by $\theta\,c_S\,c_P^2\abs y^2$, up to a thousandth for the denominator in~\eqref{eq:step}. Here $\theta=1.261$, $c_P=3.160$ is the largest $\norm{e_i}$, $1\le i\le3$, and $c_S=4.703$ the largest ratio $\abs f/\norm f$ for unit sequences.
+\end{proof}
+
+\begin{lemma}[The box]\label{lem:box}
+Let $s=1.265\cdot10^{-6}$ and $v=\abs{u_2}+\abs{u_3}+\norm w$. The box is the set $\abs{u_1}\le s$, $v\le12s$.
+\begin{enumerate}[label=(\alph*)]
+\item An orbit can leave the box only through $\abs{u_1}>s$. If $\abs{u_1}\ge s/10$ in the box, then $u_1$ keeps its sign and grows by a factor of at least $1.3$ in every step, until the orbit has left the box.
+\item If an orbit stays in the box for ever, then $v_{n+1}\le0.8604\,v_n$ and $y_n\to0$.
+\item Suppose that at some level the orbits for all $\beta$ in $[\beta_1,\beta_2]$ are in the box, with $u_1\le-s/10$ at $\beta_1$ and $u_1\ge s/10$ at $\beta_2$. Then there is exactly one $\bc>0$ at which the magnet is critical. It lies between $\beta_1$ and $\beta_2$, and its orbit stays in the box from this level on.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In the box $\abs y\le13s$. (a)~$C(13s)^2=1.6\cdot10^{-8}$ is less than $(1-\lambda_2)\cdot12s=2.1\cdot10^{-6}$, so $v$ stays below $12s$. For $\abs{u_1}\ge s/10$ the error is at most $C(13s)^2\le0.1267\,\abs{u_1}$, and $\lambda_1-0.1267>1.3$. (b)~As in Section~\ref{sec:ratio}, $\abs{u_1(n)}\le C\cdot13s\cdot s_n/(\lambda_1-1)\le0.0024\,s_n$. So $s_n\le1.0025\,m_n$, where $m_n=\sup_{j\ge n}v_j$, and $v_{n+1}\le\lambda_2v_n+1.006\,Cm_n^2\le0.8604\,m_n$, since $m_n\le12s$. Therefore $m_{n+1}\le0.8604\,m_n$, hence $m_n=v_n$. (c)~Those $\beta$ whose orbits leave the box with $u_1>s$ form an open set, those with $u_1<-s$ another one. By~(a) they contain $\beta_2$ and $\beta_1$, and they are disjoint. The interval is connected, so some $\bc$ is in neither set, and by~(b) it is critical. If the magnet were critical at $\beta<\beta'$, then $h_1=\frac12\beta\kappa^n\avg{S^2}$ would tend to the same positive limit for both. But $\avg{S^2}$ does not decrease with $\beta$, so the second limit is at least $\beta'/\beta$ times the first one, a contradiction.
+\end{proof}
+
+\begin{lemma}[The sign]\label{lem:sign}
+Let the orbit of a critical magnet be in the box from level $n$ on, and let $\abs{u_3}+\norm w\le\abs{u_2}\ne0$ at level $n$. Then $A\ne0$, it has the sign of $u_2(n)$, and
+\[
+\Big|\ln\frac{A\lambda_2^n}{u_2(n)}\Big|\le\frac{8.1\,C\,\abs{u_2(n)}}{0.1396\,\lambda_2}.
+\]
+\end{lemma}
+\begin{proof}
+By the proof of Lemma~\ref{lem:box}(b), $\abs{y}\le1.0025\,v$ at every later level. Let $t=\abs{u_2}$ and $z=\abs{u_3}+\norm w$. As long as $z\le t$, the errors are at most $4.03\,Ct^2$, so $t'\ge(\lambda_2-4.03\,Ct)\,t$ and $z'\le\mu z+4.03\,Ct^2\le t'$; the last step holds because $\mu+8.1\,C\cdot12s<\lambda_2$. So $z\le t$ for ever, and $u_2$ keeps its sign. Each step changes $\lambda_2^{-n}u_2(n)$ by a factor $1+\delta$ with $\abs\delta\le4.03\,Ct/\lambda_2$, and the later values of $t$ are at most $v\le0.8604^{j}\cdot2t$. Adding up the logarithms gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:improved}]
+\emph{Enclosures.} For given spins, weights and $\beta$ the program \texttt{orbcert.py} doubles a magnet with lower and upper bounds for the first $120$ entries of its sequence, in units of $2^{-900}$, and with a bound for the norm of all later entries. Since all coefficients of $Q$ are positive, the lower bounds go to lower bounds and the upper ones to upper ones. By Lemma~\ref{lem:mono} the orbits for $(\beta_1,g_2)$ and $(\beta_2,g_1)$, with $\beta_1<\beta_2$ and $g_1<g_2$, enclose the orbits for all $\beta$ and $g$ in between.
+
+\emph{(b)} For each of the seven magnets the program gives an interval for $\beta$ that is shorter than $10^{-52}$. From level $72$ to level $300$ all its orbits are in the box, and at level $300$ the condition of Lemma~\ref{lem:box}(c) holds. At level $72$ one has $\abs{u_2}>10^{-6}$ and $\abs{u_3}+\norm w<10^{-10}$. So Lemma~\ref{lem:sign} applies, and with the numbers at level $170$ it gives $A$ and then $B$ with the digits of the table.
+
+\emph{(a)} Let $G$ be the interval for $\gs$ in the theorem. At level $60$ the four orbits at the corners of
+\[
+[\,2.473913727197670269,\ 2.473913727197670756\,]\times G
+\]
+show that the condition of Lemma~\ref{lem:box}(c) holds for every $g$ in $G$. So there is exactly one $\bc(g)$. The set of all $(\beta,g)$ in this rectangle whose orbit stays in the box from level $60$ on is closed, and it is the graph of $\bc(g)$. A bounded function with a closed graph is continuous, so $\bc(g)$ is continuous. At $\bc(g)$ the numbers $\lambda_2^{-k}u_2(k)$ depend continuously on $g$. By~\eqref{eq:step} and Lemma~\ref{lem:box}(b) two successive ones differ by at most a constant times $(0.8604^2/\lambda_2)^k$, and $0.8604^2<\lambda_2$. So they converge uniformly, and their limit $A(g)$ is continuous on $G$.
+
+At the two ends of $G$ the program encloses $\bc$ with $40$ digits. At level $80$ it finds $u_2=-3.66\cdot10^{-23}$ at the left end and $u_2=+3.66\cdot10^{-23}$ at the right end, both times with $\abs{u_3}+\norm w\le1.6\cdot10^{-26}$. By Lemma~\ref{lem:sign} $A(g)$ is negative at the left end and positive at the right end. So $A(\gs)=0$ for some $\gs$ in $G$. For this magnet $B=0$, and Theorem~\ref{th:ratio} gives the faster decay.
+\end{proof}
+
+We do not claim that $\gs$ is the only weight with this property. The twelve calculated values in Figure~\ref{fig:corr}(b) show one change of sign.
+
+\section{The complete graph}\label{sec:cw}
+
+\begin{proof}[Proof of Theorem~\ref{th:cw}]
+We choose the unit of the spin so that $k_2=1$. From the formula $e^{S^2/2n}=\sqrt{n/2\pi}\int e^{-ny^2/2+yS}\,dy$ for the bell curve one gets, for every $h$,
+\[
+\avg{e^{hS}}=e^{-nh^2/2}\,\avg{e^{nhY}},\qquad G(y)=\frac{y^2}2-\ln\EE e^{ys}=x^2y^4-\frac{k_6}{720}\,y^6+\dots,
+\]
+where $Y$ has the density $\propto e^{-nG(y)}$. So the cumulants of $S$ are $\kappa_2(S)=n^2\kappa_2(Y)-n$ and $\kappa_j(S)=n^j\kappa_j(Y)$ for $j\ge3$. By assumption $G$ is positive except at $0$, and it grows like $y^2/2$. With $Y=(nx^2)^{-1/4}Z$ the density of $Z$ is proportional to
+\[
+e^{-Z^4}\big(1-n^{-1/2}\,\tau\,Z^6+O(1/n)\big),
+\]
+and all moments follow this expansion. Let $m_k$ be the moments of the density $\propto e^{-Z^4}$. Partial integration gives $m_{k+4}=\frac{k+1}4m_k$, so
+\[
+m_4=\tfrac14,\quad m_6=\tfrac34m_2,\quad m_8=\tfrac5{16},\quad m_{10}=\tfrac{21}{16}m_2,\quad m_{12}=\tfrac{45}{64},\qquad m_2=\frac{\Gamma(\frac34)}{\Gamma(\frac14)} .
+\]
+Hence $\qs=m_4/m_2^2=1/4m_2^2$, which is $\Gamma(\frac14)^4/8\pi^2$, and $\rs=m_6/m_2^3=3\qs$.
+
+There are two corrections. The term with $\tau$ changes $m_2,m_4,m_6$ by $-n^{-1/2}\tau$ times
+\[
+m_8-m_2m_6=\tfrac5{16}-\tfrac34m_2^2,\qquad m_{10}-m_4m_6=\tfrac98m_2,\qquad m_{12}-m_6^2=\tfrac{45}{64}-\tfrac9{16}m_2^2 .
+\]
+With $m_2=1/2\sqrt{\qs}$ this changes $q$ by $-n^{-1/2}\sqrt{\qs}\,(3-\frac54\qs)\,\tau$ and $r$ by $-n^{-1/2}\sqrt{\qs}\,\frac94\tau$. The term $-n$ in $\kappa_2(S)$ replaces $m_2$ by $m_2-xn^{-1/2}$, while the fourth and the sixth cumulant stay the same. This changes $q=3+\kappa_4/\kappa_2^2$ by $-4n^{-1/2}\sqrt{\qs}\,(3-\qs)\,x$ and $r=15+15\kappa_4/\kappa_2^2+\kappa_6/\kappa_2^3$ by $-12n^{-1/2}\sqrt{\qs}\,\qs x$. The sums are~\eqref{eq:cwq} and~\eqref{eq:cwr}.
+
+If both limits were zero, then, since $x>0$, the determinant
+\[
+12\,\qs\,(3-\tfrac54\qs)-9\,(3-\qs)=-15\,{\qs}^2+45\,\qs-27
+\]
+would vanish, that is $\qs=2.1708\ldots$ or $\qs=0.829\ldots$ But $\qs=2.1884\ldots$, and the determinant is $-0.3592\ldots$
+\end{proof}
+
+For the spins $\pm1$ the exact sums for $n$ up to $6400$, extrapolated, give $-1.02496$ and $-8.1409$; the formulas give $-1.02492$ and $-8.1401$.
+
+\section{The cube, measured}\label{sec:cube}
+
+For the cubic lattice we used the simulations of~\cite{Paths}: periodic cubes of spins $\pm1$ at the critical coupling $\Kc=0.221654626$~\cite{Ferrenberg2018}, with the algorithm of Swendsen and Wang~\cite{SW1987}. The limits $\qs=1.6036(1)$ and $\rs=3.1053(5)$ are those of Hasenbusch~\cite{Hasenbusch2010}. The quotient $(c_L-c^*)/(a_L-a^*)$ is $0.5103(3)$, $0.5113(5)$, $0.5120(10)$, $0.5098(25)$ and $0.513(4)$ for $L=8$, $12$, $16$, $24$ and $32$, with the errors of the simulation alone. By the theory of corrections to scaling~\cite{Wegner1972} it should tend to one number for all magnets of the class. We read off $0.511(3)$. This error contains the errors of the two limits, which move all five numbers together by $0.001$ to $0.003$, and an estimate of the next correction; this part is a judgement and not a calculation.
+
+The path of the cube passes the critical point with the slope $0.5236(9)$~\cite{Paths}. The quotient of the two slopes is $0.976(6)$; in the hierarchical magnet it is $0.95511$ by Theorem~\ref{th:ratio}. The sign is a common feature too: for the spins $\pm1$, $q$ comes from below in both cases, and enough empty atoms turn the sign around. For the cubic lattice this happens at the measured value $D^*=0.656(20)$~\cite{Hasenbusch2010}. The exponents themselves are different, as they have to be.
+
+\section{What was checked, and how}\label{sec:lean}
+
+\emph{By Lean.} The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked the two identities behind Theorem~\ref{th:odd}, in a form that does not need a fixed point (file \texttt{Twist.lean}, $92$ lines, no gaps, only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}). For polynomials $f,g$ and a number $t$ let $T(f,g)(z)=\EE[f(t(z+Z))\,g(t(z+Z))]$, where the mean value over the bell curve is the finite sum $\sum_jF^{(2j)}/2^jj!$. Then for every $f$
+\[
+2t\,T(f,f')=T(f,f)',\qquad2\,T(f,zf)=2t\,\big(z\,T(f,f)+T(f,f)'\big).
+\]
+The names are \texttt{shift\_identity} and \texttt{tilt\_identity}; \texttt{W\_complete} says that the sum is complete when it has enough terms. The step from polynomials to the function $\Phi$ is only on paper.
+
+\emph{By programs with whole numbers.} Theorems~\ref{th:improved} and~\ref{th:spec} and the digits in Theorem~\ref{th:ratio} are proved with the help of programs in Python. They use whole numbers and exact fractions only, and they carry a bound for every rounding error. \emph{Lean has not checked these programs.} The places where an error would matter most are \texttt{local.py}, which contains the constants of Lemma~\ref{lem:const}, and \texttt{orbcert.py}, which contains the enclosures of the orbits. Besides the two tests in Section~\ref{sec:spec}, three more speak against such an error. The first six even eigenvalues agree with the $14$ or $15$ digits calculated in 1999~\cite{GMO1999}. For $8$ atoms with the spins $1,0,-1$ we added up all $6561$ states directly, and the result agrees with the enclosure to $14$ digits. Ordinary calculations give the same amplitudes and signs, and the factor $0.4796$ for the improved magnet.
+
+\section{What was known, what is new, what is open}\label{sec:open}
+
+\emph{Known.} The model is Dyson's~\cite{Dyson1969}; the theory of its critical point was built by Bleher and Sinai~\cite{BleherSinai1975} and by Collet and Eckmann~\cite{ColletEckmann1978}. For dimension three Koch and Wittwer proved with computers that a fixed point exists which is not a bell curve, first for a related model~\cite{KochWittwer1986} and then for this one~\cite{KochWittwer1994,KochWittwer1995}. In~\cite{KochWittwer1988} they outlined a proof of bounds for one critical exponent of a class of hierarchical magnets; the summary that we could read gives no number. Godina, Meurice and Oktay~\cite{GMO1999} calculated the first six even eigenvalues without a proof and found $\omega\nu=0.4259468589881(1)$, where $1/\nu$ is the exponent of the temperature; ours is $0.42594685898813\ldots$ They also saw that the first correction of the susceptibility can have both signs.
+
+That a field has the exponent $\frac{d+2}2$ in such models is classical. In a continuous relative of the hierarchical magnet, the local potential approximation, both odd exponents $\frac52$ and $\frac12$ are known, and also that the second one is redundant~\cite{BDM2013}. The universality of ratios of corrections is a part of the theory of Wegner~\cite{Wegner1972}. The limit law of the complete graph is by Ellis and Newman~\cite{EllisNewman1978}, and corrections of the order $n^{-1/2}$ to ratios like $q$ are familiar in magnets above four dimensions~\cite{LuijtenBlote1996}.
+
+\emph{New, as far as we know.} The proof that an improved magnet exists, with the digits of its weight; proved limits for $\omega$ and the later exponents; the odd exponents of this model beyond the two exact ones; the proof of the universal ratio with its digits; the short proof of Theorem~\ref{th:odd} for the doubling map; formulas~\eqref{eq:cwq} and~\eqref{eq:cwr} for general atoms and the fact that they never vanish together. The last point is an easy calculation, and it may be written down somewhere.
+
+\emph{Open.} Everything about the cubic lattice: neither $\omega$ nor the existence of an improved magnet is proved there. For the hierarchical magnet we have not shown that $\gs$ is the only weight without the leading correction. We also know no reason why even and odd exponents alternate, and no formula for those that are not exact.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of $44$ open problems about the Ising magnet to Claude, an AI model made by Anthropic, and asked it to work on them. This paper belongs to the numbers $23$ (``RG eigenvalues''), $24$ (``irrelevant operator spectrum'') and $27$ (``correction-to-scaling amplitudes''). It answers them for the hierarchical magnet, not for the cubic lattice. Claude made the statements, the proofs, the programs and the text in a conversation with the author on 28 December 2026. No human expert has checked them yet.
+
+Of~\cite{GMO1999,BDM2013,Hasenbusch2010,SimmonsDuffin2017} we read parts, through machine summaries that quote what we use. Of~\cite{KochWittwer1986,KochWittwer1988,KochWittwer1994,KochWittwer1995,LuijtenBlote1996} we read the abstracts. Of~\cite{Huang2026} we know only its record and claims. The other works we know from the literature that quotes them, and we looked up their records. We may have missed earlier versions of our results.
+
+The folder \texttt{lean} contains \texttt{Twist.lean} and a text that explains how to run it. The folder \texttt{programs} contains \texttt{check.py}, which repeats the numbers of this paper in a few seconds, and what it needs: \texttt{spec.py} (Section~\ref{sec:spec}), \texttt{local.py} and \texttt{orbcert.py} (Section~\ref{sec:improved}), \texttt{improved.py} and \texttt{amps.py}, which prove the two parts of Theorem~\ref{th:improved} in about $3$ and $10$ minutes, the explicit vectors in \texttt{data\_72.json}, and the results of the simulated cubes. The program \texttt{gen.py}, which found the vectors, proves nothing.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{Wegner1972} F.~J.~Wegner, Corrections to scaling laws, \emph{Phys. Rev. B} \textbf{5} (1972) 4529. \href{https://doi.org/10.1103/PhysRevB.5.4529}{doi:10.1103/PhysRevB.5.4529}
+
+\bibitem{Hasenbusch2010} M.~Hasenbusch, Finite size scaling study of lattice models in the three-dimensional Ising universality class, \emph{Phys. Rev. B} \textbf{82} (2010) 174433. \href{https://doi.org/10.1103/PhysRevB.82.174433}{doi:10.1103/PhysRevB.82.174433}
+
+\bibitem{Huang2026} T.~C.~Huang, Construction of the three-dimensional Ising conformal field theory, preprint without review, Hexagon 2612.02399v2 (16 December 2026). \href{https://hexagonmath.org/2612.02399}{hexagonmath.org/2612.02399}
+
+\bibitem{Dyson1969} F.~J.~Dyson, Existence of a phase-transition in a one-dimensional Ising ferromagnet, \emph{Commun. Math. Phys.} \textbf{12} (1969) 91. \href{https://doi.org/10.1007/BF01645907}{doi:10.1007/BF01645907}
+
+\bibitem{Universality} V.~Dang, Different magnets, one critical behaviour: universality for Dyson's hierarchical model in dimension three, 28 December 2026, not published.
+
+\bibitem{SimmonsDuffin2017} D.~Simmons-Duffin, The lightcone bootstrap and the spectrum of the 3d Ising CFT, \emph{J. High Energy Phys.} \textbf{03} (2017) 086. \href{https://doi.org/10.1007/JHEP03(2017)086}{doi:10.1007/JHEP03(2017)086}
+
+\bibitem{Paths} V.~Dang, The paths of the Ising magnet under zooming out: a plane with a fence, two exact paths and a measured one, 28 December 2026, not published.
+
+\bibitem{Wegner1974} F.~J.~Wegner, Some invariance properties of the renormalization group, \emph{J. Phys. C} \textbf{7} (1974) 2098. \href{https://doi.org/10.1088/0022-3719/7/12/004}{doi:10.1088/0022-3719/7/12/004}
+
+\bibitem{Kato} T.~Kato, \emph{Perturbation Theory for Linear Operators}, Springer (1966). \href{https://doi.org/10.1007/978-3-642-53393-8}{doi:10.1007/978-3-642-53393-8}
+
+\bibitem{Ginibre1970} J.~Ginibre, General formulation of Griffiths' inequalities, \emph{Commun. Math. Phys.} \textbf{16} (1970) 310. \href{https://doi.org/10.1007/BF01646537}{doi:10.1007/BF01646537}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{SW1987} R.~H.~Swendsen, J.-S.~Wang, Nonuniversal critical dynamics in Monte Carlo simulations, \emph{Phys. Rev. Lett.} \textbf{58} (1987) 86. \href{https://doi.org/10.1103/PhysRevLett.58.86}{doi:10.1103/PhysRevLett.58.86}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{GMO1999} J.~J.~Godina, Y.~Meurice, M.~B.~Oktay, High-accuracy calculations of the critical exponents of Dyson's hierarchical model, \emph{Phys. Rev. D} \textbf{59} (1999) 096002. \href{https://doi.org/10.1103/PhysRevD.59.096002}{doi:10.1103/PhysRevD.59.096002}
+
+\bibitem{BleherSinai1975} P.~M.~Bleher, Ya.~G.~Sinai, Critical indices for Dyson's asymptotically-hierarchical models, \emph{Commun. Math. Phys.} \textbf{45} (1975) 247. \href{https://doi.org/10.1007/BF01608331}{doi:10.1007/BF01608331}
+
+\bibitem{ColletEckmann1978} P.~Collet, J.-P.~Eckmann, \emph{A Renormalization Group Analysis of the Hierarchical Model in Statistical Mechanics}, Lecture Notes in Physics \textbf{74}, Springer (1978). \href{https://doi.org/10.1007/BFb0017107}{doi:10.1007/BFb0017107}
+
+\bibitem{KochWittwer1986} H.~Koch, P.~Wittwer, A non-Gaussian renormalization group fixed point for hierarchical scalar lattice field theories, \emph{Commun. Math. Phys.} \textbf{106} (1986) 495. \href{https://doi.org/10.1007/BF01207260}{doi:10.1007/BF01207260}
+
+\bibitem{KochWittwer1994} H.~Koch, P.~Wittwer, A nontrivial renormalization group fixed point for the Dyson--Baker hierarchical model, \emph{Commun. Math. Phys.} \textbf{164} (1994) 627. \href{https://doi.org/10.1007/BF02101493}{doi:10.1007/BF02101493}
+
+\bibitem{KochWittwer1995} H.~Koch, P.~Wittwer, Bounds on the zeros of a renormalization group fixed point, \emph{Math. Phys. Electron. J.} \textbf{1} (1995), no.~6. \href{https://web.ma.utexas.edu/mp_arc/a/95-202}{mp\_arc 95-202}
+
+\bibitem{KochWittwer1988} H.~Koch, P.~Wittwer, Computing bounds on critical indices, in \emph{Nonlinear Evolution and Chaotic Phenomena}, NATO ASI Series B \textbf{176}, Plenum Press (1988). \href{https://doi.org/10.1007/978-1-4613-1017-4_20}{doi:10.1007/978-1-4613-1017-4\_20}
+
+\bibitem{BDM2013} I.~H.~Bridle, J.~A.~Dietz, T.~R.~Morris, The local potential approximation in the background field formalism, \emph{J. High Energy Phys.} \textbf{03} (2014) 093. \href{https://doi.org/10.1007/JHEP03(2014)093}{doi:10.1007/JHEP03(2014)093}
+
+\bibitem{EllisNewman1978} R.~S.~Ellis, C.~M.~Newman, Limit theorems for sums of dependent random variables occurring in statistical mechanics, \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{44} (1978) 117. \href{https://doi.org/10.1007/BF00533049}{doi:10.1007/BF00533049}
+
+\bibitem{LuijtenBlote1996} E.~Luijten, H.~W.~J.~Bl\"ote, Finite-size scaling and universality above the upper critical dimensionality, \emph{Phys. Rev. Lett.} \textbf{76} (1996) 1557. \href{https://doi.org/10.1103/PhysRevLett.76.1557}{doi:10.1103/PhysRevLett.76.1557}
+
+\end{thebibliography}
+
+\end{document}
