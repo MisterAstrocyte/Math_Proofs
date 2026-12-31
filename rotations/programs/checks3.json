@@ -1,0 +1,87 @@
+{
+ "plane, one point: (2+cos8t)/r^8 size 4": {
+  "axial plane, t=0.00": 0.03663,
+  "axial plane, t=0.25": 0.03249,
+  "axial plane, t=0.50": 0.01791,
+  "axial plane, t=1.00": 0.004404,
+  "axial plane, t=1.50": 0.003802,
+  "diagonal plane, t=0.00": 0.03663,
+  "diagonal plane, t=0.25": 0.03249,
+  "diagonal plane, t=0.50": 0.01791,
+  "diagonal plane, t=1.00": 0.004404,
+  "diagonal plane, t=1.50": 0.003802
+ },
+ "plane, one point: (20+cos8t)/r^6 size 3": {
+  "axial plane, t=0.00": 0.01513,
+  "axial plane, t=0.25": 0.01802,
+  "axial plane, t=0.50": 0.02191,
+  "axial plane, t=1.00": -0.1063,
+  "axial plane, t=1.50": -0.1407,
+  "diagonal plane, t=0.00": 0.01513,
+  "diagonal plane, t=0.25": 0.01802,
+  "diagonal plane, t=0.50": 0.02191,
+  "diagonal plane, t=1.00": -0.1063,
+  "diagonal plane, t=1.50": -0.1407
+ },
+ "plane, one point: (20+cos8t)/r^7.8 size 3.9": {
+  "axial plane, t=0.00": 0.02287,
+  "axial plane, t=0.25": 0.0263,
+  "axial plane, t=0.50": 0.03081,
+  "axial plane, t=1.00": 0.006246,
+  "axial plane, t=1.50": -0.0001599,
+  "diagonal plane, t=0.00": 0.02287,
+  "diagonal plane, t=0.25": 0.0263,
+  "diagonal plane, t=0.50": 0.03081,
+  "diagonal plane, t=1.00": 0.006246,
+  "diagonal plane, t=1.50": -0.0001599
+ },
+ "plane, one point: (20+cos4t)/r^8": {
+  "axial plane, t=0.00": 0.02215,
+  "axial plane, t=0.25": 0.02237,
+  "axial plane, t=0.50": 0.02301,
+  "axial plane, t=1.00": 0.02349,
+  "axial plane, t=1.50": 0.01977,
+  "diagonal plane, t=0.00": 0.02104,
+  "diagonal plane, t=0.25": 0.0206,
+  "diagonal plane, t=0.50": 0.01755,
+  "diagonal plane, t=1.00": -7.062,
+  "diagonal plane, t=1.50": -3.39
+ },
+ "plane, one point: (20-cos4t)/r^8": {
+  "axial plane, t=0.00": 0.02104,
+  "axial plane, t=0.25": 0.0206,
+  "axial plane, t=0.50": 0.01755,
+  "axial plane, t=1.00": -7.062,
+  "axial plane, t=1.50": -3.39,
+  "diagonal plane, t=0.00": 0.02215,
+  "diagonal plane, t=0.25": 0.02237,
+  "diagonal plane, t=0.50": 0.02301,
+  "diagonal plane, t=1.00": 0.02349,
+  "diagonal plane, t=1.50": 0.01977
+ },
+ "V field, two points": {
+  "axial plane, t=0.00": 0.1577,
+  "axial plane, t=0.25": 0.1529,
+  "axial plane, t=0.50": 0.1495,
+  "axial plane, t=1.00": 0.1087,
+  "axial plane, t=1.50": 0.05948,
+  "diagonal plane, t=0.00": -1.466,
+  "diagonal plane, t=0.25": -1.713,
+  "diagonal plane, t=0.50": -3.524,
+  "diagonal plane, t=1.00": -2.845,
+  "diagonal plane, t=1.50": -2.682
+ },
+ "J field (free currents, size 2), two points": {
+  "axial plane, t=0.00": 0.09842,
+  "axial plane, t=0.25": 0.1167,
+  "axial plane, t=0.50": 0.1645,
+  "axial plane, t=1.00": 0.2666,
+  "axial plane, t=1.50": 0.2151,
+  "diagonal plane, t=0.00": -1.181,
+  "diagonal plane, t=0.25": -7.666,
+  "diagonal plane, t=0.50": -1.891,
+  "diagonal plane, t=1.00": -2.46,
+  "diagonal plane, t=1.50": -2.485
+ },
+ "seconds": 0.6962683200836182
+}

@@ -1,0 +1,8 @@
+{
+ "Newman first step minus S4 (min)": -6.377211221487823e-17,
+ "S4 minus best product (min)": -4.440892098500626e-16,
+ "Newman first step minus S6 (min)": -4.85722573273506e-17,
+ "S6 minus best product (min)": -4.440892098500626e-16,
+ "systems": 1500,
+ "spins": 8
+}
