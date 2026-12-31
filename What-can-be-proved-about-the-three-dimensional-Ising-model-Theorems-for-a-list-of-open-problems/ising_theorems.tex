@@ -1,0 +1,688 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={What can be proved about the three-dimensional Ising model? Theorems for a list of open problems},pdfauthor={Viet Dang}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\OO}{\mathrm O}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\D}{\mathcal D}
+\newcommand{\E}{\mathcal E}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\norm}[1]{\|#1\|}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\dist}{dist}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{What can be proved\\ about the three-dimensional Ising model?\\[3pt] \large Theorems for a list of open problems}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{27 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+
+\begin{abstract}
+\noindent
+The Ising model in three dimensions is not solved, and this paper does not solve it. It goes through a list of 44 open problems and collects what we could prove about them.
+
+\emph{A weak gauge force.} On every network the Ising model is exactly a gauge theory with the group $\SO(k)$ and one Majorana fermion, at infinite gauge coupling. We switch on a weak force of strength $\beta$. The theory is then still exactly a magnet, with small additional couplings of short range, and for $\beta\to0$ its transition moves back to the critical point $K_c$ of the Ising model. The reason is a theorem about the Ising model itself: in every dimension $d\ge3$ and at every coupling $K\ne K_c$ its phases survive every sufficiently small perturbation that respects the symmetry between up and down. This was an open problem of Usuki.
+
+\emph{Zeros.} The Lee--Yang zeros of the cubes with $27$, $64$ and $125$ atoms cannot be written with roots, because their Galois group is the full symmetric group. The first zero of any finite magnet lies between two bounds that need only the second and the fourth moment of the magnetization.
+
+\emph{Series.} The free energy per atom is $\ln2+3\ln\cosh K$ plus a sum over closed loops. If the $n$-th coefficient of this sum in powers of $\tanh K$ is multiplied by $n$, the result is a multiple of $12$. If the susceptibility satisfies a linear differential equation with polynomial coefficients, then $\tanh K_c$ is an algebraic number and the exponent $\gamma$ is rational.
+
+\emph{Walls.} The wall between the two phases is localized for $K>0.43932$, a little beyond the limit $0.44069$ of van Beijeren.
+
+Three smaller results concern a closed formula that joins the solution of the plane to a bound in space, the random clusters, and a sharper form of the inequality of Griffiths, Hurst and Sherman.
+
+The proof assistant Lean~4 has checked the theorem about the first zero, the statement about the clusters, and the counting and the algebra in two other proofs. No formula for $K_c$ or for a critical exponent follows from this paper.
+\end{abstract}
+
+\section{Introduction}
+
+The Ising model on the cubic lattice has been studied for a century, and its most important numbers are known only from computations. This paper starts from a catalogue of 44 open problems about the model. Most of them ask for exact formulas, and there we have nothing to offer. But some of them can be turned into a precise statement that can be proved. The paper collects these statements. They are of different weight. The first is a theorem that we had hoped for, others are small observations, and some of the tools are old. Table~\ref{tab:list} shows which result belongs to which problem.
+
+\begin{table}[b]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+result & what it says & problems of the list\\
+\midrule
+Theorem~\ref{th:stable} & phases survive small even perturbations if $K\ne K_c$ & 25, 31\\
+Theorem~\ref{th:effective}, Corollary~\ref{co:gauge} & a weak gauge force hardly moves the transition & 8, 25\\
+Theorem~\ref{th:galois} & zeros of small cubes cannot be written with roots & 9, 10, 14, 37\\
+Theorem~\ref{th:first}, Proposition~\ref{pr:density} & first zero and moments; how dense the zeros are & 11, 12, 13\\
+Theorem~\ref{th:twelve} & divisibility of the exact coefficients & 36, 43\\
+Theorem~\ref{th:ode} & what a differential equation would force & 2, 4, 35, 43, 44\\
+Theorem~\ref{th:three} & one formula between two and three dimensions & 7, 38, 41\\
+Theorem~\ref{th:wall} & a better limit for the smooth wall & 28, 30\\
+Proposition~\ref{pr:coins}, Table~\ref{tab:inherit} & loops and clusters; what the gauge theory inherits & 3, 7, 8, 31, 33, 34\\
+Theorem~\ref{th:ghs} & a sharper inequality for four spins & 2\\
+\bottomrule
+\end{tabular}
+\caption{The results of this paper and the problems of the list to which they belong. None of these problems is solved completely.}
+\label{tab:list}
+\end{table}
+
+The central result is Theorem~\ref{th:stable}. A magnet in a real crystal has never exactly the couplings of the model. Usuki~\cite{Usuki2023} proved that the uniqueness of the equilibrium state at high temperature and the coexistence of two phases at low temperature survive small perturbations, also those of long range. He left open whether this is so at every temperature except the critical one (his Problem~4.3). We give a proof for $d\ge3$. It uses four known theorems: the sharpness of the transition~\cite{ABF1987}, an inequality of Ding, Song and Sun~\cite{DSS2023}, Pisztora's coarse graining~\cite{Pisztora1996} and Bodineau's theorem on slabs~\cite{Bodineau2005}. The way to handle the changed energy is close to the argument of Ding, Liu and Xia for random fields~\cite{DLX2024}. Five days before this paper was written, Ma posted a preprint on the same problem~\cite{Ma2026}. According to its description, its argument above $K_c$ is conditional on an assumption about a coding of the spins. We found our proof without knowing that preprint, and it needs no such assumption.
+
+The other results have their own forerunners, which are named where the results are stated. For most of them we have not found the statement in the literature. Our search was short, and the paper has not been refereed.
+
+\section{Definitions}\label{sec:def}
+
+A \emph{network} has a finite set of atoms and a finite set of bonds. Each atom $v$ carries a spin $\sigma_v=\pm1$, and a bond $e$ between $v$ and $w$ has a coupling $K_e\ge0$. The probability of a state is proportional to $\exp(\sum_eK_e\sigma_v\sigma_w)$, and $\avg{\cdot}$ is the average. On the lattice $\Z^d$ all bonds between neighbours have the same coupling $K$, and $K_c$ is the critical coupling. For $d=3$ simulations give $K_c=0.221654626(5)$~\cite{Ferrenberg2018}. We write
+\[
+t=\tanh K,\qquad u=e^{-4K},\qquad \chi=\sum_x\avg{\sigma_0\sigma_x}.
+\]
+Since $e^{K\sigma\sigma'}=\cosh K\,(1+t\sigma\sigma')$, the partition function is a sum over closed loops, that is over sets of bonds with an even number of bond ends at each atom~\cite{Waerden1941}. On the cubic lattice the free energy per atom, the logarithm of the partition function divided by the number of atoms, is
+\begin{equation}\label{eq:lambda}
+f=\ln2+3\ln\cosh K+\ln\Lambda(t),\qquad \Lambda(t)=1+3t^4+22t^6+192t^8+2046t^{10}+\dots
+\end{equation}
+
+\emph{The gauge theory.} We use the result of~\cite{Twin}. Let $k\ge2$ be even. Replace every atom of the network by a ring of points, two for each of its bonds. At each point there is one two-component Majorana fermion $\psi$ in the vector representation of $\SO(k)$, and on each bond of the new lattice $\Lambda(G)$ a matrix $O\in\SO(k)$. The action $S$ consists of a mass term and a hopping term with fixed spinors, and $dO$ is Haar's measure. Then
+\begin{equation}\label{eq:twin}
+\sum_\sigma\exp\Big(\sum_eK_e\sigma_v\sigma_w\Big)=\Big(\prod_e\cosh K_e\Big)\int\prod dO\int\D\psi\;e^S,
+\end{equation}
+and every correlation of pairs of spins is equal to the correlation of the \emph{baryons}, the products of all $k$ colours at one point. The proof integrates over one matrix at a time. If $\xi^a$ and $\eta^a$ are the fermions at the two ends of a bond, then
+\begin{equation}\label{eq:one}
+\int dO\;\exp\Big(\sum_{a,b}\xi^aO^{ab}\eta^b\Big)=1+\prod_{a=1}^k\xi^a\eta^a .
+\end{equation}
+Either nothing crosses the bond, or a baryon does. The baryons move along closed loops, with weight $\tanh K_e$ for each bond of the network, and this is the loop expansion of the Ising model.
+
+\section{The phases are stable, and a weak gauge force}\label{sec:stable}
+
+\subsection{Statements}
+
+An \emph{interaction} $\Phi$ on $\Z^d$ gives to every finite set $X$ of atoms a real function $\Phi_X$ of the spins in $X$. It is \emph{even} if $\Phi_X(-\sigma)=\Phi_X(\sigma)$ for all $X$. The model $K+\Phi$ has the weights $\exp\big(K\sum\sigma_x\sigma_y+\sum_X\Phi_X(\sigma)\big)$. Let $\norm{\Phi_X}$ be the largest value of $|\Phi_X|$, and let $\diam X$ be the largest difference of two coordinates in $X$. We say that $\Phi$ has \emph{size at most} $\varepsilon$ if there are numbers $\varphi(X)\ge\norm{\Phi_X}$ that do not change when $X$ is shifted and satisfy
+\begin{equation}\label{eq:size}
+\sum_{X\ni0}(1+\diam X)^d\,\varphi(X)\le\varepsilon .
+\end{equation}
+For interactions that do not change under shifts this is the norm used by Usuki~\cite{Usuki2023}.
+
+\begin{theorem}[stability at every coupling except the critical one]\label{th:stable}
+Let $d\ge3$, and let $K_c$ be the critical coupling of the Ising model on $\Z^d$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $K<K_c$ there is an $\varepsilon>0$ such that the model $K+\Phi$ has exactly one Gibbs state for every $\Phi$ of size at most $\varepsilon$.
+\item For every $K>K_c$ there are numbers $\varepsilon>0$, $c>0$, $r$ and $N$ such that for every even $\Phi$ of size at most $\varepsilon$ the model $K+\Phi$ has long-range order: in every cube with free boundary whose side is a multiple of $N$,
+\[
+\avg{\sigma_x\sigma_y}\ge c\quad\text{for all atoms $x,y$ with a distance of at least $r$.}
+\]
+So in infinite volume there are at least two Gibbs states, and if $\Phi$ does not change under shifts there are at least two ergodic ones.
+\end{enumerate}
+The interaction may be different for different cubes, as long as its size is at most $\varepsilon$. On a compact interval of couplings that does not contain $K_c$ one can take the same $\varepsilon$ and $N$ for all $K$. If in~(a) also $\sum_{X\ni0}e^{a\diam X}\varphi(X)\le\varepsilon$ for some $a>0$, then for small $\varepsilon$ the correlations of the model $K+\Phi$ decay exponentially, uniformly in all cubes.
+\end{theorem}
+
+The condition ``even'' in~(b) is necessary, because a small magnetic field destroys the coexistence. For part~(a) it is not needed. In the plane the same proof applies if Pisztora's estimate is replaced by that of Couronn\'e and Messikh~\cite{CM2004}. We have not worked this out.
+
+Now we give the gauge field a force of its own. Take a cube $G$ of the cubic lattice with free boundary, coupling $K>0$, and its gauge theory~\eqref{eq:twin}. Let $\mathcal P$ be a family of closed paths on the lattice $\Lambda(G)$, for example one around each elementary square of $G$, such that every path visits at most $m$ atoms and every atom is visited by at most $m$ paths. For a path $p$ let $O_p$ be the ordered product of the matrices along $p$. Let $w$ be a continuous real function on $\SO(k)$ with $|w|\le1$ and $w(ROR^T)=w(O)$ for all $R\in\OO(k)$, for example $w(O)=\frac1k\tr O$. We put
+\begin{equation}\label{eq:force}
+Z(\beta)=\int\prod dO\int\D\psi\;\exp\Big(S+\beta\sum_{p\in\mathcal P}w(O_p)\Big).
+\end{equation}
+
+\begin{theorem}[with a weak force the gauge theory is still a magnet]\label{th:effective}
+There are $\beta_0>0$ and $C$, which depend on $K$, $k$ and $m$ but not on the size of the cube, such that for $|\beta|\le\beta_0$ there is an even interaction $\Phi$ with
+\[
+\Big(\prod_e\cosh K\Big)Z(\beta)=\sum_\sigma\exp\Big(K\sum\sigma_x\sigma_y+\sum_X\Phi_X(\sigma)\Big)
+\]
+and $\sum_{X\ni x}e^{\diam X}\norm{\Phi_X}\le C|\beta|$ for every atom $x$. The correlation of two baryons at $x$ and $y$ is $\avg{s_xs_y}+r_{xy}$, where the average is that of this magnet, $s_x$ is an odd function of the spins with $|s_x-\sigma_x|\le C|\beta|$ that changes by at most $C|\beta|e^{-|x-z|}$ if the spin at $z\neq x$ is reversed, and $|r_{xy}|\le C|\beta|e^{-|x-y|}$.
+\end{theorem}
+
+\begin{corollary}[the transition survives a weak gauge force]\label{co:gauge}
+Let $I\subset(0,\infty)$ be a compact interval that does not contain $K_c=K_c(3)$. There is a $\beta_1>0$ such that for all $K\in I$ and $|\beta|\le\beta_1$, uniformly in the size of the cube: if $I$ lies below $K_c$, the correlations of the baryons decay exponentially with the distance. If $I$ lies above $K_c$, they stay above a positive number at all large distances, in all cubes whose side is a multiple of a certain number.
+\end{corollary}
+
+So all points at which the gauge theory passes from one behaviour to the other lie close to $K_c$, and they tend to $K_c$ as $\beta\to0$. The theorem says nothing about the critical exponents. That a weak force leaves them unchanged is the statement of universality, and it stays open.
+
+As a test of Theorem~\ref{th:effective} we took the network formed by the eight corners and twelve edges of a cube, with the group $\SO(2)$, random couplings, and a force on one of the six faces. We integrated the whole gauge theory numerically. It agrees with the magnet with the additional term for the four atoms opposite the face, up to relative differences of $2\cdot10^{-15}$, also for strong forces ($|\beta|\le1.5$). The additional term is real and even, as the theorem says.
+
+\subsection{Proof of Theorem~\ref{th:stable}(a)}
+
+For $K<K_c$ the sum $\chi$ is finite~\cite{ABF1987}. Let $B$ run through all shifted copies of a cube with side $L$, and let $\gamma_B$ be the average over the spins in $B$, in the model $K+\Phi$, with all other spins fixed. For a function $f$ of finitely many spins let $\delta_v(f)$ be the largest change of $f$ when only the spin at $v$ changes, and $\Delta(f)=\sum_v\delta_v(f)$. We look for numbers $a_B(w,v)$ with
+\begin{equation}\label{eq:influence}
+\delta_v(\gamma_Bf)\le\delta_v(f)+\sum_{w\in B}\delta_w(f)\,a_B(w,v)\qquad(v\notin B).
+\end{equation}
+
+First let $\Phi=0$. Then only the neighbours $v$ of $B$ have an influence. The two distributions in $B$ that belong to $\sigma_v=1$ and $\sigma_v=-1$ can be coupled monotonically, and then the spins at $w$ differ with probability $\frac12\big(E[\sigma_w|\sigma_v=1]-E[\sigma_w|\sigma_v=-1]\big)$. The other spins around $B$ act like external fields. Ding, Song and Sun proved that this difference is largest if there are no external fields~\cite{DSS2023}. Without fields it is $\avg{\sigma_w\sigma_v}$ in the cube with $v$ added, and this is not larger than $\avg{\sigma_w\sigma_v}$ in $\Z^d$~\cite{Griffiths1967}. So~\eqref{eq:influence} holds with $a_B(w,v)=\avg{\sigma_w\sigma_v}$. An atom $v$ is a neighbour of at most $2dL^{d-1}$ of the cubes. Hence for every atom $w$
+\[
+\sum_{B\ni w}\sum_va_B(w,v)\le2dL^{d-1}\chi\le\tfrac14L^d\qquad\text{if }L\ge8d\chi .
+\]
+
+Now let $\Phi$ have size at most $\varepsilon$. It changes the density of each distribution in $B$ at most by the factor $e^{\pm2L^d\varepsilon}$. For the $2dL^{d-1}$ neighbours $v$ of $B$ this adds at most $2(e^{2L^d\varepsilon}-1)$ to $a_B(w,v)$. For all other $v$ the influence comes only from the sets $X$ that contain $v$ and meet $B$. With $q_v=\sum\varphi(X)$ over these sets, $a_B(w,v)\le e^{4q_v}-1\le8q_v$ for small $\varepsilon$, and $\sum_vq_v\le L^d\sum_{X\ni0}|X|\varphi(X)\le L^d\varepsilon$, because $|X|\le(1+\diam X)^d$. All this together adds less than $\frac14L^d$ to the double sum if $\varepsilon$ is small, so that
+\begin{equation}\label{eq:half}
+\sum_{B\ni w}\sum_va_B(w,v)\le\tfrac12L^d\quad\text{for every }w.
+\end{equation}
+
+Let every cube $B$ be averaged anew at random times with rate one, and let $f_t$ be the mean of $f$ after the time $t$, that is $\frac{d}{dt}f_t=\sum_B(\gamma_Bf_t-f_t)$~\cite{Liggett1985}. Since $\delta_w(\gamma_Bf)=0$ for $w\in B$, \eqref{eq:influence} and~\eqref{eq:half} give $\frac d{dt}\Delta(f_t)\le-\frac12L^d\Delta(f_t)$. A Gibbs state $\mu$ is not changed by any $\gamma_B$, so $\mu(f)=\mu(f_t)$. Therefore two Gibbs states satisfy $|\mu(f)-\mu'(f)|\le\Delta(f_t)\to0$, and they are equal.
+
+If $\varphi$ decays exponentially, the same estimates hold for $\sum_v\delta_v(f)e^{\lambda|v-x|}$ with a small $\lambda>0$. Let $f$ depend on spins near $x$, let $g>0$ depend on spins near $y$, and let $\mu_g$ be the distribution $\mu$ with the density $g/\mu(g)$. The averages $\gamma_B$ with $B$ away from $y$ do not change $\mu_g$. So the derivative of $\mu_g(f_t)$ comes only from cubes near $y$, where $f_t$ varies by at most a constant times $e^{-\lambda|x-y|-ct}$. The integral over $t$ gives $|\mu(f)-\mu_g(f)|\le Ce^{-\lambda|x-y|}$, which is the exponential decay. All this works in the same way in a finite cube. The susceptibility $\chi$ grows with $K$, so on an interval below $K_c$ one $L$ and one $\varepsilon$ are enough.\qed
+
+\subsection{Proof of Theorem~\ref{th:stable}(b)}
+
+\emph{Random clusters.} Let $\Lambda$ be the cube, and $p=1-e^{-2K}$. We open bonds as Fortuin and Kasteleyn do~\cite{FK1972,ES1988}: given the spins, each bond between equal spins is open with probability $p$, and the others are closed. In the joint distribution the spins are constant on the clusters of the set $\omega$ of open bonds. Let $\Phi(\sigma)=\sum_{X\subset\Lambda}\Phi_X(\sigma)$, let $E_\omega$ be the average over independent fair signs of the clusters of $\omega$, and $R(\omega)=E_\omega[e^\Phi]$. If $P_0$ is the distribution of the open bonds for $\Phi=0$, the random-cluster measure with $q=2$, then in the model $K+\Phi$
+\begin{equation}\label{eq:fk}
+P(\omega)=\frac{P_0(\omega)R(\omega)}{\sum_{\omega'}P_0(\omega')R(\omega')},\qquad
+\avg{\sigma_x\sigma_y}=\sum_\omega P(\omega)\,\frac{E_\omega[\sigma_x\sigma_ye^\Phi]}{R(\omega)} .
+\end{equation}
+
+\emph{Windows.} Divide $\Lambda$ into blocks, cubes of side $N$. A \emph{window} consists of $2^d$ blocks that form a cube of side $2N$. The distance of two windows is the largest difference of their coordinates in units of $N$. Windows with distance at most $1$ are called \emph{close}. They have at least one block in common. A window is \emph{good} if (i)~in each of its blocks the open bonds of the block have a cluster of diameter at least $N/2$, and (ii)~all clusters of diameter at least $N/2$ that are formed by the open bonds of the window are one and the same. So two close good windows share their large cluster, because of the common block. Pisztora proved for couplings above the slab threshold that a window is not good with probability at most $\rho_N$, whatever happens at the bonds outside, and that $\rho_N\to0$ as $N\to\infty$~\cite{Pisztora1996}. Bodineau proved that the slab threshold is $K_c$~\cite{Bodineau2005}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_stable.pdf}
+\caption{The idea of the proof of Theorem~\ref{th:stable}(b), drawn in the plane. (a)~A region $D$ of bad windows (dark) has only good windows around it. In the good windows outside there is one large cluster (blue), and there is another one in the hole (red), here with the other sign. (b)~If the whole hole is turned over, the energy changes only near $D$ (grey), because $\Phi$ is even. So the interaction can influence the open bonds in $D$ only by a factor $e^{C\varepsilon|D|}$, and this is not enough to make bad regions frequent.}
+\label{fig:stable}
+\end{figure}
+
+\begin{lemma}\label{lem:bad}
+Join two bad windows if their distance is at most $5$, and let $D$ be a component of the bad windows. Let $[D]$ be the union of the windows in $D$. A bond is inside $[D]$ if it lies in one of these windows. Let the open bonds outside $[D]$ be fixed. Then $R(\omega)$ changes at most by a factor $e^{C_dN^d\varepsilon|D|}$ if the open bonds inside $[D]$ are replaced by any others. The constant $C_d$ depends only on $d$.
+\end{lemma}
+
+\begin{proof}
+Let $D_r$ be the set of all windows with a distance of at most $r$ from $D$. All windows in $D_5$ that are not in $D$ are good. For those outside $D_1$ this is decided by the bonds outside $[D]$. The set $D_2$ is connected by close windows. Let $C$ be a component, with respect to close windows, of the windows outside $D_2$. By a theorem on boundaries~\cite{DP1996,Timar2013} the windows of $C$ with distance $3$ from $D$ are connected by close windows. They are good, so their large clusters belong to one cluster $G_C$ of the open bonds outside $[D]$.
+
+A block outside $[D_2]$ belongs only to windows outside $D_2$, and these are close to each other. So the blocks outside $[D_2]$ are divided into regions $U_C$. Let $\mathcal K$ be a cluster of the open bonds outside $[D]$ that meets $[D_2]$. We claim that for each $C$ either $\mathcal K=G_C$ or $\mathcal K\cap U_C\subset[D_3]$. In the other case $\mathcal K$ contains a path in $U_C$ from the boundary of $[D_2]$ to an atom outside $[D_3]$. Its first piece of diameter $N/2$ lies in a window of $C$ with distance $3$ or $4$ from $D$. This window is good, and it is close to a window of $C$ with distance $3$. Hence $\mathcal K$ is $G_C$.
+
+Write $\Phi=\Phi_D+\sum_C\Phi_C$, where $\Phi_C$ contains the sets $X\subset U_C$. If a set $X$ meets two of the regions, then every lattice path between them crosses $[D_2]$, so $X$ has a distance of at most $\diam X$ from $[D_2]$. By~\eqref{eq:size} the sum of $\varphi(X)$ over all sets with this property, or that meet $[D_2]$, is at most a constant times $N^d|D|\varepsilon$. This bounds $\Phi_D$.
+
+Let $s$ be the signs of all clusters of the open bonds outside $[D]$ that meet $[D_2]$. Every other cluster lies in one region $U_C$. Let $h_C(s)$ be the average of $e^{\Phi_C}$ over the signs of these other clusters. If all signs in $s$ are reversed, $h_C(s)$ does not change, because $\Phi$ is even. If only signs of clusters different from $G_C$ are reversed, then only spins in $[D_3]$ change, and $h_C$ changes at most by the factor $\exp\big(2\sum\varphi(X)\big)$ with the sum over the sets $X\subset U_C$ that meet $[D_3]$. So up to factors whose product is at most $e^{C_dN^d\varepsilon|D|}$, $\prod_Ch_C(s)$ is the same for all $s$. The open bonds inside $[D]$ only decide which of these signs are equal, and $R(\omega)$ is an average of $e^{\Phi_D}\prod_Ch_C(s)$.
+\end{proof}
+
+\emph{Bad regions are rare.} A set $D$ of windows contains at least $|D|/2^d$ windows without common blocks. So for fixed bonds outside $[D]$, all windows in $D$ are bad with a probability of at most $\rho_N^{|D|/2^d}$ under $P_0$. With Lemma~\ref{lem:bad}
+\begin{equation}\label{eq:peierls}
+P(\text{$D$ is a component of the bad windows})\le\eta^{|D|},\qquad \eta=e^{2C_dN^d\varepsilon}\rho_N^{1/2^d}.
+\end{equation}
+We may choose first $N$ large and then $\varepsilon$ small, so that $\eta$ is as small as we like.
+
+\emph{Two distant atoms.} Let $W_x$ be a window that contains all atoms of $\Lambda$ with a distance of at most $N/2$ from $x$, and let $x$ and $y$ be so far apart that $W_x$ and $W_y$ have a distance of more than $12$. Let $F$ be the event that $W_x$, $W_y$ and all windows with a distance of at most $5$ from them are good, and that $W_x$ and $W_y$ are connected by a chain of close good windows. If $F$ does not happen, some component $D$ comes near $W_x$ or $W_y$ or separates them~\cite{Timar2013}. In the second case one of the two sides has at most a constant times $|D|^{d/(d-1)}$ windows, so the distance of $D$ from $W_x$ or $W_y$ is at most this number. There are at most $C^n$ connected sets of $n$ windows through a given window. So by~\eqref{eq:peierls} the probability $\delta$ that $F$ does not happen tends to zero with $\eta$, uniformly in $\Lambda$.
+
+On $F$ the large clusters of $W_x$ and $W_y$ are the same cluster. If $x$ and $y$ both belong to it, the quotient in~\eqref{eq:fk} is $1$. If, say, $x$ does not belong to it, then the cluster of $x$ lies in $W_x$ and has at most $(2N)^d$ atoms. Reversing its sign changes $\Phi$ by at most $2(2N)^d\varepsilon$, so the quotient is at most $(2N)^d\varepsilon$ in absolute value. It remains to see that $x$ and $y$ both belong to the large cluster with a probability that does not depend on $N$. Above the slab threshold there is a $\theta>0$ such that under $P_0$, for every large $N$, the atom $x$ is connected inside $W_x$ to an atom at distance $N/2$ with probability at least $\theta$, whatever happens outside $W_x$. We fix the bonds outside $W_x$ and $W_y$. The proof of Lemma~\ref{lem:bad} works also for $D=\{W_x,W_y\}$, as soon as the windows with distance $2$ to $5$ from $W_x$ and from $W_y$ are good and a chain of good windows with distance at least $2$ from both connects them. This holds on $F$, and it is decided by the fixed bonds. Therefore both connections exist with probability at least $e^{-4C_dN^d\varepsilon}\theta^2(1-\delta)$, and
+\[
+\avg{\sigma_x\sigma_y}\ge e^{-4C_dN^d\varepsilon}\theta^2(1-\delta)-2\delta-(2N)^d\varepsilon\ge\tfrac12\theta^2,
+\]
+if $N$ is large and then $\varepsilon$ is small.
+
+\emph{Infinite volume.} A limit of these states for growing cubes is a Gibbs state of $K+\Phi$ with $\avg{\sigma_x}=0$ and $\avg{\sigma_x\sigma_y}\ge\frac12\theta^2$ at all large distances. So it is not extremal, and there are at least two Gibbs states. If $\Phi$ does not change under shifts, the averages of the limit over shifts give a state that is not ergodic. For fixed $N$ the probabilities of bad windows are continuous in $K$, and $\theta$ can be chosen increasing in $K$. So a compact interval above $K_c$ is covered by finitely many choices of $N$ and $\varepsilon$, and we can take a common multiple of the numbers $N$.\qed
+
+\subsection{Proof of Theorem~\ref{th:effective} and Corollary~\ref{co:gauge}}
+
+\emph{The expansion.} Write $e^{\beta w(O_p)}=1+\rho_p$, so that $|\rho_p|\le b=e^{|\beta|}-1$, and multiply out:
+\[
+\prod_pe^{\beta w(O_p)}=\sum_{\Gamma\subset\mathcal P}\ \prod_{p\in\Gamma}\rho_p .
+\]
+For a set $\gamma$ of paths let $a(\gamma)$ be the set of the atoms of $G$ whose rings they visit. Every $\Gamma$ is divided into parts $\gamma$ such that $a(\gamma)$ is connected in $G$ and different parts have neither common nor neighbouring atoms. We integrate first over all matrices on bonds that do not belong to a path in $\Gamma$. By~\eqref{eq:one} each such bond carries a baryon or nothing. A baryon is a product of an even number of fermions, so it commutes with everything, and the integral is a product over the parts $\gamma$ and over the rings of all other atoms. In the rings that are not visited nothing has changed. There the baryon lines are closed loops, or they end at one of the sets $a(\gamma)$, and they can be written as a sum over the spins of these atoms as in~\cite{Twin}.
+
+So we fix the spins $\sigma_u$ outside $a(\gamma)$. Let $\widehat W_\gamma(\sigma)$ be the integral over all fermions and matrices in the rings of $a(\gamma)$ and on the bonds between them, with the factor $\prod_{p\in\gamma}\rho_p$, where a bond from an atom of $a(\gamma)$ to an outer atom $u$ contributes $1+c_e\sigma_uB_e$, with the baryon $B_e$ at its inner end and a constant $c_e$. Let $I_\gamma(\sigma)$ be the same integral without the factors $\rho_p$. By~\eqref{eq:twin} it is
+\[
+I_\gamma(\sigma)=\sum_{\sigma_v,\,v\in a(\gamma)}\ \prod_e(1+t\,\sigma_v\sigma_{v'})>0,
+\]
+with the product over all bonds that have an end in $a(\gamma)$. With $A_\gamma=\widehat W_\gamma/I_\gamma$ we obtain, exactly and for every $\beta$,
+\begin{equation}\label{eq:polymers}
+Z(\beta)=\sum_\sigma\prod_e(1+t\,\sigma_v\sigma_{v'})\ \sum_\Gamma\ \prod_{\gamma}A_\gamma(\sigma).
+\end{equation}
+
+\emph{Three properties of $A_\gamma$.} It is \emph{small}: a Grassmann integral is bounded by the sum of the absolute values of the coefficients, and this gives $|A_\gamma|\le(C'b)^{|\gamma|}$, since $|a(\gamma)|\le m|\gamma|$ and $I_\gamma\ge(1-t)^{6|a(\gamma)|}$. It is \emph{even}: replace all fermions in the rings of $a(\gamma)$ by their mirror images $R\psi$ and the matrices by $ROR^T$, with $R\in\OO(k)$ and $\det R=-1$. Haar's measure, the action and $w$ do not change, but every baryon $B_e$ changes its sign. It is \emph{real}: the three directions of the hopping term in~\cite{Twin} lie in a plane, so all spinors can be chosen real, up to a factor $i$ for each bond. All bonds lead from one kind of points to another. So these factors disappear if the fermions of the second kind are multiplied by $-i$, which changes their mass from $1$ to $-1$ and nothing else for even $k$.
+
+\emph{The logarithm.} The number of connected $\gamma$ with $n$ paths that visit a given atom is at most $C''^n$. So for small $\beta$ the inner sum in~\eqref{eq:polymers} is the partition function of a dilute gas of polymers, for every fixed $\sigma$, and by the theorem of Koteck\'y and Preiss~\cite{KP1986} its logarithm is an absolutely convergent sum over clusters of polymers. We collect the clusters whose atoms, together with their neighbours, form the set $X$. This is $\Phi_X$. The bound follows from the bound for $A_\gamma$. The two baryons change the weights only of polymers that contain $x$ or $y$. In the expansion of the quotient the clusters that contain only one of the two places give $s_x$ and $s_y$, and those that contain both give $r_{xy}$.
+
+\emph{The corollary.} The numbers $C|\beta|e^{-\diam X}$ are small in the sense of~\eqref{eq:size}. So Theorem~\ref{th:stable} applies to the magnet of Theorem~\ref{th:effective}. Below $K_c$ we have $\avg{s_x}=0$. If $s_x$ is replaced by a function of the spins with a distance of at most $|x-y|/3$ from $x$, it changes by at most a constant times $e^{-|x-y|/3}$, and the same is true for $s_y$. The correlations of these functions decay exponentially. Above $K_c$, $\avg{s_xs_y}\ge\avg{\sigma_x\sigma_y}-3C|\beta|\ge c/2$ for small $\beta$.\qed
+
+\section{Zeros in a magnetic field}\label{sec:zeros}
+
+Put the same field $h$ on all $N$ atoms of a network and let $Z(h)=\sum_\sigma\exp\big(\sum_eK_e\sigma_v\sigma_w+h\sum_v\sigma_v\big)$. Lee and Yang proved that all zeros of $Z$ have a purely imaginary $h$~\cite{LeeYang1952}. In the variable $z=e^{-2h}$ the function $z^{N/2}Z$ is a polynomial of degree $N$, and its zeros lie on the unit circle.
+
+\subsection{The zeros of small cubes cannot be written with roots}
+
+Let all couplings be equal and $x=e^{-2K}$. Up to a power of $z$ and a constant, $Z$ is
+\[
+\sum_\sigma x^{\#\text{unequal bonds}}\,z^{\#\text{spins down}} .
+\]
+It does not change if $z$ is replaced by $1/z$. So it is a polynomial $Q_x(y)$ in $y=z+1/z=2\cosh2h$, times a power of $z$, and times $z+1$ if $N$ is odd. The degree of $Q_x$ is $n=N/2$ for even $N$ and $n=(N-1)/2$ for odd $N$.
+
+\begin{theorem}\label{th:galois}
+For the cubes in Table~\ref{tab:galois} the Galois group of $Q_x(y)$ over the field $\Q(x)$ is the full symmetric group $S_n$. The same is true over $\Q$ for $x=\frac12$ and for all rational $x$ outside a thin set. If $K\ne0$ is an algebraic number, for example a fraction, it is true over the field $\Q(e^{-2K})$.
+
+Hence the zeros of these cubes cannot be written with the four operations of arithmetic and roots of any order, applied to $e^{-2K}$ and whole numbers. The same is true for the differences $y_i-y_j$. No zero $y_j$ is a rational function of $n-2$ or fewer of the others.
+\end{theorem}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcll@{}}
+\toprule
+cube & $n$ & degrees of the factors of $Q_{1/2}$ modulo $p$ & used in the proof\\
+\midrule
+$3\times3\times3$, free & $13$ & $p=41$: $13$;\quad $67$: $7,6$;\quad $83$: $11,2$ & $\ell=7$; odd for $p=83$\\
+$3\times3\times3$, periodic & $13$ & $p=17$: $13$;\quad $13$: $7,3,2,1$ & $\ell=7$; odd for $p=13$\\
+$4\times4\times4$, free & $32$ & $p=1009$: $24,4,4$;\quad $1151$: $29,2,1$ & $\ell=29$; odd for $p=1151$\\
+$5\times5\times5$, free & $62$ & $p=1031$: $29,26,3,3,1$;\quad $1033$: $27,14,13,8$; & $\ell=47$; odd for $p=1031$\\
+ & & $1049$: $47,8,6,1$ & \\
+\bottomrule
+\end{tabular}
+\caption{The certificates for Theorem~\ref{th:galois}. All factors are different.}
+\label{tab:galois}
+\end{table}
+
+\begin{proof}
+If a polynomial with whole coefficients has only simple factors modulo a prime $p$ that does not divide its leading coefficient, then the degrees of the factors are the lengths of the cycles of an element of its Galois group (Dedekind). The group permutes the $n$ zeros. An invariant set of zeros has a size that is a sum of some of the degrees, for every $p$ in the table. In each row only the sizes $0$ and $n$ are possible for all these primes, so the group is transitive. In each row it contains, as a power of one of these elements, a single cycle of prime length $\ell$ with $n/2<\ell\le n-3$. So it is primitive, and by a theorem of Jordan it contains the alternating group~\cite{Wielandt1964}. It also contains an odd permutation, named in the last column. Hence the group is $S_n$.
+
+The group for $x=\frac12$ is a subgroup of the group over $\Q(x)$, so this is $S_n$ too. By Hilbert's irreducibility theorem it does not become smaller for rational $x$ outside a thin set. If $K\neq0$ is algebraic, then $e^{-2K}$ is transcendental (Lindemann), and $\Q(e^{-2K})$ is the same field as $\Q(x)$. For $n\ge5$ the group $S_n$ is not solvable, and its only normal subgroups are $1$, $A_n$ and $S_n$. A difference $y_i-y_j$ is not fixed by $A_n$. So the smallest normal extension that contains it has the group $S_n$ too. If $y_j$ were a rational function of $n-2$ other zeros, it could not be exchanged with the last remaining zero while the others stay fixed.
+\end{proof}
+
+We computed the polynomials modulo $p$ by adding one atom after the other. For the cube with $125$ atoms this is a sum over the states of $25$ spins, for $63$ values of $y$ and each prime. The four lowest coefficients agree with a direct count of the states with up to three spins down.
+
+\subsection{Where the first zero lies}
+
+\begin{theorem}\label{th:first}
+Let $K_e\ge0$ on a network with $N$ atoms. Let $h=ia_j$ with $0<a_j<\pi$, $j=1,\dots,N$, be the zeros, and let $M=\sum_v\sigma_v$. With averages at $h=0$
+\begin{equation}\label{eq:sums}
+\sum_{j=1}^N\frac1{\sin^2a_j}=\avg{M^2},\qquad
+\sum_{j=1}^N\frac1{\sin^4a_j}=\frac{3\avg{M^2}^2-\avg{M^4}+4\avg{M^2}}6 .
+\end{equation}
+Let $S_1$ and $S_2$ be these two numbers, let $N\ge2$, and let $a_1$ be the zero closest to $0$. Then
+\begin{equation}\label{eq:first}
+\frac{S_2}{S_1}\le\frac1{\sin^2a_1}\le\sqrt{S_2/2}.
+\end{equation}
+For large systems, with $g=3-\avg{M^4}/\avg{M^2}^2$, this becomes $(12/g)^{1/4}\le a_1\sqrt{\avg{M^2}}\le(6/g)^{1/2}$, up to terms that vanish with $1/\avg{M^2}$.
+\end{theorem}
+
+\begin{proof}
+Since $Z(h)$ is, up to a constant, the product of $\sinh(h-ia_j)$, the second derivative of $\ln Z$ is $-\sum\sinh^{-2}(h-ia_j)$. The fourth is $-\sum\big(4\sinh^{-2}(h-ia_j)+6\sinh^{-4}(h-ia_j)\big)$. At $h=0$ they are $\avg{M^2}$ and $\avg{M^4}-3\avg{M^2}^2$, and $\sinh^2(-ia)=-\sin^2a$. This gives~\eqref{eq:sums}. The zeros come in pairs $a$ and $\pi-a$, so the largest value of $1/\sin^2a_j$ occurs twice (if $a_1=\pi/2$, all zeros lie there, and $S_2=N\geq2$). This gives the upper bound. The lower bound holds because $S_2/S_1$ is a mean of the numbers $1/\sin^2a_j$.
+\end{proof}
+
+The bounds are close to each other. For the periodic cubes with $2$, $3$ and $4$ atoms to a side at $K_c$, the exact value of $a_1\sqrt{\avg{M^2}}$ is $1.6839$, $1.6963$ and $1.7015$, and~\eqref{eq:first} gives the intervals $1.6601$--$1.9331$, $1.6796$--$1.9931$ and $1.6860$--$2.0095$ (Figure~\ref{fig:zeros}). For an infinitely large periodic cube at $K_c$ simulations give $\avg{M^4}/\avg{M^2}^2=1.6036$~\cite{Hasenbusch2010}, so there the value lies between $1.712$ and $2.073$. In general $0\le g\le2$. So $a_1\sqrt{\avg{M^2}}$ is never smaller than $6^{1/4}$ in a large system. And as long as $g$ does not tend to zero, the first zero has exactly the size of $1/\sqrt{\avg{M^2}}$. If $\avg{M^2}$ grows at $K_c$ like $L^{2(3-\Delta_\sigma)}$, then $a_1$ falls like $L^{-(3-\Delta_\sigma)}$. So the exponent can be read off the first zero, as finite-size scaling says. Jiang and Newman proved that the first zero moves towards $0$ when the box grows, and found its limit~\cite{JN2023}. Relations between the zeros and all cumulants are used in~\cite{Deger2020}. Since $S_2\ge S_1$, the sums~\eqref{eq:sums} also give $\avg{M^4}\le3\avg{M^2}^2-2\avg{M^2}$, a little more than an inequality of Newman~\cite{Newman1975}.
+
+Lean has checked the theorem in the variable $\tanh h=i\tan a$ (Section~\ref{sec:lean}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_zeros4.pdf}
+\caption{Zeros in a magnetic field at the critical point. (a)~The $64$ zeros of the periodic cube with $4\times4\times4$ atoms in the variable $z=e^{-2h}$. (b)~The part near $z=1$. By Theorem~\ref{th:first} there is no zero in the light part, and one zero lies in each of the two blue strips. (c)~The first zero for periodic cubes with $L$ atoms to a side, multiplied by $\sqrt{\avg{M^2}}$, and the two bounds. At the right the bounds for the infinitely large critical cube.}
+\label{fig:zeros}
+\end{figure}
+
+\subsection{How dense the zeros are}
+
+In infinite volume let $G(a)$ be the number of zeros per atom with $0<a_j\le a$, and $m(h)$ the magnetization.
+
+\begin{proposition}\label{pr:density}
+Let $\delta>1$ and $B>0$. At a given coupling $m(h)\sim Bh^{1/\delta}$ for $h\downarrow0$ holds if and only if
+\[
+G(a)\sim\frac{\delta}{1+\delta}\,\frac B\pi\cos\frac\pi{2\delta}\;a^{1+1/\delta}\qquad\text{for }a\downarrow0 .
+\]
+\end{proposition}
+
+\begin{proof}
+The function $\ln Z$ is the sum of all $\ln\sinh(h-ia_j)$ and a constant, and the zeros come in pairs $\pm a$. So
+\[
+m(h)=\int_0^{\pi/2}\frac{2\sinh2h}{\cosh2h-\cos2a}\,dG(a)=2h\int_0^{\pi/2}\frac{dG(a)}{h^2+a^2}+O(h).
+\]
+This is a Stieltjes transform in the variables $h^2$ and $a^2$, and the statement is Karamata's Tauberian theorem for it~\cite{BGT1987}, with $\int_0^\infty\frac{s^{1/\delta}}{1+s^2}ds=\frac{\pi}{2\cos(\pi/2\delta)}$.
+\end{proof}
+
+At $K_c$ one expects such a law with $\delta=(3-\Delta_\sigma)/\Delta_\sigma$, so that $1+1/\delta=3/(3-\Delta_\sigma)$. In a large cube the zero number $j$ then lies at
+\[
+a_j\approx c\,\Big(\frac j{L^3}\Big)^{(3-\Delta_\sigma)/3},
+\]
+as long as $j$ is large and $a_j$ is small. That the law holds in three dimensions has not been proved.
+
+\section{The series}\label{sec:series}
+
+\subsection{Divisibility of the exact coefficients}
+
+\begin{theorem}\label{th:twelve}
+Let $\Lambda(t)=\sum a_nt^n$ be the series~\eqref{eq:lambda} of the cubic lattice.
+\begin{enumerate}[label=(\alph*)]
+\item All coefficients of $t\Lambda'(t)/\Lambda(t)$ are multiples of $12$. Therefore $n\,a_n$ is a multiple of $12$ for every $n$: the coefficient $a_n$ can be odd only if $4$ divides $n$, and it is a multiple of $3$ unless $3$ divides $n$.
+\item In $\chi=1+6t+30t^2+\dots$ the coefficient of $t^n$ is a multiple of $6$ unless $3$ divides $n$. The same holds for the spontaneous magnetization $1-2u^3-12u^5+14u^6-\dots$ in powers of $u=e^{-4K}$. In the low-temperature series $1+u^3+3u^5-3u^6+\dots$ of the partition function per atom the coefficient of $u^n$ is a multiple of $3$ unless $3$ divides $n$.
+\end{enumerate}
+In $d$ dimensions all coefficients of $t\Lambda'/\Lambda$ are multiples of $d\,2^m$, where $2^m$ is the largest power of two that divides $2(d-1)$.
+\end{theorem}
+
+\begin{proof}
+(a) Take a box that is symmetric around the bond $b$ from $o=0$ to $e=(1,0,0)$, and remove $b$. Let $N(t)$ be the sum of $t^{|\eta|}$ over the sets $\eta$ of bonds with an odd number of bonds exactly at $o$ and $e$, and $D(t)$ the sum over the sets with an even number at every atom. Then the correlation of $\sigma_o$ and $\sigma_e$ without $b$ is $N/D$. Let $r$ be the rotation of the box by $90^\circ$ around the line through $b$. It permutes the sets $\eta$ of the first kind. We claim that $r^2$ leaves none of them in its place. Assume $r^2\eta=\eta$. At an atom of the axis the four bonds across the axis are exchanged in pairs by $r^2$, so an even number of them belongs to $\eta$. At $o$ the number of bonds is odd, so the bond of the axis to the left of $o$ belongs to $\eta$. At the next atom the number is even, so the next bond of the axis belongs to $\eta$, and so on. The last atom of the axis then has an odd number of bonds, a contradiction. Hence all orbits of $r$ have four elements, and every coefficient of $N$ is a multiple of $4$. Since $D(0)=1$, the same is true for the series $N/D$.
+
+With the bond $b$ the correlation is $\avg{\sigma_o\sigma_e}=(t+N/D)/(1+tN/D)$, so
+\[
+\frac{\avg{\sigma_o\sigma_e}-t}{1-t^2}=\frac{N/D}{1+tN/D}
+\]
+has only multiples of $4$ as coefficients. When the box grows, each coefficient becomes constant. There are three bonds for each atom, so the derivative of~\eqref{eq:lambda} with respect to $K$ is $3\avg{\sigma_o\sigma_e}$, and this gives $t\Lambda'/\Lambda=3t\,(\avg{\sigma_o\sigma_e}-t)/(1-t^2)$.
+
+The numbers $a_n$ are whole. To see this let $Z(L_1,L_2,L_3)$ be the sum of $t^{|\eta|}$ over the closed sets of bonds in a box with free boundary. Its logarithm is a sum over connected pieces, and each piece is counted once for every place that it can have in the box. So up to any given power of $t$, $\Lambda$ is the product of the eight numbers $Z(L_1-\varepsilon_1,L_2-\varepsilon_2,L_3-\varepsilon_3)^{\pm1}$ with $\varepsilon_i\in\{0,1\}$ and the sign $(-1)^{\varepsilon_1+\varepsilon_2+\varepsilon_3}$, if the box is large. Each $Z$ is a polynomial with whole coefficients that begins with $1$. The other statements in~(a) now follow from $t\Lambda'=\Lambda\cdot(t\Lambda'/\Lambda)$.
+
+In $d$ dimensions write $d-1=2^{m-1}q$ with an odd $q$ and use, in place of $r$, the map that sends $(x_1,\dots,x_{2^{m-1}})$ to $(-x_{2^{m-1}},x_1,\dots)$ in each of $q$ groups of the coordinates across the axis. It has order $2^m$, and its power of order two reverses all these coordinates. The argument is the same.
+
+(b) Let $R$ be the rotation of order $3$ that permutes the three coordinates. It fixes atoms on the diagonal, but no bond. We use it for the numerator and the denominator of a quantity that is symmetric under $R$, in a box around the atom $0$. The terms that $R$ moves come in groups of three and give multiples of $3$. In a term that $R$ does not move, the number of bonds, or of unequal bonds, is a multiple of $3$. At low temperature the number of unequal bonds is even, and each pair of them gives a factor $u$. So modulo $3$ numerator and denominator are polynomials in $t^3$ or in $u^3$, and their quotient is a power series in this variable. This applies to $\chi$ and to the probability $\frac12(1-m)$ that the spin at $0$ is down below the critical temperature. For the partition function in powers of $u$ one has $u\Lambda_{\rm low}'/\Lambda_{\rm low}=3\,P(\sigma_o=-1,\sigma_e=1)$, by the symmetry of the three directions and of the two ends of a bond, and the argument at the end of~(a) applies. Finally, the coefficients of $\chi$ with $n\ge1$ are even, because $\avg{\sigma_0\sigma_x}=\avg{\sigma_0\sigma_{-x}}$, and those of $1-m$ are even, because $\frac12(1-m)$ has whole coefficients.
+\end{proof}
+
+The theorem agrees with all coefficients that we know: with the series of $\Lambda$ up to $t^{46}$~\cite{Arisue2003,A001393}, of $\chi$ up to $t^{25}$~\cite{A002913}, and with the low-temperature series up to $u^{32}$~\cite{A002891,A002929}. It is a cheap test for tables of this kind. For the square lattice the divisor is $4$. Lean has checked the counting argument of part~(a) for every box, and that all coefficients of $3tN/(D+tN)$ are multiples of $12$. We have not found the theorem in the literature.
+
+\subsection{What a differential equation would force}
+
+Series that satisfy a linear differential equation with polynomial coefficients are called \emph{D-finite}. The coefficients of such a series obey a linear recurrence with polynomial coefficients, and conversely. In the plane the free energy is D-finite, but strong evidence says that the susceptibility is not~\cite{GE1996,Nickel1999}. In space two preprints of the last weeks prove, by quite different methods, that the partition function per atom of the cubic lattice is not D-finite in $t$~\cite{Isotropic2026}, and that the free energy is not D-finite for almost all ratios of the three couplings~\cite{Anisotropic2026}. For the free energy and the susceptibility with equal couplings the question is open. We ask what a positive answer would mean for the critical point.
+
+\begin{theorem}\label{th:ode}
+Let $d\ge2$, and suppose that the susceptibility $\chi$ of $\Z^d$, as a power series in $t$, satisfies a linear differential equation with polynomial coefficients. Then $t_c=\tanh K_c$ is an algebraic number, and for $t\uparrow t_c$
+\[
+\chi(t)\sim C\,(t_c-t)^{-\gamma}\,\Big(\ln\frac1{t_c-t}\Big)^m
+\]
+with a rational number $\gamma\ge1$, a whole number $m\ge0$ and $C>0$.
+\end{theorem}
+
+\begin{proof}
+The coefficients of $\avg{\sigma_0\sigma_x}$ in powers of $t$ are whole numbers, because it is a quotient of two polynomials with whole coefficients, and the denominator begins with $1$. The coefficient of $t^n$ vanishes if $x$ is more than $n$ steps away from $0$. So $\chi$ has whole coefficients, and its radius of convergence is positive. For $K<K_c$ the free energy is an analytic function of $K$ and of the field~\cite{Ott2020}, so $\chi$ is analytic on the interval $0\le t<t_c$. At $t_c$ it is not, because it tends to infinity there~\cite{ABF1987}. More precisely $\chi\ge1/(2d(K_c-K))$, since $d\chi/dK\le2d\chi^2$ by an inequality of Lebowitz~\cite{Lebowitz1974}.
+
+If the series is D-finite, it satisfies an equation whose coefficients are polynomials with rational coefficients. A D-finite series with whole coefficients and a positive radius of convergence is a $G$-function. By the theorems of Chudnovsky, Andr\'e and Katz the differential equation of smallest order for a $G$-function has only regular singular points with rational exponents~\cite{Chudnovsky1985,Andre1989,Katz1970}. We follow the $G$-function from $0$ to $t_c$. Since it is singular there, $t_c$ is a zero of the leading coefficient of the equation, so it is algebraic. Near $t_c$ it is a finite sum of terms $(t_c-t)^\rho\ln^j(t_c-t)\,h(t)$ with rational $\rho$ and analytic $h$. The term that grows fastest gives the law for $\chi$, and $\gamma\ge1$ because of the lower bound.
+\end{proof}
+
+The same conclusion was used by Bostan, Raschel and Salvy to show that certain walks in the quarter plane have no D-finite generating function, because their exponents are irrational~\cite{BRS2014}. Here we cannot conclude in this way, since nobody can prove that $\gamma$ is irrational. But one can see how large the numbers would have to be. With the numerical values $\Delta_\sigma=0.5181488023(33)$ and $\Delta_\epsilon=1.412625255(40)$~\cite{Chang2026} one has $\gamma=(3-2\Delta_\sigma)/(3-\Delta_\epsilon)=1.23707549(3)$. The fraction with the smallest denominator in this interval is $5719/4623$. For $\nu=1/(3-\Delta_\epsilon)$ it is $4990/7921$, and for the exponent $\alpha=2-3\nu$ of the specific heat $657/5968$. So if $\chi$ satisfied such an equation and these numbers are right, $\gamma$ would be a rational number with a denominator above four thousand. An equation with small coefficients is therefore very unlikely.
+
+\section{One formula from the plane to space}\label{sec:three}
+
+In~\cite{Neighbour} we studied a free fermion model on the cubic lattice, the \emph{neighbour} of the Ising model, which had been solved in~\cite{Itoi1994,Asano1995}. Its free energy is a closed formula and never larger than that of the Ising model. Now we let the couplings $K_1,K_2,K_3\ge0$ of the three directions be different. Let $T_i=\tanh K_i$ and
+\begin{equation}\label{eq:P}
+P(T_1,T_2,T_3)=1-(T_1+T_2+T_3)-(T_1T_2+T_2T_3+T_3T_1)-(4\sqrt2-5)\,T_1T_2T_3 .
+\end{equation}
+
+\begin{theorem}\label{th:three}
+For all $K_1,K_2,K_3\ge0$ the free energy per atom of the Ising model satisfies
+\begin{equation}\label{eq:floor}
+f(K_1,K_2,K_3)\ge\ln2+\sum_{i=1}^3\ln\cosh K_i+\frac12\int_{[-\pi,\pi]^3}\frac{d^3p}{(2\pi)^3}\,\ln D(p),
+\end{equation}
+\[
+D(p)=\sum_{\varepsilon\in\{1,-1\}^3}\ \prod_{i=1}^3\frac{1+\varepsilon_i\cos p_i}2\ P(\varepsilon_1T_1,\varepsilon_2T_2,\varepsilon_3T_3)^2 .
+\]
+If one of the couplings is zero, the two sides are equal, and~\eqref{eq:floor} is Onsager's solution of the plane. As long as $P(T_1,T_2,T_3)>0$, we have $D(p)\ge P(T_1,T_2,T_3)^2>0$ for all $p$, and the right-hand side is an analytic function of the couplings. The surface $P=0$ on which this ends for the first time contains Onsager's critical line $T_1+T_2+T_1T_2=1$ of the plane, and for equal couplings the point $T=1/(1+2\sqrt2)$.
+\end{theorem}
+
+\begin{proof}
+The proof of the lower bound in~\cite[Theorem~6]{Neighbour} works bond by bond. The neighbour is the sum over the same sets of bonds as the Ising model, with the weight $\prod T_e$ of the bonds times a product of numbers of absolute value at most one for the atoms. So its partition function is not larger, whatever the couplings are. On a periodic box it is a product of Pfaffians over the momenta, and the square of one factor is the determinant of a $6\times6$ matrix. This determinant is a polynomial in $T_1,T_2,T_3$ that is linear in each $\cos p_i$. So it is fixed by its values at the eight corners $\cos p_i=\pm1$, and there it is $P(\varepsilon T)^2$. We checked this by exact algebra in $\Q(\sqrt2)$. For $T_3=0$ the sum over $\varepsilon$ gives
+\[
+D=(1+T_1^2)(1+T_2^2)-2T_1(1-T_2^2)\cos p_1-2T_2(1-T_1^2)\cos p_2,
+\]
+which is Onsager's function~\cite{Onsager1944}. For the second part, all terms of $P$ except the first are products of the $T_i$ with a negative factor. So if all $T_i\ge0$, signs in front of the $T_i$ can only make $P$ larger. Hence $P(\varepsilon T)\ge P(T)>0$, and $D$ is a mean of the numbers $P(\varepsilon T)^2$. For equal couplings $P=(1-(1+2\sqrt2)T)(1+(\sqrt2-1)T)^2$.
+\end{proof}
+
+So one closed formula leads from the exact solution of the plane to a bound in space. At the critical point of the cubic lattice it contains $87.5\%$ of what the closed loops add to the free energy~\cite{Neighbour}. Lean has checked the statements about $P$ and $D$.
+
+\section{A better limit for the smooth wall}\label{sec:wall}
+
+Fix the spins outside a box of the cubic lattice to $+1$ in the layers with height $\ge1$ and to $-1$ in the layers with height $\le0$. Between the two phases there is a wall. It is called \emph{localized}, or smooth, if there is a $c>0$ such that in arbitrarily large boxes all mean spins are at least $c$ in layer $1$ and at most $-c$ in layer $0$. Then there are Gibbs states that change under a vertical shift. Dobrushin proved this for low temperatures~\cite{Dobrushin1972}, and van Beijeren for all couplings above the critical coupling $\frac12\ln(1+\sqrt2)=0.440687$ of the plane~\cite{vanBeijeren1975}. Simulations find the transition at $K_R=0.40758(1)$~\cite{HP1997}. In four and more dimensions the wall is always localized below the critical temperature~\cite{NoRough2026}. In three dimensions we know of no improvement of van Beijeren's limit. Here is a small one.
+
+\begin{theorem}\label{th:wall}
+On the cubic lattice the wall is localized for all $K\ge0.43932$.
+\end{theorem}
+
+\begin{proof}
+For $K>0.440687$ this is van Beijeren's theorem. We follow his proof and use the interval $0.43932\le K\le0.44070$.
+
+\emph{The box.} Take a box with a square base of side $6n-1$ and with the heights from $1-H$ to $H$. By symmetry the mean spins in layer $0$ are the negative of those in layer $1$. If one adds the layer $H+1$, the mean spins do not become larger, because there the spins were fixed to $+1$. So it is enough to find $c$ for layer $1$ in the box with the heights from $1-H$ to $1+H$. In this box layer $1$ is in the middle.
+
+\emph{Mirror.} Let $\theta$ be the reflection at layer $1$. For an atom $i$ in a layer above it put $s_i=\frac12(\sigma_i+\sigma_{\theta i})$ and $t_i=\frac12(\sigma_i-\sigma_{\theta i})$. One of the two is zero and the other is $\pm1$. The energy is a sum of ferromagnetic terms: $K\sigma_a\sigma_b$ in layer $1$, $2K\sigma_as_i$ between layer $1$ and layer $2$, and $2K(s_is_j+t_it_j)$ above. At the boundary $\sigma_a=1$ in layer $1$ and $t_i=1$ above it.
+
+\emph{Fixing some $t_i$.} Let $n_i=s_i^2$. For given numbers $n_i\in\{0,1\}$ the model falls apart into two ferromagnets, one on layer $1$ and the atoms with $n_i=1$, the other on the atoms with $n_i=0$. By Griffiths' inequalities the logarithm of the partition function of a ferromagnet is a supermodular function of the set of its atoms, so the $n_i$ satisfy the condition of Fortuin, Kasteleyn and Ginibre~\cite{FKG1971}. The mean of $\sigma_a$ increases with the $n_i$ and the mean of $t_i$ decreases. Hence $\avg{\sigma_at_i}\le\avg{\sigma_a}\avg{t_i}$, which is an inequality of Lebowitz~\cite{Lebowitz1974}. So a positive field on some $t_i$ makes $\avg{\sigma_a}$ smaller, and an infinite field sets $t_i=1$. If one does this for all atoms above layer $1$, only the plane remains, and this is van Beijeren's proof.
+
+\emph{Blocks.} We leave the spins free in blocks of $5\times5\times2$ atoms on top of layer $1$ and in their mirror images. The blocks repeat with period $6$ in both directions of the layer and fill the box up to its sides, and all other $t_i$ are set to $1$. Then the spins next to a block and above it are $+1$. Let $F(a)$ be the sum over the $2^{50}$ states of a block, where $a$ are the $25$ spins of layer $1$ below it. The mirror block gives $F(-a)$. Write
+\[
+\ln\big(F(a)F(-a)\big)=\sum_AJ_A\prod_{x\in A}a_x,
+\]
+with a sum over the sets $A$ with an even number of spins. All $J_A$ with $|A|\ge2$ are positive for all $K$ in the interval (see below). By Griffiths' inequality $\avg{\sigma_a}$ does not grow if we drop all of them except those for neighbours. What is left is an Ising model in the plane whose couplings repeat with period $6$. They are $K$, and $K+J_{xy}$ inside the squares of $25$ atoms, with $0.0019\le J_{xy}\le0.0030$ in the interval.
+
+\emph{The plane.} Close one period, a square of $6\times6$ atoms, to a torus, and let $Z_{\varepsilon\varepsilon'}$ be its partition function if the couplings across one vertical line are multiplied by $\varepsilon$ and those across one horizontal line by $\varepsilon'$. By a theorem of Cimasoni and Duminil-Copin~\cite{CDC2013} the model in the plane has a positive magnetization if
+\begin{equation}\label{eq:torus}
+Z_{++}>Z_{+-}+Z_{-+}+Z_{--}
+\end{equation}
+(in their words, if the closed loops that wind around the torus an odd number of times in at least one direction have more weight than the others). At $K=0.43932$ the difference of the two sides is positive, $1.4\cdot10^{-5}$ of their sum. All couplings $K+J_{xy}(K)$ increase with $K$ in the interval, so the magnetization is positive for all these $K$. In a box with spins $+1$ around it the mean spins are not smaller than this magnetization.
+\end{proof}
+
+\emph{The computation.} We computed the $J_A$ with $33$ digits at $17$ Chebyshev points of the interval $[0.43932,0.44070]$, one set $A$ for each class under the symmetries of the square. $F(a)$ is a sum of terms $e^{Km}$ with whole numbers $|m|\le195$, so it has no zero for complex $K$ with $|\mathrm{Im}\,K|<\pi/390$. This bounds the error of the interpolation between the points by $10^{-20}$. In the whole interval every $J_A$ is larger than $4.4\cdot10^{-18}$. The smallest one belongs to a set of $24$ spins. The couplings $J_{xy}$ of neighbours change by less than $0.04\,\Delta K$ if $K$ changes by $\Delta K$, so that $K+J_{xy}(K)$ increases with $K$. The rounding of the last digits was not followed with interval arithmetic. The largest real eigenvalue of the Kac--Ward matrix at momentum zero is a second way to decide~\eqref{eq:torus}. It is $1.0000037$ at $K=0.43932$, and it has to be larger than one.
+
+Larger blocks give more, but slowly: $0.440326$ for blocks of $2\times2\times1$ atoms, $0.439952$ for $3\times3\times1$, $0.439653$ for $4\times4\times1$, $0.439573$ for $4\times4\times2$, $0.439421$ for $5\times5\times1$ and $0.439318$ for $5\times5\times2$. The gain so far is $4\%$ of the distance between van Beijeren's limit and $K_R$. In the gauge theory of~\cite{Twin} a coupling $-K$ belongs to a hopping strength that is multiplied by $e^{i\pi/k}$. So a wall is a sheet of bonds on which the hopping is turned by $180^\circ/k$, and Theorem~\ref{th:wall} holds for the baryons too.
+
+\section{Loops, clusters, and what the gauge theory inherits}\label{sec:clusters}
+
+\begin{proposition}\label{pr:coins}
+On any network with couplings $K_e\ge0$, choose a random set $\eta$ of closed loops, with a probability proportional to $\prod_{e\in\eta}\tanh K_e$. Open all its bonds, and open every other bond $e$ independently with probability $\tanh K_e$. The open bonds are distributed like the random clusters of the Ising model, with $p_e=1-e^{-2K_e}$ and $q=2$.
+\end{proposition}
+
+\begin{proof}
+Let $\omega$ be a set of bonds. The number of closed sets $\eta\subset\omega$ is $2^{-|V|}\sum_\sigma\prod_{e\in\omega}(1+\sigma_v\sigma_w)$, and this is $2^{-|V|+|\omega|}$ times the number of ways to give the clusters of $\omega$ one sign each. For the loops with the coins the probability of $\omega$ is therefore proportional to $\prod_{e\in\omega}2t_e\prod_{e\notin\omega}(1-t_e)\,2^{\#\text{clusters}}$. With $t_e=\tanh K_e$ this is the weight of the random clusters, since $2t_e/(1-t_e)=p_e/(1-p_e)$.
+\end{proof}
+
+This coupling is known~\cite{GJ2009,LW2016}. We state it because in the gauge theory the loops are the paths of the baryons. So the clusters of the Ising model are the baryon paths, thickened by independent coins. Lean has checked the proposition.
+
+The baryons have exactly the correlations of the spins, on every network and for every even number of colours. So every theorem about correlations of the Ising model is also one about this family of gauge theories. Table~\ref{tab:inherit} lists some that belong to the problems of the list.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}@{}}
+\toprule
+problem & for the baryons of the $\SO(k)$ theory, $k$ even & theorem about the magnet\\
+\midrule
+3 & In three dimensions their mean value goes to zero continuously at the critical point. & Aizenman, Duminil-Copin, Sidoravicius~\cite{ADCS2015}\\
+7 & For $K<K_c$ the free energy is analytic. & Ott~\cite{Ott2020}\\
+8 & All critical exponents are the same for all even $k$. & \cite{Twin}\\
+31 & Every state that does not change under shifts is a mixture of two. & Bodineau~\cite{Bodineau2006}, Raoufi~\cite{Raoufi2020}\\
+34 & In four dimensions the scaling limits at the critical point are Gaussian, and also in more than four. & Aizenman, Duminil-Copin~\cite{ADC2021}; Aizenman~\cite{Aizenman1982}, Fr\"ohlich~\cite{Froehlich1982}\\
+\bottomrule
+\end{tabular}
+\caption{Known theorems about the Ising model, read as theorems about the gauge theory at infinite coupling. For $K>K_c$ problem 31 refers to $d\ge3$.}
+\label{tab:inherit}
+\end{table}
+
+\section{A sharper inequality for four spins}\label{sec:ghs}
+
+Let $H$ be a network with couplings $\ge0$ and without a field. For four atoms $b,c,d,x$ let
+\[
+U_4=\avg{\sigma_b\sigma_c\sigma_d\sigma_x}-\avg{\sigma_b\sigma_c}\avg{\sigma_d\sigma_x}-\avg{\sigma_b\sigma_d}\avg{\sigma_c\sigma_x}-\avg{\sigma_b\sigma_x}\avg{\sigma_c\sigma_d}.
+\]
+The inequality of Griffiths, Hurst and Sherman~\cite{GHS1970} says that
+\[
+U_4\le-2\avg{\sigma_b\sigma_c}\avg{\sigma_b\sigma_d}\avg{\sigma_b\sigma_x}.
+\]
+The next inequality is stronger.
+
+\begin{theorem}\label{th:ghs}
+Let $\avg{\cdot}'$ be the average on the network without the atoms $c$ and $d$. If $b$ and $x$ are different from $c$ and $d$, then
+\begin{equation}\label{eq:ghs}
+U_4\le-2\Big\{\avg{\sigma_c\sigma_d}\avg{\sigma_b\sigma_x}-\big(\avg{\sigma_c\sigma_d}-\avg{\sigma_c\sigma_b}\avg{\sigma_b\sigma_d}\big)\avg{\sigma_b\sigma_x}'\Big\}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We use Aizenman's random currents~\cite{Aizenman1982}. Let $\mathbf n_1$ and $\mathbf n_2$ be two currents and $C$ the cluster of $c$ in their sum. Aizenman showed that $U_4$ is $-2$ times the normalized sum over the pairs with the sources $\{c,d\}$ and $\{b,x\}$ for which $C$ contains $b$. If $C$ does not contain $b$, then $\mathbf n_2$ has no sources in $C$, and outside $C$ it has the sources $b$ and $x$. Summing over the currents outside $C$ we get
+\[
+U_4=-2\sum_C\mu(C)\,\big(\avg{\sigma_b\sigma_x}-\avg{\sigma_b\sigma_x}_{H\setminus C}\big),
+\]
+where $\mu(C)$ is the weight of the cluster $C$ for the sources $\{c,d\}$ and $\varnothing$, and the last average is zero if $b\in C$ or $x\in C$. By the switching lemma $\sum_C\mu(C)=\avg{\sigma_c\sigma_d}$, and the sum over the clusters that contain $b$ is $\avg{\sigma_c\sigma_b}\avg{\sigma_b\sigma_d}$. Every $C$ contains $c$ and $d$, so $\avg{\sigma_b\sigma_x}_{H\setminus C}\le\avg{\sigma_b\sigma_x}'$ by Griffiths' inequality. This gives~\eqref{eq:ghs}.
+\end{proof}
+
+Since $\avg{\sigma_b\sigma_x}'\le\avg{\sigma_b\sigma_x}$, the right-hand side of~\eqref{eq:ghs} is at most $-2\avg{\sigma_b\sigma_c}\avg{\sigma_b\sigma_d}\avg{\sigma_b\sigma_x}$. It can only grow if a correlation with $c$ or $d$ is replaced by a smaller number, so lower bounds for these correlations are enough. The inequality can be used to prove lower bounds for $K_c$ with walks that remember a part of their past. In an earlier computation of this kind~\cite{First} the inequality of Griffiths, Hurst and Sherman gave $K_c>0.21717$. With~\eqref{eq:ghs} the growth of the walks becomes smaller, but only a little: in a small test with $599$ remembered sets at $K=0.2172$ the factor per step fell from $1.01157$ to $1.01118$, and it has to be below $1$ for a proof. We expect a gain of about $0.0001$ in $K_c$ and have not repeated the large computation.
+
+\section{The machine check}\label{sec:lean}
+
+The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked the statements in Table~\ref{tab:lean}. The proofs contain no gaps and use only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The program \texttt{leanchecker} passed the finished proofs to the kernel of Lean once more.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
+\toprule
+name in Lean & statement\\
+\midrule
+\texttt{zeros\_pairs}, \texttt{zeros\_quadruples} & For the zeros $\tanh h=i\tau$ of any network with $K_e\ge0$: $\sum\tau^{-2}=2A$ and $\sum\tau^{-4}=2A^2-4B$. Here $A$ is the sum of the correlations of all pairs of atoms and $B$ the sum over all sets of four atoms.\\
+\texttt{no\_early\_zero}, \texttt{some\_early\_zero} & Every zero has $\tau^{-4}\le A^2-2B$, and some zero has $\tau^{-2}\ge(A^2-2B)/A$ if $A>0$.\\
+\texttt{four\_divides} & Theorem~\ref{th:twelve}(a): for every box and every $n$ the number of sets of $n$ bonds with an odd number of bonds exactly at the two ends of the middle bond is a multiple of $4$.\\
+\texttt{twelve\_divides} & All coefficients of the power series $3tN/(D+tN)$ are multiples of $12$.\\
+\texttt{corner\_least}, \texttt{D\_bound}, \texttt{plane}, \texttt{cubic\_point} & Theorem~\ref{th:three}: $P(\varepsilon T)\ge P(T)$ for $T_i\ge0$; $D\ge P(T)^2$ if $P(T)>0$; Onsager's function for $T_3=0$; the point $1/(1+2\sqrt2)$.\\
+\texttt{loops\_and\_coins} & Proposition~\ref{pr:coins}.\\
+\bottomrule
+\end{tabular}
+\caption{What Lean has checked. The first two lines are Theorem~\ref{th:first} in the variable $\tau=\tan a$: since $\tau^{-2}=\sin^{-2}a-1$, the sums~\eqref{eq:sums} and those of the table follow from each other.}
+\label{tab:lean}
+\end{table}
+
+The first two lines use the theorem of Lee and Yang, which was checked for~\cite{LYpaper}. The other theorems of this paper are not checked by Lean. Theorems~\ref{th:stable}, \ref{th:effective}, \ref{th:ode} and~\ref{th:wall} rest on published theorems that are not in Mathlib.
+
+\section{What is not shown}
+
+There is no formula for the free energy, for $K_c$ or for a critical exponent in this paper. Theorem~\ref{th:stable} says nothing about $K=K_c$. It does not say that the perturbed model has only one transition, nor of what kind it is, and the size of the perturbation that is allowed goes to zero when $K$ comes close to $K_c$. Therefore Corollary~\ref{co:gauge} does not prove universality. Theorem~\ref{th:galois} is about four cubes. We expect it for all larger ones, but this would need a different proof. Theorem~\ref{th:ode} is an implication. It does not say whether the susceptibility satisfies a differential equation. Proposition~\ref{pr:density} assumes a law for the magnetization that has not been proved in three dimensions.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. The choice of the statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 27 December 2026. No human expert has checked them yet. Of the works that we cite we read~\cite{Usuki2023,DLX2024,Isotropic2026,Anisotropic2026,NoRough2026} through automatic summaries of their text, and of~\cite{Ma2026} only the public description. The classical theorems are quoted from our general knowledge of the literature, with checked references. A reader should compare the exact assumptions, above all those of~\cite{Pisztora1996,Bodineau2005,DSS2023}, with the way they are used in Section~\ref{sec:stable}.
+
+The paper comes with a folder \texttt{lean} with the proofs for Lean and a text that explains how to run them, with the program \texttt{check\_theorems.py}, which repeats the numbers of this paper, and with the programs for the two larger computations: \texttt{cube5.c} for Theorem~\ref{th:galois}, and \texttt{wall.c}, \texttt{wall\_nodes.c} and \texttt{wall\_interval.c} for Theorem~\ref{th:wall}.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{Usuki2023} S.~Usuki, Stability of uniqueness and coexistence of equilibrium states of the Ising model under long range perturbations, \emph{Osaka J. Math.} \textbf{60} (2023) 733. \href{https://arxiv.org/abs/2110.15540}{arXiv:2110.15540}
+
+\bibitem{ABF1987} M.~Aizenman, D.~J.~Barsky, R.~Fern\'andez, The phase transition in a general class of Ising-type models is sharp, \emph{J. Stat. Phys.} \textbf{47} (1987) 343. \href{https://doi.org/10.1007/BF01007515}{doi:10.1007/BF01007515}
+
+\bibitem{DSS2023} J.~Ding, J.~Song, R.~Sun, A new correlation inequality for Ising models with external fields, \emph{Probab. Theory Relat. Fields} \textbf{186} (2023) 477. \href{https://doi.org/10.1007/s00440-022-01132-1}{doi:10.1007/s00440-022-01132-1}
+
+\bibitem{Pisztora1996} \'A.~Pisztora, Surface order large deviations for Ising, Potts and percolation models, \emph{Probab. Theory Relat. Fields} \textbf{104} (1996) 427. \href{https://doi.org/10.1007/BF01198161}{doi:10.1007/BF01198161}
+
+\bibitem{Bodineau2005} T.~Bodineau, Slab percolation for the Ising model, \emph{Probab. Theory Relat. Fields} \textbf{132} (2005) 83. \href{https://doi.org/10.1007/s00440-004-0391-6}{doi:10.1007/s00440-004-0391-6}
+
+\bibitem{DLX2024} J.~Ding, Y.~Liu, A.~Xia, Long range order for three-dimensional random field Ising model throughout the entire low temperature regime, \emph{Invent. Math.} \textbf{238} (2024) 247. \href{https://doi.org/10.1007/s00222-024-01283-z}{doi:10.1007/s00222-024-01283-z}
+
+\bibitem{Ma2026} Q.~Ma, Stability of the Ising phases at every noncritical coupling, preprint of 22 December 2026. \href{https://doi.org/10.5281/zenodo.25516299}{doi:10.5281/zenodo.25516299}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Waerden1941} B.~L.~van der Waerden, Die lange Reichweite der regelm\"a{\ss}igen Atomanordnung in Mischkristallen, \emph{Z. Phys.} \textbf{118} (1941) 473. \href{https://doi.org/10.1007/BF01342928}{doi:10.1007/BF01342928}
+
+\bibitem{Twin} V.~Dang, The Ising model as a strongly coupled $\mathrm{SO}(k)$ gauge theory with one Majorana fermion: an exact lattice duality, checked by a proof assistant, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{CM2004} O.~Couronn\'e, R.~J.~Messikh, Surface order large deviations for 2D FK-percolation and Potts models, \emph{Stochastic Process. Appl.} \textbf{113} (2004) 81. \href{https://doi.org/10.1016/j.spa.2004.03.010}{doi:10.1016/j.spa.2004.03.010}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967) 478. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{Liggett1985} T.~M.~Liggett, \emph{Interacting Particle Systems}, Springer, 1985. \href{https://doi.org/10.1007/978-1-4613-8542-4}{doi:10.1007/978-1-4613-8542-4}
+
+\bibitem{FK1972} C.~M.~Fortuin, P.~W.~Kasteleyn, On the random-cluster model. I. Introduction and relation to other models, \emph{Physica} \textbf{57} (1972) 536. \href{https://doi.org/10.1016/0031-8914(72)90045-6}{doi:10.1016/0031-8914(72)90045-6}
+
+\bibitem{ES1988} R.~G.~Edwards, A.~D.~Sokal, Generalization of the Fortuin--Kasteleyn--Swendsen--Wang representation and Monte Carlo algorithm, \emph{Phys. Rev. D} \textbf{38} (1988) 2009. \href{https://doi.org/10.1103/PhysRevD.38.2009}{doi:10.1103/PhysRevD.38.2009}
+
+\bibitem{DP1996} J.-D.~Deuschel, \'A.~Pisztora, Surface order large deviations for high-density percolation, \emph{Probab. Theory Relat. Fields} \textbf{104} (1996) 467. \href{https://doi.org/10.1007/BF01198162}{doi:10.1007/BF01198162}
+
+\bibitem{Timar2013} \'A.~Tim\'ar, Boundary-connectivity via graph theory, \emph{Proc. Amer. Math. Soc.} \textbf{141} (2013) 475. \href{https://doi.org/10.1090/S0002-9939-2012-11333-4}{doi:10.1090/S0002-9939-2012-11333-4}
+
+\bibitem{KP1986} R.~Koteck\'y, D.~Preiss, Cluster expansion for abstract polymer models, \emph{Commun. Math. Phys.} \textbf{103} (1986) 491. \href{https://doi.org/10.1007/BF01211762}{doi:10.1007/BF01211762}
+
+\bibitem{LeeYang1952} T.~D.~Lee, C.~N.~Yang, Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model, \emph{Phys. Rev.} \textbf{87} (1952) 410. \href{https://doi.org/10.1103/PhysRev.87.410}{doi:10.1103/PhysRev.87.410}
+
+\bibitem{Wielandt1964} H.~Wielandt, \emph{Finite Permutation Groups}, Academic Press, 1964. \href{https://doi.org/10.1016/C2013-0-11702-3}{doi:10.1016/C2013-0-11702-3}
+
+\bibitem{Hasenbusch2010} M.~Hasenbusch, Finite size scaling study of lattice models in the three-dimensional Ising universality class, \emph{Phys. Rev. B} \textbf{82} (2010) 174433. \href{https://doi.org/10.1103/PhysRevB.82.174433}{doi:10.1103/PhysRevB.82.174433}
+
+\bibitem{JN2023} J.~Jiang, C.~M.~Newman, Thermodynamic limit of the first Lee--Yang zero, \emph{Commun. Pure Appl. Math.} \textbf{77} (2024) 1224. \href{https://doi.org/10.1002/cpa.22159}{doi:10.1002/cpa.22159}
+
+\bibitem{Deger2020} A.~Deger, F.~Brange, C.~Flindt, Lee--Yang theory, high cumulants, and large-deviation statistics of the magnetization in the Ising model, \emph{Phys. Rev. B} \textbf{102} (2020) 174418. \href{https://doi.org/10.1103/PhysRevB.102.174418}{doi:10.1103/PhysRevB.102.174418}
+
+\bibitem{Newman1975} C.~M.~Newman, Inequalities for Ising models and field theories which obey the Lee--Yang theorem, \emph{Commun. Math. Phys.} \textbf{41} (1975) 1. \href{https://doi.org/10.1007/BF01608542}{doi:10.1007/BF01608542}
+
+\bibitem{BGT1987} N.~H.~Bingham, C.~M.~Goldie, J.~L.~Teugels, \emph{Regular Variation}, Cambridge University Press, 1987. \href{https://doi.org/10.1017/CBO9780511721434}{doi:10.1017/CBO9780511721434}
+
+\bibitem{Arisue2003} H.~Arisue, T.~Fujiwara, Algorithm of the finite-lattice method for high-temperature expansion of the Ising model in three dimensions, \emph{Phys. Rev. E} \textbf{67} (2003) 066109. \href{https://doi.org/10.1103/PhysRevE.67.066109}{doi:10.1103/PhysRevE.67.066109}
+
+\bibitem{A001393} The On-Line Encyclopedia of Integer Sequences, High temperature series for spin-1/2 Ising free energy on the simple cubic lattice. \href{https://oeis.org/A001393}{oeis.org/A001393}
+
+\bibitem{A002913} The On-Line Encyclopedia of Integer Sequences, High temperature series for spin-1/2 Ising magnetic susceptibility on the simple cubic lattice. \href{https://oeis.org/A002913}{oeis.org/A002913}
+
+\bibitem{A002891} The On-Line Encyclopedia of Integer Sequences, Low temperature series for spin-1/2 Ising partition function on the simple cubic lattice. \href{https://oeis.org/A002891}{oeis.org/A002891}
+
+\bibitem{A002929} The On-Line Encyclopedia of Integer Sequences, Magnetization for cubic lattice. \href{https://oeis.org/A002929}{oeis.org/A002929}
+
+\bibitem{GE1996} A.~J.~Guttmann, I.~G.~Enting, Solvability of some statistical mechanical systems, \emph{Phys. Rev. Lett.} \textbf{76} (1996) 344. \href{https://doi.org/10.1103/PhysRevLett.76.344}{doi:10.1103/PhysRevLett.76.344}
+
+\bibitem{Nickel1999} B.~Nickel, On the singularity structure of the 2D Ising model susceptibility, \emph{J. Phys. A} \textbf{32} (1999) 3889. \href{https://doi.org/10.1088/0305-4470/32/21/303}{doi:10.1088/0305-4470/32/21/303}
+
+\bibitem{Isotropic2026} J.~Li, Y.~Li, Y.~Qi, H.-Y.~Sun, Differential transcendence and non-holonomicity of the three-dimensional Ising model, preprint (2026). \href{https://arxiv.org/abs/2612.02396}{arXiv:2612.02396}
+
+\bibitem{Anisotropic2026} Z.~C.~Tu, Cyclotomic resonances and generic non-D-finiteness of the three-dimensional Ising model, preprint (2026). \href{https://arxiv.org/abs/2611.37518}{arXiv:2611.37518}
+
+\bibitem{Ott2020} S.~Ott, Weak mixing and analyticity of the pressure in the Ising model, \emph{Commun. Math. Phys.} \textbf{377} (2020) 675. \href{https://doi.org/10.1007/s00220-019-03606-1}{doi:10.1007/s00220-019-03606-1}
+
+\bibitem{Lebowitz1974} J.~L.~Lebowitz, GHS and other inequalities, \emph{Commun. Math. Phys.} \textbf{35} (1974) 87. \href{https://doi.org/10.1007/BF01646608}{doi:10.1007/BF01646608}
+
+\bibitem{Chudnovsky1985} D.~V.~Chudnovsky, G.~V.~Chudnovsky, Applications of Pad\'e approximations to diophantine inequalities in values of $G$-functions, in \emph{Number Theory}, Lecture Notes in Mathematics \textbf{1135} (1985) 9. \href{https://doi.org/10.1007/BFb0074600}{doi:10.1007/BFb0074600}
+
+\bibitem{Andre1989} Y.~Andr\'e, \emph{$G$-Functions and Geometry}, Vieweg, 1989. \href{https://doi.org/10.1007/978-3-663-14108-2}{doi:10.1007/978-3-663-14108-2}
+
+\bibitem{Katz1970} N.~M.~Katz, Nilpotent connections and the monodromy theorem: applications of a result of Turrittin, \emph{Publ. Math. IH\'ES} \textbf{39} (1970) 175. \href{https://doi.org/10.1007/BF02684688}{doi:10.1007/BF02684688}
+
+\bibitem{BRS2014} A.~Bostan, K.~Raschel, B.~Salvy, Non-D-finite excursions in the quarter plane, \emph{J. Combin. Theory Ser. A} \textbf{121} (2014) 45. \href{https://doi.org/10.1016/j.jcta.2013.09.005}{doi:10.1016/j.jcta.2013.09.005}
+
+\bibitem{Chang2026} C.-H.~Chang, V.~Dommes, R.~S.~Erramilli, P.~Kravchuk, M.~S.~Mitchell, D.~Poland, D.~Simmons-Duffin, Spectra and correlators in the 3d Ising CFT, preprint (2026). \href{https://arxiv.org/abs/2612.29505}{arXiv:2612.29505}
+
+\bibitem{Neighbour} V.~Dang, How close can free fermions come to the three-dimensional Ising model?, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{Itoi1994} C.~Itoi, Smooth paths on three-dimensional lattice, \emph{Phys. Rev. Lett.} \textbf{73} (1994) 3335. \href{https://doi.org/10.1103/PhysRevLett.73.3335}{doi:10.1103/PhysRevLett.73.3335}
+
+\bibitem{Asano1995} M.~Asano, C.~Itoi, S.~Kojima, Random walk construction of spinor fields on a three-dimensional lattice, \emph{Nucl. Phys. B} \textbf{448} (1995) 533. \href{https://doi.org/10.1016/0550-3213(95)00294-3}{doi:10.1016/0550-3213(95)00294-3}
+
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+
+\bibitem{Dobrushin1972} R.~L.~Dobrushin, Gibbs state describing coexistence of phases for a three-dimensional Ising model, \emph{Theory Probab. Appl.} \textbf{17} (1973) 582. \href{https://doi.org/10.1137/1117073}{doi:10.1137/1117073}
+
+\bibitem{vanBeijeren1975} H.~van Beijeren, Interface sharpness in the Ising system, \emph{Commun. Math. Phys.} \textbf{40} (1975) 1. \href{https://doi.org/10.1007/BF01614092}{doi:10.1007/BF01614092}
+
+\bibitem{HP1997} M.~Hasenbusch, K.~Pinn, Computing the roughening transition of Ising and solid-on-solid models by BCSOS model matching, \emph{J. Phys. A} \textbf{30} (1997) 63. \href{https://doi.org/10.1088/0305-4470/30/1/006}{doi:10.1088/0305-4470/30/1/006}
+
+\bibitem{NoRough2026} J.~Jiang, S.~Lang, No roughening transition for the Ising model on $\mathbb Z^d$ with $d\ge4$, preprint (2026). \href{https://arxiv.org/abs/2611.27805}{arXiv:2611.27805}
+
+\bibitem{FKG1971} C.~M.~Fortuin, P.~W.~Kasteleyn, J.~Ginibre, Correlation inequalities on some partially ordered sets, \emph{Commun. Math. Phys.} \textbf{22} (1971) 89. \href{https://doi.org/10.1007/BF01651330}{doi:10.1007/BF01651330}
+
+\bibitem{CDC2013} D.~Cimasoni, H.~Duminil-Copin, The critical temperature for the Ising model on planar doubly periodic graphs, \emph{Electron. J. Probab.} \textbf{18} (2013) no.~44. \href{https://doi.org/10.1214/EJP.v18-2352}{doi:10.1214/EJP.v18-2352}
+
+\bibitem{GJ2009} G.~Grimmett, S.~Janson, Random even graphs, \emph{Electron. J. Combin.} \textbf{16} (2009) R46. \href{https://doi.org/10.37236/135}{doi:10.37236/135}
+
+\bibitem{LW2016} T.~Lupu, W.~Werner, A note on Ising random currents, Ising-FK, loop-soups and the Gaussian free field, \emph{Electron. Commun. Probab.} \textbf{21} (2016) no.~13. \href{https://doi.org/10.1214/16-ECP4733}{doi:10.1214/16-ECP4733}
+
+\bibitem{ADCS2015} M.~Aizenman, H.~Duminil-Copin, V.~Sidoravicius, Random currents and continuity of Ising model's spontaneous magnetization, \emph{Commun. Math. Phys.} \textbf{334} (2015) 719. \href{https://doi.org/10.1007/s00220-014-2093-y}{doi:10.1007/s00220-014-2093-y}
+
+\bibitem{Bodineau2006} T.~Bodineau, Translation invariant Gibbs states for the Ising model, \emph{Probab. Theory Relat. Fields} \textbf{135} (2006) 153. \href{https://doi.org/10.1007/s00440-005-0457-0}{doi:10.1007/s00440-005-0457-0}
+
+\bibitem{Raoufi2020} A.~Raoufi, Translation-invariant Gibbs states of the Ising model: general setting, \emph{Ann. Probab.} \textbf{48} (2020) 760. \href{https://doi.org/10.1214/19-AOP1374}{doi:10.1214/19-AOP1374}
+
+\bibitem{ADC2021} M.~Aizenman, H.~Duminil-Copin, Marginal triviality of the scaling limits of critical 4D Ising and $\phi^4_4$ models, \emph{Ann. of Math.} \textbf{194} (2021) 163. \href{https://doi.org/10.4007/annals.2021.194.1.3}{doi:10.4007/annals.2021.194.1.3}
+
+\bibitem{Aizenman1982} M.~Aizenman, Geometric analysis of $\phi^4$ fields and Ising models. Parts I and II, \emph{Commun. Math. Phys.} \textbf{86} (1982) 1. \href{https://doi.org/10.1007/BF01205659}{doi:10.1007/BF01205659}
+
+\bibitem{Froehlich1982} J.~Fr\"ohlich, On the triviality of $\lambda\phi^4_d$ theories and the approach to the critical point in $d\ge4$ dimensions, \emph{Nucl. Phys. B} \textbf{200} (1982) 281. \href{https://doi.org/10.1016/0550-3213(82)90088-8}{doi:10.1016/0550-3213(82)90088-8}
+
+\bibitem{GHS1970} R.~B.~Griffiths, C.~A.~Hurst, S.~Sherman, Concavity of magnetization of an Ising ferromagnet in a positive external field, \emph{J. Math. Phys.} \textbf{11} (1970) 790. \href{https://doi.org/10.1063/1.1665211}{doi:10.1063/1.1665211}
+
+\bibitem{First} V.~Dang, Certified bounds on the critical exponents and the critical coupling of the three-dimensional Ising model, and the cubic lattice as a sum over spin structures, 25 December 2026, not published.
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{LYpaper} V.~Dang, Lee and Yang's theorem for a strongly coupled $\mathrm{SO}(k)$ gauge theory with one Majorana fermion, 27 December 2026, not published.
+
+\end{thebibliography}
+
+\end{document}

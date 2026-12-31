@@ -1,0 +1,31 @@
+1. force on one face, 6 random cases: relative difference 2.0e-15; additional term: imaginary part 3.9e-17, odd part 2.2e-16
+   (1 s)
+2. 3x3x3 free      n = 13, factors {41: [13], 67: [7, 6], 83: [11, 2]}; transitive: True, prime cycle: [7], odd permutation for p = [67, 83] -> S_13: True
+2. 3x3x3 periodic  n = 13, factors {17: [13], 13: [7, 3, 2, 1]}; transitive: True, prime cycle: [7], odd permutation for p = [13] -> S_13: True
+2. 4x4x4 free      n = 32, factors {1009: [24, 4, 4], 1151: [29, 2, 1]}; transitive: True, prime cycle: [29], odd permutation for p = [1009, 1151] -> S_32: True
+2. 5x5x5 free      n = 62, factors {1031: [29, 26, 3, 3, 1], 1033: [27, 14, 13, 8], 1049: [47, 8, 6, 1]}; transitive: True, prime cycle: [47], odd permutation for p = [1031] -> S_62: True
+   (11 s)
+3. 2x2x2 at K_c: 8 zeros; sums 36.951114 = 36.951114 and 377.95851 = 377.95851; a_1 sqrt<M^2> = 1.6839 between 1.6601 and 1.9331
+3. 3x3x3 at K_c: 27 zeros; sums 308.368542 = 308.368542 and 24041.26895 = 24041.26895; a_1 sqrt<M^2> = 1.6963 between 1.6796 and 1.9931
+3. 4x4x4 at K_c: 64 zeros; sums 1356.665504 = 1356.665504 and 456245.26380 = 456245.26380; a_1 sqrt<M^2> = 1.7015 between 1.6860 and 2.0095
+   large cubes with <M^4>/<M^2>^2 = 1.6036: between 1.712 and 2.073
+   (1 s)
+4. t Lambda'/Lambda up to t^46, multiples of 12: True ; chi up to t^25, multiples of 6 unless 3 | n: True ; magnetization up to u^32, the same: True ; cold partition function up to u^32, multiples of 3 unless 3 | n: True
+   (0 s)
+5. gamma between 1.2370754578 and 1.2370755284, simplest fraction 5719/4623
+5. alpha between 0.1100870572 and 0.1100871525, simplest fraction 657/5968
+5. nu between 0.6299709492 and 0.6299709809, simplest fraction 4990/7921
+   (0 s)
+6. determinant of the 6x6 matrix = D, exactly: True ; T3 = 0 gives Onsager: True
+   (0 s)
+7. a field on some t_i lowers the mean spins of layer 1: 3000 random networks, largest change in the wrong direction 1.1e-15
+   blocks 2x2x1: localized for K > 0.4403260 (torus) and 0.4403260 (Kac-Ward), smallest other coupling 3.62e-05
+   blocks 3x3x1: localized for K > 0.4399524 (torus) and 0.4399524 (Kac-Ward), smallest other coupling 1.34e-08
+   blocks 4x4x1: localized for K > 0.4396528 (torus) and 0.4396528 (Kac-Ward), smallest other coupling 3.03e-13
+   blocks 4x4x2: localized for K > 0.4395733 (torus) and 0.4395733 (Kac-Ward), smallest other coupling 4.84e-13
+   blocks 5x5x2 at K = 0.43932: torus 1.38e-05 (positive: ordered), Kac-Ward eigenvalue 1.0000037
+   (4 s)
+8. loops and coins against random clusters, 20 random networks: largest difference of a probability 2.5e-16
+   (0 s)
+9. inequality for four spins, 3000 random networks: right side minus left side at least -6.7e-16; it closes 48% of the gap that GHS leaves, on average
+   (0 s)

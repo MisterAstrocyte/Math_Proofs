@@ -1,0 +1,32 @@
+PAPER 05
+What can be proved about the three-dimensional Ising model? Theorems for a list of open problems
+Dang Van Viet, Dresden. 27 December 2026, 16:36.
+
+IN ONE SENTENCE
+At every coupling except K_c the phases of the magnet survive every small change of the forces that treats up and down alike; and some smaller theorems for a list of 44 open problems.
+
+HOW SURE
+Proved on paper, Lean checked parts. The proofs are on paper and use published theorems. Lean has checked the theorem about the first zero, the clusters, and the counting and algebra in two other proofs, but not the main theorem.
+
+PLEASE NOTE
+- One quoted number was corrected on 28 December, 15:31: 0.40754(5) became 0.40758(1).
+- No formula for K_c or for an exponent follows.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+ising_theorems-1.pdf (in this folder)
+Its name in the chat was ising_theorems.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  ising_twin.pdf  =  ../The-Ising-model-as-a-strongly-coupled-SO-k-gauge-theory-with-one-Majorana-fermion/ising_twin.pdf
+  solvable_neighbour.pdf  =  ../How-close-can-free-fermions-come-to-the-three-dimensional-Ising-model-/solvable_neighbour.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  figures/
+  ising_theorems.tex
+  lean/
+  programs/
+
+The name of this folder in the chat was ising_theorems.

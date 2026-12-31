@@ -1,0 +1,25 @@
+name = "isingtheorems"
+defaultTargets = ["Zeros", "Twelve", "Formula"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.33.0"
+
+[[lean_lib]]
+name = "Twin"
+
+[[lean_lib]]
+name = "TwinHaar"
+
+[[lean_lib]]
+name = "LeeYang"
+
+[[lean_lib]]
+name = "Zeros"
+
+[[lean_lib]]
+name = "Twelve"
+
+[[lean_lib]]
+name = "Formula"
