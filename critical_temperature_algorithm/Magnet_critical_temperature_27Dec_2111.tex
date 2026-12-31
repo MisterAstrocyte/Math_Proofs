@@ -1,0 +1,441 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,microtype,enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\tc}{t_{\mathrm c}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\I}{\mathrm{i}}
+\newcommand{\free}{^{\mathrm f}}
+\DeclareMathOperator{\artanh}{artanh}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title[Critical temperature of the 3D Ising model, version of 27 December 2026, 21:11]{A polynomial-time algorithm for\\ the critical temperature of the\\ three-dimensional Ising model}
+\author[Viet Dang]{Viet Dang\\ Dresden, Germany\\ Version of 27 December 2026, 21:11}
+\date{}
+\subjclass[2020]{82B20, 82B26, 82B80, 68W20, 03D78}
+\keywords{Ising model, critical temperature, infrared bound, computable numbers, exact sampling, Lean}
+\hypersetup{pdftitle={A polynomial-time algorithm for the critical temperature of the three-dimensional Ising model (version of 27 December 2026, 21:11)},pdfauthor={Viet Dang}}
+
+\begin{document}
+
+\begin{abstract}
+No formula is known for the critical point $\Kc$ of the Ising magnet on the cubic lattice, and this paper gives none. We prove that $\Kc$ can be computed. A randomized algorithm finds $\Kc$ up to an error $\delta$, with a probability of failure of at most $\rho$, in a time that is polynomial in $1/\delta$ and $\log(1/\rho)$. In particular $\Kc$ is a computable number. The algorithm looks at finite boxes with free walls. If $K\le\Kc$, then the mean correlation in every cube of side $L$ inside every box is at most $3/L$, by the infrared bound of Fröhlich, Simon and Spencer. If $K\ge\Kc+\delta$, then a box of side $O(\delta^{-6})$ contains a cube of side $O(\delta^{-1})$ whose mean correlation is at least $0.98\,\delta$. For the other direction we sharpen the finite test of Simon and Lieb: the bond over which one enters a block may be left out. With exact samples of two finite magnets the tests give $0.2204<\Kc<0.2223$. The probability that this statement is wrong is below $10^{-6}$. The best bounds with a complete proof that we know of are $0.21717<\Kc<0.22940$. The proof assistant Lean has checked the two inequalities behind the tests: the finite test from the warm side for blocks of every shape in every dimension, and the infrared bound with the correlation of neighbouring spins.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and results}
+
+Every site $x$ of the cubic lattice $\Z^3$ carries a spin $\sigma_x=\pm1$. For a finite set $\Lambda\subset\Z^3$ with free walls, a state has the weight $\exp(K\sum\sigma_x\sigma_y)$, where the sum runs over the bonds inside $\Lambda$, that is, over the pairs of neighbours. We write $\avg{\cdot}_\Lambda$ or $\avg{\cdot}_{\Lambda,K}$ for the mean value, and
+\[
+  G(x-y)=\lim_{\Lambda\to\Z^3}\avg{\sigma_x\sigma_y}_\Lambda,\qquad \chi=\sum_xG(x),\qquad \Kc=\sup\{K:\chi(K)<\infty\}.
+\]
+The limit exists since the correlations grow with $\Lambda$ (Griffiths~\cite{Gri}). Let $m^*(K)$ be the spontaneous magnetization, the limit of the mean spin at the origin in large boxes with all spins on the wall equal to~$+1$. By the theorem of Aizenman, Barsky and Fern\'andez~\cite{ABF}, $\Kc$ is also the point where the magnetization starts: $m^*=0$ for $K<\Kc$ and $m^*>0$ for $K>\Kc$.
+
+On the square lattice $\sinh2\Kc=1$. For the cubic lattice no formula is known. Simulations give $\Kc=0.221654626(5)$~\cite{FXL}. This number is very precise, but it rests on assumptions about the behaviour of large magnets, and its error is an estimate. We ask a more basic question: \emph{is there a method that is proved to give $\Kc$ to any accuracy, and how long does it take?} From below such a method is known. A theorem of Duminil-Copin and Tassion~\cite{DCT} says that $K<\Kc$ holds if and only if a certain finite sum over a finite set $S$ is below~$1$. From above we need a finite test that recognizes $K>\Kc$, together with a proof that the test succeeds for a box whose size we know.
+
+Throughout, $t=\tanh K$, and
+\[
+  C(x)=\frac1{(2\pi)^3}\int_{[-\pi,\pi]^3}\frac{\cos p\cdot x}{E(p)}\,dp,\qquad E(p)=\sum_{i=1}^32(1-\cos p_i),
+\]
+is the Green function of the lattice. It satisfies $C(0)=0.252731\ldots$~\cite{Wat}.
+
+\begin{theorem}[Test from the cold side]\label{thm:cold}
+Let $D\subset\Z^3$ be finite, let $u\ge0$ be a function on $D$ that is not zero everywhere, and let $g$ be the correlation in $D$ of two neighbours in $D$, or a mean value of such correlations. If
+\begin{equation}\label{eq:cold}
+  \sum_{x,y\in D}u(x)u(y)\avg{\sigma_x\sigma_y}_{D,K}>\Big(t+\frac1t-2g\Big)\sum_{x,y\in D}u(x)u(y)\,C(x-y),
+\end{equation}
+then $K>\Kc$.
+\end{theorem}
+
+The next theorem says that this test always succeeds above $\Kc$, for a box of a known size, already with $u=1$ on a cube. For a cube $Q$ of side $L$ inside a box $\Lambda$ we write
+\[
+  a_Q(K)=\frac1{L^6}\sum_{x,y\in Q}\avg{\sigma_x\sigma_y}_{\Lambda,K}.
+\]
+
+\begin{theorem}[A gap that shows the critical point]\label{thm:gap}
+Let $0<\delta\le\frac1{20}$. Let $L=\lceil6/\delta\rceil$, and let $\Lambda$ be a box of side $M\ge1000\,\delta^{-6}$, where $M$ is a multiple of~$L$. Divide $\Lambda$ into $(M/L)^3$ cubes $Q$ of side~$L$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $\frac15\le K\le\Kc$, then $a_Q(K)\le0.48\,\delta$ for every one of these cubes.
+\item If $K\ge\Kc+\delta$, then $a_Q(K)\ge0.98\,\delta$ for at least one of them.
+\end{enumerate}
+\end{theorem}
+
+The numbers $a_Q$ are mean values over the states of a finite magnet. Jerrum and Sinclair~\cite{JS} proved that the partition function of every finite Ising ferromagnet can be approximated in polynomial time, at every temperature. Guo and Jerrum~\cite{GJ} proved that a simple Markov chain gives samples of the states in polynomial time. Together with Theorem~\ref{thm:gap} this gives:
+
+\begin{theorem}[Algorithm]\label{thm:alg}
+There is a randomized algorithm that takes rational numbers $\delta,\rho\in(0,1)$ and returns a number $k$ with $|k-\Kc|\le\delta$ with probability at least $1-\rho$. Its expected running time is at most a polynomial in $1/\delta$ and $\log(1/\rho)$. There is also an algorithm without randomness, so $\Kc$ is a computable real number.
+\end{theorem}
+
+We do not know of an earlier result of this kind for the Ising model. For percolation, Häggström~\cite{Hag} discussed the computability of thresholds, and Riordan and Walters~\cite{RW} gave rigorous confidence intervals. Computability of $\Kc$ without a bound on the time could probably also be derived from Bodineau's theorem on slabs~\cite{Bod}. Note that the time in Theorem~\ref{thm:alg} is polynomial in $1/\delta$ and not in the number of digits. For the square lattice $n$ digits of $\Kc$ take a time that is polynomial in~$n$. Whether this is possible for the cubic lattice remains open.
+
+\subsection*{The warm side}
+Our second test recognizes $K<\Kc$. Let $B\subset\Z^d$ be a finite set with $0\in B$. We consider the magnet on $B$ in which the bond between $0$ and $-e_1$ is missing, where $e_1,\dots,e_d$ are the unit vectors, and write $\avg{\cdot}'_B$ for its mean values. (If $-e_1\notin B$, there is nothing to remove.) For $w\in B$ let $n(w)$ be the number of neighbours of $w$ in $\Z^d$ that lie outside of $B$; for $w=0$ we do not count the neighbour $-e_1$. Let
+\begin{equation}\label{eq:phi}
+  \varphi_B(K)=t\sum_{w\in B}n(w)\avg{\sigma_0\sigma_w}'_{B,K},\qquad \chi_B(K)=\sum_{w\in B}\avg{\sigma_0\sigma_w}'_{B,K}.
+\end{equation}
+
+\begin{theorem}[Test from the warm side]\label{thm:warm}
+Let $d\ge1$ and let $B\subset\Z^d$ be finite with $0\in B$. If $\varphi_B(K_0)<1$, then for every $K\in[0,K_0]$, every finite set $A\subset\Z^d$ and every $a\in A$
+\begin{equation}\label{eq:warmbound}
+  \sum_{z\in A}\avg{\sigma_a\sigma_z}_{A,K}\le1+\frac{2d\,t_0\,\chi_B(K_0)}{1-\varphi_B(K_0)},\qquad t_0=\tanh K_0.
+\end{equation}
+In particular $K_0<\Kc$. Conversely, for every $K<\Kc$ there is a finite $B$ with $\varphi_B(K)<1$.
+\end{theorem}
+
+Without the missing bond this is the test of Simon~\cite{Sim}, Lieb~\cite{Lieb}, and Duminil-Copin and Tassion~\cite{DCT}. The converse is due to the last two authors. The missing bond makes $\varphi_B$ smaller. For the single site $B=\{0\}$ we get $\varphi_B=(2d-1)t$ in place of $2dt$. In three dimensions this gives $\Kc>\artanh\frac15=0.2027$, Fisher's bound~\cite{Fis}. The cube $\{0,1\}^3$ gives $\Kc>0.2046$, the cube with $4^3$ sites $\Kc>0.2100$, and the cube with $5^3$ sites $\Kc>0.2119$.
+
+\subsection*{Numbers}
+Both tests need mean values in finite magnets with many sites. Coupling from the past (Propp and Wilson~\cite{PW}) gives samples with exactly the right distribution. So every error is a statistical one, and it can be bounded without any assumption. Section~\ref{sec:numbers} describes the two tests that we ran, a ball with $117\,785$ sites at $K=0.2203$ and a cube with $64^3$ sites at $K=0.2223$. The result is
+\begin{equation}\label{eq:result}
+  0.2204<\Kc<0.2223.
+\end{equation}
+This is a statement with a probability of error, like a confidence interval: whatever the value of $\Kc$ is, the probability that our procedure returns a wrong interval is below $10^{-6}$. It is not a proof in the usual sense. The best bounds with a complete proof that we know of are $\Kc>0.21717$ from an earlier paper of the author~\cite{Dang} and $\Kc<0.2293910295$ from Qiu~\cite{Qiu}; Patel~\cite{Pat} reports $0.21643812<\Kc<0.22939092$. Figure~\ref{fig:tests} shows how the two tests close in on $\Kc$ as the blocks grow.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/kc_two_tests.pdf}
+\caption{The two tests close in on the critical point. Each mark is the value of $K$ at which a test just succeeds, for blocks of different size. The filled marks for the sides $1$ to $5$ are exact values, calculated from all states. The open marks are estimates from ordinary simulations, with errors of about $0.0002$; those of the warm test use Proposition~\ref{prop:step} with $K_1=K_0$. The two large marks are the limits of the interval~\eqref{eq:result}, from exact samples. The horizontal line is the value of~\cite{FXL}, and the grey band is the range of the best bounds with a complete proof.}
+\label{fig:tests}
+\end{figure}
+
+\subsection*{What Lean has checked}
+Theorem~\ref{thm:warm} (without the converse) and Proposition~\ref{prop:ir} below, the infrared bound on the torus, have been proved in Lean~4~\cite{Lean} with the library Mathlib~\cite{Mathlib}. Section~\ref{sec:lean} gives the details. Theorems~\ref{thm:cold}, \ref{thm:gap} and~\ref{thm:alg} are proved in this paper only.
+
+\section{Tools}\label{sec:tools}
+
+For a finite graph with the set of bonds $E$ we write $\avg{\cdot}_E$ for the mean value. We use the following known facts.
+\begin{enumerate}[label=\textup{(G\arabic*)}]
+\item\label{G1} Griffiths' inequalities~\cite{Gri,KS}: products of spins have mean values $\ge0$; they do not decrease if a coupling grows or a bond is added; and $\avg{\sigma_A\sigma_B}\ge\avg{\sigma_A}\avg{\sigma_B}$, where $\sigma_A=\prod_{x\in A}\sigma_x$. All this holds with boundary spins fixed to $+1$ as well.
+\item\label{G2} Ginibre's inequality~\cite{Gin}: for two independent copies $\sigma,\tau$ of the same magnet with couplings $\ge0$, products of factors $\sigma_A+\tau_A$ and $\sigma_A-\tau_A$ have mean values $\ge0$.
+\item\label{G3} Lebowitz' inequality~\cite{Leb74}: $\avg{\sigma_a\sigma_b\sigma_c\sigma_d}\le\avg{\sigma_a\sigma_b}\avg{\sigma_c\sigma_d}+\avg{\sigma_a\sigma_c}\avg{\sigma_b\sigma_d}+\avg{\sigma_a\sigma_d}\avg{\sigma_b\sigma_c}$.
+\item\label{G4} Sharpness~\cite{ABF,DCT}: for $K<\Kc$ the correlation $G(x)$ decays exponentially, and all boundary conditions give the same limit; $\chi(K)\to\infty$ as $K$ increases to $\Kc$; and
+\begin{equation}\label{eq:DCT}
+  m^*(K)^2\ge1-\Big(\frac{\Kc}K\Big)^2\qquad(K>\Kc).
+\end{equation}
+\end{enumerate}
+
+\subsection{The infrared bound}
+The torus $T_N$ has the sites $(\Z/N\Z)^3$, where $N\ge4$ is even.
+
+\begin{proposition}\label{prop:ir}
+Let $N\ge4$ be even, $K>0$, and let $k$ be a real function on $T_N$. Then
+\begin{equation}\label{eq:ir}
+  \Big\langle\Big(\sum_{\{x,y\}}(\sigma_x-\sigma_y)(k_x-k_y)\Big)^2\Big\rangle_{T_N}\le\sum_{\{x,y\}}\Big(t+\frac1t-2\avg{\sigma_x\sigma_y}_{T_N}\Big)(k_x-k_y)^2,
+\end{equation}
+where both sums run over the bonds of the torus.
+\end{proposition}
+
+The original bound of Fröhlich, Simon and Spencer~\cite{FSS} has $1/K$ in place of the bracket. The sharper form with the correlation of two neighbours is Proposition~6.1 of Qiu~\cite{Qiu}. We give a short proof, which is also the one that Lean has checked. It needs no integrals over fields.
+
+\begin{proof}
+Let $\cos2\omega=\e^{-2K}$ with $0<\omega<\frac\pi4$. For a function $h$ on the torus let
+\[
+  Z(h)=\sum_\sigma\prod_{\{x,y\}}\cos\big(\omega(\sigma_x-\sigma_y)+h_x-h_y\big).
+\]
+For $h=0$ a bond has the weight $1$ for equal spins and $\e^{-2K}$ for opposite ones, so $Z(0)$ belongs to the usual magnet.
+
+\emph{Mirrors.} A plane through the middles of parallel bonds, together with the opposite plane, cuts the torus into two halves that are mirror images of each other. Every bond between the halves joins a site $x$ with its image. Write $\cos(\alpha-\beta)=\cos\alpha\cos\beta+\sin\alpha\sin\beta$ for these bonds and expand the product. Then $Z(h)=\sum_jA_jB_j$, where $A_j$ depends on the values of $h$ in one half and $B_j$ on those in the other half. By the inequality of Cauchy and Schwarz $Z(h)^2\le\sum_jA_j^2\sum_jB_j^2=Z(h')Z(h'')$, where $h'$ is equal to $h$ in the first half and mirror-symmetric, and $h''$ is equal to $h$ in the second half and mirror-symmetric.
+
+\emph{The maximum.} Among all $h$ with values in $[-1,1]$ for which $|Z(h)|$ is maximal choose one with the smallest number $n(h)$ of bonds with $h_x\ne h_y$. If $n(h)>0$, take the mirror that cuts such a bond. Then $|Z(h')|$ and $|Z(h'')|$ are maximal, too. But $n(h')+n(h'')<2n(h)$, since no bond through the mirror counts for $h'$ or $h''$. This is a contradiction. So $h$ is constant, and $Z(h)\le Z(0)$ for every $h$ with values in $[-1,1]$.
+
+\emph{Second order.} Put $h=\varepsilon k$, and let $s=\frac12(\sigma_x-\sigma_y)$ and $d=k_x-k_y$ for a bond. With $T=\tan2\omega$ its weight is that for $h=0$ times $1-\varepsilon Tsd-\frac12\varepsilon^2d^2+o(\varepsilon^2)$. Since $Z(\varepsilon k)+Z(-\varepsilon k)\le2Z(0)$, the coefficient of $\varepsilon^2$ in $Z(\varepsilon k)$ is not positive:
+\[
+  T^2\Big\langle\Big(\sum sd\Big)^2-\sum s^2d^2\Big\rangle\le\sum d^2.
+\]
+Here $\avg{s^2}=\frac12(1-\avg{\sigma_x\sigma_y})$ and $T^2=\e^{4K}-1=4t/(1-t)^2$. So $4/T^2+2=t+1/t$, and~\eqref{eq:ir} follows.
+\end{proof}
+
+\begin{corollary}\label{cor:ir}
+Let $K<\Kc$, and let $g=G(e_1)$ be the correlation of two neighbours. For every function $u$ on $\Z^3$ with finite support
+\begin{equation}\label{eq:irinf}
+  \sum_{x,y}u(x)u(y)G(x-y)\le\Big(t+\frac1t-2g\Big)\sum_{x,y}u(x)u(y)\,C(x-y).
+\end{equation}
+\end{corollary}
+\begin{proof}
+On the torus all bonds have the same correlation. For $N\to\infty$ the correlations of the torus converge to $G$: they lie between those of a box with free walls and those of a box with walls~$+$, and both have the limit $G$ by~\ref{G4}. So for $k$ with finite support~\eqref{eq:ir} holds on $\Z^3$ with $G$ and $g$. Since $G$ is summable, its Fourier transform $\widehat G$ is continuous, and the inequality reads
+$\int\widehat G\,E^2|\widehat k|^2\le(t+\frac1t-2g)\int E\,|\widehat k|^2$. The functions $|\widehat k|^2$ can be concentrated at any point $p\neq0$. So $\widehat G(p)\le(t+\frac1t-2g)/E(p)$. Multiply by $|\widehat u(p)|^2$ and integrate.
+\end{proof}
+
+\subsection{Cubes}
+\begin{lemma}\label{lem:cube}
+For a cube $Q$ of side $L$, $\displaystyle\frac1{L^6}\sum_{x,y\in Q}C(x-y)\le\frac{3\pi}{16\,L}<\frac{0.59}L$.
+\end{lemma}
+\begin{proof}
+From $1/E=\int_0^\infty\e^{-sE}ds$ we get $C(x)=\int_0^\infty\prod_ip_s(x_i)\,ds$ with the heat kernel of the line, $p_s(n)=\frac1{2\pi}\int_{-\pi}^\pi\e^{-2s(1-\cos\theta)}\cos n\theta\,d\theta$. So the left side is $\int_0^\infty a(s)^3ds$ with $a(s)=L^{-2}\sum_{i,j=1}^Lp_s(i-j)$. Since $\sum_np_s(n)=1$, we have $a(s)\le1/L$. Since $p_s(n)\le p_s(0)$ and $1-\cos\theta\ge2\theta^2/\pi^2$, we have $a(s)\le p_s(0)\le b\,s^{-1/2}$ with $b=\sqrt\pi/4$. Use the first bound for $s\le b^2L^2$ and the second one for larger $s$. The integral is at most $b^2/L+2b^2/L=3b^2/L$.
+\end{proof}
+
+\section{The cold side}\label{sec:cold}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cold}]
+Suppose that~\eqref{eq:cold} holds at some $K\le\Kc$. Both sides are continuous in $K$, so we may assume $K<\Kc$. By~\ref{G1}, $\avg{\sigma_x\sigma_y}_D\le G(x-y)$, and in particular $g\le G(e_1)$. Since $u\ge0$ and the last sum in~\eqref{eq:cold} is positive, \eqref{eq:cold} contradicts~\eqref{eq:irinf}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}, part \textup{(a)}]
+Let $\frac15\le K<\Kc$. Two neighbours without other sites have the correlation $t$, so $G(e_1)\ge t$, and the bracket in~\eqref{eq:irinf} is at most $1/t-t$. This is decreasing in $K$, and at $K=\frac15$ it is $4.8691\ldots$. With $u=1$ on $Q$, Griffiths' inequality, Corollary~\ref{cor:ir} and Lemma~\ref{lem:cube} give $a_Q(K)\le4.8692\cdot\frac{3\pi}{16L}<2.87/L\le0.48\,\delta$. For $K=\Kc$ the statement follows by continuity.
+\end{proof}
+
+For part (b) we compare two states of the same box $\Lambda$: the state $\avg{\cdot}\free$ with free walls, and the state $\avg{\cdot}^+$ in which the spins of all sites of $\partial\Lambda$ are $+1$. Here $\partial\Lambda$ is the set of the sites of $\Lambda$ with a neighbour outside of $\Lambda$; it has at most $6M^2$ elements. The idea has three steps. Above $\Kc$ the state $+$ has long-range order. Its energy differs from the energy of the free state by a surface term only, so in most cubes the two states have almost the same energy. And where the energies agree, all correlations agree. The last step uses an inequality of Lebowitz~\cite{Leb77}:
+
+\begin{lemma}\label{lem:dup}
+Let $b=\{x,y\}$ be a bond of $\Lambda$, and let $D_b=\avg{\sigma_x\sigma_y}^+-\avg{\sigma_x\sigma_y}\free$. For every $a\in\Lambda$
+\[
+  \big|\avg{\sigma_a\sigma_x}^+\avg{\sigma_a\sigma_y}\free-\avg{\sigma_a\sigma_y}^+\avg{\sigma_a\sigma_x}\free\big|\le D_b.
+\]
+\end{lemma}
+\begin{proof}
+Let $\sigma$ have the distribution of the state $+$ and $\tau$ that of the free state, independently. The state $+$ is the limit of a state with additional fields $h\ge0$ on $\partial\Lambda$. The joint weight is the exponential of a sum of terms $J\sigma_A+J'\tau_A=\frac{J+J'}2(\sigma_A+\tau_A)+\frac{J-J'}2(\sigma_A-\tau_A)$ with $J\ge J'\ge0$. Expand it. By~\ref{G2} the mean value of $(\sigma_a\sigma_x+\tau_a\tau_x)(\sigma_a\sigma_y-\tau_a\tau_y)$ is $\ge0$. Since $\sigma_a^2=1$, this mean value is $D_b-\avg{\sigma_a\sigma_x}^+\avg{\sigma_a\sigma_y}\free+\avg{\sigma_a\sigma_y}^+\avg{\sigma_a\sigma_x}\free$. Exchange $x$ and $y$ for the other sign.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}, part \textup{(b)}]
+By~\ref{G1} it is enough to consider $K=\Kc+\delta$. We use $\frac15<\Kc\le C(0)<0.2528$; the lower bound is in Theorem~\ref{thm:warm}, the upper one is the classical bound of~\cite{FSS}. (It also follows from~\eqref{eq:irinf}: for $K<\Kc$ and $u=1$ at one site, $1\le(\frac1t-t)\,C(0)$.) Let $K_1=\Kc+\frac\delta2$ and $K_2=\Kc+\delta$.
+
+\emph{Long-range order.} For $K\in[K_1,K_2]$, \eqref{eq:DCT} gives $m^*(K)^2\ge1-(1+\xi)^{-2}$ with $\xi=\delta/(2\Kc)\le\frac18$. This is at least $\xi$, since $\xi(2+\xi)\ge\xi(1+\xi)^2$ for $\xi\le\frac12$. In the box $\Lambda$ the mean spins of the state $+$ are at least $m^*$. So with $\mu^2=\delta/(2\Kc)$, by~\ref{G1},
+\begin{equation}\label{eq:lro}
+  \avg{\sigma_x\sigma_y}^+\ge\avg{\sigma_x}^+\avg{\sigma_y}^+\ge\mu^2\qquad(x,y\in\Lambda,\ K_1\le K\le K_2).
+\end{equation}
+
+\emph{Energy.} Let $Z\free$ be the sum of the weights of all states of $\Lambda$, and $Z^+$ the sum over those with $\sigma=1$ on $\partial\Lambda$. For any other fixed spins on $\partial\Lambda$ the sum is at most $Z^+$ (expand in the couplings). So $1\le Z\free/Z^+\le2^{|\partial\Lambda|}$. The derivative of $\ln(Z\free/Z^+)$ with respect to $K$ is $-\sum_bD_b$, and therefore
+\[
+  \int_{K_1}^{K_2}\sum_bD_b\,dK\le|\partial\Lambda|\ln2\le6M^2\ln2 .
+\]
+So there is a $K'\in[K_1,K_2]$ with $\sum_bD_b\le12M^2\ln2/\delta$. We keep this $K'$. The $(M/L)^3$ cubes are disjoint. Hence there is a cube $Q$ with
+\begin{equation}\label{eq:eta}
+  \sum_{b\subset Q}D_b\le\eta:=\frac{12\ln2\cdot L^3}{M\delta}.
+\end{equation}
+
+\emph{Correlations.} Fix $a\in Q$ and let $r(x)=\avg{\sigma_a\sigma_x}\free/\avg{\sigma_a\sigma_x}^+$ for $x\in Q$. Then $r(a)=1$. For a bond $b=\{x,y\}$ in $Q$ divide the inequality of Lemma~\ref{lem:dup} by $\avg{\sigma_a\sigma_x}^+\avg{\sigma_a\sigma_y}^+\ge\mu^4$. We get $|r(x)-r(y)|\le D_b/\mu^4$. Every $z\in Q$ is connected with $a$ by a path in $Q$ that uses no bond twice. So $r(z)\ge1-\eta/\mu^4$.
+
+\emph{Size of the box.} We have $L\le6.05/\delta$ and
+\[
+  \frac{\eta}{\mu^4}=\frac{48\ln2\cdot\Kc^2L^3}{M\delta^3}\le\frac{48\ln2\cdot0.2528^2\cdot6.05^3}{M\delta^6}<\frac{472}{M\delta^6}<\frac12 .
+\]
+So $\avg{\sigma_a\sigma_z}\free\ge\frac12\avg{\sigma_a\sigma_z}^+\ge\frac12\mu^2=\delta/(4\Kc)\ge0.98\,\delta$ for all $a,z\in Q$ at the temperature $K'$, and by~\ref{G1} also at $K_2\ge K'$.
+\end{proof}
+
+\begin{corollary}
+Under the assumptions of Theorem~\ref{thm:gap}, for every $K\ge\Kc+\delta$ the test of Theorem~\ref{thm:cold} succeeds with $D=\Lambda$ and $u=1$ on one of the cubes.
+\end{corollary}
+\begin{proof}
+Every bond of $\Lambda$ has a correlation $g\ge t$. So the right side of~\eqref{eq:cold}, divided by $L^6$, is at most $0.48\,\delta$ as in part (a), and the left side is at least $0.98\,\delta$.
+\end{proof}
+
+\section{The algorithm}\label{sec:alg}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alg}]
+We may assume $\delta\le\frac1{10}$. Put $\delta'=\delta/2$ and $K_j=\frac15+j\delta'$ for $0\le j\le J$, where $J$ is the smallest number with $K_J\ge0.2528+\delta'$. Take $L$ and $M$ as in Theorem~\ref{thm:gap} for $\delta'$, with $M\le1000\,\delta'^{-6}+L$. For every $j$ and every cube $Q$ compute an approximate value $\tilde a_Q(K_j)$ with an error of at most $0.2\,\delta'$. Return the smallest $K_j$ for which $\tilde a_Q(K_j)\ge0.7\,\delta'$ for some $Q$.
+
+If all approximate values are correct, this gives the right answer. For $K_j\le\Kc$ all values are at most $0.68\,\delta'$, so the result $k$ is larger than $\Kc$. For $K_j\ge\Kc+\delta'$ one of the values is at least $0.78\,\delta'$, so $K_j$ or a smaller one is returned. Since $K_J\ge\Kc+\delta'$, the algorithm returns a number, and $\Kc<k<\Kc+2\delta'=\Kc+\delta$.
+
+\emph{The approximate values.} In the representation of Fortuin and Kasteleyn, choose a state with its Boltzmann weight, and open each bond between equal spins with probability $1-\e^{-2K}$. The open bonds form clusters $\mathcal C$, and~\cite{ES}
+\[
+  a_Q=\Big\langle\frac1{L^6}\sum_{\mathcal C}|\mathcal C\cap Q|^2\Big\rangle .
+\]
+The quantity in the bracket lies in $[0,1]$. By Hoeffding's inequality the mean over $n$ independent samples has an error above $0.2\,\delta'$ with probability at most $2\exp(-0.08\,\delta'^2n)$. There are $(J+1)(M/L)^3$ values, a number that is polynomial in $1/\delta$. So a number $n$ of samples that is polynomial in $1/\delta$ and proportional to $\log(1/\rho)$ up to an additive term $O(\log(1/\delta))$ is enough for an overall probability of failure below~$\rho$. By Guo and Jerrum~\cite{GJ} the Markov chain that updates single bonds of this representation is close to its limit after a number of steps that is polynomial in the number $M^3$ of sites, for every graph and every temperature. Since the chain is monotone, coupling from the past gives exact samples in an expected time that is polynomial as well. The probabilities are needed with polynomially many digits only.
+
+\emph{Without randomness.} The numbers $a_Q(K_j)$ are quotients of finite sums over the states of $\Lambda$, so they can be calculated with any accuracy. The time is then exponential in $M^3$.
+\end{proof}
+
+The exponents that this proof gives are large: the box has about $10^9\,\delta^{-18}$ sites. They come from the crude estimate~\eqref{eq:eta}, and the theorem only needs that they are finite. In practice much smaller boxes are enough. If the usual picture of the critical point is right, then a box whose side is a constant multiple of the correlation length $\xi\approx\delta^{-0.63}$ is enough for both tests, and Figure~\ref{fig:tests} is in accordance with this.
+
+\section{The warm side}\label{sec:warm}
+
+\begin{lemma}[Leaving a piece]\label{lem:leave}
+Let $E$ be the set of bonds of a finite graph, $F\subset E$, and $K\ge0$. For all sites $a,z$
+\begin{equation}\label{eq:leave}
+  \avg{\sigma_a\sigma_z}_E\le\avg{\sigma_a\sigma_z}_F+\sum_{(x,y)}t\,\avg{\sigma_a\sigma_x}_F\,\avg{\sigma_y\sigma_z}_{E\setminus\{x,y\}},
+\end{equation}
+where the sum runs over the ordered pairs $(x,y)$ such that $\{x,y\}$ is a bond in $E\setminus F$.
+\end{lemma}
+\begin{proof}
+A bond $e=\{a,b\}$ contributes the factor $\cosh K\,(1+t\sigma_a\sigma_b)$. Since $\sigma_a^2=1$, for $e\in E$
+\begin{equation}\label{eq:step}
+  \avg{\sigma_a\sigma_z}_E=\frac{\avg{\sigma_a\sigma_z}_{E\setminus e}+t\avg{\sigma_b\sigma_z}_{E\setminus e}}{1+t\avg{\sigma_a\sigma_b}_{E\setminus e}} .
+\end{equation}
+If no bond of $F$ contains $a$, then $\avg{\sigma_a\sigma_x}_F$ is $1$ for $x=a$ and $0$ otherwise. Remove the bonds of $E$ at $a$ one after the other with~\eqref{eq:step}, leave out the denominators, which are at least $1$, and use~\ref{G1}. This gives~\eqref{eq:leave}. In the other case we use induction on the number of bonds in $F$. Let $e=\{a,b\}\in F$. By induction \eqref{eq:leave} holds for $E\setminus e$ and $F\setminus e$, with $a$ and also with $b$ as the starting point. We put this into the numerator of~\eqref{eq:step}, use~\ref{G1} for the last factor, and use~\eqref{eq:step} for $F$. The numerator is at most $r_F$ times the right side of~\eqref{eq:leave}, where $r_F=1+t\avg{\sigma_a\sigma_b}_{F\setminus e}$. The denominator is $r_E=1+t\avg{\sigma_a\sigma_b}_{E\setminus e}\ge r_F$.
+\end{proof}
+
+With $E$ in place of $E\setminus\{x,y\}$ in the last factor, \eqref{eq:leave} is the inequality of Simon and Lieb~\cite{Sim,Lieb}. The point here is that the bond which leads out of the piece is no longer available for the rest of the way.
+
+\begin{proof}[Proof of Theorem~\ref{thm:warm}]
+By~\ref{G1} the left side of~\eqref{eq:warmbound} increases with $K$, so let $K=K_0$. Let $E$ be the set of bonds of $A$. For $\{x,y\}\in E$ let $X(x,y)=\sum_{z\in A}\avg{\sigma_y\sigma_z}_{E\setminus\{x,y\}}$, and let $X$ be the largest of these numbers. Choose $(x,y)$ with $X=X(x,y)$. There is a symmetry of the lattice that takes $0$ to $y$ and $-e_1$ to $x$. Let $F$ be the set of those bonds of $E\setminus\{x,y\}$ whose two ends lie in the image of $B$. Apply Lemma~\ref{lem:leave} to $E\setminus\{x,y\}$ and $F$ with the starting point $y$, and sum over $z$. By~\ref{G1} the correlations in $F$ are at most those of the magnet $\avg{\cdot}'_B$. A bond that leaves the piece at the image of $w$ leads to one of the $n(w)$ neighbours counted in~\eqref{eq:phi}, and the last factor sums to at most $X$. So $X\le\chi_B+\varphi_BX$, that is, $X\le\chi_B/(1-\varphi_B)$. Finally, Lemma~\ref{lem:leave} with $F=\emptyset$ gives $\sum_z\avg{\sigma_a\sigma_z}_E\le1+2d\,t\,X$. This is~\eqref{eq:warmbound}. It implies $\chi(K_0)<\infty$. Since $\varphi_B$ is continuous, the same holds for a slightly larger $K_0$, so $K_0<\Kc$.
+
+Conversely, for $K<\Kc$ there is a finite set $S\ni0$ with $t\sum_{x\in S,\,y\notin S,\,|x-y|=1}\avg{\sigma_0\sigma_x}_S<1$~\cite{DCT}. By~\ref{G1}, $\varphi_S(K)$ is not larger.
+\end{proof}
+
+\subsection*{A version for large blocks}
+For the numbers in Section~\ref{sec:numbers} it is better to use the whole block with all its bonds, and to use the symmetry of the infinite lattice for the missing bond. This also gives an estimate for a slightly larger~$K$. Let $\alpha=C(0)+C(e_1)=0.338795\ldots$ and
+\begin{equation}\label{eq:rho}
+  \bar g=\frac{(t+1/t)\,\alpha-1}{1+2\alpha},\qquad \bar\rho=\frac{1-t}{1-t\bar g}.
+\end{equation}
+
+\begin{proposition}\label{prop:step}
+Let $0<t_0\le t_1<\frac14$, $t_i=\tanh K_i$, and let $S\subset\Z^3$ be finite and $z\in S$. Let $\ell(x)$ be the number of neighbours of $x$ outside of $S$. If
+\begin{equation}\label{eq:lin}
+  \sum_{x\in S}\Big(\bar\rho_0\,t_0\,\ell(x)+6\Big(\frac1{1+t_0}-\frac1{1+t_1}\Big)\Big)\avg{\sigma_z\sigma_x}_{S,K_0}<1,
+\end{equation}
+where $\bar\rho_0$ is $\bar\rho$ at $K_0$, then $\Kc>K_1$.
+\end{proposition}
+\begin{proof}
+We work on a torus $T_N$ that is large compared with $S$, and let $N\to\infty$ at the end. Let $\chi_N$ be the sum of all correlations with one site, $g_N$ the correlation of two neighbours, and $X_N=\sum_w\avg{\sigma_y\sigma_w}_{E\setminus\{x,y\}}$ for a bond $\{x,y\}$. The mirror that exchanges $x$ and $y$ shows that $x$ and $y$ give the same sum. Two applications of~\eqref{eq:step} to the bond $\{x,y\}$, one summed over all sites and one for the site $y$, give
+\begin{equation}\label{eq:X}
+  X_N=\frac{1+tg'}{1+t}\,\chi_N=\frac{1-t}{1-t\,g_N}\,\chi_N,\qquad g'=\avg{\sigma_x\sigma_y}_{E\setminus\{x,y\}}=\frac{g_N-t}{1-t\,g_N}.
+\end{equation}
+
+\emph{The block.} Lemma~\ref{lem:leave} with the starting point $z$ and the bonds of $S$, summed over all sites, gives $\chi_N\le\chi_S+\varphi_SX_N$ with $\chi_S=\sum_{x\in S}\avg{\sigma_z\sigma_x}_S$ and $\varphi_S=t\sum_{x\in S}\ell(x)\avg{\sigma_z\sigma_x}_S$. For $K<\Kc$ we let $N\to\infty$. In the proof of Corollary~\ref{cor:ir} we saw $\widehat G(p)\le(t+\frac1t-2g)/E(p)$. Multiply this by $1+\frac13\sum\cos p_i\ge0$ and integrate. The result is $1+g\le(t+\frac1t-2g)\,\alpha$, that is, $g\le\bar g$. So
+\begin{equation}\label{eq:blockinf}
+  \chi\,(1-\bar\rho\,\varphi_S)\le\chi_S\qquad(K<\Kc).
+\end{equation}
+
+\emph{The step to a larger $K$.} Differentiate~\eqref{eq:step} with respect to the value $t_e$ of $t$ for the bond $e=\{x,y\}$, and use Lebowitz' inequality~\ref{G3} for the magnet without $e$:
+\begin{align*}
+  \frac{\partial}{\partial t_e}\avg{\sigma_a\sigma_w}_E&=\frac{\avg{\sigma_a\sigma_w\sigma_x\sigma_y}_{E\setminus e}-\avg{\sigma_a\sigma_w}_{E\setminus e}\,g'}{(1+tg')^2}\\
+  &\le\frac{\avg{\sigma_a\sigma_x}_{E\setminus e}\avg{\sigma_y\sigma_w}_{E\setminus e}+\avg{\sigma_a\sigma_y}_{E\setminus e}\avg{\sigma_x\sigma_w}_{E\setminus e}}{(1+tg')^2}.
+\end{align*}
+Sum over $w$ and over the bonds $e$. By translations, summing over the positions of $e$ is the same as summing over $a$. So $d\chi_N/dt\le6X_N^2/(1+tg')^2=6\chi_N^2/(1+t)^2$ by~\eqref{eq:X}. Hence $1/\chi_N-6/(1+t)$ does not decrease with $t$. For $K<\Kc$ this holds for $\chi$ as well. Since $1/\chi\to0$ at $\Kc$, we get
+\begin{equation}\label{eq:tstep}
+  \frac6{1+\tc}\le\frac6{1+t}-\frac1{\chi(K)}\qquad(K<\Kc,\ \tc=\tanh\Kc).
+\end{equation}
+
+\emph{Conclusion.} Assume~\eqref{eq:lin} and $\Kc\le K_1$. If $K_0<\Kc$, then~\eqref{eq:lin} says $\bar\rho_0\varphi_S+6y\chi_S<1$ at $K_0$, with $y=\frac1{1+t_0}-\frac1{1+t_1}$. So~\eqref{eq:blockinf} gives $1/\chi>6y$, and~\eqref{eq:tstep} gives $\tc>t_1$, a contradiction. If $\Kc\le K_0$, consider $K<\Kc$. Here $\varphi_S/t$ and $\chi_S$ increase with $K$ by~\ref{G1}. Also $t\bar\rho$ increases for $t\le\frac14$: its logarithmic derivative is $\frac1t-\frac1{1-t}+\frac{(t\bar g)'}{1-t\bar g}$ with $t\bar g=\frac{\alpha(1+t^2)-t}{1+2\alpha}$, and this is at least $4-\frac43-0.77>0$. So $\bar\rho\varphi_S\le\bar\rho_0\varphi_S(K_0)<1$ for all $K<\Kc$. By~\eqref{eq:blockinf} $\chi$ stays bounded as $K$ increases to $\Kc$. This contradicts~\ref{G4}.
+\end{proof}
+
+\section{Numbers}\label{sec:numbers}
+
+\subsection{Exact samples}
+We use the heat bath: one site after the other gets a new spin with its conditional distribution. The random numbers are a function of the time step and the site. Two copies start at the time $-T$, one with all spins up and one with all spins down. They use the same random numbers. If they agree at time~$0$, the state at time $0$ has exactly the Boltzmann distribution~\cite{PW}. If not, we repeat with $2T$ and keep the random numbers of the last $T$ steps. The program treats $512$ independent magnets at once. The random bits come from the cipher AES-128~\cite{AES} in counter mode, and the probabilities are used with $128$ binary digits. So the only idealization is that the output of the cipher is treated as a sequence of independent bits.
+
+We tested the programs with small blocks, for which we also summed over all states. For the ball with $7$ and $19$ sites and the cubes with $2^3$ and $3^3$ sites the results agree within the statistical errors, which are about one part in a thousand. For a cube with $16^3$ sites they agree with an independent program that uses the algorithm of Swendsen and Wang.
+
+\subsection{How the tests decide}
+Each of our tests has the following form. For each magnet the program returns a number $X$ that is bounded from below. If the statement that we want to prove is wrong, then the mean value of $X$ satisfies $\avg X\ge x_0$ (or $\avg X\le x_0$) with a known $x_0$. For a fixed number $\lambda$ consider the product
+\begin{equation}\label{eq:bet}
+  \Pi_n=\prod_{i=1}^n\big(1\pm\lambda(X_i-x_0)\big),
+\end{equation}
+where the sign and $\lambda$ are such that all factors are positive and that, if the statement is wrong, they have a mean value of at most~$1$. In this case $\Pi_n$ is a supermartingale, and by Ville's inequality the probability that $\Pi_n\ge c$ for any $n$ at all is at most $1/c$. So one may look at the result at any time and stop when it is large enough. This method is known as testing by betting, see~\cite{WR}. It needs no assumption about the distribution of $X$ beyond the mean value. We fixed the temperatures, the blocks and the numbers $\lambda$ before the runs, after pilot runs with other random numbers.
+
+\subsection{The upper bound}
+We take $K=0.2223$, the cube $D$ with $64^3$ sites, and $u=1_{16}+1_{24}$, where $1_\ell$ is $1$ on the cube of side $\ell$ in the middle of $D$. Let $J=\sum u(x)u(y)C(x-y)=2\,161\,535.1$, let $H=\sum u(x)\sigma_x$, and let $\hat g$ be the mean of $\sigma_x\sigma_y$ over the bonds in the inner cube of side~$8$. If $\Kc\ge0.2223$, then by Theorem~\ref{thm:cold}
+\[
+  \avg X_D\le t+\frac1t=4.790992\qquad\text{for }X=\frac{H^2}J+2\hat g .
+\]
+After the exact sample the program makes $12\,000$ further sweeps and returns the mean of $X$ over $241$ times. This does not change the mean value and makes the fluctuations smaller. From $512$ magnets we obtained $\avg X=5.246\pm0.041$. With $\lambda=0.1$ the product~\eqref{eq:bet} is $1.1\cdot10^9$. So $\Kc<0.2223$ with a probability of error of at most $10^{-9}$.
+
+\subsection{The lower bound}
+We take $K_0=0.2203$, $K_1=0.2204$, and the ball $S$ of the $117\,785$ sites with $|x|^2\le925$. Let $w(x)=\bar\rho_0t_0\ell(x)+6y$ be the weight in~\eqref{eq:lin}. Here $\bar g=0.379194$, $\bar\rho_0=0.853351$, $\bar\rho_0t_0=0.185010$ and $6y=0.000386151$. We do not need to choose the best starting point. Let $R$ be the set of the $1419$ sites with $|z|^2\le49$. In the representation of Fortuin and Kasteleyn let $W(\mathcal C)=\sum_{x\in\mathcal C}w(x)$, and
+\[
+  Y=\sum_{\mathcal C}\frac{|\mathcal C\cap R|}{|R|}\,W(\mathcal C).
+\]
+Then $\avg Y$ is the mean over $z\in R$ of the left side of~\eqref{eq:lin}. If $\avg Y<1$, then~\eqref{eq:lin} holds for some $z\in R$, and $\Kc>K_1$.
+
+If $\Kc\le K_1$, then $\avg Y\ge1$, and we have to exclude that rare large values of $Y$ hide this. Here the theory helps. Let $H=\sum_xw(x)\sigma_x$ and $v=\avg{H^2}=\avg{\sum_{\mathcal C}W(\mathcal C)^2}$. Newman's inequality~\cite{New} says $\avg{\e^{sH}}\le\e^{s^2v/2}$ for all $s$. Given the clusters, the signs are independent, and $\avg{\e^{sH}}\ge\frac12\avg{\e^{sW_{\max}}}$ with the largest weight $W_{\max}$. So $W_{\max}\ge a$ has a probability of at most $2\e^{-a^2/2v}$. Since $Y\le W_{\max}$, for $a>0$
+\begin{equation}\label{eq:tail}
+  \avg{Y-\min(Y,a)}\le\int_a^\infty2\e^{-q^2/2v}dq\le\tau_a(v):=\frac{2v}a\,\e^{-a^2/2v}.
+\end{equation}
+Therefore $\avg{\min(Y,a)}\ge1-\tau_a(v)$ if $\Kc\le K_1$. So the product~\eqref{eq:bet} with the factors $1+\frac1a\big(1-\tau_a(v)-\min(Y,a)\big)$ is a supermartingale in this case.
+
+It remains to bound $v$ from above. Let $V=\sum_{\mathcal C}W(\mathcal C)^2$, so $\avg V=v$. Newman's inequality for the fourth moment gives $\avg{V^2}\le\avg{H^4}\le3v^2$. Hence $\avg{\e^{-sV/v}}\le1-s+\frac32s^2\le\e^{-s+3s^2/2}$ for $s>0$, and by Ville's inequality
+\begin{equation}\label{eq:v}
+  v\le\bar v_n:=\frac{\frac1n\sum_{i\le n}V_i}{1-\frac32s-\frac{\ln(10^7)}{ns}}\qquad\text{for all $n$ for which the denominator is positive,}
+\end{equation}
+with a probability of error of at most $10^{-7}$. Since $\tau_a(v)$ increases with $v$, we may then use $\tau_a(\bar v_n)$ in place of $\tau_a(v)$. We take $a=280$, and $s=0.0232$, which is the best value for $n\approx20\,000$.
+
+From $28\,160$ magnets we obtained $\avg Y=0.818\pm0.009$ and $\avg V=4149.5$, so $\bar v_n=4412$ and $\tau_a(\bar v_n)=0.0044$. The largest value of $W_{\max}$ was $74.2$. The product is $3.8\cdot10^7$. So $\Kc>0.2204$ with a probability of error of at most $1.3\cdot10^{-7}$. This gives~\eqref{eq:result}.
+
+\subsection{What this does not show}
+The interval~\eqref{eq:result} contains the value $0.221654626(5)$ of~\cite{FXL}, and it is much wider. Its advantage is of a different kind: no assumption about critical exponents or corrections to scaling enters, only theorems about the magnet and the statistics of independent samples. It is not a proof like that of $0.21717<\Kc<0.22940$, since it relies on random numbers and on our programs. If the usual scaling with $\nu=0.63$ holds, one more digit needs blocks with a side that is about four times larger, and roughly a thousand times more computing time.
+
+\section{The proof in Lean}\label{sec:lean}
+
+The file \texttt{CriticalTemperature.lean} is written for Lean~4.33.0 and Mathlib~v4.33.0. It contains complete proofs of the following statements, starting from the definition of the magnet with the weights $\exp(K\sum\sigma_x\sigma_y)$.
+\begin{enumerate}[label=(\arabic*)]
+\item \texttt{finite\_test\_corr}: the inequality of Theorem~\ref{thm:warm}, for every dimension, every finite block $B\ni0$ and every finite set $A\subset\Z^d$. The proof includes the two inequalities of Griffiths, the growth of the correlations with~$K$, and Lemma~\ref{lem:leave}.
+\item \texttt{cubic\_lattice}: there is a number $C$ such that $\sum_{z\in A}\avg{\sigma_a\sigma_z}_{A,K}\le C$ for all $0\le K\le0.2045$, all finite $A\subset\Z^3$ and all $a\in A$. Lean's kernel itself adds up the $256$ states of the cube $\{0,1\}^3$ for this.
+\item \texttt{infrared}: the inequality~\eqref{eq:ir} for every finite graph in which every bond has a mirror.
+\item \texttt{torus\_infrared\_exp}: Proposition~\ref{prop:ir}, for the torus $(\Z/2m\Z)^d$ in every dimension.
+\end{enumerate}
+The proofs use only the three standard axioms of Lean, and no part is left open. The checker \texttt{leanchecker}, which repeats the check of the compiled file with Lean's kernel, accepts it. Not checked by Lean are the statements about the infinite lattice that use~\ref{G4}, so Theorems~\ref{thm:cold}, \ref{thm:gap} and~\ref{thm:alg}, Proposition~\ref{prop:step}, and the simulations.
+
+\section{Remarks}
+
+\emph{Other lattices.} Theorems~\ref{thm:cold} and~\ref{thm:gap} hold in every dimension $d\ge3$ with other constants, since the infrared bound does. The same method works for other lattices and couplings with mirrors.
+
+\emph{Exact values for small blocks.} For cubes of side $1$ to $5$ the tests can be done with all states. The cold test gives $\Kc<0.2431$, $0.2398$, $0.2350$, $0.2333$ and $0.2318$. The best choice of $u$ is then a single site, so that only the correlation of two neighbours counts. This is the method of Qiu~\cite{Qiu}, whose bound $0.22940$ is better.
+
+\emph{Use of AI and state of review.} The proofs, the programs and the text were worked out with the help of the AI model Claude (Anthropic). No expert has reviewed the paper so far. The programs, the data of the two simulations and the Lean file are provided with it.
+
+\begin{thebibliography}{99}
+
+\bibitem{AES} National Institute of Standards and Technology, Advanced Encryption Standard (AES), FIPS 197, 2023. \href{https://doi.org/10.6028/NIST.FIPS.197-upd1}{doi:10.6028/NIST.FIPS.197-upd1}.
+
+\bibitem{ABF} M.~Aizenman, D.~J.~Barsky, R.~Fern\'andez, The phase transition in a general class of Ising-type models is sharp, \emph{J. Stat. Phys.} \textbf{47} (1987), 343--374. \href{https://doi.org/10.1007/BF01007515}{doi:10.1007/BF01007515}.
+
+\bibitem{Bod} T.~Bodineau, Slab percolation for the Ising model, \emph{Probab. Theory Relat. Fields} \textbf{132} (2005), 83--118. \href{https://doi.org/10.1007/s00440-004-0391-6}{doi:10.1007/s00440-004-0391-6}.
+
+\bibitem{Dang} V.~Dang, Certified bounds on the critical exponents and the critical coupling of the three-dimensional Ising model, and the cubic lattice as a sum over spin structures, manuscript, 25 December 2026.
+
+\bibitem{DCT} H.~Duminil-Copin, V.~Tassion, A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model, \emph{Comm. Math. Phys.} \textbf{343} (2016), 725--745. \href{https://doi.org/10.1007/s00220-015-2480-z}{doi:10.1007/s00220-015-2480-z}.
+
+\bibitem{ES} R.~G.~Edwards, A.~D.~Sokal, Generalization of the Fortuin--Kasteleyn--Swendsen--Wang representation and Monte Carlo algorithm, \emph{Phys. Rev. D} \textbf{38} (1988), 2009--2012. \href{https://doi.org/10.1103/PhysRevD.38.2009}{doi:10.1103/PhysRevD.38.2009}.
+
+\bibitem{FXL} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018), 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}.
+
+\bibitem{Fis} M.~E.~Fisher, Critical temperatures of anisotropic Ising lattices. II. General upper bounds, \emph{Phys. Rev.} \textbf{162} (1967), 480--485. \href{https://doi.org/10.1103/PhysRev.162.480}{doi:10.1103/PhysRev.162.480}.
+
+\bibitem{FSS} J.~Fröhlich, B.~Simon, T.~Spencer, Infrared bounds, phase transitions and continuous symmetry breaking, \emph{Comm. Math. Phys.} \textbf{50} (1976), 79--95. \href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}.
+
+\bibitem{Gin} J.~Ginibre, General formulation of Griffiths' inequalities, \emph{Comm. Math. Phys.} \textbf{16} (1970), 310--328. \href{https://doi.org/10.1007/BF01646537}{doi:10.1007/BF01646537}.
+
+\bibitem{Gri} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967), 478--483. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}.
+
+\bibitem{GJ} H.~Guo, M.~Jerrum, Random cluster dynamics for the Ising model is rapidly mixing, \emph{Ann. Appl. Probab.} \textbf{28} (2018), 1292--1313. \href{https://doi.org/10.1214/17-AAP1335}{doi:10.1214/17-AAP1335}.
+
+\bibitem{Hag} O.~Häggström, Computability of percolation thresholds, in \emph{In and Out of Equilibrium 2}, Progress in Probability \textbf{60}, Birkhäuser, 2008, 321--329. \href{https://doi.org/10.1007/978-3-7643-8786-0_16}{doi:10.1007/978-3-7643-8786-0\_16}.
+
+\bibitem{JS} M.~Jerrum, A.~Sinclair, Polynomial-time approximation algorithms for the Ising model, \emph{SIAM J. Comput.} \textbf{22} (1993), 1087--1116. \href{https://doi.org/10.1137/0222066}{doi:10.1137/0222066}.
+
+\bibitem{KS} D.~G.~Kelly, S.~Sherman, General Griffiths' inequalities on correlations in Ising ferromagnets, \emph{J. Math. Phys.} \textbf{9} (1968), 466--484. \href{https://doi.org/10.1063/1.1664600}{doi:10.1063/1.1664600}.
+
+\bibitem{Leb74} J.~L.~Lebowitz, GHS and other inequalities, \emph{Comm. Math. Phys.} \textbf{35} (1974), 87--92. \href{https://doi.org/10.1007/BF01646608}{doi:10.1007/BF01646608}.
+
+\bibitem{Leb77} J.~L.~Lebowitz, Coexistence of phases in Ising ferromagnets, \emph{J. Stat. Phys.} \textbf{16} (1977), 463--476. \href{https://doi.org/10.1007/BF01152284}{doi:10.1007/BF01152284}.
+
+\bibitem{Lieb} E.~H.~Lieb, A refinement of Simon's correlation inequality, \emph{Comm. Math. Phys.} \textbf{77} (1980), 127--135. \href{https://doi.org/10.1007/BF01982712}{doi:10.1007/BF01982712}.
+
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, ACM, 2020, 367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{Lean} L.~de~Moura, S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{New} C.~M.~Newman, Gaussian correlation inequalities for ferromagnets, \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{33} (1975), 75--93. \href{https://doi.org/10.1007/BF00538350}{doi:10.1007/BF00538350}.
+
+\bibitem{Pat} R.~Patel, A narrower interval for the critical coupling of the simple cubic Ising ferromagnet, preprint (2026). \href{https://doi.org/10.5281/zenodo.25026906}{doi:10.5281/zenodo.25026906}.
+
+\bibitem{PW} J.~G.~Propp, D.~B.~Wilson, Exact sampling with coupled Markov chains and applications to statistical mechanics, \emph{Random Structures Algorithms} \textbf{9} (1996), 223--252. \href{https://doi.org/10.1002/(SICI)1098-2418(199608/09)9:1/2<223::AID-RSA14>3.0.CO;2-O}{doi:10.1002/(SICI)1098-2418(199608/09)9:1/2$<$223::AID-RSA14$>$3.0.CO;2-O}.
+
+\bibitem{Qiu} Z.~Qiu, Upper and lower bounds for the critical point of the three-dimensional Ising model, preprint (2026). \href{https://arxiv.org/abs/2611.31872}{arXiv:2611.31872}.
+
+\bibitem{RW} O.~Riordan, M.~Walters, Rigorous confidence intervals for critical probabilities, \emph{Phys. Rev. E} \textbf{76} (2007), 011110. \href{https://doi.org/10.1103/PhysRevE.76.011110}{doi:10.1103/PhysRevE.76.011110}.
+
+\bibitem{Sim} B.~Simon, Correlation inequalities and the decay of correlations in ferromagnets, \emph{Comm. Math. Phys.} \textbf{77} (1980), 111--126. \href{https://doi.org/10.1007/BF01982711}{doi:10.1007/BF01982711}.
+
+\bibitem{Wat} G.~N.~Watson, Three triple integrals, \emph{Quart. J. Math.} \textbf{10} (1939), 266--276. \href{https://doi.org/10.1093/qmath/os-10.1.266}{doi:10.1093/qmath/os-10.1.266}.
+
+\bibitem{WR} I.~Waudby-Smith, A.~Ramdas, Estimating means of bounded random variables by betting, \emph{J. R. Stat. Soc. Ser. B} \textbf{86} (2024), 1--27. \href{https://doi.org/10.1093/jrsssb/qkad009}{doi:10.1093/jrsssb/qkad009}.
+
+\end{thebibliography}
+
+\end{document}

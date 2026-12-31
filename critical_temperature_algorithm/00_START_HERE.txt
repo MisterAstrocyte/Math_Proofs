@@ -1,0 +1,28 @@
+PAPER X1
+A polynomial-time algorithm for the critical temperature of the three-dimensional Ising model
+Dang Van Viet, Dresden. 27 December 2026, 21:11, from your other chat.
+
+IN ONE SENTENCE
+There is a method, with a proof, that finds K_c to any accuracy in a reasonable time; a first run gives 0.2204 < K_c < 0.2223, with a chance of error below one in a million.
+
+HOW SURE
+Proved on paper, Lean checked the core. Lean has checked the two inequalities behind the tests. The rest is on paper. The window 0.2204 to 0.2223 rests on random samples, so it is not a complete proof.
+
+PLEASE NOTE
+- This paper was made in your other chat. It is here because later papers use it.
+- It quotes the older window 0.21717 < K_c < 0.22940, see the box about K_c.
+- One figure file (kc_two_tests.pdf) is missing, so LaTeX cannot make the PDF again. The figure is inside of the PDF.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+Magnet_critical_temperature_27Dec_2111.pdf (in this folder)
+Its name in the chat was Magnet_critical_temperature_27Dec_2111.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  Magnet_critical_temperature_27Dec_2111.tex
+  README.txt
+  lean/
+  programs/
+
+The name of this folder in the chat was in your other chat.
