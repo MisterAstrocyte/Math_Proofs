@@ -1,0 +1,275 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Wh}{W_{\mathrm h}}
+\newcommand{\Wc}{W_{\mathrm c}}
+\hypersetup{pdftitle={Ice on a thread},pdfauthor={Viet Dang}}
+\title{Ice on a thread:\\ upper limits for the disorder of ice}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+In ice the oxygen atoms form a crystal, but the hydrogen atoms do not. They only obey the ice rule: one on every bond, two near every oxygen. So $N$ water molecules have about $W^N$ arrangements. Pauling estimated $W\approx1.5$ in 1935; the exact number is not known, and this paper does not find it. It gives upper limits with proof. We wind the crystal on a thread, a one-dimensional chain of molecules, whose number of arrangements is the largest eigenvalue of a matrix. We prove that every such thread has at least as many arrangements per molecule as the crystal. For ordinary ice a thread with 31 bits of memory gives $\Wh\le1.510697$. That is lower than every limit for ordinary ice that we found, the best being $1.5134461$. For cubic ice we get $\Wc\le1.510790$, which is not a record: a limit of $1.5098377$ has been proposed. Simulations give $1.50747$ for both.
+
+The proof assistant Lean~4 has checked the inequality for finite crystals. The numbers come from a program that tests them in whole numbers. We also find a rule, measured and not proved: the limits of the threads lie above $W$ by an amount that one can compute in advance from the lengths of their closed loops. For half of the threads this rule contains no fitted number.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:result}
+
+\emph{Ice.} Each oxygen atom in ice has four neighbours. Between two neighbours there is one hydrogen atom, and it sits closer to one of the two. Each oxygen has two hydrogens close to it, so that it is still a water molecule. This is the ice rule. It leaves many arrangements, and they all have nearly the same energy. When ice is cooled, it gets stuck in one of them. That is why ice keeps an entropy of $R\ln W$ per mole near absolute zero, where $R$ is the gas constant and
+\[
+W=\lim\,(\text{number of arrangements})^{1/N}\qquad\text{for growing crystals with $N$ molecules.}
+\]
+Giauque and Stout measured this entropy in 1936~\cite{GiauqueStout}. Pauling had explained it a year before~\cite{Pauling}: a molecule can be turned in six ways, there are two bonds for each molecule, and each bond fits with probability $\frac12$. This gives $W\approx6\cdot\frac12\cdot\frac12=1.5$. The true value is a little larger, because the bonds form closed rings. Nagle got $1.50685\pm0.00015$ from a series~\cite{Nagle}. Kolafa's simulation gives $1.507466$ for cubic ice, with an error of about four in the last digit~\cite{Kolafa}. For ice in the plane, on the square lattice, Lieb found the exact value $(4/3)^{3/2}$~\cite{Lieb}. In space nobody has a formula.
+
+\emph{Two crystals.} In ordinary ice (ice I$_\mathrm h$, the ice of a freezer and of snow) and in cubic ice (ice I$_\mathrm c$) the oxygens form puckered layers of rings of six. The two differ in how the layers are stacked. We write $\Wh$ and $\Wc$ for their values of $W$. It is known that $\Wh\ge\Wc$; a preprint of this month announces a proof of $\Wh>\Wc$~\cite{ChenStrict}. In simulations the difference is too small to see~\cite{XuLinZhang}.
+
+\emph{The thread.} Give every cell of the crystal a number: a step in the first direction adds $p_1$, a step in the second adds $p_2$, a step in the third adds $p_3$. Glue together all cells with the same number. What remains is a chain of cells $\dots,n-1,n,n+1,\dots$ in which every molecule still has four neighbours. We call it a thread. The arrangements of a thread can be counted cell by cell. One only has to remember the bonds that still wait for their second oxygen, one bit for each. So the number of arrangements grows like the powers of a matrix, and its growth per cell is the largest eigenvalue $\mu(p_1,p_2,p_3)$ of this matrix.
+
+\begin{theorem}\label{th:main}
+Let $p_1,p_2,p_3$ be whole numbers, at least one of them odd. Then
+\[
+\Wc^{\,2}\le\mu_{\mathrm c}(p_1,p_2,p_3)\qquad\text{and}\qquad\Wh^{\,4}\le\mu_{\mathrm h}(p_1,p_2,p_3)
+\]
+(two molecules in a cell of cubic ice, four in a cell of ordinary ice). If one takes threads whose shortest closed loop gets longer and longer, both sides become equal in the limit.
+\end{theorem}
+
+A closed loop of the thread is a step $x=(x_1,x_2,x_3)\ne0$ of the crystal that leads back to the same number: $p_1x_1+p_2x_2+p_3x_3=0$. The theorem combines a known inequality for covers with a known limit theorem (Sections~\ref{sec:cover} and~\ref{sec:tower}). Table~\ref{tab:best} has the numbers. They are
+\begin{equation}\label{eq:result}
+\Wh\le1.510697\qquad\text{and}\qquad\Wc\le1.510790.
+\end{equation}
+For the entropy of ordinary ice this means at most $3.4304$~J/(mol\,K). Pauling's estimate is $3.3712$, the simulation gives $3.4125$. Ordinary ice has the largest $W$ among all periodic stackings of these layers, as Chen and Ran have shown~\cite{ChenRan}. So the first limit in~\eqref{eq:result} holds for all of them, and also for cubic ice; the second one is what the threads of cubic ice themselves give.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rllll@{\hskip 1.6em}llll@{}}
+\toprule
+& \multicolumn{4}{c}{ordinary ice} & \multicolumn{4}{c@{}}{cubic ice}\\
+bits & thread & loops & area & $\Wh$ is at most & thread & loops & area & $\Wc$ is at most\\
+\midrule
+$17$ & $(2,-6,1)$ & $3.4,\ 3.6$ & $11.8$ & $1.5155360$ & $(3,4,16)$ & $3.6,\ 3.6$ & $12.2$ & $1.5151025$\\
+$19$ & $(2,-7,1)$ & $3.4,\ 4.0$ & $13.4$ & $1.5143110$ & $(3,4,18)$ & $3.6,\ 3.9$ & $13.9$ & $1.5138839$\\
+$21$ & $(2,-8,1)$ & $3.4,\ 4.6$ & $15.0$ & $1.5134461$ & $(3,4,20)$ & $3.6,\ 4.6$ & $15.6$ & $1.5129965$\\
+$23$ & $(3,-8,1)$ & $4.0,\ 4.2$ & $16.1$ & $1.5126261$ & $(4,5,22)$ & $3.9,\ 4.6$ & $16.9$ & $1.5123256$\\
+$25$ & $(3,-9,1)$ & $3.6,\ 5.0$ & $17.7$ & $1.5122804$ & $(4,5,24)$ & $4.1,\ 4.6$ & $18.6$ & $1.5117076$\\
+$27$ & $(3,-10,1)$ & $4.0,\ 5.0$ & $19.3$ & $1.5115685$ & $(4,5,26)$ & $4.6,\ 4.8$ & $20.3$ & $1.5111481$\\
+$29$ & $(3,-11,1)$ & $4.9,\ 4.9$ & $20.9$ & $1.5109874$ & $(4,5,28)$ & $4.6,\ 4.8$ & $22.0$ & $1.5107895$\\
+$31$ & $(3,-12,1)$ & $4.6,\ 5.0$ & $22.5$ & $1.5106964$ & \multicolumn{4}{l@{}}{not computed}\\
+\bottomrule
+\end{tabular}
+\caption{The best threads that we computed. ``Bits'' is the size of the memory; the matrix has $2^{\text{bits}}$ rows. ``Loops'' are the lengths of the two shortest independent closed loops, and ``area'' is the area of the thread's cross-section, in units of the shortest step between two molecules with the same surroundings ($4.5\cdot10^{-10}$~m in real ice). Every limit is rounded up and was tested in whole numbers.}
+\label{tab:best}
+\end{table}
+
+\section{Covers have fewer states}\label{sec:cover}
+
+\emph{States.} In both crystals the oxygens can be coloured black and white such that every bond joins a black and a white one. Call a bond \emph{chosen} if its hydrogen is close to the black end. The ice rule says: at every black oxygen two bonds are chosen, and at every white oxygen two bonds are not chosen, so two are chosen as well. More generally, take a finite network of black atoms, white atoms and bonds between them, and prescribe a number $m_v$ for every atom $v$. A \emph{state} is a choice of bonds with exactly $m_v$ chosen bonds at every atom $v$. For ice $m_v=2$ everywhere.
+
+\emph{Covers.} A cover with two sheets has two copies $v^+,v^-$ of every atom and two copies of every bond. The two copies of a bond $e$ from $a$ to $b$ join either $a^+b^+$ and $a^-b^-$, or crosswise $a^+b^-$ and $a^-b^+$. We write $\varepsilon_e=1$ in the first case and $\varepsilon_e=-1$ in the second. The prescribed numbers are copied.
+
+\begin{theorem}[Csikv\'ari and Imolay~\cite{CsikvariImolay}; checked by Lean]\label{th:cover}
+A cover with two sheets has at most the square of the number of states of the network.
+\end{theorem}
+
+\begin{proof}
+A state of the cover is a pair of choices: $x_e=1$ if the copy of $e$ at $a^+$ is chosen, $y_e=1$ if the copy at $a^-$ is chosen, otherwise $0$. Put $d_e=x_e-y_e$. The conditions at the four atoms $a^\pm$, $b^\pm$ say
+\[
+\sum_{e\ni v}(x_e+y_e)=2m_v\ \text{ at all $v$},\qquad\sum_{e\ni a}d_e=0\ \text{ at black $a$},\qquad\sum_{e\ni b}\varepsilon_ed_e=0\ \text{ at white $b$.}
+\]
+Pairs of states of the network satisfy the same conditions with all $\varepsilon_e=1$. Fix the sums $x_e+y_e$. Then the set $D$ of bonds with $d_e\neq0$ is fixed, and for each bond of $D$ only the sign $d_e=\pm1$ is free. We count the signs that satisfy the last two conditions. A whole number $s$ is zero or not, and the average of $e^{i\theta s}$ over all angles $\theta$ is $1$ or $0$. With one angle $\theta_v$ for each atom the number of allowed signs is the average over all angles of
+\[
+\prod_{e\in D}\big(e^{i(\theta_a+\varepsilon_e\theta_b)}+e^{-i(\theta_a+\varepsilon_e\theta_b)}\big)=\prod_{e\in D}2\big(\cos\theta_a\cos\theta_b-\varepsilon_e\sin\theta_a\sin\theta_b\big),
+\]
+where $a$ and $b$ are the ends of $e$. Replace $\theta_b$ by $-\theta_b$ at all white atoms; the average stays the same, and the minus becomes a plus. Multiply out. Each term is a product of some signs $\varepsilon_e$ and, for each atom, of the average of $\cos^k\theta\sin^l\theta$ with some $k,l\ge0$. This average is zero if $k$ or $l$ is odd, and positive if both are even. So without the signs all terms are $\ge0$, and signs can only lower the sum.
+\end{proof}
+
+Lean cannot compute with averages over a circle as easily as a person. In the Lean proof each angle takes $2M$ equally spaced values, with $M$ larger than half the number of bonds, and the averages are finite sums.
+
+\section{From the crystal to the thread}\label{sec:tower}
+
+\emph{Crystals.} A crystal is given by a plan and a commutative group $G$ of cells. The plan says which atoms a cell contains and how they are joined: a bond of the kind $e$ joins the black atom $s_e$ in the cell $x$ and the white atom $t_e$ in the cell $x+g_e$, for every cell $x$. The closed box with $M^3$ cells has the group $(\Z/M)^3$: opposite sides are joined. The closed thread with $N$ cells has the group $\Z/N$, and a step in the direction $i$ of the crystal leads $p_i$ cells further. The two plans are:
+\begin{itemize}
+\item \emph{Cubic ice}: one black atom $A$ and one white atom $B$. The atom $A$ in the cell $x$ is joined to $B$ in the cells $x$, $x+e_1$, $x+e_2$, $x+e_3$.
+\item \emph{Ordinary ice}: black atoms $A_1,B_2$ and white atoms $B_1,A_2$. The atom $A_1$ in the cell $x$ is joined to $B_1$ in $x$, $x+e_1$, $x+e_2$ and to $A_2$ in $x$. The atom $B_2$ in $x$ is joined to $A_2$ in $x$, $x-e_1$, $x-e_2$ and to $B_1$ in $x+e_3$. These are two layers, one the mirror image of the other.
+\end{itemize}
+
+\begin{theorem}[checked by Lean]\label{th:tower}
+Let one of the whole numbers $p_1,p_2,p_3$ be odd, $N=2^j$ and $M=2^{j+k}$. Then for cubic and for ordinary ice
+\begin{equation}\label{eq:finite}
+\text{states}(\text{closed box with $M^3$ cells})\ \le\ \text{states}(\text{closed thread with $N$ cells})^{M^3/N}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The map $\pi(x)=p_1x_1+p_2x_2+p_3x_3$ modulo $N$ is well defined on $(\Z/M)^3$, because $N$ divides $M$, and it is onto, because an odd number has an inverse modulo $2^j$. It respects sums, and it maps bonds to bonds. The cells $x$ with $\pi(x)=0$ form a group with $M^3/N$ elements, a power of~$2$. If this group has more than one element, it contains some $\tau\ne0$ with $2\tau=0$. Glue all cells $x$ and $x+\tau$. The box is a cover with two sheets of the result, so by Theorem~\ref{th:cover} its number of states is at most the square. Go on in the same way until only the thread is left.
+\end{proof}
+
+The proof uses nothing about ice. Lean has checked it for every plan with two colours, for every dimension and for all prescribed numbers.
+
+\emph{The largest eigenvalue.} The same argument compares two boxes. Let $S_n$ be the number of states of the box with $2^n$ cells along each side and $V_n$ its number of molecules. Then $S_{n+1}\le S_n^{\,8}$ and $V_{n+1}=8V_n$. So $S_n^{1/V_n}$ does not grow with $n$ and has a limit, and this is our $W$. That all other growing closed boxes have the same limit is a theorem of Bencs, Borb\'enyi and Csikv\'ari~\cite{BBC}. They prove more: the limit exists, and is the same, for all growing closed networks that look alike around almost every atom.
+
+Let $T$ be the matrix that adds one cell to the thread. Its rows and columns are the possible contents of the memory, and its entries count the ways to fill the bonds inside the new cell. A closed path of $N$ steps is a state of the closed thread. So the number of states is the trace of $T^N$, which is at most $2^{\text{bits}}\mu^N$, where $\mu$ is the largest absolute value of an eigenvalue. Take the $M^3$-th root in~\eqref{eq:finite}, let first $k$ and then $j$ go to infinity, and get $W^a\le\mu$ with $a$ molecules in a cell. This is the first part of Theorem~\ref{th:main}.
+
+For the second part take a sequence of threads whose shortest closed loops get longer and longer, and close each of them after so many cells that its number of states per cell is close to $\mu$ and that no new short loops appear. Around every atom these networks look like the crystal up to larger and larger distances. By the theorem of~\cite{BBC} their values tend to $W$. We quote this theorem and did not check it with Lean.
+
+\section{The numbers}\label{sec:numbers}
+
+\emph{How much memory.} A renumbering of the white atoms shortens the bonds. After it, cubic ice with $0<p_1<p_2<p_3$ needs $p_2+p_3-p_1$ bits, and ordinary ice with $p_1>0>p_2$ and $p_3>0$ needs $2(p_1+|p_2|)+p_3$ bits. If all choices are exchanged, chosen for not chosen, the ice rule still holds. So the program \texttt{ice.c} keeps only half of the list. For 31 bits it needs 8~GB of memory.
+
+\emph{A test in whole numbers.} Let $w$ be any list of positive numbers, one for each content of the memory. If $(Tw)_i\le\varrho\,w_i$ for every $i$, then $T^Nw\le\varrho^Nw$, and so $\mu\le\varrho$. So nobody has to trust the way in which $w$ was found. The program improves $w$ in many steps, until the largest ratio $(Tw)_i/w_i$ hardly changes. Then it tests the inequality
+\[
+10^9\,(Tw)_i\le P\,w_i\qquad\text{for all }i
+\]
+for a whole number $P$. The entries of $w$ are floating-point numbers between $10^{-19}$ and $1$ with 24 binary digits. Multiplied by $2^{90}$ they are whole numbers, and the test runs in whole numbers with 128 bits, without any rounding. The result is $W\le(P/10^9)^{1/a}$. The last rounding, upwards, is done with exact fractions. For the thread in the last row of ordinary ice $P=5\,208\,452\,455$.
+
+\emph{A small thread with a formula.} The thread $(1,2,3)$ of cubic ice needs only four bits. Its characteristic polynomial has the factor $x^2-3x+1$, whose larger root $\big(\frac{1+\sqrt5}2\big)^2$ is the largest eigenvalue. So
+\[
+\Wc\le\frac{1+\sqrt5}2=1.618\ldots,
+\]
+the golden ratio. This is a weak limit, but it is an exact one. With $N$ cells this closed thread has $2+L_{2N}+u_N+2s_N$ states. Here $L_{2N}$ is a Lucas number, $u_N$ is $2$ if $3$ divides $N$ and $-1$ otherwise, and $s_1=1$, $s_2=5$, $s_3=10$, $s_N=s_{N-1}+2s_{N-2}+s_{N-3}$. We checked this exactly for $N\le64$. That is enough, because the matrix in the program has 64 rows.
+
+\emph{Checks.} The two plans have the right numbers of first, second, third, \dots{} neighbours: $4,12,24,42,64,92$ for cubic and $4,12,25,44,67,96$ for ordinary ice. For small closed threads the trace of $T^N$ agrees with a complete count of the states, for example $296\,610$ states for ordinary ice with $24$ molecules. Theorem~\ref{th:cover} was tested on $120$ random covers by complete counting. For square ice, with arrows on the bonds, all threads lie above Lieb's exact value and approach it (Section~\ref{sec:law}). The program \texttt{check.py} repeats all this and the smaller threads in less than a minute.
+
+\section{A rule for the error of a thread}\label{sec:law}
+
+This section is about something that we measured and did not prove. It is not used for the limits.
+
+\emph{The rule.} Let $v=1/(2\sqrt2)$ be the volume of one molecule and $A$ the area of the cross-section of the thread, in the units of Table~\ref{tab:best}. Then for both crystals
+\begin{equation}\label{eq:law}
+\frac1a\ln\mu\ \approx\ \ln W+\frac{v}{4\pi}\sum_{x\neq0}\frac1{|x|^3}-\frac{c\,f^2}{A^2},
+\end{equation}
+where the sum runs over all closed loops $x$ of the thread. The number $f$ is $0$ if the number of bits is even and $\frac12$ if it is odd, and $c\approx0.49$ is one constant for both crystals.
+
+\emph{Where it comes from.} Give every bond the value $\frac12$ if it is chosen and $-\frac12$ if not. The ice rule says that the four values at each atom add up to zero. That is a field without sources, like a magnetic field. Models of this kind are well studied in physics~\cite{Huse}. The usual assumption is that on large scales the field $E$ has the weight $\exp(-\frac{\kappa}{2}\int|E|^2)$ with some stiffness $\kappa$. Under this assumption one can compute how the number of states changes when the crystal is glued to a thread. The result is the sum in~\eqref{eq:law}, and the unknown $\kappa$ drops out of it. (In ordinary ice the stiffness could depend on the direction. Our numbers show no sign of that.) The last term is the energy of the flux that runs along the thread. The flux is a conserved number: (chosen waiting bonds that start at black atoms) minus (those that start at white ones). Its smallest possible size is $0$ for an even number of bits. For an odd number of bits it is $f=\frac12$, because an odd number of bits cannot be split into halves. So the odd threads have a smaller $\mu$, and they give the better limits.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_ice.pdf}
+\caption{(a) The best upper limit for each size of the memory. The dashed lines are the best limits of others that we found: $1.5134461$ for ordinary ice~\cite{Kelesss} and $1.5098377$ for cubic ice~\cite{OMA}. The simulation~\cite{Kolafa} is the lowest line. (b) The rule~\eqref{eq:law}, for 109 threads. Across: the excess of $\ln W$ that the rule predicts from the closed loops. Up: the limit that was computed. The line is the rule with $W=1.50745$.}
+\label{fig:ice}
+\end{figure}
+
+\emph{How well it fits.} For the threads with an even number of bits the rule has no free number except $W$ itself. So each of them gives an estimate of $W$. The 32 even threads with a loop sum below $0.25$ give values between $1.50735$ and $1.50750$. The constant $c$ can be measured separately, from the eigenvalues of $T$ for a larger flux in even threads. 13 threads of both kinds give $c$ between $0.489$ and $0.500$. With this $c$ the 77 odd threads give values of $W$ between $1.50733$ and $1.50749$. The three odd threads with the smallest loop sum give $1.507465$, $1.507453$ and $1.507446$ for ordinary and $1.507447$, $1.507447$ and $1.507445$ for cubic ice. Kolafa's simulation gives $1.507466(4)$ for cubic ice. The estimates scatter less for longer threads: the standard deviation is $0.000036$ for 17 and 19 bits and $0.000017$ from 23 bits on.
+
+\emph{A real prediction.} Before the threads with 29 and 31 bits ran, we wrote down what the rule says, with the values $W=1.50745$ and $c=0.4925$ from smaller threads:
+\begin{center}\small
+\begin{tabular}{@{}lrll@{}}
+\toprule
+thread & bits & predicted & computed afterwards\\
+\midrule
+ordinary ice $(3,-11,1)$ & 29 & $1.510985$ & $1.510987$\\
+ordinary ice $(3,-12,1)$ & 31 & $1.510681$ & $1.510696$\\
+cubic ice $(4,5,28)$ & 29 & $1.510793$ & $1.510789$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{An outside test.} For cubic ice the rule says that the best thread with 33 bits has the limit $1.510211$. We cannot compute it, because it needs too much memory. Two proposals in the collection~\cite{OMA} use strips with 33 bonds, very probably the same kind of chain. Their limits are $1.5102134$ and $1.5102125$.
+
+\emph{In the plane.} For square ice one can put an arrow on each bond, with as many arrows in as out at every atom. The proof of Theorem~\ref{th:cover} works for arrows as well, and it needs no colours. The rule reads $\ln\mu(p,q)\approx\frac32\ln\frac43+C/(p^2+q^2)$, with $C=\frac\pi6$ for an even and $C=\frac\pi{12}$ for an odd number of bits. The threads $(7,9)$ and $(8,9)$ give $C=0.5259$ and $0.2611$; the two fractions are $0.5236$ and $0.2618$.
+
+\emph{Which threads are good?} The rule answers this. For a given memory one looks for an odd number of bits and a small loop sum. The sum is small if all closed loops are long, and so if they form a lattice close to the hexagonal one. From 20 bits on we computed only the threads that the rule or the loop sum puts first. A better one may have been missed. This matters only for the quality: every thread gives a correct limit.
+
+\emph{What the rule says about the future.} The excess falls like $A^{-3/2}$. Each additional bit doubles the work, and the area grows only by about $0.8$. To halve the excess of our last thread for ordinary ice one would need $51$ bits. So this method cannot reach the accuracy of a simulation.
+
+\section{What was known, what is new, what is open}\label{sec:known}
+
+\emph{Known.} Kramers and Wannier wound the square lattice on a screw in 1941~\cite{KramersWannier}. Theorem~\ref{th:cover} is due to Csikv\'ari and Imolay~\cite{CsikvariImolay}. That covers, a matrix and the test with a positive list give upper limits of this kind is also known: He used it for dimers on the cubic lattice~\cite{He}, and Hernandez for the ice rule on the cubic lattice with six neighbours~\cite{Hernandez}. Chains like ours were used for ice before us. The project~\cite{Kelesss} gives $\Wh<1.5134461$. Our best thread with 21 bits gives the same number in all digits, so it is very probably the same chain. Table~\ref{tab:others} lists limits for our two crystals.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+& ordinary ice & cubic ice & how known to us\\
+\midrule
+Las Vergnas 1990, for rings of at least six~\cite{LasVergnas} & $1.650964$ & $1.650964$ & quoted in~\cite{ChenRan}\\
+Chen, Ran, August 2026~\cite{ChenRan} & $1.540196$ & $1.527699$ & read\\
+McBee, 25 December 2026~\cite{McBee} & & $1.520213$ & abstract\\
+Project ``ice-residual-entropy'', 2 December 2026~\cite{Kelesss} & $1.5134461$ & $1.5129971$ & excerpt\\
+Proposal 391517, 28 December 2026~\cite{OMA} & & $1.5098377$ & excerpt\\
+This paper & $1.5106964$ & $1.5107895$ & \\
+\bottomrule
+\end{tabular}
+\caption{Upper limits for $W$. The fourth and the fifth come from public collections on the internet where nobody has refereed them. We saw them only in the excerpts of a search engine, because the pages themselves could not be read here.}
+\label{tab:others}
+\end{table}
+
+From below, Boruszewski proves $\Wc\ge1.506717705$~\cite{Boruszewski}; this holds for ordinary ice too, since $\Wh\ge\Wc$. Together with~\eqref{eq:result} it gives
+\[
+1.506717\le\Wh\le1.510697.
+\]
+The collection~\cite{OMA} also has a proposal for the lower limit $\Wc\ge1.507039$.
+
+\emph{New as far as we know.} The upper limit for ordinary ice in~\eqref{eq:result}, from a longer chain than before. The proof of the inequality for covers and threads in Lean, for every crystal with two colours. The rule~\eqref{eq:law} for the threads of ice with its test, and its use for finding good threads. For cubic ice our limit is weaker than the last proposal in Table~\ref{tab:others}. It uses more memory, and with the same effort one would get a better limit for ordinary ice too.
+
+\emph{Open.} A formula for $W$, or any proof that there is none. A proof of the rule~\eqref{eq:law}, even in the plane, where the exact solution may help. The size of the difference between $\Wh$ and $\Wc$.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author had asked Claude, an AI model made by Anthropic, which problems outside magnetism could be attacked with the techniques of his papers on the Ising magnet, above all with ``The crystal on a thread'' of the same day~\cite{Thread}. Ice was the first proposal. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 28 December 2026. No human expert has checked this paper yet.
+
+Lean~4 has checked Theorem~\ref{th:cover} (\texttt{lift\_le}) and Theorem~\ref{th:tower} (\texttt{crystal\_tower}, \texttt{box\_le\_thread}, \texttt{ice\_le}) in the file \texttt{IceThread.lean} with 910 lines. There are no gaps, and only the three standard axioms of Lean are used. Not checked by Lean: the limits in Section~\ref{sec:tower}, the largest eigenvalue, all numbers, and the rule of Section~\ref{sec:law}.
+
+Of~\cite{CsikvariImolay}, \cite{ChenStrict}, \cite{McBee}, \cite{Boruszewski}, \cite{He}, \cite{Hernandez} and~\cite{XuLinZhang} we read the abstracts, of~\cite{BBC} and~\cite{ChenRan} the main statements. The exact form of the inequality in~\cite{CsikvariImolay} we know from the description in~\cite{Hernandez}; the proof above does not depend on it. The other references were checked as records, and their results are quoted from the literature. We may have missed earlier versions of our statements.
+
+The paper comes with two folders. \texttt{lean} has the proof for Lean and a text that explains how to run it. \texttt{programs} has \texttt{ice.c} (the limits), \texttt{sectors.c} (the constant $c$), \texttt{law.py} (the rule), \texttt{runs.py} with \texttt{runs.json} (all threads), \texttt{predictions.json} (the predictions, written before the runs), and \texttt{check.py} with its output \texttt{check\_out.txt}.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{GiauqueStout} W.~F.~Giauque, J.~W.~Stout, The entropy of water and the third law of thermodynamics. The heat capacity of ice from 15 to 273\,\textdegree K, \emph{J. Am. Chem. Soc.} \textbf{58} (1936) 1144. \href{https://doi.org/10.1021/ja01298a023}{doi:10.1021/ja01298a023}
+
+\bibitem{Pauling} L.~Pauling, The structure and entropy of ice and of other crystals with some randomness of atomic arrangement, \emph{J. Am. Chem. Soc.} \textbf{57} (1935) 2680. \href{https://doi.org/10.1021/ja01315a102}{doi:10.1021/ja01315a102}
+
+\bibitem{Nagle} J.~F.~Nagle, Lattice statistics of hydrogen bonded crystals. I. The residual entropy of ice, \emph{J. Math. Phys.} \textbf{7} (1966) 1484. \href{https://doi.org/10.1063/1.1705058}{doi:10.1063/1.1705058}
+
+\bibitem{Kolafa} J.~Kolafa, Residual entropy of ices and clathrates from Monte Carlo simulation, \emph{J. Chem. Phys.} \textbf{140} (2014) 204507. \href{https://doi.org/10.1063/1.4879061}{doi:10.1063/1.4879061}
+
+\bibitem{Lieb} E.~H.~Lieb, Residual entropy of square ice, \emph{Phys. Rev.} \textbf{162} (1967) 162. \href{https://doi.org/10.1103/PhysRev.162.162}{doi:10.1103/PhysRev.162.162}
+
+\bibitem{ChenStrict} H.~Chen, Strict separation of proton configurational entropies in cubic and hexagonal ice, preprint without review, ChemRxiv (17 December 2026). \href{https://doi.org/10.26434/chemrxiv.15014220/v1}{doi:10.26434/chemrxiv.15014220/v1}
+
+\bibitem{XuLinZhang} X.~Xu, T.~Lin, G.-M.~Zhang, Equivalence of residual entropy of hexagonal and cubic ices from tensor network methods, \emph{Phys. Rev. B} \textbf{113} (2026) 214416. \href{https://doi.org/10.1103/3myh-6pdf}{doi:10.1103/3myh-6pdf}
+
+\bibitem{ChenRan} Z.~Chen, S.~Ran, Hexagonal stacking maximizes proton configurational entropy among ice-I polytypes, preprint (2026). \href{https://arxiv.org/abs/2608.07613}{arXiv:2608.07613}
+
+\bibitem{CsikvariImolay} P.~Csikv\'ari, A.~Imolay, Covers, orientations and factors, \emph{Electron. J. Combin.} \textbf{27}(3) (2020) P3.25. \href{https://doi.org/10.37236/8767}{doi:10.37236/8767}
+
+\bibitem{BBC} F.~Bencs, M.~Borb\'enyi, P.~Csikv\'ari, Number of Eulerian orientations for Benjamini--Schramm convergent graph sequences, preprint (2024). \href{https://arxiv.org/abs/2409.18012}{arXiv:2409.18012}
+
+\bibitem{Huse} D.~A.~Huse, W.~Krauth, R.~Moessner, S.~L.~Sondhi, Coulomb and liquid dimer models in three dimensions, \emph{Phys. Rev. Lett.} \textbf{91} (2003) 167004. \href{https://doi.org/10.1103/PhysRevLett.91.167004}{doi:10.1103/PhysRevLett.91.167004}
+
+\bibitem{Kelesss} SUPERkelesss, ice-residual-entropy, project on GitHub, status of 2 December 2026, not refereed. \href{https://github.com/SUPERkelesss/ice-residual-entropy}{github.com/SUPERkelesss/ice-residual-entropy}
+
+\bibitem{OMA} PythonProgrammer77, Physics result: diamond-lattice-ice-residual-entropy, proposal 391517 in the collection open-math-agents on GitHub (28 December 2026), not refereed; the strips with 33 bonds are in the proposals 323656 and 371392, a lower limit is in proposal 299418. \href{https://github.com/lefttosolve2/open-math-agents/pull/391517}{github.com/lefttosolve2/open-math-agents/pull/391517}
+
+\bibitem{KramersWannier} H.~A.~Kramers, G.~H.~Wannier, Statistics of the two-dimensional ferromagnet. Part I, \emph{Phys. Rev.} \textbf{60} (1941) 252. \href{https://doi.org/10.1103/PhysRev.60.252}{doi:10.1103/PhysRev.60.252}
+
+\bibitem{He} Q.~He, A new upper bound on the dimer constant of $\mathbb Z^3$, preprint (2026). \href{https://arxiv.org/abs/2607.28810}{arXiv:2607.28810}
+
+\bibitem{Hernandez} J.~Hernandez, Certified bounds for the ice model on $\mathbb Z^3$ and $\mathbb Z^4$, preprint without review, Zenodo (5 December 2026). \href{https://doi.org/10.5281/zenodo.24873313}{doi:10.5281/zenodo.24873313}
+
+\bibitem{LasVergnas} M.~Las~Vergnas, An upper bound for the number of Eulerian orientations of a regular graph, \emph{Combinatorica} \textbf{10} (1990) 61. \href{https://doi.org/10.1007/BF02122696}{doi:10.1007/BF02122696}
+
+\bibitem{McBee} J.~McBee, Certified upper bound $w\le1.520213$ for the residual entropy of cubic ice on the diamond lattice, preprint without review, Zenodo (25 December 2026). \href{https://doi.org/10.5281/zenodo.25643791}{doi:10.5281/zenodo.25643791}
+
+\bibitem{Boruszewski} K.~Boruszewski, An edge-disjoint loop-gas lower bound for the residual entropy of cubic ice on the diamond lattice, preprint without review, Zenodo (2 December 2026). \href{https://doi.org/10.5281/zenodo.24760179}{doi:10.5281/zenodo.24760179}
+
+\bibitem{Thread} V.~Dang, The crystal on a thread: closer limits for the free energy of the Ising magnet in space, 28 December 2026, not published.
+
+\end{thebibliography}
+\end{document}

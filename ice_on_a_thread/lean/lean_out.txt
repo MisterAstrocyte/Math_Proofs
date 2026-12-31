@@ -1,0 +1,6 @@
+'Ice.lift_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ice.crystal_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ice.crystal_tower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ice.box_le_thread' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ice.four_bonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ice.ice_le' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,28 @@
+PAPER 23
+Ice on a thread: upper limits for the disorder of ice
+Dang Van Viet, Dresden. 28 December 2026, 23:08.
+
+IN ONE SENTENCE
+Ordinary ice has at most 1.510697 arrangements per molecule (W). This limit is lower than any other that we found.
+
+HOW SURE
+Proved on paper, Lean checked the core. Lean has checked the inequality for finite crystals. The programs test the two numbers in whole numbers, without rounding.
+
+PLEASE NOTE
+- For cubic ice the limit 1.510790 is no record: 1.5098377 was proposed by others on the same day.
+- A rule for the distance to the true value is only measured.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+ice_paper_2026-12-28_2308.pdf (in this folder)
+Its name in the chat was ice_paper_2026-12-28_2308.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  figures/
+  ice_paper_2026-12-28_2308.tex
+  lean/
+  programs/
+
+The name of this folder in the chat was ice_on_a_thread.
