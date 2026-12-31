@@ -1,0 +1,27 @@
+PAPER 01
+Certified bounds on the critical exponents and the critical coupling of the three-dimensional Ising model, and the cubic lattice as a sum over spin structures
+Dang Van Viet, Dresden. 26 December 2026, 08:23.
+
+IN ONE SENTENCE
+The two basic numbers of the magnet in space lie in small windows, 0.51783 to 0.51860 for the spin and 1.4086 to 1.4164 for the energy, if four stated assumptions hold; and the critical coupling K_c is larger than 0.21717, with no assumption at all.
+
+HOW SURE
+Computer proof, under assumptions. 752 certificates, checked with a calculation that bounds every rounding error. The two windows need the four assumptions. Lean has not seen this paper.
+
+PLEASE NOTE
+- The title page says 25 December 2026.
+- K_c > 0.21717 is correct, but the paper calls it the best limit. That is out of date, see the box about K_c.
+- On 30 December the window of the spin became 52 % shorter: result R16.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+ising_paper.pdf (in this folder)
+Its name in the chat was ising_paper.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  figures/
+  ising_ancillary/
+  ising_paper.tex
+
+The name of this folder in the chat was ising_paper.

@@ -1,0 +1,696 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Certified bounds on the critical exponents and the critical coupling of the three-dimensional Ising model, and the cubic lattice as a sum over spin structures},pdfauthor={Viet Dang}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Ds}{\Delta_\sigma}
+\newcommand{\De}{\Delta_\epsilon}
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\Z}{\mathbb{Z}}
+\DeclareMathOperator{\Pf}{Pf}
+\DeclareMathOperator{\Arf}{Arf}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{Certified bounds on the critical exponents and the\\ critical coupling of the three-dimensional Ising model,\\ and the cubic lattice as a sum over spin structures}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{25 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The critical exponents of the two-dimensional Ising model are simple fractions. For three dimensions no closed formula is known, and this paper does not give one. It contains four results that narrow the question.
+(1)~Under four stated assumptions about the critical theory, the scaling dimensions of the spin and the energy satisfy $0.51783\le\Ds\le0.51860$ and $1.4086\le\De\le1.4164$. Hence $0.6283\le\nu\le0.6315$ and $0.03566\le\eta\le0.03719$. The proof consists of 752 linear functionals for the crossing equations. Each of them is verified in ball arithmetic for a whole region of pairs $(\Ds,\De)$ and for all operators at once, and no part of the conformal blocks is cut off. If the strongest assumption is dropped, the gap above the stress tensor, the island remains: we prove $0.517812\le\Ds\le0.519312$ and $1.408430\le\De\le1.423328$ for $0.505\le\Ds\le0.5405$.
+(2)~The partition function of the periodic cubic lattice with $N$ sites is an exact signed sum of $4\cdot2^{N/2}$ Pfaffians, one for each spin structure of a closed surface of genus $N/4+1$ through all sites. The sum is due to Regge and Zecchina. We evaluate its most symmetric term in closed form. That term is critical at $\tanh K=\sqrt3-\sqrt2$, with $\nu=1$. No term has a zero for $|\tanh K|<2-\sqrt3\approx0.268$, although the lattice model is critical at $\tanh K_c\approx0.218$. The critical point is therefore a property of the sum and of none of its terms.
+(3)~The critical coupling of the cubic lattice satisfies $K_c>0.21717$, without any assumption. The proof is a finite certificate for weighted walks with a memory.
+(4)~We test the best numerical values against many classes of formulas, sums and special functions, with random numbers as controls. Nothing stands out. Two formulas that agreed with the values of 2025 are excluded by those of December 2026.
+\end{abstract}
+
+\section{Introduction}
+
+In two dimensions the critical Ising model is solved. Its scaling dimensions are $\Ds=\frac18$ and $\De=1$, and all its critical exponents are fractions~\cite{Onsager1944,Kaufman1949,BPZ1984}. In three dimensions the corresponding numbers are known only numerically. The most precise values at the time of writing are those of Chang et al.~\cite{Chang2026},
+\begin{equation}\label{eq:best}
+\Ds=0.5181488023(33),\qquad \De=1.412625255(40).
+\end{equation}
+They give $\nu=1/(3-\De)=0.629970965(16)$ and $\eta=2\Ds-1=0.0362976046(66)$. Whether these numbers are values of a closed formula is an open question. This paper does not answer it. It reports four results.
+
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{A certified island.} The numerical conformal bootstrap~\cite{Rattazzi2008,PRV2019} has confined $(\Ds,\De)$ to tiny regions~\cite{ElShowk2012,ElShowk2014,Kos2014,Kos2016,Chang2025,Chang2026}. These regions come from floating-point computations at selected pairs. A proof has to cover every pair in a region and every operator, with all errors under control. The first region certified in this sense is due to Reehorst~\cite{Reehorst2026}: $0.5055<\Ds<0.540$ and $1.23<\De<1.55$.\footnote{Since then Shmalo~\cite{Shmalo2026b} has raised the lower end to $\Ds>0.510125$, and Chen~\cite{OpenRSI6652} has announced $0.5095<\Ds<0.5260$ and $1.26<\De<1.48$ on 24 December 2026, for the wider start region $0.5005\le\Ds\le1.1$ and $0.5\le\De\le3$. Compared with this region Theorem~\ref{thm:island} is $22$ times narrower in $\Ds$ and $28$ times in $\De$.} Theorem~\ref{thm:island} is 45 times narrower in $\Ds$ and 41 times narrower in $\De$, under the same assumptions. Section~\ref{sec:nogap} drops the strongest of them, the gap above the stress tensor.
+\item \emph{The cubic lattice as a sum of solvable terms.} On a planar graph the Ising partition function is one Pfaffian, on a torus it is a sum of four. The cubic lattice lies on a closed surface whose genus grows with the volume. Regge and Zecchina~\cite{Regge2000} wrote its partition function as a signed sum over all spin structures of that surface. We verify this sum exactly in small boxes, solve its most symmetric term (Theorem~\ref{thm:term}), and spell out what the known zero-free disc means for the critical point (Corollary~\ref{cor:none}). At one complex temperature the lattice sum can be evaluated for every box (Section~\ref{sec:gauss}).
+\item \emph{A bound on the critical coupling.} Section~\ref{sec:walks} proves $K_c>0.21717$ for the lattice model itself. The numerical value is $0.2216546$. The best earlier bounds that we know of are $0.21643812<K_c<0.22939092$, from Patel's preprint of 9 December 2026~\cite{Patel2026}.
+\item \emph{Tests of closed formulas.} Section~\ref{sec:digits} compares the values~\eqref{eq:best} with fractions, roots, short expressions, polynomial relations, lattice sums, special functions and formulas in the dimension of space, always against random numbers with the same error bars.
+\end{enumerate}
+
+\paragraph{What is new.} To our knowledge the bounds of Theorem~\ref{thm:island} are the narrowest that have been proved so far under these assumptions, Propositions~\ref{prop:nogapmix} and~\ref{prop:nogapisl} give the first proved bounds from $\sigma$ and $\epsilon$ together without the gap above the stress tensor, among them an island, Theorem~\ref{thm:kc} is the best lower bound on $K_c$, and the closed form of Theorem~\ref{thm:term} has not been published before. Regge and Zecchina announced an evaluation of this term for a later paper, which we did not find. Among the papers that cite them, titles and abstracts gave no hint of one. Reference~\cite{Zecchina2001} treats the method for general graphs and its use for permanents. We know it from the publisher's preview and from Fischer's detailed comment~\cite{Fischer2026}, who describes its algorithm step by step; neither mentions the cubic lattice or such an evaluation. Kai~\cite{Kai2026} reports enclosures of $\nu$, $\eta$, $\beta$ and $\omega$ that combine resummed series with Monte Carlo data bounded by concentration inequalities. They rest on statistical and analytic inputs of a different kind from the proof given here. The sum over spin structures, the zero-free disc and the evaluation in Section~\ref{sec:gauss} are known. We include them with short proofs because the conclusions need them.
+
+\paragraph{Status.} The paper has not been refereed. Theorems~\ref{thm:island} and~\ref{thm:kc} and part of Theorem~\ref{thm:term} are computer-assisted. The programs and the certificates are supplied as ancillary files.
+
+\section{Assumptions and main theorem}\label{sec:theorem}
+
+\subsection{Crossing equations}
+
+Let $\sigma$ be a scalar that is odd and $\epsilon$ a scalar that is even under a $\Z_2$ symmetry. The operator products $\sigma\times\sigma$ and $\epsilon\times\epsilon$ contain even operators $O^+$ of even spin, and $\sigma\times\epsilon$ contains odd operators $O^-$ of any spin. Associativity of the operator product in $\langle\sigma\sigma\sigma\sigma\rangle$, $\langle\sigma\sigma\epsilon\epsilon\rangle$ and $\langle\epsilon\epsilon\epsilon\epsilon\rangle$ gives five equations~\cite{Kos2014},
+\begin{equation}\label{eq:crossing}
+\sum_{O^+}\begin{pmatrix}\lambda_{\sigma\sigma O}&\lambda_{\epsilon\epsilon O}\end{pmatrix}\vec V_{+,\Delta,\ell}\begin{pmatrix}\lambda_{\sigma\sigma O}\\ \lambda_{\epsilon\epsilon O}\end{pmatrix}+\sum_{O^-}\lambda_{\sigma\epsilon O}^2\,\vec V_{-,\Delta,\ell}=0 .
+\end{equation}
+The unit operator is one of the $O^+$ and has both couplings equal to $1$. The components of $\vec V_-$ are numbers and those of $\vec V_+$ are symmetric $2\times2$ matrices. With $X=\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$,
+\begin{align*}
+\vec V_{-,\Delta,\ell}&=\bigl(0,\;0,\;F_-^{\sigma\epsilon,\sigma\epsilon},\;(-1)^\ell F_-^{\epsilon\sigma,\sigma\epsilon},\;-(-1)^\ell F_+^{\epsilon\sigma,\sigma\epsilon}\bigr),\\
+\vec V_{+,\Delta,\ell}&=\bigl(\diag(F_-^{\sigma\sigma,\sigma\sigma},0),\;\diag(0,F_-^{\epsilon\epsilon,\epsilon\epsilon}),\;0,\;\tfrac12F_-^{\sigma\sigma,\epsilon\epsilon}X,\;\tfrac12F_+^{\sigma\sigma,\epsilon\epsilon}X\bigr),\\
+F_\mp^{ij,kl}(u,v)&=v^{\frac{\Delta_j+\Delta_k}2}g^{\Delta_{ij},\Delta_{kl}}_{\Delta,\ell}(u,v)\mp u^{\frac{\Delta_j+\Delta_k}2}g^{\Delta_{ij},\Delta_{kl}}_{\Delta,\ell}(v,u),\qquad \Delta_{ij}=\Delta_i-\Delta_j,
+\end{align*}
+where $g$ denotes the conformal blocks in three dimensions.
+
+\subsection{Assumptions}
+
+\begin{enumerate}[label=(A\arabic*)]
+\item\label{a1} The critical point is described by a unitary conformal field theory with a $\Z_2$ symmetry, whose operators $\sigma$ and $\epsilon$ satisfy~\eqref{eq:crossing}.
+\item\label{a2} $\sigma$ is the only $\Z_2$-odd scalar with $\Delta<3$.
+\item\label{a3} $\epsilon$ is the only $\Z_2$-even scalar with $0<\Delta<3$.
+\item\label{a4} The stress tensor $T$, with $\ell=2$ and $\Delta=3$, is the only $\Z_2$-even operator of spin $2$ with $\Delta<\frac{11}2$. Its couplings obey the Ward identity $\lambda_{\sigma\sigma T}:\lambda_{\epsilon\epsilon T}=\Ds:\De$.
+\end{enumerate}
+
+These are the assumptions of Reehorst's first region~\cite{Reehorst2026}. None of them is proved for the lattice model. \ref{a2} and~\ref{a3} say that only the temperature and the outer field have to be tuned to reach the critical point. For \ref{a4}, numerical work finds the next operator of spin $2$ just above the assumed gap, near $\Delta=5.51$~\cite{SD2017}.
+
+\subsection{Result}
+
+\begin{theorem}\label{thm:island}
+Assume \textup{\ref{a1}--\ref{a4}} and $0.505\le\Ds\le0.86$. Then
+\[
+0.517834\le\Ds\le0.518593\qquad\text{and}\qquad 1.408653\le\De\le1.416376 .
+\]
+\end{theorem}
+
+\noindent The proof shows more: $(\Ds,\De)$ lies in the narrow slanted region of Figure~\ref{fig:island}b.
+
+\begin{corollary}\label{cor:exponents}
+Under the same assumptions the critical exponents lie in the intervals of Table~\ref{tab:exponents}. In particular $\nu=\frac23$, conjectured in~\cite{Zhang2007} and criticised in~\cite{Wu2008}, is excluded, and so are the fractions $\gamma=\frac54$ and $\beta=\frac5{16}$ that early series suggested~\cite{Fisher1967}.
+\end{corollary}
+
+\begin{table}[t]
+\centering
+\caption{Certified intervals, rounded outwards, and the best numerical values. The first two values of the last column are those of~\cite{Chang2026}; their errors rest on assumptions about gaps in the spectrum. The others follow from them.}
+\label{tab:exponents}
+\begin{tabular}{@{}llcl@{}}
+\toprule
+Quantity & Relation & Certified interval & Best numerical value\\
+\midrule
+$\Ds$ & & $[0.51783,\,0.51860]$ & $0.5181488023(33)$\\
+$\De$ & & $[1.4086,\,1.4164]$ & $1.412625255(40)$\\
+$\nu$ & $1/(3-\De)$ & $[0.6283,\,0.6315]$ & $0.629970965(16)$\\
+$\eta$ & $2\Ds-1$ & $[0.03566,\,0.03719]$ & $0.0362976046(66)$\\
+$\alpha$ & $2-3\nu$ & $[0.1056,\,0.1149]$ & $0.11008710(5)$\\
+$\beta$ & $\nu\Ds$ & $[0.3254,\,0.3275]$ & $0.326418701(8)$\\
+$\gamma$ & $\nu(3-2\Ds)$ & $[1.2334,\,1.2405]$ & $1.23707549(3)$\\
+$\delta$ & $(3-\Ds)/\Ds$ & $[4.7848,\,4.7934]$ & $4.78984258(4)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}
+The interval $0.505\le\Ds\le0.86$ is an input. Nothing is claimed outside it, for instance for the free field at $\Ds=\frac12$. Most of it follows from other work, if that stands: Shmalo~\cite{Shmalo2026a} has announced a proof that the critical two-point function of the lattice lies between constants times $|x|^{-3/2}$ and $|x|^{-1-\varepsilon}$ for some $\varepsilon>0$, which would mean $\frac12<\Ds\le\frac34$, and the region of~\cite{OpenRSI6652} starts at $0.5005$. The theorem speaks about solutions of the crossing equations. That the critical lattice model is one of them is assumption~\ref{a1}.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:island}}
+
+\subsection{Functionals}
+
+Let $\alpha$ be a linear functional that takes finitely many derivatives of the five components of~\eqref{eq:crossing} at the point $z=\bar z=\frac12$, up to a total order $\Lambda$, and adds them with fixed coefficients. There are $5\cdot21=105$ independent coefficients for $\Lambda=11$ and $5\cdot36=180$ for $\Lambda=15$. Suppose that for a pair $(\Ds,\De)$
+\begin{enumerate}[label=(F\arabic*)]
+\item\label{f1} $(1,1)\,\alpha[\vec V_{+,0,0}]\,(1,1)^{\mathsf T}>0$;
+\item\label{f2} $\alpha[\vec V_{+,\Delta,\ell}]$ is positive definite for $\ell=0$, $\Delta\ge3$; for $\ell=2$, $\Delta\ge\frac{11}2$; and for $\ell=4,6,\dots$, $\Delta\ge\ell+1$;
+\item\label{f3} $(\Ds,\De)\,\alpha[\vec V_{+,3,2}]\,(\Ds,\De)^{\mathsf T}>0$;
+\item\label{f4} $\alpha[\vec V_{-,\Delta,\ell}]>0$ for $\ell=0$, $\Delta\ge3$, and for $\ell\ge1$, $\Delta\ge\ell+1$;
+\item\label{f5} $\alpha[\vec V_{+,\De,0}]+\diag\bigl(\alpha[\vec V_{-,\Ds,0}],0\bigr)$ is positive definite.
+\end{enumerate}
+Then~\eqref{eq:crossing} has no solution with these dimensions, because $\alpha$ turns its left side into a sum of positive terms. The five conditions belong to the unit operator, the unknown even operators, $T$, the unknown odd operators, and the pair $\epsilon,\sigma$. In~\ref{f5} two terms are taken together, since $\lambda_{\sigma\epsilon\sigma}=\lambda_{\sigma\sigma\epsilon}$.
+
+This is the standard argument of the numerical bootstrap~\cite{Rattazzi2008,Kos2014}. What has to be added for a proof is that \ref{f1}--\ref{f5} hold for all pairs in a region, for all $\Delta$ and $\ell$, and for the full conformal blocks.
+
+\subsection{Layers: all high dimensions at once}
+
+Use the radial coordinate $\rho=z/(1+\sqrt{1-z})^2=re^{i\theta}$ of Hogervorst and Rychkov~\cite{Hogervorst2013}. After a factor $v^{(\Delta_{12}-\Delta_{34})/4}$ is split off, a block has the form
+\begin{equation}\label{eq:layers}
+(4r)^\Delta\sum_{n\ge0}\sum_jB_{n,j}(\Delta,\ell,\Ds-\De)\,r^nP_j(\cos\theta).
+\end{equation}
+For $\langle\sigma\epsilon\epsilon\sigma\rangle$ the coefficients are norms in radial quantisation, so $B_{n,j}\ge0$. With the leading term normalised to $P_\ell$ as in~\eqref{eq:layers}, the ordering $\langle\sigma\epsilon\sigma\epsilon\rangle$ has the coefficients $(-1)^nB_{n,j}$. Equation~\eqref{eq:crossing} follows the conventions of~\cite{Kos2014}, whose blocks carry an extra sign $(-1)^\ell$. In the normalisation~\eqref{eq:layers} the third component of $\vec V_-$ is built from $(-1)^jB_{n,j}=(-1)^{n+\ell}B_{n,j}$, and the fourth and fifth from $B_{n,j}$. Two free fields confirm this assembly (Section~\ref{sec:checks}). The three correlators in the even channel share the coefficients at $\Ds-\De=0$, and only even $j$ occur there. In the stages with $\sigma$ alone we use the same construction with $z=|z|e^{i\varphi}$ itself in place of $\rho$: a block is a sum of $|z|^{\Delta+n}P_j(\cos\varphi)$ with non-negative coefficients, and the layers are evaluated at $|z|=\frac12$ instead of $r_*$.
+
+Call a term of~\eqref{eq:layers} a \emph{layer}, with $E=\Delta+n$ and spin $j$. At $z=\bar z=\frac12$ we have $r=r_*=3-2\sqrt2$, and every derivative of $r^EP_j(\cos\theta)$ is $r_*^E$ times a polynomial in $E$ and $j(j+1)$. Hence $\alpha$ acts on a layer of an even operator as $r_*^E$ times a symmetric $2\times2$ matrix $M(E,j)$ of polynomials, and on a layer of an odd operator as $r_*^E$ times one of two polynomials $p_\pm(E,j)$, where $\pm=(-1)^j$. These polynomials do not depend on $\Delta$, $\ell$ or $n$. If
+\begin{equation}\label{eq:tail}
+M(E,j)\succ0\quad\text{and}\quad p_\pm(E,j)>0\qquad\text{for all }E\ge E_*\text{ and all spins }j\text{ that occur},
+\end{equation}
+then all layers above $E_*$ contribute positively, for every operator of the theory. The infinite rest of each block is treated exactly, and nothing has to be estimated. The unitarity bounds give $j\le E-1$, and $j\le E-\frac12$ for scalars with $\Delta<1$, such as $\sigma$ itself. Condition~\eqref{eq:tail} concerns finitely many polynomials. It is verified for each $j$ on $E_*\le E\le2E_*$, and for $E\ge2E_*$ in the variables $2E_*/E\in(0,1]$ and $(j+\frac12)^2/E^2\in[0,1]$. We used $E_*=24$ for $\Lambda=11$ and $E_*=28$ for $\Lambda=15$, and $E_*=40,50,60$ in the stages with $\sigma$ alone.
+
+\subsection{The finite part}
+
+Below $E_*$ the layers are added up. The coefficients $B_{n,j}$ are rational in $\Delta$, with simple poles at known places and known residues~\cite{Kos2014,Penedones2016}. For each spin we compute Taylor polynomials in $\Delta$ on cells that cover the range from the unitarity bound to $E_*$, and in $\Ds-\De$ on intervals of half-width $\frac1{80}$. Each carries a ball that contains its remainder. In the odd channel the pole at the unitarity bound is removed by the factor $\Delta-\ell-1\ge0$.
+
+\subsection{Boxes}
+
+A \emph{box} is the set of pairs
+\[
+\Ds=x_0+hu,\qquad \De=y_0+s\,hu+kw,\qquad (u,w)\in[-1,1]^2 .
+\]
+The slope $s$ is $0$ for upright boxes and $13$ or $11$ for boxes that follow the direction of the island. The coefficients of $\alpha$ are fixed dyadic fractions, the same for the whole box. Conditions \ref{f1}--\ref{f5} then become statements about polynomials in $u$, $w$ and in $\Delta$ or $E$. Terms of higher order in $u$ and $w$ are enclosed in one ball. The program evaluates the polynomials in ball arithmetic with 200 to 300 bits, using Arb~\cite{Johansson2017}, and bisects the range of the variables until every piece is positive. Rounding, truncation and the variation of all variables are inside the balls. A positive outcome is therefore a proof for the whole box.
+
+The functionals themselves are found with ordinary floating-point numbers: by linear programs in the stages with $\sigma$ alone, and by an interior-point method for $2\times2$ matrix constraints otherwise. Nothing in the proof depends on how they were found. A box that cannot be excluded is cut in two, down to a minimal size.
+
+\subsection{Stages}
+
+\begin{table}[t]
+\centering
+\caption{The stages of the proof. Each stage starts from what the one before has left. The intervals are the extent of the remaining region, rounded outwards.}
+\label{tab:stages}
+\begin{tabular}{@{}lrrccc@{}}
+\toprule
+Correlators & Equations & Boxes & $\Ds$ & $\De$ & $\nu$\\
+\midrule
+$\sigma$ alone & 21 & 137 & $[0.5050,\,0.5275]$ & $[1.187,\,1.483]$ & $[0.5517,\,0.6590]$\\
+$\sigma$ alone & 36 & 100 & $[0.5106,\,0.5200]$ & $[1.305,\,1.434]$ & $[0.5899,\,0.6383]$\\
+$\sigma$ alone & 55 & 124 & $[0.5134,\,0.5186]$ & $[1.336,\,1.418]$ & $[0.6011,\,0.6321]$\\
+$\sigma$ and $\epsilon$ & 105 & 226 & $[0.51723,\,0.51860]$ & $[1.4010,\,1.4179]$ & $[0.6253,\,0.6321]$\\
+$\sigma$ and $\epsilon$ & 180 & 165 & $[0.51783,\,0.51860]$ & $[1.4086,\,1.4164]$ & $[0.6283,\,0.6315]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The start region is $0.505\le\Ds\le0.86$, $\frac12\le\De\le3$. The first three stages use only $\langle\sigma\sigma\sigma\sigma\rangle$, with $\Lambda=11,15,19$ and assumptions \ref{a1}, \ref{a3} and~\ref{a4}. The last two use all five equations. Table~\ref{tab:stages} and Figure~\ref{fig:island} show what each stage leaves. The corners of all boxes are whole numbers in units of $10^{-6}$. That the boxes and the remaining region cover the start region without a gap is checked in exact arithmetic. This completes the proof.\qed
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/island.pdf}
+\caption{The regions that the stages of the proof leave open. The numbers in the labels are the numbers of equations. (a)~The three stages with $\sigma$ alone, the final region, and the region certified in~\cite{Reehorst2026} (dashed). (b)~Enlarged: the third stage with $\sigma$ alone and the two stages with $\sigma$ and $\epsilon$. The white dot is the best numerical value~\eqref{eq:best}.}
+\label{fig:island}
+\end{figure}
+
+\subsection{Checks, and two errors that they found}\label{sec:checks}
+
+\begin{itemize}
+\item The blocks agree with an independent recursion from the Casimir equation in $z$, for every spin from $0$ to $27$, for $\Ds-\De=-1.4,-0.9,-0.5$ and for equal dimensions, at several $\Delta$ for each spin, to a relative accuracy of $10^{-35}$ or better. None of the $327\,000$ coefficients $B_{n,j}$ computed there is negative. Two fields without interaction, whose couplings are known in closed form, satisfy all five equations up to the truncation of the sum.
+\item We searched the verification programs for both kinds of error described below. Every decision that a proof rests on is a comparison that is false for a ball containing zero, every power series has an explicit length below the cap of the library, and floating-point numbers enter only as interval ends that are widened before use.
+\item At 900 random places the tables were compared with direct sums that use no Taylor expansion. All numbers lay inside their balls.
+\item Every certificate was verified twice. For the last two stages the second run used other intervals, Taylor polynomials of higher degree and more bits.
+\end{itemize}
+
+Two programming errors came to light in this way, and we report them because ball arithmetic alone does not protect against them. First, the library cuts products of power series at ten terms unless it is told otherwise, so that some remainder balls of the stages with $\sigma$ alone had been computed from incomplete series. All tables were rebuilt, and all 361 certificates passed again. Second, a test ``$x\neq0$'' is false for a ball that contains zero, and this dropped small terms from the outermost remainder ball in $\Ds-\De$. The comparison at random places showed the error in 11 of 40 cases. The 294 certificates that had been made with these tables were verified again with corrected ones. Of these, 253 passed at once. For the other 41 the layers of $\sigma$ itself had to be added up to $E=48$ instead of $30$, and then they passed as well. For these $361+294=655$ certificates only the second verification counts. The remaining 97 were made with corrected tables and passed both times.
+
+The verification rests on about 1000 lines of Python and on Arb. It has not been formalised in a proof assistant.
+
+\subsection{Without the gap above the stress tensor}\label{sec:nogap}
+
+Assumption~\ref{a4} is the strongest of the four. Reehorst has proved the analytic inputs needed to drop it with all five equations~\cite{Reehorst2026}, but did not carry this out. Without~\ref{a4}, operators of spin~$2$ may lie anywhere from the unitarity bound $\Delta=3$ on, and the couplings of $T$ are free. Shmalo~\cite{Shmalo2026b} has proved bounds of this kind from $\langle\sigma\sigma\sigma\sigma\rangle$: for $\frac12<\Ds\le0.5295$ there is an even scalar below $\frac32$, and if it is the only one below $3$ and $\De\ge2\Ds$, then $\De$ does not lie between a step function, which rises from $1.0262$ to $1.0975$, and $1.23$. For $\Ds\le0.510125$ it does not lie in $[1.23,1.5)$ either. We found these results after we had finished the next proposition. They exclude more at the left end, and the proposition reaches further to the right.
+
+\begin{proposition}\label{prop:nogap}
+Assume \textup{\ref{a1}} and \textup{\ref{a3}}, but not \textup{\ref{a4}}, and $0.505\le\Ds\le0.81$. Then $\De\ge0.9375$, and $\De\le1.0625$ for $\Ds\le0.5075$, $\De\le1.4375$ for $\Ds\le0.52$, and $\De\le1.625$ for $\Ds\le0.545$.
+\end{proposition}
+
+\begin{proof}
+This is the first stage again, with $\langle\sigma\sigma\sigma\sigma\rangle$ and $\Lambda=11$, but with spin~$2$ allowed from $\Delta=3$ on. 406 certificates and 1554 open boxes cover the start region without a gap, which is again checked in exact arithmetic, and the open boxes satisfy the stated bounds. A second run, from a fresh copy of the ancillary files with all tables built anew, verified the 406 certificates again.
+\end{proof}
+
+With $\sigma$ alone an operator of spin~$2$ near $\Delta=3$ can always help, so for every $\Ds$ a band remains below the bound of~\cite{ElShowk2012}. Only the mixed system can cut it down.
+
+\begin{proposition}\label{prop:nogapmix}
+Assume \textup{\ref{a1}}, \textup{\ref{a2}} and \textup{\ref{a3}}, but not \textup{\ref{a4}}, and $0.505\le\Ds\le0.5405$. Then $\Ds>0.5170$, and $\De$ lies in the interval that Table~\ref{tab:strip} gives.
+\end{proposition}
+
+\begin{table}[t]
+\centering
+\caption{What Propositions~\ref{prop:nogap} and~\ref{prop:nogapmix} leave without assumption~\ref{a4}.}
+\label{tab:strip}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$\Ds$ from & $0.5170$ & $0.5200$ & $0.5225$ & $0.5250$ & $0.5300$ & $0.5350$\\
+$\Ds$ to & $0.5200$ & $0.5225$ & $0.5250$ & $0.5300$ & $0.5350$ & $0.5405$\\
+\midrule
+$\De$ from & $1.3763$ & $1.3972$ & $1.4132$ & $1.4290$ & $1.4550$ & $1.4760$\\
+$\De$ to & $1.4375$ & $1.4532$ & $1.4688$ & $1.5000$ & $1.5625$ & $1.6250$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+This is stage~4 again, with all five equations and $\Lambda=11$, but with spin~$2$ allowed from $\Delta=3$ on and without a condition for $T$. 150 new certificates, the 56 certificates of stage~4 that do not use the gap, and the $406$ of Proposition~\ref{prop:nogap} exclude every other pair. That they cover the region is again checked in exact arithmetic. Every new certificate was verified in ball arithmetic when it was found. 35 of them, about every fourth, were verified a second time from the ancillary files, with new tables of higher order and precision.
+\end{proof}
+
+The strip contains the island of Theorem~\ref{thm:island}, and its left end lies close to that of the island, $0.517834$.
+
+\paragraph{What a search finds.} To see how far the mixed system can go, we searched at single points in ordinary floating-point arithmetic, for $0.505\le\Ds\le0.5405$, the input range of~\cite{Reehorst2026}. Margins below $10^{-7}$ count as none. A search uses a list of operators. After each solution we tested the functional on a dense grid of dimensions, added the places where it was negative, and solved again until there were none. The margin $t$ is the amount by which a functional stays positive in the normalisation of the search. Table~\ref{tab:trace} gives the lowest margin over $\De$ for each $\Ds$.
+
+\begin{table}[t]
+\centering
+\caption{Mixed system without~\ref{a4}, floating-point search with dense checks. For each $\Ds$: the interval of $\De$ in which no functional was found, or, if there is none, the place and the size of the smallest margin. These numbers are not proved.}
+\label{tab:trace}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$\Ds$ & $\Lambda=11$ & $\Lambda=15$\\
+\midrule
+$0.5178$ & none in $1.4070$--$1.4090$ & $2.7\cdot10^{-6}$ at $1.4083$\\
+$0.5180$ & -- & none in $1.4105$--$1.4108$\\
+$0.5181$ & none in $1.4095$--$1.4130$ & none in $1.4115$--$1.4120$\\
+$0.5185$ & none in $1.4125$--$1.4180$ & none in $1.4150$--$1.4165$\\
+$0.5190$ & none in $1.4165$--$1.4230$ & none in $1.4195$--$1.4198$\\
+$0.5200$ & none in $1.4245$--$1.4298$ & $2.8\cdot10^{-6}$ at $1.4270$\\
+$0.5210$ & none in $1.4320$--$1.4355$ & $7.7\cdot10^{-6}$ at $1.4335$\\
+$0.5220$ & none in $1.4390$--$1.4415$ & $1.4\cdot10^{-5}$ at $1.4393$\\
+$0.5230$ & -- & $2.1\cdot10^{-5}$ at $1.4455$\\
+$0.5235$ & $1.4\cdot10^{-7}$ at $1.4495$ & --\\
+$0.5250$ & $2.8\cdot10^{-7}$ at $1.4590$ & $3.0\cdot10^{-5}$ at $1.4573$\\
+$0.5275$ & $4.3\cdot10^{-7}$ at $1.4730$ & --\\
+$0.5280$ & -- & $3.6\cdot10^{-5}$ at $1.4725$\\
+$0.5300$ & $4.0\cdot10^{-7}$ at $1.4850$ & --\\
+$0.5320$ & -- & $3.3\cdot10^{-5}$ at $1.4918$\\
+$0.5325$ & $2.8\cdot10^{-7}$ at $1.4965$ & --\\
+$0.5350$ & $2.1\cdot10^{-7}$ at $1.5060$ & --\\
+$0.5375$ & $1.4\cdot10^{-7}$ at $1.5150$ & --\\
+$0.5400$ & none in $1.5210$--$1.5245$ & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $\Lambda=11$ the search does not isolate an island. The pairs without a functional begin at the lower end of the island of Theorem~\ref{thm:island} and continue beyond its upper end, along the upper edge of the band, at least to $\Ds=0.522$. From there to $0.5375$ the smallest margins are only a few times $10^{-7}$, and at $0.540$ there is again an interval without a functional. At $\Lambda=15$ this strip closes. Pairs without a functional were found only for $0.5180\le\Ds\le0.5190$. At $0.5178$ and at $0.5200$ the smallest margin is $3\cdot10^{-6}$, and for the six larger values that we tried, up to $0.532$, it lies between $8\cdot10^{-6}$ and $4\cdot10^{-5}$. So the island appears without assumption~\ref{a4} as well, at the same place and somewhat longer. Proposition~\ref{prop:nogapisl} proves it.
+
+
+\paragraph{The island at $\Lambda=15$.} The certificates for the strip need $\Lambda=15$, and near the island their boxes must be small, because the margins there are only $10^{-7}$ to $10^{-6}$.
+
+\begin{proposition}\label{prop:nogapisl}
+Assume \textup{\ref{a1}}, \textup{\ref{a2}} and \textup{\ref{a3}}, but not \textup{\ref{a4}}, and $0.505\le\Ds\le0.5405$. Then $0.517812\le\Ds\le0.519312$ and $1.408430\le\De\le1.423328$.
+\end{proposition}
+
+\begin{proof}
+All five equations with $\Lambda=15$, $180$ in all, with spin~$2$ allowed from $\Delta=3$ on and without a condition for $T$. The strip that Proposition~\ref{prop:nogapmix} leaves for $0.517\le\Ds\le0.5405$ is cut into five pieces with edges at $\Ds=0.517$, $0.5205$, $0.524$, $0.530$, $0.535$ and $0.5405$. In each piece the boxes are slanted along the strip, with sides on which $\De-m\,(\Ds-0.518)$ is constant, for $m=9,6,5,4,3$. Of the 842 certificates, 122 have a functional that is the same in the whole box. The other 720 have a functional that depends linearly on the place in the box, $\alpha(u,w)=\alpha_0+u\,\alpha_1+w\,\alpha_2$, where $u,w\in[-1,1]$ are coordinates of the box. The first-order change of the conditions across a box is then taken up by the functional, so the boxes near the island can be larger. Every condition of the proof of Theorem~\ref{thm:island} becomes a polynomial in the dimension of the operator and in $u$ and $w$. Its coefficients are computed in ball arithmetic, to fifth order in $u$ and $w$ and with one ball for all higher orders. Whether these polynomials are positive is decided by a program in double precision that bounds every rounding error. The bounds are stated in the comments of \texttt{poscheck.cpp}. As a test, we made each of the $865$ polynomials of one certificate negative at one point, and the program rejected every one of them. 118 boxes remain open, and all of them lie in the stated rectangle. They are the boxes on which no functional was found down to the smallest size, and boxes next to the points without a functional or inside the rectangle, which were left open without further cuts because the statement does not depend on them. That certificates and open boxes together cover the strip is checked in exact arithmetic. All 842 certificates were verified a second time from the ancillary files, with new tables of higher order and precision.
+\end{proof}
+
+With~\ref{a4}, the island of Theorem~\ref{thm:island} has a length of $7.6\cdot10^{-4}$ in $\Ds$. Without it, the length is $1.5\cdot10^{-3}$, 2.0 times as much. In particular, without~\ref{a4}, $0.628310\le\nu\le0.634248$ and $0.035624\le\eta\le0.038624$. The best numerical values~\eqref{eq:best} lie inside.
+
+\section{The cubic lattice on a closed surface}\label{sec:surface}
+
+\subsection{The surface}
+
+Let $L_1,L_2,L_3$ be even and consider the cubic lattice with $N=L_1L_2L_3$ sites, $3N$ bonds and $3N$ elementary squares in a periodic box. With $t=\tanh K$ the zero-field partition function is
+\begin{equation}\label{eq:high}
+Z(K)=\sum_{s}\exp\Bigl(K\sum_{\langle ab\rangle}s_as_b\Bigr)=(2\cosh^3K)^N\sum_{P}t^{|P|},
+\end{equation}
+where $P$ runs over the \emph{closed loop sets}: sets of bonds that meet every site an even number of times.
+
+Sort the elementary cubes by the number of odd coordinates of their lowest corner. Let $\Sigma$ be the union of all squares that separate a cube with at most one odd coordinate from a cube with at least two (Figure~\ref{fig:surface}a). In infinite space this is the regular skew polyhedron $\{4,6\,|\,4\}$ of Coxeter and Petrie~\cite{Coxeter1937}.
+
+\begin{lemma}\label{lem:surface}
+$\Sigma$ is a closed, connected, orientable surface. It contains every site and every bond, and half of the squares, six around each site. Its genus is $g=N/4+1$.
+\end{lemma}
+\begin{proof}
+Four cubes meet at a bond. Going around it, the two transverse parities run through $(0,0),(1,0),(1,1),(0,1)$, while the parity along the bond stays fixed. The number of odd coordinates is $0,1,2,1$ or $1,2,3,2$. In both cases the class changes exactly twice, so every bond lies on exactly two squares of $\Sigma$. The eight cubes at a site have all eight parity patterns. Squares of $\Sigma$ separate a pattern with one odd entry from a neighbouring pattern with two, and these six patterns form one cycle. So the squares at a site form a disc. $\Sigma$ separates two classes of cubes and is therefore orientable, and it is connected because the lattice is. With $N$ sites, $3N$ bonds and $\frac32N$ squares, $2-2g=-\frac N2$.
+\end{proof}
+
+\subsection{The sum over spin structures}
+
+A \emph{quadratic form} on $H_1(\Sigma;\F)$ is a map $q$ to $\F$ with $q(x+y)=q(x)+q(y)+x\cdot y$. There are $4^g$ of them, and they correspond to the spin structures of $\Sigma$~\cite{Johnson1980}. For each $q$ put
+\[
+Z_q(t)=\sum_P(-1)^{q([P])}\,t^{|P|}.
+\]
+
+\begin{proposition}[\cite{Regge2000,Galluccio1999,Tesler2000,Cimasoni2007,Cimasoni2010}]\label{prop:arf}
+\textup{(a)} $\displaystyle\sum_Pt^{|P|}=2^{-g}\sum_q(-1)^{\Arf(q)}Z_q(t)$. The sum has $4^g=4\cdot2^{N/2}$ terms.
+
+\noindent\textup{(b)} $Z_q(t)=\Pf(J+tB_q)$. Here rows and columns belong to the $6N$ half-bonds, $J$ joins the two halves of each bond by $\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$, and $B_q$ is block diagonal. Its block at a site is $DSD$, where $S_{ij}=\sgn(j-i)$ for $i,j=1,\dots,6$ in the cyclic order of the surface, and $D$ is a diagonal matrix of signs that depends on $q$.
+\end{proposition}
+
+Part~(a) rests on the identity $\sum_q(-1)^{\Arf(q)+q(x)}=2^g$ for every $x$. It and the other facts about Arf invariants and Pfaffians used here have formal proofs in the library~\cite{QTLean}. For general graphs, no formula of this type can do with fewer than $4^g$ terms, as Loebl and Masbaum have shown~\cite{Loebl2011}. Each term is a system of free fermions like the planar model. But their number is, up to the factor $4$, the square root of the number of all spin states.
+
+We verified~(a) in exact arithmetic modulo $2^{31}-1$ in boxes with $2\times2\times2$ sites (64 terms), $2\times2\times4$ and $2\times4\times2$ (1024 terms) and $2\times4\times4$. In the last case the signed sum of all $262\,144$ Pfaffians equals the sum over all $2^{32}$ spin states.
+
+\subsection{No term is singular at the critical point}
+
+\begin{proposition}[Regge and Zecchina~\cite{Regge2000}]\label{prop:zero}
+For every $q$, $Z_q(t)\ne0$ for all complex $t$ with $|t|<2-\sqrt3$.
+\end{proposition}
+\begin{proof}
+$J$ is antisymmetric with $J^2=-1$, so $J^{-1}$ has norm $1$. The matrix $S$ has the eigenvalues $\pm i\cot\frac{(2m-1)\pi}{12}$, $m=1,2,3$, and signs do not change its norm. So $B_q$ has the norm $\cot15^\circ=2+\sqrt3$. For $|t|(2+\sqrt3)<1$ the matrix $1+tJ^{-1}B_q$ is invertible.
+\end{proof}
+
+\begin{corollary}\label{cor:none}
+Take any sequence of growing boxes, and in each box any quadratic form $q$. Every limit of $\frac1N\ln Z_q(t)$ is analytic in the disc $|t|<2-\sqrt3=0.2679\ldots$ The critical point of the cubic lattice, $\tanh K_c=0.21809$ for $K_c=0.221654626(5)$~\cite{Ferrenberg2018}, lies inside this disc.
+\end{corollary}
+\begin{proof}
+From $\ln Z_q=\frac12\operatorname{tr}\ln(1+tJ^{-1}B_q)$ one gets $\bigl|\frac1N\ln Z_q\bigr|\le-3\ln\bigl(1-(2+\sqrt3)|t|\bigr)$, a bound that depends neither on $N$ nor on $q$. By Montel's theorem limits of these functions are analytic.
+\end{proof}
+
+So the singularity of the free energy at $K_c$ is not present in any term, or any limit of terms. It arises from adding exponentially many of them with signs. An argument that picks out one determinant, however well chosen, cannot find it.
+
+\subsection{The most symmetric term}
+
+\begin{lemma}\label{lem:eight}
+In every box with even sides exactly eight quadratic forms vanish on all $3N$ elementary squares, on those of $\Sigma$ and on the others.
+\end{lemma}
+\begin{proof}
+A square of $\Sigma$ bounds a disc, so its class is zero. A square outside $\Sigma$ separates two cubes of the same class, and exactly one of the two has an odd number of odd coordinates in class one, or an even number in class two. Call this cube a \emph{tube}. It has one or two odd coordinates, two of its faces lie outside $\Sigma$, at its ends, and the other four form a ring in $\Sigma$. Both ends have the class $x_T$ of a curve around the tube $T$. Two tubes of the same class have no face in common, so $x_T\cdot x_{T'}=0$. Two tubes of different classes cross once in every face that they share.
+
+A form with $q(x_T)=0$ for all $T$ has the value $Q(M)=\sum_{\{T,T'\}\subseteq M}x_T\cdot x_{T'}$ on $\sum_{T\in M}x_T$ for every set $M$ of tubes. Such a form exists on the span $S$ of the $x_T$ if $Q(M)=0$ whenever $\sum_{T\in M}x_T=0$. On these sets $Q$ is additive, so it is enough to test generators. A set $M$ with $\sum_Mx_T=0$ comes from a closed set of squares of the lattice, and these are generated by the surfaces of the cubes and by one coordinate plane for each direction. The faces of a cube belong to tubes of one class, or twice to the same tube, so $Q=0$. In the plane between $x_3=c-1$ and $x_3=c$ the squares outside $\Sigma$ have their first two coordinates both even or both odd. The first belong to tubes of class one and the second to tubes of class two. The cubes of two such tubes differ in the parity of all three coordinates, so they share no face, and again $Q=0$.
+
+So the form exists on $S$. Its extensions to $H_1(\Sigma;\F)$ differ by homomorphisms that vanish on $S$. The quotient $H_1(\Sigma;\F)/S$ is the first homology of the surface with all squares of the lattice filled in, which is that of the periodic box, $\F^3$. This gives $2^3=8$ forms.
+\end{proof}
+
+They differ only in the signs of loops that wind around the box. In ten boxes from $2\times2\times2$ to $6\times6\times6$ we also counted them directly. Let $q_0$ be one of them, and write
+\begin{gather*}
+s=\sinh^22K=\frac{4t^2}{(1-t^2)^2},\qquad x_i=\sin^2\frac{k_i}2,\\
+e_1=x_1+x_2+x_3,\qquad e_2=x_1x_2+x_2x_3+x_3x_1,\qquad e_3=x_1x_2x_3 .
+\end{gather*}
+
+\begin{theorem}\label{thm:term}
+Let
+\begin{equation}\label{eq:D}
+D(k)=(1+s)^4(1-2s)^2+2s(1+s)^2(1+2s)\,e_1+s^2e_1^2-4s^2e_2-4s^3e_3 .
+\end{equation}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $Z_{q_0}(t)=\prod_k(1-t^2)^{12}D(k)$, where $k$ runs over $N/8$ wave vectors, the $i$-th component in steps of $4\pi/L_i$.
+\item For every $K\ge0$ with $s\ne\frac12$, in the limit of large boxes,
+\begin{equation}\label{eq:f}
+\frac1N\ln\bigl[(2\cosh^3K)^NZ_{q_0}\bigr]\;\longrightarrow\;\ln2+\frac18\int_{[-\pi,\pi]^3}\frac{d^3k}{(2\pi)^3}\,\ln D(k).
+\end{equation}
+\item The limit is analytic in $K\ge0$ except at one point $K_*$, given by
+\[
+\sinh^22K_*=\tfrac12,\qquad \tanh K_*=\sqrt3-\sqrt2=0.31784\ldots,\qquad K_*=0.32924\ldots
+\]
+There $D$ vanishes only at $k=0$. The correlation length of the free fermions diverges as $|K-K_*|^{-1}$, and the singular part of~\eqref{eq:f} is proportional to $|K-K_*|^3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) The signs of $q_0$ can be chosen with period two in every direction. A Fourier transform over cells of $2\times2\times2$ sites then splits $J+tB_{q_0}$ into $48\times48$ matrices $A(k)$. We claim that
+\begin{equation}\label{eq:det}
+\det A(k)=Q^2,\qquad Q=(1-t^2)^{12}D(k).
+\end{equation}
+Both sides are polynomials in $t$ of degree at most $48$, and Laurent polynomials in each $z_j=e^{ik_j}$ with exponents from $-4$ to $4$. All coefficients are integers. In every row of $A$ the absolute values of the coefficients add up to at most $6$, so those of $\det A$ add up to at most $6^{48}$. For $Q$ the sum is $22\,656$. It is therefore enough to compare both sides at $49\cdot9^3=35\,721$ points modulo primes whose product exceeds $2(6^{48}+22\,656^2)\approx4.5\cdot10^{37}$. We did this modulo the five largest primes up to $2^{31}-1$, whose product is $4.6\cdot10^{46}$. There was no difference, which proves~\eqref{eq:det}. Now $Z_{q_0}^2=\prod_k\det A(k)=\prod_kQ^2$. Both $Z_{q_0}$ and $\prod_kQ$ are polynomials in $t$ with the value $1$ at $t=0$, so they are equal.
+
+(b), (c) Since $0\le x_i\le1$, we have $e_2\le e_1$ and $e_3\le\frac13e_1$. Hence
+\[
+D(k)\ge(1+s)^4(1-2s)^2+s\,e_1\Bigl[2(1+s)^2(1+2s)-4s-\tfrac43s^2\Bigr].
+\]
+The bracket is $2+4s+\frac{26}3s^2+4s^3>0$. So for $K>0$, $D$ vanishes only if $s=\frac12$ and $e_1=0$, that is $k=0$. For $s\ne\frac12$ the function $\ln D$ is smooth, and the sum over $k$ tends to the integral; the factor $(1-t^2)^{12}$ cancels $\cosh^{3N}K$. From $\sinh^22K_*=\frac12$ one finds $\tanh K_*=\sqrt3-\sqrt2$. Near this point
+\[
+D\approx\tfrac{81}{16}(1-2s)^2+\tfrac98|k|^2,
+\]
+the inverse propagator of a free particle with a mass proportional to $|K-K_*|$. The correlation length is the inverse mass, and in three dimensions $\int d^3k\,\ln(m^2+|k|^2)$ has the singular part $-\frac43\pi^2m^3$.
+\end{proof}
+
+Onsager's formula for the square lattice has the same form, with $1+s-\sqrt s\,(\cos k_1+\cos k_2)$ under the logarithm. It vanishes at $k=0$ for $s=1$, where $\tanh K=\sqrt2-1$. The chain has $K=\infty$. In all three cases $\sinh^22K_*=1/(d-1)$ and $\tanh K_*=\sqrt d-\sqrt{d-1}$. For $d=1,2$ this is the critical point of the model itself, for $d=3$ only that of one term.
+
+The term agrees with the full model at high temperature and then falls behind. Per site,
+\begin{align*}
+\tfrac1N\ln Z_{q_0}&=3t^4+22t^6+\tfrac{183}2t^8+\dots,&
+\tfrac1N\ln\textstyle\sum_Pt^{|P|}&=3t^4+22t^6+\tfrac{375}2t^8+\dots
+\end{align*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/surface.pdf}
+\caption{(a) A piece of the surface $\Sigma$. It contains all sites and bonds of the cubic lattice and half of its squares. The two colours are its two sides. (b)~The 64 terms $Z_q(t)$ of the box with $2\times2\times2$ sites fall into ten kinds. Red: the most symmetric one, $(1+t^2)^8(1-10t^2+t^4)^2$. Black: the loop sum of the full model, the sum of all terms with their Arf signs, divided by $2^g=8$. Dashed: the critical point of the infinite cubic lattice. Dotted: no term can vanish to the left of this line.}
+\label{fig:surface}
+\end{figure}
+
+\paragraph{Other periodic terms.} The 64 forms of the $2\times2\times2$ box can be continued periodically to every even box. They fall into four classes, according to how many of the squares outside $\Sigma$ carry the sign $+$. By a numerical search over wave vectors, their first zeros lie at $t=0.31784$ (8 forms, Theorem~\ref{thm:term}), $0.32912$ (24 forms), $0.33776$ (24 forms) and $0.34601$ (8 forms).
+
+\section{A complex temperature at which every box can be counted}\label{sec:gauss}
+
+Write the partition function with spins $s_a\in\{0,1\}$ as $Z_G(x)=\sum_sx^{b(s)}$, where $x=e^{-2K}$ and $b(s)$ is the number of broken bonds of a graph $G$ with $N$ sites.
+
+\begin{proposition}[\cite{Jaeger1990,Vertigan1998}]\label{prop:gauss}
+Let $r$ be the dimension over $\F$ of the space of spin patterns in which every site lies on an even number of broken bonds. Then $Z_G(i)$ is either $0$ or $2^{(N+r)/2}$ times an eighth root of unity.
+\end{proposition}
+\begin{proof}
+Since $b(s)=\sum_{\langle ab\rangle}(s_a-s_b)^2$, addition modulo $2$ gives $b(s+s')\equiv b(s)+b(s')+2\,s^{\mathsf T}Ls'\pmod4$ with the graph Laplacian $L$. Therefore $|Z_G(i)|^2=2^N\sum_{s\in\ker L}i^{\,b(s)}$. On $\ker L$, whose dimension is $r$, $b$ is additive with values $0$ and $2$ modulo $4$, so the sum is $2^r$ or $0$. A Gaussian integer whose norm is a power of $2$ is a unit times a power of $1+i$.
+\end{proof}
+
+This is the point $(i,-i)$ of the Tutte polynomial, one of the special points where it can be computed for every graph. Table~\ref{tab:gauss} lists periodic cubes. The values for $L=3$ and $4$, and for eight other boxes in two and three dimensions, agree with direct counts of all states. For $L=4,8,16$ we find $r=2L^2$. For the odd $L$ in the table $r=6L-5$, except for $L=9$ and $15$, where it is larger. A pattern in the kernel is fixed by two neighbouring planes, so $r\le2L^2$, and where $Z\neq0$, $\frac1N\ln|Z|\to\frac12\ln2$. The point says nothing about the phase transition, but it gives an exact check for any method that claims to sum the cubic lattice.
+
+\begin{table}[t]
+\centering
+\caption{The partition function of the periodic cube with $L^3$ sites at $e^{-2K}=i$. All values that are not zero are $\pm2^m$.}
+\label{tab:gauss}
+\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$L$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10\\
+$Z$ & $-2^{20}$ & $2^{48}$ & $-2^{75}$ & $0$ & $2^{190}$ & $2^{320}$ & $2^{413}$ & $0$\\
+\midrule
+$L$ & 11 & 12 & 13 & 14 & 15 & 16 & 18 & 20\\
+$Z$ & $-2^{696}$ & $2^{976}$ & $-2^{1135}$ & $0$ & $2^{1802}$ & $2^{2304}$ & $0$ & $2^{4208}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{A lower bound for the critical coupling}\label{sec:walks}
+
+Theorem~\ref{thm:island} rests on assumptions about the critical theory. This section makes a statement about the lattice model itself, without any assumption. Let $K_c$ be the critical coupling of the model with equal nearest-neighbour couplings on $\Z^3$, numerically $0.221654626(5)$~\cite{Ferrenberg2018}. Fisher~\cite{Fisher1967b} bounded the correlations by self-avoiding walks with the weight $t=\tanh K$ for every step. With the best bound on the number of walks~\cite{MacDonald2000} this gives $K_c\ge0.2155$. Qiu~\cite{Qiu2026} and Patel~\cite{Patel2026} have recently raised the bound to $0.216420$ and $0.216438$. Patel also has the best upper bound that we know, $K_c<0.229391$.
+
+\begin{theorem}\label{thm:kc}
+$K_c>0.21717$.
+\end{theorem}
+
+Like the two proofs before it, ours counts weighted walks that remember a part of their past. It starts from a different inequality. Its advantage is that something may be forgotten at any time, and that nothing has to be assumed about what has been forgotten.
+
+\begin{lemma}\label{lem:step}
+Let $H$ be a finite graph with the coupling $K>0$ on every bond, $a$ a site, $R$ the set of its neighbours, and $H'$ the graph without $a$. For $B\subseteq R$ let $Z(B)=\sum_Et^{|E|}\langle\sigma_E\rangle_{H'}$, where $E$ runs over the subsets of $B$ with an even number of sites and $\sigma_E$ is the product of their spins. Let $c_b$ be the correlation of $a$ and $b$ in $H$ without the bond $ab$. In every set $S\subseteq R$ of three sites choose one of them, $b(S)$. Then for every site $x\ne a$
+\begin{equation}\label{eq:step}
+\langle\sigma_a\sigma_x\rangle_H\le\sum_{b\in R}\frac t{1+tc_b}\,\langle\sigma_b\sigma_x\rangle_{H'}-\frac{2t^3}{Z(R)}\sum_{S=\{b,c,d\}}\langle\sigma_b\sigma_c\rangle_{H'}\,\langle\sigma_b\sigma_d\rangle_{H'}\,\langle\sigma_b\sigma_x\rangle_{H'},\qquad b=b(S).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expanding the factors $1+t\sigma_a\sigma_b$ gives $\langle\sigma_a\sigma_x\rangle_H=Z(R)^{-1}\sum_St^{|S|}\langle\sigma_S\sigma_x\rangle_{H'}$, where $S$ runs over the subsets of $R$ with an odd number of sites. Newman's Gaussian inequality~\cite{Newman1975} says $\langle\sigma_S\sigma_x\rangle\le\sum_{b\in S}\langle\sigma_b\sigma_x\rangle\langle\sigma_{S\setminus b}\rangle$. For $S=\{b,c,d\}$ the inequality of Griffiths, Hurst and Sherman~\cite{GHS1970}, applied to the model in which $\sigma_b$ is held at $+1$, gives the same with the additional term $-2\langle\sigma_b\sigma_c\rangle\langle\sigma_b\sigma_d\rangle\langle\sigma_b\sigma_x\rangle$. The terms with $\langle\sigma_b\sigma_x\rangle$ add up to $t\,Z(R\setminus b)$, and $Z(R)=(1+tc_b)\,Z(R\setminus b)$.
+\end{proof}
+
+Correlations grow when bonds are added. This is the second of Griffiths' inequalities~\cite{Griffiths1967}. It allows three replacements on the right of~\eqref{eq:step} that only make it larger. Sites that have been removed may be given back. The correlations $c_b$ and $\langle\sigma_b\sigma_c\rangle$ may be computed in a finite piece of the graph. And $Z(R)$ may be replaced by its value in a finite piece whose surroundings are held at $+1$.
+
+\begin{proposition}\label{prop:cert}
+Let $\mathcal D$ be a finite family of finite sets $D\subset\Z^3\setminus\{0\}$ that contains the empty set and is closed under the $48$ symmetries of the cube, and let $V$ be a positive function on $\mathcal D$ with the same symmetry. Suppose that for every $D\in\mathcal D$ and every neighbour $b\notin D$ of $0$ there is a $D_b\in\mathcal D$ with $D_b+b\subseteq D\cup\{0\}$, and that
+\begin{equation}\label{eq:cert}
+\sum_b\frac t{1+t\hat c_b}\,V(D_b)-\frac{2t^3}{\hat Z}\sum_{S=\{b,c,d\}}\max_{b\in S}\,\hat g_{bc}\,\hat g_{bd}\,V(D_b)<V(D).
+\end{equation}
+Here $\hat c_b$ and $\hat g_{bc}$ are the values of $c_b$ and $\langle\sigma_b\sigma_c\rangle$ in a finite piece of $\Z^3\setminus D$ around $0$, and $\hat Z\ge Z(R)$ is computed with the surroundings at $+1$. Suppose also that the coefficient of every $V(D_b)$ on the left is positive once the maxima have been inserted. Then $K<K_c$.
+\end{proposition}
+\begin{proof}
+Let $T$ be a periodic box that is large compared with the piece and with all sets in $\mathcal D$. Let $X(D)$ be the sum of $\langle\sigma_0\sigma_x\rangle$ over all $x$ in the graph $T\setminus D$, and $\kappa$ the largest value of $X/V$ on $\mathcal D$. It is finite because $T$ is. Sum~\eqref{eq:step} over $x$, with $a=0$ and $H=T\setminus D$, and choose for $b(S)$ the site at which the maximum in~\eqref{eq:cert} is attained. Insert $\hat c_b$, $\hat g_{bc}$ and $\hat Z$. All coefficients are then positive, so every sum over $x$ on the right may be replaced by the larger $X(D_b)\le\kappa V(D_b)$. The term $x=0$ adds $1$. With $\delta>0$ the smallest relative gap in~\eqref{eq:cert} this gives $X(D)\le1+\kappa(1-\delta)V(D)$. For the set where $\kappa$ is attained it means $\kappa\le1/(\delta\min V)$. The bound does not depend on the size of $T$. A box with free boundary is a part of $T$, so $\sum_x\langle\sigma_0\sigma_x\rangle$ is finite on $\Z^3$. This implies $K<K_c$~\cite{Simon1980,Lieb1980,Duminil2016}.
+\end{proof}
+
+\paragraph{The certificate.} At $K=0.21717$ we use a family of 12\,000\,013 sets, counted up to symmetry, with at most 14 sites. For every set, $\hat c_b$ and $\hat g_{bc}$ are computed exactly in a piece of $135$ sites. It consists of a cube of $27$ sites and a cap of two layers on each face; the bonds between the caps and the corners of the cube are left out, which makes the sums over the spins about $70$ times cheaper. $\hat Z$ is computed once, in a piece of $153$ sites with all its bonds and with all spins outside at $+1$. $V$ is the leading eigenvector of the left side of~\eqref{eq:cert}. The largest ratio of the two sides is $0.99998845$, and the smallest coefficient of a $V(D_b)$ is $0.210$.
+
+The family is built in steps. A site is worth remembering only if the walk is likely to run into it again. If one, two or three sites are remembered, $2$, $5$ and $43$ sets give the bounds $0.2046$, $0.2109$ and $0.2135$. From there on we enlarge a set by one site wherever the flow of walks through it, times the gain from remembering that site, is largest. This choice matters. With a fixed memory of six sites there are $127\,201$ sets, and the eigenvalue at $K=0.2172$ is $1.0051$; about $12\,000$ sets chosen as described give the same. Table~\ref{tab:walks} shows how slowly the bound grows after that: each doubling of the family adds about $10^{-4}$ or less. The numerical value of $K_c$ is out of reach of this method.
+
+\begin{table}[b]
+\centering
+\caption{Largest eigenvalue of the left side of~\eqref{eq:cert} at $K=0.2172$ for growing families, and the coupling at which it would be $1$, extrapolated linearly. Only the last family was used for the proof.}
+\label{tab:walks}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Sets & $186\,894$ & $459\,881$ & $1\,131\,534$ & $2\,062\,248$ & $5\,073\,953$ & $12\,000\,013$\\
+Sites per set, mean & $7.3$ & $7.7$ & $8.2$ & $8.4$ & $8.8$ & $9.2$\\
+Eigenvalue & $1.0024$ & $1.0018$ & $1.0013$ & $1.0010$ & $1.0005$ & $1.0001$\\
+Coupling & $0.21663$ & $0.21677$ & $0.21689$ & $0.21697$ & $0.21708$ & $0.21717$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Checks.} A separate program reads the sets, the targets $D_b$ and the values $V$. It tests every inclusion in integer coordinates and every inequality~\eqref{eq:cert}, with sums over the piece in another order. Their terms are all positive. It moves $\hat c_b$, $\hat g_{bc}$ and $\hat Z$ by $10^{-9}$ to the safe side, while we estimate the rounding errors below $10^{-11}$. It tested all $55\,330\,712$ steps and found no failure. A third program, in another language and without common code, recomputed $3000$ random sets together with $\hat Z$ and found the same numbers. Lemma~\ref{lem:step} was also tested directly on $220$ random graphs with up to ten sites.
+
+\paragraph{Relation to combinatorics.} The function $V$ plays the part of the weights in the local lemma. In the proof of Moser and Tardos~\cite{MoserTardos2010} they bound the number of histories of a random process by a branching process that dies out. Here they bound the sum over all walks. As far as we know Theorem~\ref{thm:kc} is the best lower bound so far. It says nothing about the critical exponents.
+
+\section{Tests of closed formulas}\label{sec:digits}
+
+Any number with nine digits is matched by many formulas. A match means something only if the class of formulas is small compared with the precision. The error bars in~\eqref{eq:best} correspond to $\log_2(1/6.6\cdot10^{-9})=27.2$ bits for $\Ds$ and $23.6$ bits for $\De$. We therefore compare every search with the same search for random numbers nearby that have error bars of the same width. The share of random numbers that do at least as well is called the \emph{chance of luck}.
+
+\begin{table}[t]
+\centering
+\caption{Searches with the values~\eqref{eq:best}, taking their error bars as strict limits, and what the same search gives for random numbers.}
+\label{tab:digits}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+& $\Ds$ & $\De$ & $\nu$\\
+\midrule
+Smallest denominator of a fraction that fits & 42\,675 & 4990 & 7921\\
+\quad median for 600 random numbers & 16\,273 & 4461 & 7185\\
+\addlinespace
+Roots of $ax^2+bx+c$ with $|a|,|b|,|c|\le400$ & 1 & 5 & 4\\
+\quad mean for 600 random numbers & 0.5 & 3.3 & 2.6\\
+\addlinespace
+Expressions with up to 8 symbols & 0 & 1 & 0\\
+\quad mean for 300 random numbers & 0.08 & 0.6 & --\\
+\addlinespace
+Expressions with up to 9 symbols & 0 & 4 & 0\\
+\quad mean for 300 random numbers & 0.6 & 5.7 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \emph{Fractions, roots, expressions.} Table~\ref{tab:digits} gives the results. The symbols of the expressions are the digits $1$ to $9$, $\pi$, $\zeta(3)$, the four operations, powers, square root, logarithm and exponential function. If both dimensions were fractions with the same denominator, it would be at least $183\,125$.
+\item \emph{Polynomials.} For $\Ds$, $\De$, $\nu$, $\eta$, the couplings $\lambda_{\sigma\sigma\epsilon}$ and $\lambda_{\epsilon\epsilon\epsilon}$ and the central charge we determined the smallest height of an integer polynomial of degree $2$ to $8$ with a root inside the error bars, and compared it with 60 random numbers each. In these 49 tests the smallest chance of luck is $\frac1{60}$, for $9\nu^2+61\nu-42=0$. That is what luck gives in so many tests.
+\item \emph{Relations.} For all pairs among $\Ds$, $\De$, $\lambda_{\sigma\sigma\epsilon}$, $\lambda_{\epsilon\epsilon\epsilon}$ and the central charge we searched for integer polynomial relations of degree $2$ and $3$. In 20 tests the smallest chance of luck is $\frac3{40}$. In two dimensions the relation $4\Delta^2+c\Delta-5\Delta+c=0$, with coefficients up to $5$, ties both dimensions to the central charge $c$.
+\item \emph{Logarithms and Gamma values.} No ratio of two logarithms of fractions with numerators and denominators up to $100$ agrees with $\Ds$, $\De$ or $\nu$. Watson's integral for the cubic lattice is a product of Gamma values with arguments in multiples of $\frac1{24}$. Among $183\,708$ products of this kind, each times a fraction $\frac pq$ with $p,q\le64$, we found $1$, $1$ and $0$ hits for $\Ds$, $\De$ and $\nu$. For random numbers the mean is $0.5$, $2.3$ and $2.1$.
+\item \emph{Sums and special functions.} We computed $94\,150$ values from thirteen families, each with small parameters: values of zeta and $L$-functions, sums over crystal lattices, polylogarithms, theta and $q$-series, sums of simple terms, elliptic integrals, Bessel functions, zeros and fixed points of special functions, values of the Gamma, Beta and polygamma functions, elementary functions, integrals over lattice waves, hypergeometric functions and named constants. Each value and its reciprocal was multiplied by $\pi^{-1}$, $1$ or $\pi$ and by all fractions $\frac pq$ with $p,q\le6$. None of these $13$ million numbers lies within two standard errors of $\Ds$ or $\De$. The mean for random numbers is $0.07$ and $0.23$. No function gives both dimensions at two values of its argument.
+\item \emph{Logarithms, roots and the loop gas.} The value of $\nu$ lies $0.01$ standard errors from $\ln\frac{73-16\sqrt{13}}{3e}=0.62997096523$. In the class $\ln\frac{p+q\sqrt r}c+k$ with $|p|\le100$, $|q|\le20$, square-free $r\le30$, $c\le6$ and $|k|\le3$ it is the only formula within two standard errors of any of the nine exponents, where luck gives $0.30$; $1.2\,\%$ of random numbers near $\nu$ get one as well. Over 13 further classes, namely best rational approximations with denominators up to $3000$ (continued fractions), algebraic numbers of degree $2$ to $6$ with small coefficients (nested radicals among them), the same after $21$ transformations such as $e^x$, $2^x$, $\pi^x$, $e^{\pi x}$, $\ln x$ and $\cos\pi x$, the forms $a+b\,c$ and $r\,c^k$ with $14$ classical constants ($\pi$, $e$, $\ln 2$, $\gamma_E$, $\zeta(3)$, Catalan's constant and others) and with $43$ special values ($\zeta(5)$, polylogarithms, $\Gamma(\frac13)$, $\Gamma(\frac14)$, Clausen's $\mathrm{Cl}_2(\frac\pi3)$, Watson's lattice integral and others), and the numbers $(2\cos\pi g)^2$ of the planar loop gas with $g$ a fractional linear function of the exponent with small integers, the nine exponents get 23 hits where 25 are expected by luck. Forms with one large integer, such as $2^{-2/3}+\frac1{95785}$, store the digits rather than explain them: $587$ integers near $95785$ fit as well.
+\end{itemize}
+
+\paragraph{Functions of the dimension.} The exponents are known exactly in $d=2$ and in $d=4$, and the known expansions connect the dimensions in between smoothly. A formula in $d$ must therefore be right in three places. We searched formulas made of $d$, the digits $1$ to $9$, the four operations, powers and square roots. With up to seven symbols there are $14$ different formulas for $1/\nu$ that are exact at both ends. The closest of them in $d=3$ is
+\begin{equation}\label{eq:near}
+\nu(d)\approx2^{4/d-2},\qquad\nu(3)=2^{-2/3}=0.6299605,\qquad\De=3-2^{2/3}=1.4125989 .
+\end{equation}
+Only one random number in about $1600$ nearby is approximated as well by one of the $14$. Yet~\eqref{eq:near} is not exact. It misses~\eqref{eq:best} by $650$ standard errors, and its slope at $d=4$ is $-\frac{\ln2}8=-0.0866$, while the exact value is $-\frac1{12}$. Among longer expressions, with up to three parts of at most eight symbols, $42\,024$ for $\Ds$ and $131\,746$ for $\De$ are exact at both ends and right within $10^{-3}$ in $d=3$; many of them are different forms of the same formula. None lies within two standard errors. For $\nu$ and $\gamma$ two formulas do, at $2.0$ and $0.6$ standard errors, no more than luck gives, and both have a wrong slope at $d=4$. A third one, for $1/\nu$, seemed exact at $d=4$ in double precision but misses there by $10^{-14}$. With $\ln$, $\exp$, $\sin\pi x$, $\cos\pi x$, $\Gamma$ and $\pi$ added, and up to six symbols in each of three parts, no formula that is defined and exact at both ends lies within two standard errors of $\nu$, $1/\nu$, $\Ds$, $\De$, $\eta$, $\gamma$, $\beta$ or $\delta$.
+
+There is a reason why no short formula of this kind can be exact. The expansion of $1/\nu$ in $4-d$ contains $\zeta(3)$ from the third order on, so $1/\nu$ is not a quotient of polynomials in $d$ with rational coefficients. Its coefficients are expected to grow like factorials. Then $1/\nu$ is not analytic at $d=4$, while the formulas searched here are either analytic there or have roots and logarithms that the expansion does not have.
+
+The value of more digits can be seen from two examples. The fraction $\frac{571}{1102}$ and the expression $\frac{16-9\,\zeta(3)}{10}$ both agreed with the value $\Ds=0.518148806(24)$ of 2025~\cite{Chang2025}, and the fraction was simpler than those of 119 out of 120 random numbers. With the error bars of~\eqref{eq:best} they lie $5.5$ and $4.6$ standard errors away. The root of $9x^2+61x-42$ still fits; it predicts $\nu=0.62997097031$.
+
+\paragraph{Classes from quantum topology.} The two-dimensional exponents are fractions because the two-dimensional Ising theory is rational. By the theorem of Anderson, Moore and Vafa~\cite{AndersonMoore1988,Vafa1988} the twists of a modular category are roots of unity, so every conformal weight of a rational theory is a fraction. The unitary minimal models and their Kac tables are those of Cappelli, Itzykson and Zuber~\cite{CIZ1987}. All three results have formal proofs in~\cite{QTLean}. No unitary minimal model $M(p,p+1)$ with $p<6000$ has a scalar whose dimension lies within the error bars of $\Ds$. For $\De$ the first such model has $p=3678$, and a third of random numbers do as well. Combinations $(a+bc)/q$ with $|a|,|b|,q\le60$ and $c$ one of ten constants of quantum topology give no value for $\Ds$ or $\nu$ and one for $\De$, $(39+15\sqrt3)/46$, which $12\%$ of random numbers match as well. The constants are the volumes of the regular ideal tetrahedron, of the complement of the figure-eight knot and of the Weeks manifold, Catalan's constant, the golden ratio, $2\cos\frac\pi7$, $\sqrt2$, $\sqrt3$, $\pi$ and $\log2$. Finally, on the Ising curve $(x-1)(y-1)=2$ the Tutte polynomial of a general graph is $\#P$-hard to evaluate except at $e^{2K}\in\{0,-1,\pm i\}$~\cite{Jaeger1990}, and Section~\ref{sec:gauss} uses one of these points. None of them is a real temperature, so these techniques give exact values only away from the critical point.
+
+\section{Discussion}
+
+Theorem~\ref{thm:island} proves two digits of $\nu$ under assumptions that are plausible but unproved. The certified interval for $\Ds$ is still about $10^5$ times wider than the error bar of the best numerical value. Its width is set by the number of derivatives and by computing time. Functionals with more derivatives and the correlators of the stress tensor~\cite{Chang2025,Chang2026} would shrink it. The more interesting step was to drop~\ref{a4}. Proposition~\ref{prop:nogapisl} does so: with $180$ equations the island remains, 2.0 times as long in $\Ds$. It still assumes $0.505\le\Ds\le0.5405$, the input range of~\cite{Reehorst2026}; outside of it only Proposition~\ref{prop:nogap} applies.
+
+Section~\ref{sec:surface} explains in which sense the solution of the planar model extends to three dimensions, and where it stops. There is an exact representation by free fermions, but it needs exponentially many terms, and the transition is in the sum alone. This fits recent preprints on the free energy of the cubic lattice. Tu~\cite{Tu2026} states that for general anisotropic couplings it has no representation by a fixed finite-dimensional rational Fourier symbol, which is the form of~\eqref{eq:f}. Li, Li, Qi and Sun~\cite{Li2026a} show that the partition function per site, as a function of $\tanh K$, satisfies no linear differential equation with polynomial coefficients. In particular it is not a hypergeometric or elliptic function. This says nothing directly about the exponents. The same four authors have announced an exact solution~\cite{Li2026b}. As far as we have checked it, this is the low-temperature series in the number of overturned spins in a new arrangement. It is exact as a limit, but it does not give values for the exponents.
+
+None of this excludes a closed formula for $\Ds$ or $\De$. Section~\ref{sec:digits} shows only that no short formula and no sum or special function from the classes tested stands out, and that nine digits cannot decide about longer ones. The only sum that is known to end at both numbers is the crossing equation~\eqref{eq:crossing} itself.
+
+Theorem~\ref{thm:kc} concerns the position of the critical point, not the exponents. It needs no assumption, and it leaves a gap of $0.0045$ to the numerical value.
+
+\section*{Use of artificial intelligence}
+
+The author posed the question and chose the sources and the directions, among them the combinatorial route of Section~\ref{sec:walks}. The programs, the computations, the proofs and the text were produced by Claude, an AI system made by Anthropic, in a conversation with the author on 24 and 25 December 2026. No human expert has checked them yet. The idea to treat all high layers with a single bound, and to repeat the argument on what is left, was prompted by a paper on extensions of the abc conjecture~\cite{Granville2026}.
+
+\section*{Ancillary files}
+
+The archive \texttt{ising\_ancillary.zip} contains the 752 certificates (box, slope, coefficients of the functional), the verification programs, the exact test of the covering, the certificates of Propositions~\ref{prop:nogap}, \ref{prop:nogapmix} and~\ref{prop:nogapisl} with their own program, the programs that build and verify the certificate of Theorem~\ref{thm:kc}, with a small certificate for $K=0.2165$, and the programs for Sections~\ref{sec:surface} and~\ref{sec:gauss}.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+
+\bibitem{Kaufman1949} B.~Kaufman, Crystal statistics. II. Partition function evaluated by spinor analysis, \emph{Phys. Rev.} \textbf{76} (1949) 1232. \href{https://doi.org/10.1103/PhysRev.76.1232}{doi:10.1103/PhysRev.76.1232}
+
+\bibitem{BPZ1984} A.~A.~Belavin, A.~M.~Polyakov, A.~B.~Zamolodchikov, Infinite conformal symmetry in two-dimensional quantum field theory, \emph{Nucl. Phys. B} \textbf{241} (1984) 333. \href{https://doi.org/10.1016/0550-3213(84)90052-X}{doi:10.1016/0550-3213(84)90052-X}
+
+\bibitem{Chang2026} C.-H.~Chang, V.~Dommes, R.~S.~Erramilli, P.~Kravchuk, M.~S.~Mitchell, D.~Poland, D.~Simmons-Duffin, Spectra and correlators in the 3d Ising CFT, \href{https://arxiv.org/abs/2612.29505}{arXiv:2612.29505} (2026).
+
+\bibitem{Rattazzi2008} R.~Rattazzi, V.~S.~Rychkov, E.~Tonni, A.~Vichi, Bounding scalar operator dimensions in 4D CFT, \emph{JHEP} \textbf{12} (2008) 031. \href{https://doi.org/10.1088/1126-6708/2008/12/031}{doi:10.1088/1126-6708/2008/12/031}
+
+\bibitem{PRV2019} D.~Poland, S.~Rychkov, A.~Vichi, The conformal bootstrap: Theory, numerical techniques, and applications, \emph{Rev. Mod. Phys.} \textbf{91} (2019) 015002. \href{https://doi.org/10.1103/RevModPhys.91.015002}{doi:10.1103/RevModPhys.91.015002}
+
+\bibitem{ElShowk2012} S.~El-Showk, M.~F.~Paulos, D.~Poland, S.~Rychkov, D.~Simmons-Duffin, A.~Vichi, Solving the 3D Ising model with the conformal bootstrap, \emph{Phys. Rev. D} \textbf{86} (2012) 025022. \href{https://doi.org/10.1103/PhysRevD.86.025022}{doi:10.1103/PhysRevD.86.025022}
+
+\bibitem{ElShowk2014} S.~El-Showk, M.~F.~Paulos, D.~Poland, S.~Rychkov, D.~Simmons-Duffin, A.~Vichi, Solving the 3d Ising model with the conformal bootstrap II. $c$-minimization and precise critical exponents, \emph{J. Stat. Phys.} \textbf{157} (2014) 869. \href{https://doi.org/10.1007/s10955-014-1042-7}{doi:10.1007/s10955-014-1042-7}
+
+\bibitem{Kos2014} F.~Kos, D.~Poland, D.~Simmons-Duffin, Bootstrapping mixed correlators in the 3D Ising model, \emph{JHEP} \textbf{11} (2014) 109. \href{https://doi.org/10.1007/JHEP11(2014)109}{doi:10.1007/JHEP11(2014)109}
+
+\bibitem{Kos2016} F.~Kos, D.~Poland, D.~Simmons-Duffin, A.~Vichi, Precision islands in the Ising and $O(N)$ models, \emph{JHEP} \textbf{08} (2016) 036. \href{https://doi.org/10.1007/JHEP08(2016)036}{doi:10.1007/JHEP08(2016)036}
+
+\bibitem{Chang2025} C.-H.~Chang, V.~Dommes, R.~S.~Erramilli, A.~Homrich, P.~Kravchuk et al., Bootstrapping the 3d Ising stress tensor, \emph{JHEP} \textbf{03} (2025) 136. \href{https://doi.org/10.1007/JHEP03(2025)136}{doi:10.1007/JHEP03(2025)136}
+
+\bibitem{Reehorst2026} M.~Reehorst, Region bounds, error margins and certified positivity in the numerical conformal bootstrap; Or the first mathematically rigorous bounds on the 3d Ising CFT critical exponents, \href{https://arxiv.org/abs/2610.20701}{arXiv:2610.20701} (2026).
+
+\bibitem{OpenRSI6652} B.~Chen, Certified 16.89x wider initial window and 3.04x tighter scaling-dimension enclosure (3D Ising Track 2, Block N2), OpenRSI Foundation, physics-commons, issue 6652, 24 December 2026. \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/6652}
+
+\bibitem{Shmalo2026b} Y.~Shmalo, Exact crossing certificates for a light scalar in three dimensions, \href{https://doi.org/10.5281/zenodo.25496546}{doi:10.5281/zenodo.25496546} (21 December 2026); Computer-assisted exclusion of a light scalar in a three-dimensional crossing problem, \href{https://doi.org/10.5281/zenodo.25572019}{doi:10.5281/zenodo.25572019} (23 December 2026).
+
+\bibitem{Shmalo2026a} Y.~Shmalo, Strict power decay of critical Ising correlations in three dimensions, \href{https://doi.org/10.5281/zenodo.25184622}{doi:10.5281/zenodo.25184622} (2026).
+
+\bibitem{Zhang2007} Z.-D.~Zhang, Conjectures on the exact solution of three-dimensional (3D) simple orthorhombic Ising lattices, \emph{Phil. Mag.} \textbf{87} (2007) 5309. \href{https://doi.org/10.1080/14786430701646325}{doi:10.1080/14786430701646325}
+
+\bibitem{Wu2008} F.~Y.~Wu, B.~M.~McCoy, M.~E.~Fisher, L.~Chayes, Comment on a recent conjectured solution of the three-dimensional Ising model, \emph{Phil. Mag.} \textbf{88} (2008) 3093. \href{https://doi.org/10.1080/14786430802537738}{doi:10.1080/14786430802537738}
+
+\bibitem{Fisher1967} M.~E.~Fisher, The theory of equilibrium critical phenomena, \emph{Rep. Prog. Phys.} \textbf{30} (1967) 615. \href{https://doi.org/10.1088/0034-4885/30/2/306}{doi:10.1088/0034-4885/30/2/306}
+
+\bibitem{Regge2000} T.~Regge, R.~Zecchina, Combinatorial and topological approach to the 3D Ising model, \emph{J. Phys. A} \textbf{33} (2000) 741. \href{https://doi.org/10.1088/0305-4470/33/4/308}{doi:10.1088/0305-4470/33/4/308}
+
+\bibitem{Zecchina2001} R.~Zecchina, Counting over non-planar graphs, \emph{Physica A} \textbf{302} (2001) 100. \href{https://doi.org/10.1016/S0378-4371(01)00445-9}{doi:10.1016/S0378-4371(01)00445-9}
+
+\bibitem{Fischer2026} A.~Fischer, comment on ``Counting over non-planar graphs'', \href{https://hexagonmath.org/2612.00391v1}{hexagonmath.org/2612.00391v1} (2026).
+
+\bibitem{Kai2026} S.~Kai, Certified three-dimensional Ising critical exponents from harmonized bootstrap series and interval Monte Carlo, \emph{Eur. Phys. J. B} \textbf{99} (2026). \href{https://doi.org/10.1140/epjb/s10051-025-01109-8}{doi:10.1140/epjb/s10051-025-01109-8}
+
+\bibitem{SD2017} D.~Simmons-Duffin, The lightcone bootstrap and the spectrum of the 3d Ising CFT, \emph{JHEP} \textbf{03} (2017) 086. \href{https://doi.org/10.1007/JHEP03(2017)086}{doi:10.1007/JHEP03(2017)086}
+
+\bibitem{Hogervorst2013} M.~Hogervorst, S.~Rychkov, Radial coordinates for conformal blocks, \emph{Phys. Rev. D} \textbf{87} (2013) 106004. \href{https://doi.org/10.1103/PhysRevD.87.106004}{doi:10.1103/PhysRevD.87.106004}
+
+\bibitem{Penedones2016} J.~Penedones, E.~Trevisani, M.~Yamazaki, Recursion relations for conformal blocks, \emph{JHEP} \textbf{09} (2016) 070. \href{https://doi.org/10.1007/JHEP09(2016)070}{doi:10.1007/JHEP09(2016)070}
+
+\bibitem{Johansson2017} F.~Johansson, Arb: Efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017) 1281. \href{https://doi.org/10.1109/TC.2017.2690633}{doi:10.1109/TC.2017.2690633}
+
+\bibitem{Coxeter1937} H.~S.~M.~Coxeter, Regular skew polyhedra in three and four dimension, and their topological analogues, \emph{Proc. London Math. Soc.} \textbf{43} (1938) 33. \href{https://doi.org/10.1112/plms/s2-43.1.33}{doi:10.1112/plms/s2-43.1.33}
+
+\bibitem{Johnson1980} D.~Johnson, Spin structures and quadratic forms on surfaces, \emph{J. London Math. Soc.} \textbf{22} (1980) 365. \href{https://doi.org/10.1112/jlms/s2-22.2.365}{doi:10.1112/jlms/s2-22.2.365}
+
+\bibitem{Galluccio1999} A.~Galluccio, M.~Loebl, On the theory of Pfaffian orientations. I. Perfect matchings and permanents, \emph{Electron. J. Combin.} \textbf{6} (1999) R6. \href{https://doi.org/10.37236/1438}{doi:10.37236/1438}
+
+\bibitem{Tesler2000} G.~Tesler, Matchings in graphs on non-orientable surfaces, \emph{J. Combin. Theory B} \textbf{78} (2000) 198. \href{https://doi.org/10.1006/jctb.1999.1941}{doi:10.1006/jctb.1999.1941}
+
+\bibitem{Cimasoni2007} D.~Cimasoni, N.~Reshetikhin, Dimers on surface graphs and spin structures. I, \emph{Commun. Math. Phys.} \textbf{275} (2007) 187. \href{https://doi.org/10.1007/s00220-007-0302-7}{doi:10.1007/s00220-007-0302-7}
+
+\bibitem{Cimasoni2010} D.~Cimasoni, A generalized Kac--Ward formula, \emph{J. Stat. Mech.} (2010) P07023. \href{https://doi.org/10.1088/1742-5468/2010/07/P07023}{doi:10.1088/1742-5468/2010/07/P07023}
+
+\bibitem{QTLean} Quantum topology in Lean 4, library of formal proofs, state of 23 December 2026. \url{https://github.com/formal-math-library/quantum-topology}
+
+\bibitem{Loebl2011} M.~Loebl, G.~Masbaum, On the optimality of the Arf invariant formula for graph polynomials, \emph{Adv. Math.} \textbf{226} (2011) 332. \href{https://doi.org/10.1016/j.aim.2010.06.021}{doi:10.1016/j.aim.2010.06.021}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Fisher1967b} M.~E.~Fisher, Critical temperatures of anisotropic Ising lattices. II. General upper bounds, \emph{Phys. Rev.} \textbf{162} (1967) 480. \href{https://doi.org/10.1103/PhysRev.162.480}{doi:10.1103/PhysRev.162.480}
+
+\bibitem{MacDonald2000} D.~MacDonald, S.~Joseph, D.~L.~Hunter, L.~L.~Moseley, N.~Jan, A.~J.~Guttmann, Self-avoiding walks on the simple cubic lattice, \emph{J. Phys. A} \textbf{33} (2000) 5973. \href{https://doi.org/10.1088/0305-4470/33/34/303}{doi:10.1088/0305-4470/33/34/303}
+
+\bibitem{Qiu2026} Z.~Qiu, Upper and lower bounds for the critical point of the three-dimensional Ising model, \href{https://arxiv.org/abs/2611.31872}{arXiv:2611.31872} (2026).
+
+\bibitem{Patel2026} R.~Patel, A narrower interval for the critical coupling of the simple cubic Ising ferromagnet, \href{https://doi.org/10.5281/zenodo.25026906}{doi:10.5281/zenodo.25026906} (2026).
+
+\bibitem{Newman1975} C.~M.~Newman, Gaussian correlation inequalities for ferromagnets, \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{33} (1975) 75. \href{https://doi.org/10.1007/BF00538350}{doi:10.1007/BF00538350}
+
+\bibitem{GHS1970} R.~B.~Griffiths, C.~A.~Hurst, S.~Sherman, Concavity of magnetization of an Ising ferromagnet in a positive external field, \emph{J. Math. Phys.} \textbf{11} (1970) 790. \href{https://doi.org/10.1063/1.1665211}{doi:10.1063/1.1665211}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. II. External magnetic fields, \emph{J. Math. Phys.} \textbf{8} (1967) 484. \href{https://doi.org/10.1063/1.1705220}{doi:10.1063/1.1705220}
+
+\bibitem{Simon1980} B.~Simon, Correlation inequalities and the decay of correlations in ferromagnets, \emph{Commun. Math. Phys.} \textbf{77} (1980) 111. \href{https://doi.org/10.1007/BF01982711}{doi:10.1007/BF01982711}
+
+\bibitem{Lieb1980} E.~H.~Lieb, A refinement of Simon's correlation inequality, \emph{Commun. Math. Phys.} \textbf{77} (1980) 127. \href{https://doi.org/10.1007/BF01982712}{doi:10.1007/BF01982712}
+
+\bibitem{Duminil2016} H.~Duminil-Copin, V.~Tassion, A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model, \emph{Commun. Math. Phys.} \textbf{343} (2016) 725. \href{https://doi.org/10.1007/s00220-015-2480-z}{doi:10.1007/s00220-015-2480-z}
+
+\bibitem{MoserTardos2010} R.~A.~Moser, G.~Tardos, A constructive proof of the general Lov\'asz local lemma, \emph{J. ACM} \textbf{57} (2010) 11. \href{https://doi.org/10.1145/1667053.1667060}{doi:10.1145/1667053.1667060}
+
+\bibitem{Jaeger1990} F.~Jaeger, D.~L.~Vertigan, D.~J.~A.~Welsh, On the computational complexity of the Jones and Tutte polynomials, \emph{Math. Proc. Camb. Phil. Soc.} \textbf{108} (1990) 35. \href{https://doi.org/10.1017/S0305004100068936}{doi:10.1017/S0305004100068936}
+
+\bibitem{Vertigan1998} D.~Vertigan, Bicycle dimension and special points of the Tutte polynomial, \emph{J. Combin. Theory B} \textbf{74} (1998) 378. \href{https://doi.org/10.1006/jctb.1998.1860}{doi:10.1006/jctb.1998.1860}
+
+\bibitem{AndersonMoore1988} G.~Anderson, G.~Moore, Rationality in conformal field theory, \emph{Commun. Math. Phys.} \textbf{117} (1988) 441. \href{https://doi.org/10.1007/BF01223375}{doi:10.1007/BF01223375}
+
+\bibitem{Vafa1988} C.~Vafa, Toward classification of conformal theories, \emph{Phys. Lett. B} \textbf{206} (1988) 421. \href{https://doi.org/10.1016/0370-2693(88)91603-6}{doi:10.1016/0370-2693(88)91603-6}
+
+\bibitem{CIZ1987} A.~Cappelli, C.~Itzykson, J.-B.~Zuber, The A-D-E classification of minimal and $A_1^{(1)}$ conformal invariant theories, \emph{Commun. Math. Phys.} \textbf{113} (1987) 1. \href{https://doi.org/10.1007/BF01221394}{doi:10.1007/BF01221394}
+
+\bibitem{Tu2026} Z.~C.~Tu, Cyclotomic resonances and generic non-D-finiteness of the three-dimensional Ising model, \href{https://arxiv.org/abs/2611.37518}{arXiv:2611.37518} (2026).
+
+\bibitem{Li2026a} J.~Li, Y.~Li, Y.~Qi, H.-Y.~Sun, Differential transcendence and non-holonomicity of the three-dimensional Ising model, \href{https://arxiv.org/abs/2612.02396}{arXiv:2612.02396} (2026).
+
+\bibitem{Li2026b} J.~Li, Y.~Li, Y.~Qi, H.-Y.~Sun, An exact solution to the three-dimensional Ising model: the arithmetic construction, \href{https://arxiv.org/abs/2612.31314}{arXiv:2612.31314} (2026).
+
+\bibitem{Granville2026} A.~Granville, A sum formula for finite subspaces in function fields and extensions of the abc-conjecture, \href{https://arxiv.org/abs/2611.39170}{arXiv:2611.39170} (2026).
+
+\end{thebibliography}
+\end{document}
