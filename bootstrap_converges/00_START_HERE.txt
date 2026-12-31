@@ -1,0 +1,30 @@
+PAPER 24
+Convergence of the numerical conformal bootstrap for four identical scalars
+Dang Van Viet, Dresden. 30 December 2026, 22:56, version 2.
+
+IN ONE SENTENCE
+The usual numerical method for such numbers, the conformal bootstrap, loses nothing: with finer and finer tests its limits tend exactly to the true ones.
+
+HOW SURE
+Proved, Lean checked the core. Lean has checked the core (MiddlePoint.lean) and a statement on positivity. One assumption is needed; in space a computer proof gives it for sizes of the spin from 0.5 to 0.76.
+
+PLEASE NOTE
+- The law for the speed is derived, and only partly proved.
+- R(5) < 0.51833 is proved. Better tests suggest that R(5) lies about 0.000009 above the magnet's number: very close, but not equal.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+bootstrap_converges.pdf (in this folder)
+Its name in the chat was bootstrap_converges.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.md
+  bootstrap_converges.tex
+  certificates/
+  data/
+  figures/
+  lean/
+  programs/
+
+The name of this folder in the chat was bootstrap_converges.

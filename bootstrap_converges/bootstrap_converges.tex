@@ -1,0 +1,704 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\zb}{\bar z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ds}{\Delta_\sigma}
+\newcommand{\one}{\mathbf 1}
+\hypersetup{pdftitle={Convergence of the numerical conformal bootstrap for four identical scalars},pdfauthor={Dang Van Viet}}
+\title{Convergence of the numerical conformal bootstrap\\ for four identical scalars}
+\author{Dang Van Viet\\[2pt] \normalsize Dresden, Germany\\ \normalsize \href{mailto:viet.dang.de@gmail.com}{viet.dang.de@gmail.com}}
+\date{30 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+The numerical conformal bootstrap tests the crossing equation of a four-point function with finitely many derivatives at the point $z=\zb=\frac12$. It is expected, and often stated, that its bounds converge to the best possible ones when the number of derivatives grows. We prove this for four identical scalars in every dimension. For every closed list of allowed operators, the values of $\ds$ that pass all finite tests are exactly those that have a true solution. The bounds on the largest gap and on the largest squared OPE coefficient converge to the true maxima, and a solution stands at each of these maxima. We need one assumption: some functional of finite order is strictly positive on all allowed operators. This holds if all of them have dimension larger than $2\ds$. In three dimensions a computer-assisted proof gives it for all unitary operators if $\frac12\le\ds\le0.76$. The core is elementary, and Lean~4 has checked it. If a list of operators passes the test of order $L$, its heavy terms have almost no strength, and without them it solves the crossing equation in the whole square $0<z,\zb<1$ up to an exponentially small error. On the line $z=\zb\ge\frac12$, and for $\ds\ge\frac12$, this error is at most $2(2L+1)\binom{2\ds+L}{L+1}z^{2L+2\ds}$ times the value in the middle. How fast do the bounds converge? On a line the best gap of order $L$ is $2\ds+1+a/L$ to leading order. We derive this law with a formula for $a$ that agrees with computed solutions to four or five digits, and for $\ds=\frac12$ we prove that the bound is at most $2+C/L$. As an example in three dimensions, the largest $\ds$ with a gap $g$ above the stress tensor in the spin~2 sector is an exact number $R(g)$ that needs no input. We prove $R(5)<0.51833$. Better numerical tests suggest that $R(5)$ lies about $9\cdot10^{-6}$ above the $\ds$ of the critical Ising magnet, so that the two are very close but not equal.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:intro}
+
+The conformal bootstrap asks which operators can appear in a conformal field theory. The numerical method~\cite{RRTV,PRV} takes a four-point function, here of four identical scalars $\sigma$, and writes down the crossing equation. This is one equation for every pair $0<z,\zb<1$. A computer cannot use all of them. It expands at the middle point $z=\zb=\frac12$ and keeps the derivatives up to an order $L$. Linear programming then finds functionals that exclude lists of operators. The bounds improve when $L$ grows.
+
+\emph{The question.} Do they converge to the best possible bounds? Something could be lost in the limit. The test looks at one point only. And at finite $L$ heavy operators can run off to infinity, so that the finite problem has no optimal solution of its own~\cite{HL}. The convergence is stated as a fact in~\cite[Section 2.3]{MP}, without a proof. Herček and Levine proved in November 2026 that optimal solutions exist in one dimension. They expect the convergence, and they name it, the higher dimensions and the largest gap as open points~\cite{HL}. We have found no proof in the literature.
+
+\emph{The answer} is yes, for four identical scalars in every dimension $d\ge1$, under one assumption: there is a functional of finite order that is strictly positive on all allowed operators (condition (W) in Section~\ref{sec:setting}). This holds if all allowed operators have $\Delta>2\ds$. In three dimensions it holds for all unitary operators if $\frac12\le\ds\le0.76$; the proof of this is computer-assisted (Theorem~\ref{th:space}). We show:
+\begin{itemize}
+\item \emph{Allowed values.} For every closed list of allowed operators, the values of $\ds$ that pass the tests of all orders are exactly those that have a true solution. Every other value is excluded by a functional with finitely many rational numbers (Theorem~\ref{th:values}).
+\item \emph{Best values.} The bounds on the largest gap and on the largest squared OPE coefficient converge to the true maxima, and solutions stand there (Theorem~\ref{th:best}).
+\item \emph{The core} is elementary. In an equation of odd order at the middle point all heavy terms are positive, and all light terms are small. From this it follows that a list of operators which passes the test of order $L$ is almost a solution: its heavy terms have almost no strength, and without them it solves the crossing equation on the whole line $z=\zb$ up to an error of the size $z^{2L}$, with explicit constants (Theorem~\ref{th:middle}). In the square $0<z,\zb<1$ the error is exponentially small as well (Theorem~\ref{th:square}). Lean~4 has checked both theorems.
+\item \emph{Speed.} In one dimension we know more. The error of the best gap is $a/L$ to leading order, with a formula for $a$. We derive this, and computed solutions confirm it. For $\ds=\frac12$ we prove that the error is at most $C/L$ (Theorem~\ref{th:speed}).
+\end{itemize}
+
+\emph{Why it matters.} The limit of such a bound is an exact number that needs no input. Section~\ref{sec:end} has an example: the largest $\ds$ in three dimensions with a gap $g$ above the stress tensor in the spin~2 sector. We call it $R(g)$ and prove $R(5)<0.51833$. If the critical Ising magnet, $\ds=0.5181488$, obeys the crossing equation, then $R(5)$ is at least as large. In our numbers the finite bounds come down very close to the magnet, but they seem to stop about $9\cdot10^{-6}$ above it (Section~\ref{sec:speed}).
+
+\emph{What the theorems do not say.} A solution is a solution of this one crossing equation; it need not come from a conformal field theory. For the plane and for space we have no theorem about the speed. The theorems say nothing about the limit of the functionals, and nothing about whether the solution at a maximum is the only one.
+
+\section{Fields, crossing and finite tests}\label{sec:setting}
+
+\emph{Fields.} Let the whole number $d\ge1$ be the dimension and $\sigma$ a scalar with dimension $s=\ds>0$, $s\ge\frac{d-2}2$. The operators in $\sigma\times\sigma$ besides the identity $\one$ are called \emph{fields} $\chi=(\Delta,\ell)$. The spin $\ell$ is even. Unitarity asks for $\Delta\ge\ell+d-2$ if $\ell\ge2$. For $\ell=0$ we need $\Delta>0$ and $\Delta>\frac{d-2}2$ (a scalar with $\Delta=\frac{d-2}2>0$ is free and does not couple to two equal scalars). For $d=1$ there is only $\ell=0$; then everything lives on the line $z=\zb$, and derivatives are taken along this line.
+
+Let $g_\chi(z,\zb)$ be the conformal block divided by its value at the middle point, so $g_\chi(\frac12,\frac12)=1$. We use three known facts.
+\begin{itemize}
+\item[(B1)] For $0<z,\zb<1$ the block is a convergent sum $\sum_jc_j\,z^{a_j}\zb^{\,b_j}$ with $c_j\ge0$, $a_j,b_j\ge0$ and $a_j+b_j\in\{\Delta,\Delta+1,\Delta+2,\dots\}$~\cite{HR}. On the diagonal this gives
+\begin{equation}\label{eq:diag}
+g_\chi(x,x)=\sum_{n\ge0}q_n(\chi)\,(2x)^{\Delta+n},\qquad q_n(\chi)\ge0,\qquad\sum_{n\ge0}q_n(\chi)=1 .
+\end{equation}
+\item[(B2)] For each spin the numbers $q_n(\chi)$ and all derivatives of $g_\chi$ at the middle point are continuous in $\Delta$. If $d\ge3$ and the $\Delta$ of a scalar tends to $\frac{d-2}2$, then $g_\chi$ and its derivatives at the middle point tend to those of the scalar with $\Delta=\frac{d+2}2$ (the pole of the block at $\frac{d-2}2$ has this block as its residue).
+\item[(B3)] Below every $\Lambda$ there are fields of finitely many spins only.
+\end{itemize}
+
+\emph{Crossing.} For $s>0$ put
+\[
+F^s_\chi(z,\zb)=\big((1-z)(1-\zb)\big)^sg_\chi(z,\zb)-(z\zb)^sg_\chi(1-z,1-\zb),
+\]
+and $F^s_{\one}$ in the same way with $g=1$. Let $A$ be a set of fields. A \emph{solution at $s$ with fields from $A$} is a finite positive measure $\mu$ on $A$ with
+\begin{equation}\label{eq:crossing}
+G=1+\int g_\chi\,d\mu(\chi)<\infty\quad\text{and}\quad F^s_{\one}+\int F^s_\chi\,d\mu(\chi)=0\qquad\text{for all }0<z,\zb<1 .
+\end{equation}
+The usual case is a sum over single operators. Then $\mu(\{\chi\})$ is the squared OPE coefficient times the value of the usual block at the middle point. We call $\mu(\{\chi\})$ the \emph{strength} of $\chi$ and $\mu(A)$ the \emph{total strength}.
+
+\emph{Finite tests.} All $F^s$ change their sign under $(z,\zb)\to(1-z,1-\zb)$. So only derivatives of odd order count at the middle point. For odd $L$ a \emph{functional of order $L$} is
+\[
+\alpha(F)=\sum_{m+n\le L,\;m+n\text{ odd}}a_{mn}\,\partial_z^m\partial_{\zb}^nF(\tfrac12,\tfrac12),\qquad a_{mn}\in\R .
+\]
+It is a \emph{certificate} for $s$ and $A$ if $\alpha(F^s_{\one})>0$ and $\alpha(F^s_\chi)\ge0$ for all $\chi\in A$. Then there is no solution at $s$: all terms of $G$ are positive and $G$ converges around the middle point, so $\alpha$ may be taken under the integral in~\eqref{eq:crossing}, and the sum would be positive. For a compact interval $J\subset(0,\infty)$ let
+\begin{align*}
+K&=\{s\in J:\text{there is a solution at }s\text{ with fields from }A\},\\
+K_L&=\{s\in J:\text{there is no certificate of order }L\text{ for }s\text{ and }A\}.
+\end{align*}
+So $K\subset K_{L+2}\subset K_L$.
+
+A set $A$ of fields is \emph{closed} if for every spin the allowed $\Delta$ form a closed set of real numbers. For $d\ge3$ we also permit scalars that come arbitrarily close to $\frac{d-2}2$, if the scalar with $\Delta=\frac{d+2}2$ belongs to $A$. So the set of all fields that unitarity allows is closed for $d\ge3$.
+
+\emph{The assumption.}
+\begin{itemize}
+\item[(W)] There are an odd number $L_0$ and constants $c,C>0$, and for every $s\in J$ a functional $\alpha_s$ of order $L_0$ with $|a_{mn}|\le C$, such that $\alpha_s(F^s_\chi)\ge c$ for all $\chi\in A$.
+\end{itemize}
+In words: the first equations bound the total strength. Without such a bound the strengths need not have a maximum: if the crossing equation has a positive solution without the identity, it can be added with any strength.
+
+\begin{lemma}\label{lem:w}
+(W) holds if there is a $D_0$ with $\Delta\ge D_0>2s$ for all fields of $A$ and all $s\in J$.
+\end{lemma}
+\begin{proof}
+Take $\alpha(F)=(\partial_z+\partial_{\zb})F(\frac12,\frac12)$. By~\eqref{eq:diag}, $\alpha(F^s_\chi)=4\cdot4^{-s}\sum_nq_n(\chi)\,(\Delta+n-2s)\ge4\cdot4^{-s}(D_0-2s)$.
+\end{proof}
+The proof needs only that the mean $\sum_nq_n(\chi)(\Delta+n)$ stays above $2s$. In one dimension $\Delta>\sqrt2\,s$ is enough for this~\cite{HL}.
+
+\section{Results}\label{sec:results}
+
+\begin{theorem}[allowed values]\label{th:values}
+Let $A$ be closed and let (W) hold on $J$.
+\begin{enumerate}[label=(\alph*)]
+\item $K$ is closed.
+\item $K$ is the intersection of all $K_L$. More than that, every open set around $K$ contains $K_L$ for some finite $L$.
+\item Every $s\in J$ outside of $K$ has a certificate with rational coefficients, and the same certificate works for all values in a neighbourhood of $s$. So every closed part of $J\setminus K$ is excluded by finitely many rational certificates.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[best values]\label{th:best}
+Let $A$ be closed, let (W) hold for $J=\{s\}$, and let $s\in K$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Largest strength.} For a field $\chi_0\in A$ let $P$ be the supremum of its strength in all solutions, and $P_L$ the best upper bound that functionals of order $L$ give. Then $P_L\to P$, and some solution has the strength $P$.
+\item \emph{Largest gap.} Fix a spin $\ell_0$ and a finite set $B\subset A$, and let $A_g$ be $A$ without the fields of spin $\ell_0$ and $\Delta<g$ outside of $B$. Let $\Gamma$ be the supremum of all $g$ for which there is a solution with fields from $A_g$, and $\Gamma_L$ the supremum of all $g$ for which $s$ and $A_g$ have no certificate of order $L$. Then $\Gamma_L\to\Gamma$, and if $\Gamma<\infty$, some solution has the gap $\Gamma$.
+\end{enumerate}
+\end{theorem}
+
+For $d=1$ and $A=\{\Delta\ge D_0\}$ part (a) gives the existence of optimal solutions of~\cite{HL} again (there $D_0\ge\sqrt2\,s$ is allowed, and more general sources), and it adds the convergence of the finite bounds. Part (b) treats the largest gap.
+
+Both theorems follow from one statement about sequences of approximate solutions (Theorem~\ref{th:compact}). The reason why it is true is the next theorem.
+
+\section{The middle point is enough}\label{sec:middle}
+
+For a real number $x$ let $\binom xk=x(x-1)\cdots(x-k+1)/k!$. On the diagonal $z=\zb=\frac{1+w}2$ a solution is a sum $\sum_iq_i(1+w)^{E_i}$ with $q_i\ge0$ and $E_i\ge0$; the identity is the term with $E=0$, $q=1$. Put $t=2s$. The crossing equation says that $(1-w)^t\sum_iq_i(1+w)^{E_i}$ is even in $w$. We divide by $(1-w^2)^t$, which is even, too. So it says that
+\begin{equation}\label{eq:even}
+g(w)=\sum_iq_i\,(1+w)^{x_i},\qquad x_i=E_i-t,
+\end{equation}
+is even. A division by an even function that is $1$ at $w=0$ mixes only orders of the same parity. So the derivatives of odd order up to $L$ of the crossing equation vanish at the middle point exactly if
+\begin{equation}\label{eq:ak}
+a_k=\sum_iq_i\binom{x_i}k=0\qquad\text{for all odd }k\le L .
+\end{equation}
+
+For $\tau\ge1$ let $B_k=\binom{\tau+k-1}k$, so that $\sum_kB_kw^k=(1-w)^{-\tau}$. Then $1=B_0\le B_1\le\dots$, and $B_k$ grows only like $k^{\tau-1}$. For $\tau=1$ all $B_k$ are $1$. The next theorem also allows small errors in the equations. For the crossing equation one takes $\tau=\max(1,2s)$.
+
+\begin{theorem}\label{th:middle}
+Let $L$ be odd, $\tau\ge1$ and $\delta\ge0$. Let $q_i\ge0$ and $x_i\ge-\tau$ for $i$ in a countable set, $S=\sum_iq_i$, and let $\sum_iq_i|x_i|^L$ converge. Suppose $|a_k|\le\delta B_kS$ for all odd $k\le L$. Then for all these $k$ and all $0\le w<1$:
+\begin{enumerate}[label=(\roman*)]
+\item $\displaystyle\sum_{x_i\ge k}q_i\binom{x_i}k\le(1+\delta)\,B_k\,S$;
+\item $\displaystyle\sum_{x_i<2L}q_i\,(1+w)^{x_i}\le2(1+\delta)\,(1+w)(1-w)^{-\tau}S$;
+\item $\displaystyle\sum_{x_i\ge2L}q_i\le(1+\delta)\,\frac{2L}{4^L}\,B_L\,S$;
+\item $\displaystyle\Big|\sum_{x_i<2L}q_i\big((1+w)^{x_i}-(1-w)^{x_i}\big)\Big|\le\Big[2(1+\delta)(2L+1)B_{L+1}\Big(\frac{1+w}2\Big)^{2L}+\delta\Big](1-w)^{-\tau}S$.
+\end{enumerate}
+If $a_k=0$ for all odd $k$, then the sum $g(w)$ converges for $|w|<1$, and $g(w)=g(-w)$.
+\end{theorem}
+
+\emph{Idea.} In an equation of odd order $k$ all terms with $x_i\ge k$ are positive. The other terms have to balance them, and these are small, because their binomial coefficients are bounded.
+
+\begin{proof}
+\emph{Two facts.} (a)~If $-\tau\le x<k$, then $|\binom xk|\le B_k$. For $x<0$ this holds factor by factor, since $|x-j|\le\tau+j$. If $x\ge0$ has the whole part $n$, then $|x(x-1)\cdots(x-k+1)|\le(n+1)!\,(k-1-n)!\le k!$.
+
+(b)~Let $\varrho_k=\binom{2L}k/\binom{2L}L\le1$. Then $\binom xk\le\varrho_k\binom xL$ if $k\le L$ and $x\ge2L$, and also if $L\le k\le x\le2L$. For the quotient $\binom xk/\binom xL$ does not grow with $x$ in the first case and does not fall in the second, and at $x=2L$ it is $\varrho_k$.
+
+\emph{(i)} By (a), $\displaystyle\sum_{x_i\ge k}q_i\binom{x_i}k=a_k-\sum_{x_i<k}q_i\binom{x_i}k\le\delta B_kS+B_kS$.
+
+\emph{(iii)} Now use (i) for $k=L$. With (b) it gives
+\begin{equation}\label{eq:heavy}
+\sum_{x_i\ge2L}q_i\binom{x_i}k\le(1+\delta)B_LS\,\varrho_k\ \ (k\le L),\qquad\sum_{k\le x_i<2L}q_i\binom{x_i}k\le(1+\delta)B_LS\,\varrho_k\ \ (k>L).
+\end{equation}
+The first inequality with $k=0$ is (iii), because $\binom{2L}L\ge4^L/(2L)$.
+
+\emph{(ii)} Let $x\ge0$ have the whole part $n$. From $(1+w)^n-(1-w)^n=2\sum_{k\text{ odd}}\binom nkw^k$ and $(1-w)^n\le1$ we get
+\[
+(1+w)^x\le(1+w)\Big(1+2\sum_{k\text{ odd},\,k\le x}\binom xkw^k\Big).
+\]
+For $x<0$ this is trivial. Multiply by $q_i$ and add up over all $x_i<2L$. By (i) and~\eqref{eq:heavy} the sum of $q_i\binom{x_i}k$ over $k\le x_i<2L$ is at most $(1+\delta)B_kS$ for every odd $k$, since $B_L\varrho_k\le B_k$ for $k>L$. So the result is at most $(1+w)S\big(1+2(1+\delta)\sum_{k\text{ odd}}B_kw^k\big)\le2(1+\delta)(1+w)(1-w)^{-\tau}S$.
+
+\emph{(iv)} The sum is $2\sum_{k\text{ odd}}c_kw^k$ with $c_k=\sum_{x_i<2L}q_i\binom{x_i}k$. For $k\le L$ it is $a_k$ minus the sum over $x_i\ge2L$. For $k>L$ we split it at $x_i=k$ and use (a). With~\eqref{eq:heavy}
+\[
+|c_k|\le\delta B_kS+(1+\delta)B_LS\,\varrho_k\ \ (k\le L),\qquad|c_k|\le B_kS+(1+\delta)B_LS\,\varrho_k\ \ (k>L).
+\]
+Now $2\sum_{k\text{ odd}}B_kw^k\le(1-w)^{-\tau}$ and $\sum_k\varrho_kw^k\le2L\big(\frac{1+w}2\big)^{2L}$. Since $B_{L+1+j}\le B_{L+1}B_j$, we have $\sum_{k>L}B_kw^k\le B_{L+1}w^{L+1}(1-w)^{-\tau}$. Add this up and use $w\le(\frac{1+w}2)^2$ and $B_L\le B_{L+1}$.
+
+If all $a_k$ vanish, let $L\to\infty$ in (ii) and (iv) with $\delta=0$.
+\end{proof}
+
+The proof bounds the Taylor coefficients of the left side of (iv). So (iv) also holds for complex $w$, if one writes $|w|$ for $w$ on the right side. Nothing changes if the sums are replaced by integrals with a positive measure.
+
+\emph{In the usual variable.} Let $\ds=s\ge\frac12$, and let the derivatives of odd order up to $L$ of the crossing equation vanish at the middle point. Let $G_L(z)$ be the part of the four-point function $G(z,z)$ that comes from powers $z^E$ with $E<2L+2s$. Then for all $\frac12\le z<1$
+\begin{equation}\label{eq:z}
+\big|(1-z)^{2s}\,G_L(z)-z^{2s}\,G_L(1-z)\big|\le2(2L+1)\binom{2s+L}{L+1}\,z^{2L+2s}\;G(\tfrac12,\tfrac12),
+\end{equation}
+and what was left out has at the middle point at most the share $2L\binom{2s+L-1}L4^{-L}$ of $G$. This is (iii) and (iv) with $\tau=2s$ and $\delta=0$, multiplied by $(2z(1-z))^{2s}$. For $s<\frac12$ take $\tau=1$. In words: a list of operators that passes the test of order $L$ is, up to terms with almost no strength, an exponentially good solution on the whole diagonal. It is good as long as $1-z$ is larger than a multiple of $(\log L)/L$. The factor $z^2$ per order is the true one (Section~\ref{sec:line}).
+
+\emph{Checked by Lean.} The file \texttt{MiddlePoint.lean} proves all this in Lean~4 with Mathlib~\cite{Lean}. It starts from the derivatives of the crossing equation and contains the step to~\eqref{eq:ak}. (i) to (iv) are \texttt{slow\_growth}, \texttt{light\_terms}, \texttt{heavy\_terms} and \texttt{error\_inside}, the last sentence of the theorem is \texttt{all\_orders}, and~\eqref{eq:z} is \texttt{finite\_test\_uniform}. The bound of Lemma~\ref{lem:w} for the total strength is there too (\texttt{weight\_from\_first\_equation}).
+
+\section{Proof of Theorems~\ref{th:values} and~\ref{th:best}}\label{sec:proof}
+
+For $s\in J$ and a positive measure $\mu$ on $A$ let $e_{mn}(s,\mu)$ be the derivative $\partial_z^m\partial_{\zb}^n$ of $F^s_{\one}+\int F^s_\chi\,d\mu$ at the middle point. By (B1) a derivative of order $k$ of a term $z^a\zb^{\,b}$ is at the middle point at most $2^k(a+b+k)^k$ times its value. So with a constant $C_k$ that holds for all $s\in J$ and all fields
+\begin{equation}\label{eq:der}
+\big|\partial_z^m\partial_{\zb}^nF^s_\chi(\tfrac12,\tfrac12)\big|\le C_k\sum_{j\ge0}q_j(\chi)(1+\Delta+j)^k,\qquad k=m+n .
+\end{equation}
+The same holds for the derivative of the left side with respect to $s$.
+
+\begin{lemma}[approximate solutions]\label{lem:approx}
+If $s\in K_L$, then for every $\eps>0$ there is a finite sum $\mu$ of fields from $A$ with positive strengths and $|e_{mn}(s,\mu)|\le\eps$ for all odd $m+n\le L$.
+\end{lemma}
+\begin{proof}
+The derivatives of odd order up to $L$ make a vector in $\R^N$. If the lemma fails, the vector of $-F^s_{\one}$ has a positive distance from the convex cone of the vectors of $F^s_\chi$, $\chi\in A$. A hyperplane between them is a certificate.
+\end{proof}
+
+\begin{theorem}[compactness]\label{th:compact}
+Let $A$ be closed and let (W) hold on $J$. For a sequence of odd $L\to\infty$ let $s_L\in J$, and let $\mu_L$ be finite sums of fields from $A$ with positive strengths and $|e_{mn}(s_L,\mu_L)|\le\eps_L$ for all odd $m+n\le L$, where $\eps_L\to0$. Then for a subsequence $s_L\to s^*$, and $\mu_L$ converges to a measure $\mu$ on every bounded range of $\Delta$. This $\mu$ is a solution at $s^*$ with fields from $A$.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: bounded strength.} Apply $\alpha_{s_L}$ from (W). For $L\ge L_0$ it gives $c\,\mu_L(A)\le|\alpha_{s_L}(F_{\one})|+C'\eps_L$, so $S_L=1+\mu_L(A)$ is at most a number $S_0$.
+
+\emph{Step 2: Theorem~\ref{th:middle} applies.} Write $\mu_L$ and the identity on the diagonal as in~\eqref{eq:even}. There $g(w)-g(-w)$ is $2^t(1-w^2)^{-t}$ times the left side of the crossing equation. So for every odd $M$ there is a constant $C_M$, the same for all $s\in J$, with $|a_k|\le C_M\eps_L$ for all odd $k\le M\le L$. Since $S_L\ge1$ and $B_k\ge1$, this is at most $B_kS_L$ as soon as $C_M\eps_L\le1$. Hence for every fixed odd $M$ and all large $L$ the bounds (i) and (ii) hold with $M$ in place of $L$, with $\delta=1$, $S\le S_0$ and one $\tau\ge\max(1,2s)$ for all $s\in J$.
+
+\emph{Step 3: nothing escapes to infinity.} Fix $k$ and an odd $M>k$. If $x\ge2M$, then $\binom xM\ge(x/2)^M/M!$. So by (i) the terms with $E\ge\Lambda$ add to $\sum_iq_i(1+E_i)^k$ at most a constant times $\Lambda^{k-M}$, for all large $\Lambda$ and all large $L$. By~\eqref{eq:der} the same is true for the part that the fields with $\Delta\ge\Lambda$ add to an $e_{mn}(s_L,\mu_L)$ with $m+n=k$. It tends to $0$ for $\Lambda\to\infty$.
+
+\emph{Step 4: the limit.} By (B3) the fields of $A$ with $\Delta\le\Lambda$ form a compact set. (If $d\ge3$ and scalars of $A$ come close to $\frac{d-2}2$, add this end point; by (B2) it has the same functions as the scalar with $\Delta=\frac{d+2}2$, so in the end its mass can be moved there.) The masses are bounded. So for a subsequence $s_L\to s^*$ and $\int\varphi\,d\mu_L\to\int\varphi\,d\mu$ for every continuous $\varphi$ that vanishes for large $\Delta$, with a positive measure $\mu$ on $A$ and $\mu(A)\le S_0$. Cut the integrals for $e_{mn}$ off with such a $\varphi$ near $\Delta=\Lambda$. By (B2) the inner part converges, and by step~3 the outer part is small, for all large $L$ at once. So $e_{mn}(s_L,\mu_L)\to e_{mn}(s^*,\mu)$, and $e_{mn}(s^*,\mu)=0$ for all odd $m+n$.
+
+Now let $0\le w<1$ and fix $n_0$. The function $\sum_{n\le n_0}q_n(\chi)(1+w)^{\Delta+n}$ is continuous in $\chi$. By (ii) with $2M>\Lambda+n_0$ its integral over the part of $\mu_L$ with $\Delta\le\Lambda$ is at most $2^{\tau}\cdot4(1+w)(1-w)^{-\tau}S_0$, for all large $L$. Let first $L$, then $n_0$ and $\Lambda$ go to infinity. So $G(z,z)=1+\int g_\chi(z,z)\,d\mu(\chi)$ is finite for all $0<z<1$.
+
+\emph{Step 5: a true solution.} All coefficients in (B1) are $\ge0$, and $|z^a\zb^{\,b}|\le\max(|z|,|\zb|)^{a+b}$. So $G$ is analytic near every point of the square $0<z,\zb<1$. The function $F=F^{s^*}_{\one}+\int F^{s^*}_\chi d\mu$ has all derivatives equal to $0$ at the middle point: those of odd order by step~4, those of even order because $F$ changes its sign under $(z,\zb)\to(1-z,1-\zb)$. So $F=0$ in the whole square.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:values}]
+(a) Let $s_n\in K$, $s_n\to s^*$. Then $s_n\in K_L$ for every $L$. Take $s_L=s_n$ with $n\to\infty$ as $L\to\infty$, and Lemma~\ref{lem:approx} with $\eps_L\to0$. Theorem~\ref{th:compact} gives $s^*\in K$. (b) If $s$ lies in all $K_L$, take $s_L=s$. If an open set $U$ around $K$ contained no $K_L$, there would be $s_L\in K_L\setminus U$. A subsequence tends to a point of $J\setminus U$, and this point would lie in $K$.
+
+(c) Let $\alpha$ be a certificate of order $L$ for $s$, and let $L'\ge\max(L,L_0)$ be odd. The functional $(\partial_z+\partial_{\zb})^{L'}$ gives on $F^s_\chi$ the value $2^{L'+1-2s}\sum_nq_n(\chi)\,p(\Delta+n)$, where $p$ is a polynomial of degree $L'$ with leading coefficient~1. So for small $\delta>0$ the functional $\beta=\alpha_s+\delta(\partial_z+\partial_{\zb})^{L'}$ satisfies $\beta(F^s_\chi)\ge c'\sum_nq_n(\chi)(1+\Delta+n)^{L'}$ for all $\chi\in A$, with some $c'>0$. By~\eqref{eq:der} every derivative of order at most $L'$ is bounded by a constant times the same sum, and so is its change with $s$. So for small $\eta>0$ the functional $\alpha+\eta\beta$ is strictly positive on $\one$ and on all fields. It stays so if one changes its coefficients and $s$ a little. A closed part of $J\setminus K$ is compact, so finitely many such neighbourhoods cover it.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:best}]
+(a) A functional $\alpha$ of order $L$ with $\alpha(F^s_{\chi_0})=1$ and $\alpha(F^s_\chi)\ge0$ on $A$ gives the bound $\mu(\{\chi_0\})\le-\alpha(F^s_{\one})$, and $P_L$ is the infimum of these bounds. It is finite for large $L$ by (W). Let $0\le w<P_L$. Then the vector of $-F^s_{\one}-wF^s_{\chi_0}$ lies in the closure of the cone of Lemma~\ref{lem:approx}. Otherwise there were an $\alpha$ with $\alpha\ge0$ on $A$ and $\alpha(F^s_{\one})+w\,\alpha(F^s_{\chi_0})>0$. Either $\alpha(F^s_{\chi_0})=0$, and $\alpha$ is a certificate, against $s\in K$. Or $\alpha(F^s_{\chi_0})>0$, and $\alpha$ gives a bound smaller than $w$. So there are approximate solutions in which $\chi_0$ has at least the strength $w$. Take $w_L<P_L$ with the same limit $P_\infty$ as $P_L$ and apply Theorem~\ref{th:compact}. The strength of a single point can only jump up in a weak limit, so the solution $\mu$ has $\mu(\{\chi_0\})\ge P_\infty$. Since $P\le P_L$ for all $L$, all is equal.
+
+(b) $\Gamma\le\Gamma_L$, and $\Gamma_L$ cannot grow with $L$. Take $g_L<\Gamma_L$ with the same limit $\Gamma_\infty$ as $\Gamma_L$, and approximate solutions with fields from $A_{g_L}\subset A$. Their limit $\mu$ is a solution. The fields with spin $\ell_0$ and $\Delta<\Gamma_\infty-\delta$ outside of $B$ form an open subset of $A$ that $\mu_L$ does not charge for large $L$. So $\mu$ does not charge it either, for every $\delta>0$. Hence $\mu$ lives on $A_{\Gamma_\infty}$ and $\Gamma\ge\Gamma_\infty$. If $\Gamma_\infty=\infty$, then $\Gamma=\infty$ in the same way.
+\end{proof}
+
+\section{Finite solutions are exponentially good in the whole square}\label{sec:inside}
+
+Theorem~\ref{th:middle} is about the line $z=\zb$. Now let $z=\frac{1+w}2$ and $\zb=\frac{1+v}2$ be independent. By (B1) a solution is a sum $\sum_iq_i(1+w)^{a_i}(1+v)^{b_i}$ with $q_i,a_i,b_i\ge0$. We divide by $((1+w)(1+v))^s$ as before. Then the exponents are $x_i=a_i-s$ and $y_i=b_i-s$, and the test of order $L$ says that the Taylor coefficients of $w^mv^n$ with odd $m+n\le L$ vanish:
+\begin{equation}\label{eq:mn}
+\sum_iq_i\binom{x_i}m\binom{y_i}n=0\qquad\text{for all odd }m+n\le L .
+\end{equation}
+
+\begin{theorem}\label{th:square}
+Let $s>0$, $\sigma=\max(1,s)$ and $\tau=\max(1,2s)$, let $c\ge\sigma$ be a whole number and $L$ odd. Let $q_i\ge0$, $x_i,y_i\ge-s$, $S=\sum_iq_i<\infty$, let the sums on the left of~\eqref{eq:mn} converge absolutely for all $m+n\le L$, and let them vanish for odd $m+n$. Then for all $|w|,|v|\le r<1$
+\begin{align*}
+\Big|\sum_{x_i+y_i<2L}&q_i\big((1+w)^{x_i}(1+v)^{y_i}-(1-w)^{x_i}(1-v)^{y_i}\big)\Big|\\
+&\le\Big[4L(2L+3)\,2^c\tbinom{\sigma+L-1}L\tbinom{\tau+L-1}L+48\cdot2^{3+2\sigma}\Big(\frac{L+2}{1-r}\Big)^{2\sigma+\tau}\Big]\Big(\frac{1+r}2\Big)^{2L}S .
+\end{align*}
+\end{theorem}
+
+So the error is at most a power of $L/(1-r)$ times $(\frac{1+r}2)^{2L}$. The terms that were left out have almost no strength by Theorem~\ref{th:middle}(iii). We made no attempt to find good constants. Lean has checked this theorem, too, in the variables $z$ and $\zb$ and starting from the derivatives of the crossing equation (\texttt{finite\_test\_square\_explicit}). It has also checked that the crossing equation holds in the whole square if all derivatives of odd order vanish (\texttt{crossing\_in\_the\_square}).
+
+The idea to compare finite solutions with the full equation inside came from~\cite[Section 6.3]{LLQS}. There a function with a sign condition is compared in a similar way with a series for the pressure of the three-dimensional Ising model.
+
+\begin{proof}
+Put $e_i=x_i+y_i$, $B^\sigma_k=\binom{\sigma+k-1}k$, $B^\tau_k=\binom{\tau+k-1}k$, and $b_k(x,y)=\sum_{m+n=k}\big|\binom xm\binom yn\big|$. For $w=v$ we are on the diagonal. Because of $\binom{x+y}k=\sum_{m+n=k}\binom xm\binom yn$, Theorem~\ref{th:middle} holds there with the exponents $e_i\ge-\tau$ and $\delta=0$.
+
+(a) \emph{If $k\le L$ and $x+y\ge2L$, then $b_k(x,y)\le(2k+3)\,2^cB^\sigma_k\binom{x+y}k$.} Let $e=x+y$, $T=2^cB^\sigma_k\binom ek$, and let $x\ge y$, so $x\ge L\ge m$ and $\binom xm\ge0$. If $n\le y$, the product $\binom xm\binom yn$ is not negative. If $n>y$, then $|\binom yn|\le B^\sigma_n\le B^\sigma_k$ and $\binom xm\le\binom{e+c}m\le2^c\binom em\le2^c\binom ek$, since $m\le k\le e/2$. So in all cases $|\binom xm\binom yn|\le\binom xm\binom yn+2T$. The $k+1$ products add up to $\binom ek\le T$.
+
+(b) \emph{If $0\le\rho<1$, then $\sum_kb_k(x,y)\rho^k\le4(1+\rho)^{x+y+2+2\sigma}(1-\rho)^{-2\sigma}$.} The left side is a product of two sums. Let $N=\max(0,\lceil x\rceil)$. Then $|\binom xm|\le\binom Nm+B^\sigma_m$ for all $m$. So $\sum_m|\binom xm|\rho^m\le(1+\rho)^N+(1-\rho)^{-\sigma}\le2(1+\rho)^N(1-\rho)^{-\sigma}$, and $N\le x+1+\sigma$.
+
+Now sort the terms of the sum by their total order $k=m+n$ in $w$ and $v$. Only odd $k$ remain, with a factor 2. \emph{Orders $k\le L$.} By~\eqref{eq:mn} the light terms ($e_i<2L$) give minus what the heavy terms give. By (a) and~\eqref{eq:heavy} this is at most $r^k(2L+3)2^cB^\sigma_L\cdot B^\tau_LS\,\varrho_k$. Since $\sum_k\varrho_kr^k\le2L(\frac{1+r}2)^{2L}$, these orders give the first part of the bound. \emph{Orders $k>L$.} Take $\rho$ between $r$ and $1$. Then $r^kb_k\le(r/\rho)^{L+1}\rho^kb_k$. With (b), and with Theorem~\ref{th:middle}(ii) at $w=\rho$, these orders give at most
+\[
+2\Big(\frac r\rho\Big)^{L+1}\cdot4(1+\rho)^{2+2\sigma}(1-\rho)^{-2\sigma}\cdot2(1+\rho)(1-\rho)^{-\tau}S .
+\]
+For $1-\rho=\frac{1-r}{L+2}$ we have $\rho^{-(L+1)}\le3$, and $r^{L+1}\le(\frac{1+r}2)^{2L}$. This is the second part.
+\end{proof}
+
+\section{Three dimensions: all unitary fields}\label{sec:space}
+
+For $d=3$ the interesting scalars can be lighter than $2\ds$. Then Lemma~\ref{lem:w} is not enough.
+
+\begin{theorem}[computer-assisted]\label{th:space}
+Let $d=3$ and $J=[\frac12,\frac{19}{25}]$, and let $A$ be the set of all fields that unitarity allows. Then (W) holds with $L_0=15$. So Theorems~\ref{th:values} and~\ref{th:best} hold in three dimensions for every closed set of fields if $\frac12\le\ds\le0.76$.
+\end{theorem}
+\begin{proof}
+The file \texttt{weight.json} has eight functionals of order 15, each with 36 numbers that are exact binary fractions. They belong to the eight intervals between $\frac12$, $\frac{101}{200}$, $\frac{13}{25}$, $\frac{14}{25}$, $\frac{121}{200}$, $\frac{13}{20}$, $\frac{137}{200}$, $\frac{18}{25}$ and $\frac{19}{25}$. The program \texttt{verify\_weight.py} shows for each interval at once, in ball arithmetic~\cite{Arb}: (1) for every single term $(z\zb)^{E/2}P_j(\cos\theta)$ of a block with $E\ge50$ and $E-j\ge\frac12$ the functional, divided by the value of the term at the middle point, is larger than a positive constant, up to infinite $E$ and $j$; (2) for every field with $\Delta<50$ the functional is positive on the sum of all its terms with $E<50$. All blocks have positive coefficients. So for the normalized blocks with $\Delta\ge50$ the functional is larger than a positive constant by (1). The fields with $\Delta\le50$ form a compact set (with the end point $\Delta=\frac12$ as in step~4 above), on which the functional is positive and, by (B2), continuous in $\chi$ and $s$. So it is at least some $c>0$.
+\end{proof}
+Above 0.76 we did not find such a functional with 36 numbers.
+
+\section{Example: an exact number without input}\label{sec:end}
+
+Let $d=3$. For $g>3$ allow all unitary fields except those with spin 2 and $3<\Delta<g$. So the stress tensor $T$ is allowed, and there is a gap $g$ above it. Let $R(g)$ be the largest $\ds\in J$ with a solution, and $R_L(g)$ the largest one that passes the tests of order $L$ (the supremum of $K_L$). Take $J=[\frac12,0.76]$ for $g=5$, and $J=[\frac12,0.72]$ for $g=4$. The free field, $\ds=\frac12$, has no second field with spin 2, so $R(g)\ge\frac12$.
+
+\begin{corollary}\label{cor:end}
+There is a solution at $\ds=R(g)$, and $R_L(g)\to R(g)$ for $L\to\infty$. For $g<g'$ we have $R(g')\le R(g)$. The two are equal exactly if there is a solution at $R(g)$ without fields of spin 2 and $g\le\Delta<g'$.
+\end{corollary}
+\begin{proof}
+The first sentence is Theorem~\ref{th:values}. A larger gap allows fewer fields. If the ends are equal, the solution at $R(g')$ is of this kind. The other way round, such a solution obeys the gap $g'$.
+\end{proof}
+
+So $R(5)$ is a number that is defined without any measurement and without any choice except the round number 5. By Theorem~\ref{th:values}(c) a computer can approach it from above as closely as one likes, with proof.
+
+\begin{theorem}[computer-assisted]\label{th:ends}
+With the gap $5$ (all other unitary fields allowed) there is no solution for $0.51833\le\ds\le1$. With the gap $4$ there is none for $0.51886\le\ds\le0.7269$. So $R(5)<0.51833$ and $R(4)<0.51886$.
+\end{theorem}
+\begin{proof}
+The file \texttt{gap5.json} has 28 certificates, 23 of order 19 (55 numbers) and 5 of order 23 (78 numbers). The file \texttt{gap4.json} has 29 certificates of order 19. Each holds for a whole interval of $\ds$. The program \texttt{verify\_new.py} proves them in ball arithmetic and checks in exact fractions that the intervals join.
+\end{proof}
+
+For comparison: the first certified region for the magnet, with the gap 5.5, is in~\cite{Reehorst}. The best values~\cite{Chang} are far sharper; they use many correlators and numerical optimization. What is special here is only that so little goes in: one correlator and the round number 5.
+
+\emph{Where are the ends?} Table~\ref{tab:ends} has the right ends of the ranges around the magnet that pass the finite tests, from a simplex method with about 30 digits. They are computed, not proved. Scalars have $\Delta\ge1$ there; with all unitary scalars the ends for 21 and 36 equations move by less than $0.00001$. For $g=4$ some values far to the right pass the first tests as well ($0.62$ with 21 equations, $0.72$ with 36). With 55 equations Theorem~\ref{th:ends} excludes them.
+
+In space the ends come down close to the critical Ising magnet, whose best known value is $\ds=0.5181488023(33)$~\cite{Chang}. This is no surprise: it is known since 2012 that the bound on the second field with spin 2 drops steeply just there~\cite{ES}. The published dimension of this field is $5.50915(44)$~\cite{SD}, so a gap of 4 or 5 is a weak assumption.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}rrcccc@{}}
+\toprule
+&&\multicolumn{2}{c}{space, end $-\,0.5181488$}&\multicolumn{2}{c}{plane, end $-\,\frac18$}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+$L$&equations&$g=4$&$g=5$&$g=4$&$g=5$\\
+\midrule
+11&21&0.009461&0.003454&0.005392&0.001498\\
+15&36&0.001633&0.000715&0.001578&0.000378\\
+19&55&0.000696&0.000303&0.000294&0.000067\\
+23&78&0.000387&0.000166&0.000060&0.000019\\
+27&105&0.000233&0.000096&--&--\\
+31&136&0.000160&0.000064&--&--\\
+\bottomrule
+\end{tabular}
+\caption{The right end of the range of $\ds$ around the critical Ising magnet that passes the finite tests, with a gap $g$ above the stress tensor in the spin 2 sector, minus the value of the magnet. In the plane the magnet is exactly solved. Ordinary numbers, not proved. Scalars have $\Delta\ge1$ in space and $\Delta\ge\frac12$ in the plane.}
+\label{tab:ends}
+\end{table}
+
+\emph{The plane as a control.} In two dimensions the magnet is exactly solved, with $\ds=\frac18$, and its second field with spin 2 has $\Delta=6$ (for the blocks of the global group). So there $R(g)\ge\frac18$ is certain for $g\le6$. The same program finds ends that fall to this value (Table~\ref{tab:ends}).
+
+\emph{The extra field.} The solution at a finite end has one field too many: it has spin 2 and sits at the gap. By Corollary~\ref{cor:end} it has to disappear if the gaps 4 and 5 have the same end. For $g=4$ its strength falls from $6.6\cdot10^{-4}$ with 21 equations to $1.7\cdot10^{-5}$ with 136. If one draws a line through the points (strength, end) for the last two numbers of equations and reads it off at strength 0, one finds $0.518139$ for $g=4$ and $0.518123$ for $g=5$. Both lie below the magnet, and the magnet should pass all tests. So the line is not exact, or the extra field does not disappear. In the plane (55 and 78 equations) the same rule gives $0.124999$ for both gaps, where $0.125$ is exact. Section~\ref{sec:speed} comes back to the question with better tests.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_converge.pdf}
+\caption{Finite tests come down to the true value in one, two and three dimensions. (a)~One dimension: the bound on the first field, minus the exact value $2\ds+1$. (b)~Plane and space: the ends of Table~\ref{tab:ends}, minus $\ds$ of the critical Ising magnet. The exact values in (a) and in the plane are known by proof; in space the limit is probably a little above the magnet (Section~\ref{sec:speed}).}
+\label{fig:conv}
+\end{figure}
+
+\section{A test on a line}\label{sec:line}
+
+In one dimension the best bound on the first field is known by proof: it is $2\ds+1$, the generalized free fermion~\cite{Maz,MP}. Theorem~\ref{th:best}(b) says that the bounds of finitely many equations fall to this number. Table~\ref{tab:line} and Figure~\ref{fig:conv}a show how they do it. For an even number $N$ of equations (orders $1,3,\dots,L$ with $L=2N-1$) the best solution has $N/2$ fields. Their $N/2$ dimensions and $N/2$ strengths solve the $N$ equations, and Newton's method gives them with more than 100 digits. That an extremal solution is fixed by its equations in this way is well known~\cite{EP}.
+
+\emph{The bounds are slow.} The error falls like $a/L$. The values up to $N=40$, extrapolated with powers and logarithms of $L$, give $a=0.698$, $1.5915$ and $3.866$ for $\ds=\frac14,\frac12,1$. Section~\ref{sec:speed} derives these numbers. Paulos and Zan saw this slow rate before, and a much faster one for a better set of functionals~\cite{PZ}.
+
+\emph{The solutions are exponentially good.} The same finite solutions obey the crossing equation very well away from the middle point. Table~\ref{tab:inside} compares them with Theorem~\ref{th:middle}. The law $z^{2L}$ of the theorem is the true one. For $\ds=\frac12$ the error of the light terms falls between $L=59$ and $L=79$ by the factors $0.360$, $0.562$, $0.810$ and $0.941$ per order at $z=0.6$, $0.75$, $0.9$ and $0.97$, and $z^2$ is $0.3600$, $0.5625$, $0.8100$ and $0.9409$. In space it is the same: $0.561$, $0.810$ and $0.941$ at the last three places for the gap 4, between $L=27$ and $L=31$. The limits of the theorem are 44 to 7900 times larger than the errors on the line, and 91 to 294 times in space. The growth in (i) is the true one, too: for $\ds=\frac12$ and $\ds=1$ and the solution with $L=79$, the left side of (i) is $0.67$ and $0.57$ times $B_kS$ for all odd $k\le79$. Off the diagonal we computed the errors in space at five points. At $(z,\zb)=(0.9,0.5)$ and $(0.75,0.4)$ the factors per order are $0.79$ and $0.55$, where Theorem~\ref{th:square} has $0.81$ and $0.5625$.
+
+If no term is left out, the finite solutions are even better. For $\ds=\frac12$ and $z=\zb=0.9$ the relative error is then $7\cdot10^{-6}$, $1\cdot10^{-11}$ and $2\cdot10^{-23}$ for $L=19$, $39$ and $79$. That is a factor of $0.51$ per order; for $\ds=\frac14$ and $1$ the factor is $0.50$ and $0.53$. This fits with an error like $|v|^L$, where $v=w/(1+\sqrt{1-w^2})$ with $w=2z-1$ maps the plane without the cuts $(-\infty,0]$ and $[1,\infty)$ to the unit disc; here $|v|=\frac12$. We have no proof of this law. What makes the bounds slow sits far away from the middle, at complex $z$ with $|z|$ of the order $L$. The next section explains this.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}r@{\hskip 1.4em}lll@{}}
+\toprule
+$N$&$\ds=\frac14$&$\ds=\frac12$&$\ds=1$\\
+\midrule
+2&1.730730&2.445636&3.864307\\
+4&1.611924&2.231626&3.488596\\
+6&1.571938&2.153356&3.336583\\
+8&1.552451&2.113637&3.255159\\
+10&1.541067&2.089874&3.204780\\
+12&1.533653&2.074152&3.170684\\
+16&1.524631&2.054743&3.127668\\
+20&1.519375&2.043284&3.101758\\
+30&1.512585&2.028309&3.067279\\
+40&1.509298&2.020987&3.050152\\
+exact&1.5&2&3\\
+\bottomrule
+\end{tabular}
+\caption{One dimension: the largest possible dimension of the first field according to the first $N$ equations (derivatives of order $1,3,\dots,2N-1$). The solutions solve the equations to more than 100 digits. That the functionals are positive was tested on a fine grid of dimensions up to 1000, not proved.}
+\label{tab:line}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrcccccc@{}}
+\toprule
+&&\multicolumn{2}{c}{terms with $E\ge2L+2\ds$}&\multicolumn{2}{c}{error at $z=0.75$}&\multicolumn{2}{c}{error at $z=0.9$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+&$L$&strength&limit&true&limit&true&limit\\
+\midrule
+line, $\ds=\frac12$&19&$2\cdot10^{-12}$&$1\cdot10^{-10}$&$8\cdot10^{-6}$&$1\cdot10^{-3}$&$0.011$&$1.3$\\
+&39&$2\cdot10^{-24}$&$3\cdot10^{-22}$&$8\cdot10^{-11}$&$2\cdot10^{-8}$&$2\cdot10^{-4}$&$0.038$\\
+&79&$1\cdot10^{-48}$&$4\cdot10^{-46}$&$8\cdot10^{-21}$&$4\cdot10^{-18}$&$3\cdot10^{-8}$&$2\cdot10^{-5}$\\
+space, gap 5&19&$1\cdot10^{-12}$&$2\cdot10^{-10}$&$7\cdot10^{-6}$&$1\cdot10^{-3}$&$0.009$&$1.5$\\
+&31&$8\cdot10^{-20}$&$2\cdot10^{-17}$&$7\cdot10^{-9}$&$2\cdot10^{-6}$&$7\cdot10^{-4}$&$0.19$\\
+\bottomrule
+\end{tabular}
+\caption{Finite solutions against Theorem~\ref{th:middle}, as shares of the value $G(\frac12,\frac12)$: the strength of the heavy terms, and the error of the crossing equation without them. The solutions are those of Table~\ref{tab:line} and, in space, those behind Table~\ref{tab:ends}. The errors are computed, the limits are proved.}
+\label{tab:inside}
+\end{table}
+
+\section{How fast do the bounds come down?}\label{sec:speed}
+
+\subsection*{The law on the line}
+
+Let $d=1$, $\ds=s$, and let $\Gamma_L$ be the largest gap that passes the tests of order $L$ (Theorem~\ref{th:best}(b), all fields have $\Delta\ge\Gamma_L$). The exact value is $2s+1$~\cite{Maz,MP}. The numbers behind Table~\ref{tab:line} follow the law
+\begin{equation}\label{eq:law}
+\Gamma_L=2s+1+\frac{a(s)}L+O\Big(\frac{\log L}{L^2}\Big),\qquad a(s)=\frac{4\pi s\;\Gamma(4s+4)}{2^{8s+5}\,\Gamma(s+1)^3\,\Gamma(s+2)} ,
+\end{equation}
+for example $a(\frac12)=5/\pi$. We have a derivation of it, not a proof. It has three steps.
+
+\emph{1. Far away.} The best solution of order $L$ has an error like $|v|^L$ (Section~\ref{sec:line}). At $z=\frac12+iy$ with a large $y$ this is $e^{-L/(2y)}$. No power of $1/L$ can see such an error.
+
+\emph{2. The heavy fields.} The generalized free fermion has the fields $\Delta_n=2s+1+2n$. Let field $n$ of the finite solution sit at $\Delta_n+\gamma_n$. For large $|z|$ the sum over the heavy fields becomes an integral over Bessel functions. If $\gamma_n\approx g\Delta_n^2$, it is
+\[
+\int_0^\infty\Delta^{4s-1}e^{i\pi g\Delta^2}K_0\big(2\Delta\sqrt{-1/z}\,\big)\,d\Delta=\tfrac14\Gamma(2s)^2(-i\pi g)^{-2s}\;U\Big(2s,1,\frac{-i}{\pi gz}\Big)
+\]
+with Tricomi's function $U$. At $z=iy$ its argument is $-1/(\pi gy)$. There the two sides of the crossing equation differ only by the exponentially small part $e^{-1/(\pi gy)}$ of $U$. Step~1 gives the size of this part, and so $\pi g=2/L$:
+\begin{equation}\label{eq:force}
+\gamma_n\approx\frac2{\pi L}\,\Delta_n^2\qquad(1\ll\Delta_n\ll\sqrt L).
+\end{equation}
+
+\emph{3. The light fields.} To first order in $g$ the shifts $\gamma_n$ must belong to a solution of the crossing equation. Such a solution is known: it is a contact interaction of two particles in a curved space with one space dimension, AdS$_2$~\cite{HPPS,MP}. For $s=\frac12$ it is elementary. Let
+\[
+T(z)=\Big(z^2+\frac{z^2}{(1-z)^2}+\frac{z^2}{2(1-z)}\Big)\log z+\Big(\frac1z-\frac12+\frac z2-z^2\Big)\log(1-z)+\frac1{1-z}-z .
+\]
+Then $T(z)/z$ does not change under $z\to1-z$, so $1+\frac{z^2}{1-z}+g\,T(z)$ solves the crossing equation for every $g$. The factor of $\log z$ is the sum of the blocks of the free fermion, each multiplied by $\Delta_n(\Delta_n-1)+\frac12$. So
+\begin{equation}\label{eq:shift}
+\gamma_n=\frac2{\pi L}\Big(\Delta_n(\Delta_n-1)+\frac12\Big),\qquad\Delta_n=2,4,6,\dots,
+\end{equation}
+to first order in $1/L$, and for the first field this is $5/(\pi L)$. For other $s$ we use the functional $\omega$ of~\cite{MP2} that vanishes on all $\Delta_n$ with slope 1 at $\Delta_0$. On the first order solution it sees only $\Delta_0$ and a contribution from infinity, where its kernel is $-f_\infty/z^2$ and the solution grows like $4\pi is^2gz$. This gives $2s\,\gamma_0=2\pi^2s^2f_\infty g$, and with $f_\infty=2\Gamma(4s+4)/(2^{8s+5}\Gamma(s+1)^3\Gamma(s+2))$ the law~\eqref{eq:law}.
+
+In words: to stop the tests at order $L$ has the same effect as a weak additional force of strength $2/(\pi L)$. In an exact solution a force of this sign is forbidden, because it would push the first field above $2s+1$. The tests of order $L$ do not notice it, because it does harm only at distances $|z|$ of the order $L$. Table~\ref{tab:law} and Figure~\ref{fig:speed}a compare the formulas with the finite solutions. Nothing is fitted to them.
+
+That exact extremal solutions close to the free fermion look like a free fermion with such a weak force, $\gamma_n\sim gn^2$, is known~\cite{GPS}. There the force has the allowed sign, and its strength is chosen by hand. We have not found the law~\eqref{eq:law} in the literature.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}[t]{@{}ccc@{}}
+\toprule
+$\ds$&$L\,(\Gamma_L-2\ds-1)$&$a(\ds)$\\
+\midrule
+$\frac14$&0.69814&0.69816\\[2pt]
+$\frac12$&1.59154&1.59155\\[2pt]
+$\frac34$&2.6538&2.6537\\[2pt]
+$1$&3.8660&3.8656\\
+\bottomrule
+\end{tabular}\hspace{3em}
+\begin{tabular}[t]{@{}cccc@{}}
+\toprule
+$n$&$\Delta_n$&$L\,\gamma_n$&formula~\eqref{eq:shift}\\
+\midrule
+0&2&1.5915&1.5915\\
+1&4&7.956&7.958\\
+2&6&19.40&19.42\\
+3&8&35.79&35.97\\
+4&10&56.4&57.6\\
+\bottomrule
+\end{tabular}
+\caption{The law on the line. Left: the error of the best gap times $L$, extrapolated to $L\to\infty$ from the solutions with $L=47,51,\dots,79$ (powers and logarithms of $L$ up to $1/L^2$), and the formula~\eqref{eq:law}. The value for $\ds=\frac34$ was computed after the formula was written down. Right: the shifts of the first five fields for $\ds=\frac12$, treated in the same way. For heavier fields the extrapolation needs larger $L$.}
+\label{tab:law}
+\end{table}
+
+\subsection*{A proved limit}
+
+\begin{theorem}\label{th:speed}
+Let $d=1$ and $s=\frac12$. There are numbers $C$ and $L_1$ with
+\[
+2\le\Gamma_L\le2+\frac CL\qquad\text{for all odd }L\ge L_1 .
+\]
+For every other $s\ge\frac12$ the same holds with $2s+1$ in place of $2$, and with $C$ and $L_1$ that depend on $s$, if there is a functional with the properties (E1) to (E3) below.
+\end{theorem}
+
+So the bounds come down at least as fast as $1/L$, and by the law~\eqref{eq:law} this is the true power. Mazáč and Paulos constructed functionals with (E1) to (E3)~\cite{Maz,MP,MP2}. For $s=\frac12$ we take one from there and check its properties in Lemma~\ref{lem:omega}. The idea of the proof: apply the functional to the light part of a finite solution. This part is almost a solution, also at complex $z$ up to distances of the order $L$, and the functional sees every light field above $2s+1$.
+
+Write $g_\Delta(z)$ for $g_\chi(z,z)$, $t=2s$, and $H_\Delta(z)=z^{-t}g_\Delta(z)-(1-z)^{-t}g_\Delta(1-z)$, also for the identity ($g_{\one}=1$). These functions are analytic in the plane without the cuts $(-\infty,0]$ and $[1,\infty)$. The functional has the form
+\[
+\omega(H)=\frac12\int_{1/2}^{1/2+i\infty}f(z)H(z)\,dz+\int_{1/2}^1h(z)H(z)\,dz .
+\]
+\begin{itemize}
+\item[(E1)] $|f(\frac12+iy)|\le c/(1+y^2)$, and $|h(z)|\le c\,(1-z)^{2s}$ for $\frac12\le z<1$.
+\item[(E2)] $\omega(H_{\one})=0$.
+\item[(E3)] $\omega(H_\Delta)\ge0$ for $\Delta\ge2s+1$, and $\omega(H_\Delta)\ge c'(\Delta-2s-1)$ for $2s+1\le\Delta\le2s+2$, with $c'>0$.
+\end{itemize}
+
+\begin{lemma}\label{lem:omega}
+For $s=\frac12$ the functions $\displaystyle f(z)=\frac{5z(1-z)-2}{\pi^2z^2(1-z)^2}$ and $\displaystyle h(z)=\frac{(1-z)(2+z+2z^2)}{\pi^2z^2}$ have these properties.
+\end{lemma}
+\begin{proof}
+On the line $z=\frac12+iy$ we have $z(1-z)=\frac14+y^2$, and (E1) is clear. The two integrals for $H_{\one}=\frac1z-\frac1{1-z}$ are elementary; they are $2/\pi^2$ and $-2/\pi^2$. For (E3) one checks two identities: $f(z)=f(1-z)=-h(z)-h(1-z)$ and $f(\frac1{1-w})=-(1-w)h(w)$. Let $\Delta>2$. In the first integral write $H_\Delta$ as a difference and substitute $z\to1-z$ in the second term. This gives $\frac12\int f(z)z^{-1}g_\Delta(z)dz$ along two paths, from $\frac12$ up and from $\frac12$ down. Turn both to the left, onto the real axis. Between $0$ and $\frac12$ they give $\int_0^{1/2}(h(z)+h(1-z))z^{-1}g_\Delta\,dz$. Together with the second integral this is $\int_0^1h(w)w^{-1}g_\Delta(w)\,dw$. On the negative axis $z=-\frac w{1-w}$, and $g_\Delta$ takes the values $e^{\pm i\pi\Delta}g_\Delta(w)$ on the two sides. With the second identity this part is $-\cos(\pi\Delta)$ times the same integral. So
+\[
+\omega(H_\Delta)=2\sin^2\!\Big(\frac{\pi\Delta}2\Big)\int_0^1h(w)\,w^{-1}g_\Delta(w)\,dw\ \ge0 .
+\]
+For $\Delta=2+u$ with $0<u\le1$ use $\sin\frac{\pi u}2\ge u$, $h(w)\ge2(1-w)/(\pi w)^2$ and $g_\Delta(w)\ge c''w^\Delta$. The integral is then at least a constant divided by $u$. For $\Delta=2$ take the limit.
+\end{proof}
+
+The second tool is a positivity property of the blocks. The variable $v$ is the natural one for finite tests: $z=\frac{(1+v)^2}{2(1+v^2)}$ maps the unit disc $|v|<1$ one to one onto the plane without the two cuts, the middle is at $v=0$, and $v\to-v$ exchanges $z$ and $1-z$.
+
+\begin{lemma}\label{lem:pos}
+Let $\xi=\frac{1-v}{1+v}$, so that $\frac1z=1+\xi^2$ and $\frac{1-z}z=\xi^2$. Let $n\ge0$ be a whole number, $\Delta\ge n$, $\Delta>0$ and $b\ge0$. Then all Taylor coefficients in $v$ of $(1-v^2)^{-1/2}\,\xi^{-b}\,z^{-n}g_\Delta(z)$ are $\ge0$.
+\end{lemma}
+\begin{proof}
+Mehler's formula for the Hermite polynomials $\mathcal H_k$, taken at two equal arguments, says~\cite[\S18.18(vii)]{DLMF}
+\begin{equation}\label{eq:mehler}
+(1-v^2)^{-1/2}e^{-X\xi}=e^{-X}\sum_{k\ge0}\frac{\mathcal H_k(\sqrt X)^2}{2^kk!}\,v^k\qquad(X\ge0).
+\end{equation}
+All coefficients are $\ge0$. So the lemma holds for every function $\int_0^\infty e^{-X\xi}dm(X)$ with a positive measure $m$ in place of $\xi^{-b}z^{-n}g_\Delta$; for $0\le v<1$ all terms are positive, so the sum and the integral can be exchanged. (Lean has checked~\eqref{eq:mehler} and this conclusion: \texttt{mehler} and \texttt{mixture} in the file \texttt{Positivity.lean}.) Sums and products of such functions have this form again, and so does $\xi^{-b}$. The block is, up to a positive factor, the Legendre function $Q_{\Delta-1}(\frac2z-1)$, and~\cite[\S10.22(iv)]{DLMF}
+\[
+Q_{\Delta-1}(1+2\xi^2)=\pi\int_0^\infty e^{-2u\xi}J_{\Delta-\frac12}(u)^2\,du .
+\]
+This is the case $n=0$. For $\Delta\ge1$ the recursion of the Legendre functions says, for blocks that begin with $z^\Delta$,
+\[
+\frac1z\,g_\Delta=g_{\Delta-1}+\frac12\,g_\Delta+\frac{\Delta^2}{4(4\Delta^2-1)}\,g_{\Delta+1},\qquad g_0=1 .
+\]
+Use it $n$ times. After $j$ steps the smallest dimension is $\Delta-j\ge n-j$. So the constant $g_0$ can appear only in the last step, and it has the required form, too.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:speed}]
+The generalized free fermion solves the crossing equation with the gap $2s+1$, so $\Gamma_L\ge2s+1$. For the other direction let $2s+1\le g<\Gamma_L$. In this proof $C$ and $c>0$ are numbers that depend only on $s$; they may change from line to line, and $L$ is large. By Lemma~\ref{lem:approx} there are finitely many fields with $\Delta_i\ge g$ and strengths $p_i>0$ that satisfy all equations of odd order up to $L$ with errors as small as we like. Here $L$ is fixed, so we take the errors so small that they do not matter below. In particular the numbers~\eqref{eq:ak} satisfy $|a_k|\le4^{-L}B_kS$ for all odd $k\le L$, with $\tau=t$ and $S=1+\sum p_i$. Call a field \emph{light} if $\Delta_i\le\frac L4$. Let $G$ be the sum of $1$ and of $p_ig_{\Delta_i}$ over the light fields, and $H=H_{\one}+\sum p_iH_{\Delta_i}$ over the same fields.
+
+\emph{Step 1: total strength.} In $a_1=\sum q_ix_i$ the identity has $x=-t$, and all other terms have $x\ge1$. So $S-1-t\le a_1\le\frac14S$ and $S\le\frac43(1+t)$.
+
+\emph{Step 2: $G(z)\le C(1-z)^{-t}$ for $\frac12\le z<1$.} Let $n$ be the smallest whole number $\ge t$ and
+\[
+E=(1-v^2)^{-1/2}\big(z(1-z)\big)^{-(n-t)/2},\qquad\text{so that}\qquad E\,z^{-t}=(1-v^2)^{-1/2}\,\xi^{-(n-t)}\,z^{-n}.
+\]
+$E$ is even in $v$. All our fields have $\Delta_i\ge t+1>n$. So by Lemma~\ref{lem:pos} $E\,z^{-t}g_{\Delta_i}=\sum_kb_{i,k}v^k$ with $b_{i,k}\ge0$. The crossing equation says that $z^{-t}(1+\sum p_ig_{\Delta_i})$ is even in $w=2z-1$, up to order $L$. Because $w=\frac{2v}{1+v^2}$ is odd in $v$, it is also even in $v$ up to order $L$, and the even factor $E$ does not change this. So for odd $k\le L$ the sum $\sum_ip_ib_{i,k}$ is, up to a small error, minus the coefficient of $v^k$ in
+\[
+E\,z^{-t}=2^n(1+v^2)^n(1+v)^{-(n+t+\frac12)}(1-v)^{-(n-t+\frac12)} .
+\]
+By Cauchy's formula on the circle $|v|=1-\frac1k$ this is at most $C\,k^{\,n+t-\frac12}$. Hence for $\frac12\le r<1$
+\begin{equation}\label{eq:odd}
+\sum_ip_i\sum_{k\le L\text{ odd}}b_{i,k}\,r^k\le C(1-r)^{-(n+t+\frac12)} .
+\end{equation}
+
+Let $z(r)$ be the place with $v=r$. The full odd part $O_i(r)=\sum_{k\text{ odd}}b_{i,k}r^k$ is equal to $\frac12E(r)H_{\Delta_i}(z(r))$. For $r\ge\frac12$ we have $z(r)\ge\frac9{10}$, and there $\frac89z^{-t}g_\Delta(z)\le H_\Delta(z)\le z^{-t}g_\Delta(z)$ for $\Delta\ge t+1$, because $z^{-t-1}g_\Delta(z)$ does not fall when $z$ grows.
+
+For a light field the orders $k>L$ contribute little. Let $r'=\frac{1+r}2$. They give at most $(r/r')^LO_i(r')\le e^{-L(1-r)/2}O_i(r')$. We compare $O_i(r')$ with $O_i(r)$. Let $\rho(z)=(1-\sqrt{1-z})/(1+\sqrt{1-z})$. Up to a constant factor $g_\Delta=\rho^\Delta F(\rho^2)$ with $F(x)={}_2F_1(\frac12,\Delta;\Delta+\frac12;x)$~\cite{HR}. The derivative of $\log\rho$ with respect to $v$ is $2\sqrt2\,(1+v)^{-1}(1+v^2)^{-1/2}\le2$ for $v\ge\frac12$. The Taylor coefficients $d_m$ of $F$ are positive, and $d_{m+1}/d_m\le(m+\frac12)/(m+1)$. So they fall, and at least as fast as $m^{-1/2}$. If one compares the sum over $m\le\frac1{1-x}$ with the rest, this gives
+\begin{equation}\label{eq:double}
+F(x')\le C\Big(\frac{1-x}{1-x'}\Big)^{1/2}F(x)\qquad\text{for }\tfrac14\le x<x'<1,
+\end{equation}
+and $C$ does not depend on $\Delta$. The numbers $1-\rho^2$, $\sqrt{1-z}$ and $1-r$ are equal up to constant factors, and so are $E(r)$ and $E(r')$. So $O_i(r')\le Ce^{(1-r)\Delta_i}O_i(r)$, and the orders $k>L$ give at most $Ce^{-(1-r)(L/2-\Delta_i)}O_i(r)\le Ce^{-(1-r)L/4}O_i(r)$. For $1-r\ge C_1/L$ with a large constant $C_1$ this is at most $\frac12O_i(r)$. Then $O_i(r)\le2\sum_{k\le L\text{ odd}}b_{i,k}r^k$, and~\eqref{eq:odd} bounds the sum of $p_iO_i(r)$ over the light fields. We divide by $E(r)\ge c(1-r)^{-(n-t+\frac12)}$ and get $\sum p_ig_{\Delta_i}(z(r))\le C(1-r)^{-2t}\le C(1-z)^{-t}$.
+
+This is the claim for $1-r\ge C_1/L$; for $z<\frac9{10}$ it follows because $G$ grows with $z$. Let $z_1=z(1-C_1/L)$. For $z>z_1$ and a light field, \eqref{eq:double} gives $g_\Delta(z)\le C\rho(z_1)^{-\Delta}\big(\frac{1-z_1}{1-z}\big)^{1/4}g_\Delta(z_1)$, and $\rho(z_1)^{-\Delta}\le C$ because $\Delta\le\frac L4$. So $G(z)\le C(1-z_1)^{-t}\big(\frac{1-z_1}{1-z}\big)^{1/4}\le C(1-z)^{-t}$.
+
+\emph{Step 3: complex $z$.} Every block is $\rho^\Delta$ times a power series in $\rho^2$ with positive coefficients. So $|g_\Delta(z)|\le g_\Delta(z^*)$, where $0<z^*<1$ and $\rho(z^*)=|\rho(z)|$. With $\sigma=\sqrt{1-z}$, $\mathrm{Re}\,\sigma>0$, we have
+\[
+1-z^*=\Big(\frac{1-|\rho|}{1+|\rho|}\Big)^2=\Big(\frac{4\,\mathrm{Re}\,\sigma}{(|1+\sigma|+|1-\sigma|)^2}\Big)^2\ge\frac{(\mathrm{Re}\,\sigma)^2}{(1+|\sigma|)^4} .
+\]
+By step 2, $|H(z)|\le|z|^{-t}G(z^*)+|1-z|^{-t}G((1-z)^*)$ with $G(z^*)\le C(1-z^*)^{-t}$. For $z=x+iy$ with $y\ne0$ we have $(\mathrm{Re}\,\sigma)^2=\frac12(|1-z|+1-x)\ge\frac{y^2}{4|1-z|}$, and so
+\begin{equation}\label{eq:half}
+|H(z)|\le C\Big(\frac{(1+|z|)^4}{|z|\,|1-z|\,y^2}\Big)^t .
+\end{equation}
+Also $|H|\le C$ on the disc $|z-\frac12|\le\frac14$, because $z^*$ and $(1-z)^*$ stay away from $1$ there.
+
+\emph{Step 4: near the middle.} We show $|H|\le Ce^{-cL}$ for $|z-\frac12|\le\frac18$, that is for $|w|\le\frac14$. The Taylor coefficients of $H$ in $w$ of odd order $k$ are $2^{t+1}h_k$, where $h_k$ is the part of $a_k$ that comes from the light fields and the identity; those of even order vanish. Let $\kappa$ be the largest odd number below $\frac L{20}$. The powers of the other fields have $x_i\ge\frac L4-t\ge4\kappa$. For them and for $k\le\kappa/2$ we have $\binom{x_i}k\le3^{k-\kappa}\binom{x_i}\kappa$. So Theorem~\ref{th:middle}(i) with $\kappa$ gives $|h_k|\le4^{-L}B_kS+3^{-\kappa/2}\cdot2B_\kappa S\le Ce^{-cL}$. For $k>\kappa/2$ we use $|H|\le C$ on the circle $|w|=\frac12$. So $|h_k|\le C2^k$, and for $|w|\le\frac14$ these orders give at most $C\sum_{k>\kappa/2}2^{-k}$.
+
+\emph{Step 5: far from the middle.} If $H$ is analytic on a closed disc, then $\log|H|$ is at the centre at most its mean over the circle. We use this for two families of circles that go through the middle.
+
+\emph{The line.} Let $y\ge\frac18$. The circle with centre $\frac12+iy$ and radius $y$ touches the real axis at the middle. A point of the circle at the angle $\varphi$ from there has the distance $R=2y\,|\sin\frac\varphi2|$ from the middle and the imaginary part $R^2/(2y)$. The part with $R\le\frac18$ is at least the share $1/(8\pi y)$ of the circle, and there $\log|H|\le C-cL$ by step~4. On the rest we use~\eqref{eq:half}. For $R\ge2$ its right side is at most $C(y/R)^{2t}$, and the mean of $-\log|\sin\frac\varphi2|$ over a circle is $\log2$. The part with $\frac18\le R\le2$ is at most the share $\min(1,\frac1y)$. The imaginary part is at least $1/(128y)$ there, so the logarithm of the right side is at most $C(1+\log^+y)$, and the contribution is at most $C$. Together $\log|H(\frac12+iy)|\le C-cL/y$. With step~4 for $y\le\frac18$ this gives
+\begin{equation}\label{eq:line}
+|H(\tfrac12+iy)|\le C\,e^{-cL/(1+y)}\qquad\text{for all }y\ge0 .
+\end{equation}
+
+\emph{The segment.} The function $\zeta=(1-z)^{-1/2}$ maps the plane without the two cuts onto the half plane $\mathrm{Re}\,\zeta>0$ without $(0,1]$, and the middle to $\sqrt2$. Let $\frac12<z_0<1$ and $\zeta_0=(1-z_0)^{-1/2}$. The circle with centre $\zeta_0$ through $\sqrt2$ lies in $\mathrm{Re}\,\zeta\ge\sqrt2$. On it $|\zeta|\le2\zeta_0$ and $|\zeta|^2=2\zeta_0\,\mathrm{Re}\,\zeta-2\sqrt2\,\zeta_0+2\le2\zeta_0\,\mathrm{Re}\,\zeta$. So $\mathrm{Re}\,\sigma=\mathrm{Re}\,\zeta/|\zeta|^2\ge1/(2\zeta_0)$ and $|\sigma|\le\frac1{\sqrt2}$. By step~3 $1-z^*\ge c\,\zeta_0^{-2}$, and $(1-z)^*\le\frac12$ because $|1-z|\le\frac12$. So $|H|\le C\zeta_0^{2t}$ on the circle. The share of the circle with $|z-\frac12|\le\frac18$ is at least $c/\zeta_0$. As before we get
+\begin{equation}\label{eq:segment}
+|H(z_0)|\le C(1-z_0)^{-t}e^{-cL\sqrt{1-z_0}}\qquad\text{for }\tfrac12\le z_0<1 .
+\end{equation}
+
+\emph{Step 6: the functional.} We use (E1). With~\eqref{eq:line} the first integral in $\omega(H)$ is at most
+\[
+C\int_0^\infty\frac{e^{-cL/(1+y)}}{(1+y)^2}\,dy=C\int_0^1e^{-cLx}\,dx\le\frac CL ,
+\]
+and with~\eqref{eq:segment} the second one is at most $C\int_{1/2}^1e^{-cL\sqrt{1-z}}dz\le C/L^2$. So $|\omega(H)|\le C/L$. On the other hand, by (E2) and (E3)
+\[
+\omega(H)=\sum_{\text{light}}p_i\,\omega(H_{\Delta_i})\ge c'\,(g-2s-1)\,W,
+\]
+where $W$ is the total strength of the fields with $\Delta_i\le2s+2$.
+
+\emph{Step 7: $W\ge c$.} The exact value is $2s+1$, so by Theorem~\ref{th:best}(b) some order $L_2$ has $\Gamma_{L_2}<2s+2$. Hence there is a functional $\alpha$ of order $L_2$ with $\alpha(F_{\one})=1$ and $\alpha(F_\Delta)\ge0$ for $\Delta\ge2s+2$. For $L\ge L_2$ the errors in our equations are so small that the sum of $\alpha$ over the identity and all our fields is at most $\frac12$. The fields with $\Delta_i\ge2s+2$ give nothing negative. Hence $1-W\max|\alpha(F_\Delta)|\le\frac12$, with the maximum over $2s+1\le\Delta\le2s+2$. So $W\ge c$, and $g-2s-1\le C/L$ for every $g<\Gamma_L$.
+\end{proof}
+
+\emph{Tests.} We computed the coefficients of Lemma~\ref{lem:pos} in ball arithmetic for eleven values of $s$ from $0$ to $5$, with $n$ and $b=n-2s$ as in step~2, about 42 dimensions up to $n+450$ for each of them, and all orders up to $301$. All 138\,761 numbers are positive. The coefficients of odd order of $z^{-2s}g_\Delta(z)$ were never negative for $\Delta\ge2s$ even without the factor $E$. We did not prove this and do not need it.
+
+\emph{What is missing.} The theorem has the right power of $L$, but not the constant $a(s)$ of the law~\eqref{eq:law}, and no lower limit of the form $c/L$ is proved. In space the proof does not carry over: no functional is known that sits exactly at the end $R(5)$, and Lemma~\ref{lem:pos} does not cover fields with small $\Delta-\ell$, such as the stress tensor.
+
+\subsection*{Better tests, and the end $R(5)$}
+
+In the plane and in space we have no such law. But one can ask with better tests where the end $R(5)$ of Section~\ref{sec:end} is. On the line each functional of the basis of~\cite{MP2} belongs to one field of the generalized free boson or fermion and vanishes on all others. With these functionals the bounds come down much faster than with derivatives~\cite{PZ}. In the plane a block is a sum of two products of blocks of the line, one in $z$ and one in $\zb$, and products of two such functionals can be used, one for the odd and one for the even part of the crossing equation~\cite{Pau,GZ1}. A block in space is a sum of blocks of the plane with known coefficients~\cite{Hog}, so the same products test fields in space. Ghosh and Zheng did this in August 2026 and studied the first scalar at the $\ds$ of the magnet~\cite{GZ2}. We wrote our own program and asked for the ends $R(g)$. With $M$ levels there are $2M^2$ functionals.
+
+Table~\ref{tab:new} and Figure~\ref{fig:speed}b have the results. These are ordinary numbers, not proved ones. In the plane the new ends fall to $\frac18$ exponentially fast: for the gap 5 the distance is $1.6\cdot10^{-5}$ with 32 tests and $1.8\cdot10^{-8}$ with 128. In space, too, they are much better than derivatives: 32 product functionals do as much as 78 derivatives, and 50 as much as 136. But they come down more slowly than in the plane.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}rrccc@{}}
+\toprule
+&&plane, gap 5&\multicolumn{2}{c}{space, in units of $10^{-6}$}\\
+\cmidrule(l){4-5}
+$M$&tests&end $-\,\frac18$&gap 5&gap 5.5\\
+\midrule
+4&32&$1.620(6)\cdot10^{-5}$&$158.50(2)$&$23.3(5)$\\
+5&50&$5.37(2)\cdot10^{-6}$&$68.79(5)$&$18.9(4)$\\
+6&72&$3.51(2)\cdot10^{-7}$&$32.24(5)$&$13.3(2)$\\
+7&98&$8.77(3)\cdot10^{-8}$&$19.69(3)$&$11.6(2)$\\
+8&128&$1.85(5)\cdot10^{-8}$&$13.60(4)$&$10.0(2)$\\
+9&162&--&$11.3(1)$&$8.7(2)$\\
+10&200&--&$10.1(1)$&$7.7(2)$\\
+12&288&--&$9.3(1)$&$7.0(4)$\\
+\bottomrule
+\end{tabular}
+\caption{The ends with product functionals, minus the $\ds$ of the critical Ising magnet: levels up to $M$, $2M^2$ tests, all unitary scalars allowed (in the plane $\Delta\ge\frac12$). In brackets: half the width of the interval that holds the end, in units of the last digit. Ordinary numbers, not proved. The derivatives of Table~\ref{tab:ends} give $0.000019$ with 78 tests in the plane and $0.000064$ with 136 tests in space.}
+\label{tab:new}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_speed.pdf}
+\caption{How fast the bounds come down. (a)~One dimension: $L$ times the error of the best gap. For $L\to\infty$ the points run into the values $a(\ds)$ of the law~\eqref{eq:law}. (b)~The ends for the gap $5$, minus $\ds$ of the critical Ising magnet, with derivatives (Table~\ref{tab:ends}) and with product functionals (Table~\ref{tab:new}). In the plane the ends fall to the magnet. In space the fall slows down.}
+\label{fig:speed}
+\end{figure}
+
+\emph{Two checks.} The solutions at the ends were put into the crossing equation itself, with blocks from another program. The solution with 288 tests in space has $\ds=0.518158$, about $9\cdot10^{-6}$ more than the magnet. Its two sides agree at $z=\zb=0.6$ to $7\cdot10^{-12}$, at $0.8$ to $9\cdot10^{-10}$ and at $0.9$ to $4\cdot10^{-9}$ of their value. And at each end there is a functional that excludes it. We applied these functionals to the crossing equation of the magnet, with the 41 fields whose dimensions and strengths are published~\cite{SD}. Their contributions must cancel the one of the identity. Divided by it they add up to $1.0073$, $1.0094$, $0.9977$, $0.9999$, $1.0013$, $1.0000$, $1.0002$, $1.0136$ for 32, 50, 72, 98, 128, 162, 200, 288 tests. So the functionals fit the published numbers.
+
+\emph{Is $R(5)$ the magnet?} Probably not, but it is very close to it. In the plane the distance to the magnet goes on falling exponentially. In space it does so only at first; then the fall gets slower and slower. With 128, 162, 200 and 288 tests the distance is $1.4\cdot10^{-5}$, $1.1\cdot10^{-5}$, $1.0\cdot10^{-5}$ and $9.3\cdot10^{-6}$. This is not the accuracy of the computer, since the same programs reach much smaller distances in the plane. If the differences go on shrinking like a geometric series, the limit is about $9\cdot10^{-6}$ above the magnet, that is $R(5)\approx0.518158$. The $\ds$ of the magnet itself is known more than a thousand times better than this.
+
+The magnet's own second field with spin 2 has the dimension $5.509$~\cite{SD}. With the gap $5.5$ in place of 5 the ends are lower, $7.0\cdot10^{-6}$ above the magnet with 288 tests (Table~\ref{tab:new}). Here, too, the fall begins to slow down, but the numbers do not show yet where it stops.
+
+Ghosh and Zheng found the same kind of small distance for another bound: at the $\ds$ of the magnet the largest possible dimension of the first scalar extrapolates to $1.412631(1)$, but the magnet has $1.41262528(29)$~\cite{GZ2}.
+
+The solutions at the ends say the same. The magnet has no field with spin 2 between 3 and $5.509$. The solutions have one at the gap 5. Its squared coefficient falls from $4.8\cdot10^{-5}$ with 32 tests to $3.5\cdot10^{-6}$ with 288, and this fall slows down in the same way.
+
+\emph{Why this is plausible.} Suppose that the magnet sits at the end, and that our functionals have a limit there. This limit is not negative on the allowed fields and zero on the whole magnet. So it has a double zero at every field that is free to move. But a functional with a kernel as in (E1) is, for a fixed spin, a function of $\Delta$ of exponential type at most $\pi$, like the $\sin^2$ in the proof of Lemma~\ref{lem:omega}. Such a function has on average at most one double zero in every interval of length 2. In the plane the magnet respects this limit exactly. Its fields of spin $\ell$ have the dimensions $\ell+2h$, where $h$ and $h+\ell$ are both in the list $0,2,4,6,\dots$ or both in the list $\frac12,\frac92,\frac{13}2,\frac{17}2,\dots$. On average this is one field per interval of length 2. In space the fields are denser. For spin 4 the known ones have the dimensions $5.02$, $6.42$, $7.39$ and $8.94$~\cite{SD}, and more and more families should follow. So in the plane the magnet can sit at an end, and in space it should not. This is an argument, not a proof, because the limit of the functionals need not have such a kernel.
+
+So $R(5)$ stays an exact number that needs no measurement, but it is probably not the $\ds$ of the magnet. To fix the magnet itself one would use several correlators at once, as in~\cite{Chang}.
+
+\section{What is known, what is new, what is open}\label{sec:open}
+
+\emph{Known.} The method itself~\cite{RRTV,PRV}. The positive expansion of the blocks~\cite{HR}. That heavy operators have exponentially little strength in a true solution~\cite{PREE}; Theorem~\ref{th:middle} says this for finite tests. Existence of optimal solutions in one dimension~\cite{HL}; their proof uses convex duality in a Hilbert space, ours is a compactness argument. That finite sums of derivatives can be exchanged with the sum over operators, and that this is a real question for other functionals~\cite{QR}. For sphere packing, where linear programs of the same kind appear, duality and the existence of optimal functions~\cite{CLS}. Certified functionals for the three-dimensional Ising magnet~\cite{Reehorst}. On the line: the exact best gap and its functionals~\cite{Maz,MP,MP2}, the slow rate of the bounds from derivatives as an observation~\cite{PZ}, and solutions near the free fermion as a free fermion with a weak force~\cite{GPS}. In space: the product functionals and strong numerical signs that the magnet does not sit exactly on the bound of the first scalar~\cite{GZ2}.
+
+\emph{New as far as we know.} The proof that the finite tests at the middle point lose nothing in the limit (Theorems~\ref{th:values} and~\ref{th:best}). Theorems~\ref{th:middle} and~\ref{th:square} with their Lean proof: finite solutions are exponentially good, with explicit constants. The functionals of Theorem~\ref{th:space}, which bound the total strength for all unitary fields in three dimensions. The proved ends of Theorem~\ref{th:ends}. The law~\eqref{eq:law} with its explanation, and Theorem~\ref{th:speed} with the positivity in Lemma~\ref{lem:pos}. We have not found a proved rate for such bounds in the literature.
+
+\emph{Open.}
+\begin{itemize}
+\item \emph{Is $R(5)$ different from the $\ds$ of the critical Ising magnet?} If the magnet obeys the crossing equation and the gap, then $\ds\le R(5)$. Our numbers suggest that $R(5)$ is larger by about $9\cdot10^{-6}$. A proof would need a true solution with a larger $\ds$. In a similar problem for hyperbolic surfaces some bounds agree with an actual example in up to 11 digits, and still there are strong signs that they are not equal~\cite{Radcliffe}.
+\item \emph{Speed.} On the line Theorem~\ref{th:speed} has the power $1/L$ of the law~\eqref{eq:law}, but the constant $a(s)$ is not proved, and no lower limit of the form $c/L$ either. In the plane and in space we know neither a law nor a proved rate.
+\item \emph{Functionals and uniqueness.} We do not know whether the optimal functionals converge, whether the solution at the end is the only one, or whether it is a sum over single operators and not a continuous measure.
+\item \emph{Several correlators.} Theorem~\ref{th:middle} uses one positive sum. For systems of correlators one needs a version with matrices.
+\item \emph{A short formula} for a number like $R(5)$ is not known. ``Exact'' means here: fixed by the equation alone.
+\end{itemize}
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author asked Claude, an AI model made by Anthropic, whether the magnet's numbers have an exact definition. The statements, the proofs, the programs and the text were made by Claude in a long conversation with the author in December 2026. No human expert has checked this paper yet.
+
+\begin{itemize}
+\item \texttt{lean/MiddlePoint.lean}: Theorems~\ref{th:middle} and~\ref{th:square}, equation~\eqref{eq:z} and the bound of Lemma~\ref{lem:w}, about 2000 lines, no gaps, only the three standard axioms of Lean. \texttt{lean/Positivity.lean}: the core of Lemma~\ref{lem:pos}, about 600 lines, also without gaps. Not checked by Lean: the facts (B1) to (B3), Section~\ref{sec:proof}, the rest of Section~\ref{sec:speed}, and all computations.
+\item \texttt{certificates/}: \texttt{weight.json} (Theorem~\ref{th:space}), \texttt{gap5.json} and \texttt{gap4.json} (Theorem~\ref{th:ends}). They were proved twice with \texttt{programs/verify\_weight.py} and \texttt{programs/verify\_new.py}. Tests with an exact solution and with wrong inputs, which must be refused, are in \texttt{programs/new\_control.py}.
+\item \texttt{data/}: the computed ends with their solutions (Tables~\ref{tab:ends} and~\ref{tab:line}). \texttt{programs/inside.py} and \texttt{programs/inside\_space.py}: Table~\ref{tab:inside}. \texttt{programs/speed\_checks.py}: the identities of Lemma~\ref{lem:omega}, the first order solution, Table~\ref{tab:law}, Lemma~\ref{lem:pos} and the circles in the proof of Theorem~\ref{th:speed}. \texttt{programs/product/}: the product functionals of Section~\ref{sec:speed}; their ends are in \texttt{data/product\_ends.json}. \texttt{programs/search/}: how the solutions were found. Nothing in the proofs rests on these programs.
+\end{itemize}
+Of~\cite{HL}, \cite{MP}, \cite{MP2}, \cite{GPS}, \cite{GZ1}, \cite{GZ2} and~\cite{QR} we read the main statements, of~\cite{Radcliffe}, \cite{CLS}, \cite{EP} and~\cite{PREE} the abstracts, and~\cite{LLQS} and~\cite{PZ} we know only through automatic summaries of their text. \cite{HPPS}, \cite{Pau} and~\cite{Hog} are cited for known formulas and ideas; we tested the formulas, but we did not read these papers in full. We may have missed earlier versions of our statements.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{RRTV} R.~Rattazzi, V.~S.~Rychkov, E.~Tonni, A.~Vichi, Bounding scalar operator dimensions in 4D CFT, \emph{J. High Energy Phys.} \textbf{12} (2008) 031. \href{https://doi.org/10.1088/1126-6708/2008/12/031}{doi:10.1088/1126-6708/2008/12/031}
+
+\bibitem{PRV} D.~Poland, S.~Rychkov, A.~Vichi, The conformal bootstrap: Theory, numerical techniques, and applications, \emph{Rev. Mod. Phys.} \textbf{91} (2019) 015002. \href{https://doi.org/10.1103/RevModPhys.91.015002}{doi:10.1103/RevModPhys.91.015002}
+
+\bibitem{HL} F.~Herček, N.~Levine, Existence of extremal solutions in the 1d conformal bootstrap, preprint (6 November 2026). \href{https://arxiv.org/abs/2611.09867}{arXiv:2611.09867}
+
+\bibitem{MP} D.~Mazáč, M.~F.~Paulos, The analytic functional bootstrap. Part I: 1D CFTs and 2D S-matrices, \emph{J. High Energy Phys.} \textbf{02} (2019) 162. \href{https://doi.org/10.1007/JHEP02(2019)162}{doi:10.1007/JHEP02(2019)162}
+
+\bibitem{HR} M.~Hogervorst, S.~Rychkov, Radial coordinates for conformal blocks, \emph{Phys. Rev. D} \textbf{87} (2013) 106004. \href{https://doi.org/10.1103/PhysRevD.87.106004}{doi:10.1103/PhysRevD.87.106004}
+
+\bibitem{Lean} The mathlib Community, The Lean mathematical library, \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{LLQS} J.~Li, Y.~Li, Y.~Qi, H.-Y.~Sun, An exact solution to the three-dimensional Ising model: the arithmetic construction, preprint (18 December 2026). \href{https://arxiv.org/abs/2612.31314}{arXiv:2612.31314}
+
+\bibitem{Arb} F.~Johansson, Arb: Efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017) 1281. \href{https://doi.org/10.1109/TC.2017.2690633}{doi:10.1109/TC.2017.2690633}
+
+\bibitem{Reehorst} M.~Reehorst, Region bounds, error margins and certified positivity in the numerical conformal bootstrap; or the first mathematically rigorous bounds on the 3d Ising CFT critical exponents, preprint (14 October 2026). \href{https://arxiv.org/abs/2610.20701}{arXiv:2610.20701}
+
+\bibitem{Chang} C.-H.~Chang, V.~Dommes, R.~S.~Erramilli, P.~Kravchuk, M.~S.~Mitchell, D.~Poland, D.~Simmons-Duffin, Spectra and correlators in the 3d Ising CFT, preprint (17 December 2026). \href{https://arxiv.org/abs/2612.29505}{arXiv:2612.29505}
+
+\bibitem{ES} S.~El-Showk, M.~F.~Paulos, D.~Poland, S.~Rychkov, D.~Simmons-Duffin, A.~Vichi, Solving the 3D Ising model with the conformal bootstrap, \emph{Phys. Rev. D} \textbf{86} (2012) 025022. \href{https://doi.org/10.1103/PhysRevD.86.025022}{doi:10.1103/PhysRevD.86.025022}
+
+\bibitem{SD} D.~Simmons-Duffin, The lightcone bootstrap and the spectrum of the 3d Ising CFT, \emph{J. High Energy Phys.} \textbf{03} (2017) 086. \href{https://doi.org/10.1007/JHEP03(2017)086}{doi:10.1007/JHEP03(2017)086}
+
+\bibitem{Maz} D.~Mazáč, Analytic bounds and emergence of AdS$_2$ physics from the conformal bootstrap, \emph{J. High Energy Phys.} \textbf{04} (2017) 146. \href{https://doi.org/10.1007/JHEP04(2017)146}{doi:10.1007/JHEP04(2017)146}
+
+\bibitem{EP} S.~El-Showk, M.~F.~Paulos, Extremal bootstrapping: go with the flow, \emph{J. High Energy Phys.} \textbf{03} (2018) 148. \href{https://doi.org/10.1007/JHEP03(2018)148}{doi:10.1007/JHEP03(2018)148}
+
+\bibitem{PZ} M.~F.~Paulos, B.~Zan, A functional approach to the numerical conformal bootstrap, \emph{J. High Energy Phys.} \textbf{09} (2020) 006. \href{https://doi.org/10.1007/JHEP09(2020)006}{doi:10.1007/JHEP09(2020)006}
+
+\bibitem{PREE} D.~Pappadopulo, S.~Rychkov, J.~Espin, R.~Rattazzi, Operator product expansion convergence in conformal field theory, \emph{Phys. Rev. D} \textbf{86} (2012) 105043. \href{https://doi.org/10.1103/PhysRevD.86.105043}{doi:10.1103/PhysRevD.86.105043}
+
+\bibitem{QR} J.~Qiao, S.~Rychkov, Cut-touching linear functionals in the conformal bootstrap, \emph{J. High Energy Phys.} \textbf{06} (2017) 076. \href{https://doi.org/10.1007/JHEP06(2017)076}{doi:10.1007/JHEP06(2017)076}
+
+\bibitem{CLS} H.~Cohn, D.~de Laat, A.~Salmon, Three-point bounds for sphere packing, preprint (2022). \href{https://arxiv.org/abs/2206.15373}{arXiv:2206.15373}
+
+\bibitem{Radcliffe} A.~Radcliffe, Non-saturation of bootstrap bounds by hyperbolic orbifolds, preprint (2024). \href{https://arxiv.org/abs/2404.14479}{arXiv:2404.14479}
+
+\bibitem{MP2} D.~Mazáč, M.~F.~Paulos, The analytic functional bootstrap. Part II. Natural bases for the crossing equation, \emph{J. High Energy Phys.} \textbf{02} (2019) 163. \href{https://doi.org/10.1007/JHEP02(2019)163}{doi:10.1007/JHEP02(2019)163}
+
+\bibitem{GPS} K.~Ghosh, M.~F.~Paulos, N.~Suchel, Solving 1D crossing and QFT$_2$/CFT$_1$, \emph{J. High Energy Phys.} \textbf{04} (2026) 119. \href{https://doi.org/10.1007/JHEP04(2026)119}{doi:10.1007/JHEP04(2026)119}
+
+\bibitem{HPPS} I.~Heemskerk, J.~Penedones, J.~Polchinski, J.~Sully, Holography from conformal field theory, \emph{J. High Energy Phys.} \textbf{10} (2009) 079. \href{https://doi.org/10.1088/1126-6708/2009/10/079}{doi:10.1088/1126-6708/2009/10/079}
+
+\bibitem{Pau} M.~F.~Paulos, Analytic functional bootstrap for CFTs in $d>1$, \emph{J. High Energy Phys.} \textbf{04} (2020) 093. \href{https://doi.org/10.1007/JHEP04(2020)093}{doi:10.1007/JHEP04(2020)093}
+
+\bibitem{GZ1} K.~Ghosh, Z.~Zheng, Numerical conformal bootstrap with analytic functionals and outer approximation, \emph{J. High Energy Phys.} \textbf{09} (2024) 143. \href{https://doi.org/10.1007/JHEP09(2024)143}{doi:10.1007/JHEP09(2024)143}
+
+\bibitem{GZ2} K.~Ghosh, Z.~Zheng, Bootstrapping 3D conformal field theories with product analytic functionals, preprint (6 August 2026). \href{https://arxiv.org/abs/2608.06497}{arXiv:2608.06497}
+
+\bibitem{DLMF} NIST Digital Library of Mathematical Functions, \url{https://dlmf.nist.gov/}.
+
+\bibitem{Hog} M.~Hogervorst, Dimensional reduction for conformal blocks, \emph{J. High Energy Phys.} \textbf{09} (2016) 017. \href{https://doi.org/10.1007/JHEP09(2016)017}{doi:10.1007/JHEP09(2016)017}
+
+\end{thebibliography}
+\end{document}
