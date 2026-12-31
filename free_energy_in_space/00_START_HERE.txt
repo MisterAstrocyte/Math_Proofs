@@ -18,7 +18,7 @@ energy_paper_2026-12-28_1527.pdf (in this folder)
 Its name in the chat was energy_paper_2026-12-28_1527.pdf.
 
 Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
-  earlier/solvable_neighbour.pdf  =  ../How-close-can-free-fermions-come-to-the-three-dimensional-Ising-model-/solvable_neighbour.pdf (first version; the copy left out was the second, corrected version)
+  earlier/solvable_neighbour.pdf  =  ../How-close-can-free-fermions-come-to-the-three-dimensional-Ising-model-/solvable_neighbour.pdf
 
 WHAT ELSE IS IN THIS FOLDER
   README.txt
