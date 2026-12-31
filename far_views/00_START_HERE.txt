@@ -1,0 +1,28 @@
+PAPER 29
+The critical Ising magnet seen from far away: all distances, conformal symmetry, and the second number
+Dang Van Viet, Dresden. 31 December 2026, 12:46, version 2.
+
+IN ONE SENTENCE
+Seen from far away, the critical magnet has either exactly one shape or uncountably many; and the paper says which properties would be enough for conformal symmetry and for the second number.
+
+HOW SURE
+Partly under open conditions. Some results need properties that nobody has proved. Lean has checked single steps.
+
+PLEASE NOTE
+- None of this gives the numbers of the magnet.
+- Version 1 is in 09_earlier_versions. The theorems are the same.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+far_views.pdf (in this folder)
+Its name in the chat was far_views.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.md
+  conformal/
+  far_views.tex
+  heights/
+  second/
+
+The name of this folder in the chat was far_views.

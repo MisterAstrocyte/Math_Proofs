@@ -1,5 +1,5 @@
 # Numbers for Examples A and B of the appendix: S(r) = (1/r) int exp(-m r) dnu(m), integrated in l = log2(1/m).
-# Agent "heights", 31 December 2026.  Ordinary numbers.
+# 31 December 2026.  Ordinary numbers.
 import json, math, os
 import numpy as np
 OUT = os.path.dirname(os.path.abspath(__file__)); ln2 = math.log(2); a = 0.04

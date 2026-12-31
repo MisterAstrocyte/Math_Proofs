@@ -1,4 +1,4 @@
-# Exact full sums on small random magnets: the inequalities used in RESULT.md.  Ordinary numbers.
+# Exact full sums on small random magnets: the inequalities used in Section 4 and Appendix C of the paper.  Ordinary numbers.
 import numpy as np, itertools, json, os
 W=os.path.join(os.path.dirname(os.path.abspath(__file__)),'')
 rng=np.random.default_rng(7)

@@ -1,4 +1,4 @@
-// Lemma 2: from the bond (y,j) one reaches every bond (x,j') with |x|<=m by reflections that keep the bond A={0,e_i} fixed on one side of the plane,
+// Lemma 28: from the bond (y,j) one reaches every bond (x,j') with |x|<=m by reflections that keep the bond A={0,e_i} fixed on one side of the plane,
 // when |y|_max >= 3m+12.  Breadth first search over all allowed reflections.  usage: chain m starts seed
 #include <stdio.h>
 #include <stdlib.h>

@@ -9,8 +9,8 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
-# Cores of "from scaling to conformal for typical views" (agent conformal, 31 December 2026).  Made with Claude, an AI model by Anthropic.
-1. `falls_to_zero`: a strength that tends to zero under repeated zooming is zero for almost every view (Step 5 of Theorem 1).
+# Cores of Section 3 of "The critical Ising magnet seen from far away" (31 December 2026).  Made with Claude, an AI model by Anthropic.
+1. `falls_to_zero`: a strength that tends to zero under repeated zooming is zero for almost every view (Step 5 of Theorem 11).
 2. `drift_zero`: a finite quantity whose increments under the zoom are bounded above by something integrable has no drift
    (tool (T2), mean value: this fixes the size of the stress tensor to exactly 3).
 3. `running_size`: the size read off from the two-point function can only fall when one zooms out (algebra).
@@ -156,7 +156,7 @@ theorem drift_zero {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFinite
   simp only [z] at dc
   exact (tendsto_nhds_unique dc tendsto_const_nhds)
 
-/-- Algebra of Theorem 2: `S1 = r S'`, `S2 = r (r S')'`.  The Ward identities `S1 = -2A`, `r A' = -C - B`, `r A' = -2C` and mirror positivity
+/-- Algebra of Theorem 12: `S1 = r S'`, `S2 = r (r S')'`.  The Ward identities `S1 = -2A`, `r A' = -C - B`, `r A' = -2C` and mirror positivity
 `A² ≤ S B` give `S1² ≤ S S2`, that is, `log S` is convex in `log r`. -/
 theorem running_size (S A B C S1 S2 A1 : ℝ) (h1 : S1 = -2 * A) (h2 : S2 = -2 * A1) (h3 : A1 = -C - B) (h4 : A1 = -2 * C)
     (h5 : A ^ 2 ≤ S * B) : S1 ^ 2 ≤ S * S2 := by

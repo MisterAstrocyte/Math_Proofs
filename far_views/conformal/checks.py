@@ -1,4 +1,4 @@
-# Checks for RESULT.md (ordinary numbers; the proofs do not use them).  python3 checks.py   (about 10 seconds, one thread; numpy, scipy, mpmath)
+# Checks for Section 3 and Appendix B of "The critical Ising magnet seen from far away" (ordinary numbers; the proofs do not use them).  python3 checks.py   (about 10 seconds, one thread; numpy, scipy, mpmath)
 import os
 os.environ["OMP_NUM_THREADS"]="1"; os.environ["OPENBLAS_NUM_THREADS"]="1"
 import itertools, json, sys

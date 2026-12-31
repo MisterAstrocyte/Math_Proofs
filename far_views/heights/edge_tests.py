@@ -1,4 +1,4 @@
-# Tests in ordinary numbers for the theorem at the edge and for the drifting exponent (section "From typical distances to all distances").  Agent "heights", 31 December 2026.
+# Tests in ordinary numbers for the theorem at the edge and for the drifting exponent (Section 2, "From typical distances to all distances").  31 December 2026.
 # V(r) = r^3 * int_0^oo S(t) t^2 k(t/r) dt ,  k = integral of (h*h) over the sphere, h = product of tents, d = 3
 import json, math, os
 import numpy as np
@@ -51,7 +51,7 @@ def Erare(l):       # exponent 1.04, but 1.0 on [2^i, 2^i+i]
 lv, v = show("rare windows of free field", Erare, 2047 + 12)
 S = np.concatenate([[0], np.cumsum(v - 4.96)])
 print("  log2 V(L)/log2 L at the end:", round(float(lv[-1]/2059), 4), " rise above slope 4.96 in window i:", [round(float(S[2**i+i] - S[2**i]), 3) for i in range(3, 12)])
-# Lemma R: F(t) = 2 pi int_t^oo exp(-(r^2-t^2)/(4R^2)) S(r) r dr must be completely monotone if S is mirror positive.
+# Lemma R (Lemma 25 of the paper): F(t) = 2 pi int_t^oo exp(-(r^2-t^2)/(4R^2)) S(r) r dr must be completely monotone if S is mirror positive.
 # Second difference F(t0)-2F(t1)+F(t2) >= 0 is necessary.  For S = r^-a it must fail for a < 1 (unitarity bound) when R is large.
 z, wz = np.polynomial.legendre.leggauss(4000)
 def F(t, a, R):
