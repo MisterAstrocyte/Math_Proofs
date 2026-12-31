@@ -4,7 +4,7 @@ import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Ring.Parity
 
 /-!
-# The end of the rotation proof (Steps 7 to 9 of RESULT.md)
+# The end of the rotation proof (Steps 7 to 9 in Section 2 of the paper)
 31 December 2026. Made with Claude, an AI model by Anthropic.
 `D j` is the highest angular frequency of the 2j-point function.
 -/

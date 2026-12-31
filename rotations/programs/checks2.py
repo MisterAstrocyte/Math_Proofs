@@ -1,4 +1,4 @@
-# Second checks (agent "rotations"). Ordinary numbers; the boosted Gram matrices with 50 digits.
+# Second checks for the same paper (Sections 3 and 5). Ordinary numbers; the boosted Gram matrices with 50 digits.
 import os; HERE=os.path.dirname(os.path.abspath(__file__))
 import os
 os.environ["OMP_NUM_THREADS"]="1"; os.environ["OPENBLAS_NUM_THREADS"]="1"

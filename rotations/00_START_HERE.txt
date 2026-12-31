@@ -1,0 +1,26 @@
+PAPER 27
+Every scaling limit of the critical Ising magnet is invariant under rotations: a short proof
+Dang Van Viet, Dresden. 31 December 2026, 12:46, version 2.
+
+IN ONE SENTENCE
+Seen from far away, the critical magnet on the cubic lattice looks the same after every rotation.
+
+HOW SURE
+Not our theorem, not refereed. The theorem and the plan of the proof are by others (Wang; Chang, Liu, Ma and Xu; Qiu), all not refereed. We give a short proof and add a rule of eight. Lean has checked two statements.
+
+PLEASE NOTE
+- Version 1 (31 December, morning) is in 09_earlier_versions. The theorems are the same.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+rotations.pdf (in this folder)
+Its name in the chat was rotations.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.md
+  lean/
+  programs/
+  rotations.tex
+
+The name of this folder in the chat was rotations.

@@ -1,4 +1,4 @@
-# Checks for RESULT.md (agent "rotations"). Ordinary numbers. One thread.
+# Checks of the examples in Section 4 of "Every scaling limit of the critical Ising magnet is invariant under rotations". Ordinary numbers. One thread.
 import os; HERE=os.path.dirname(os.path.abspath(__file__))
 import os
 os.environ["OMP_NUM_THREADS"]="1"; os.environ["OPENBLAS_NUM_THREADS"]="1"

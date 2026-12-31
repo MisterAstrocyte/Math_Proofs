@@ -1,4 +1,4 @@
-# Third checks (agent "rotations"): mirror positivity at imaginary angles (Step 6 of section.tex) for fields that are NOT rotation invariant.
+# Third checks: mirror positivity at imaginary angles (Step 6 in Section 2 of the paper) for fields that are NOT rotation invariant.
 import os; HERE=os.path.dirname(os.path.abspath(__file__))
 import os, sys, io, json, time
 os.environ["OMP_NUM_THREADS"]="1"; os.environ["OPENBLAS_NUM_THREADS"]="1"
