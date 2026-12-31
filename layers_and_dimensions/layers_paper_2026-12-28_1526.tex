@@ -1,0 +1,422 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\Kpc}{K'_{\mathrm c}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\joined}{\chi_{\mathrm{all}}}
+\hypersetup{pdftitle={From d to d+1 dimensions: when weakly joined Ising layers order},pdfauthor={Viet Dang}}
+\title{From $d$ to $d+1$ dimensions:\\ when weakly joined Ising layers order}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+Put many Ising magnets of dimension $d$ on top of each other, like sheets of paper, and join neighbouring sheets by weak bonds $K'$. For $K'=0$ the dimension is $d$; for equal bonds it is $d+1$. A single layer that is slightly too warm to order by itself orders with its neighbours as soon as $K'$ exceeds a value $\Kpc$. We ask how $\Kpc$ follows from properties of one layer, its susceptibility $\chi$ and its correlation length $\xi$. We prove for every $d\ge2$, with explicit constants, that $\Kpc$ lies between $1/(2\chi)$ and a constant times $\xi^2/\chi^2$. The lower side is known up to a small improvement; it also gives limits for films of $N$ layers. For $d\ge5$ we prove the sharp law $2\chi\Kpc\to1$ at the critical point of the layer. For the crossover exponent $\phi$, defined by $\Kpc\sim(\Kc-K)^\phi$, it follows that $2(\gamma-\nu)\le\phi\le\gamma$. So $\phi=\gamma=1$ for $d\ge4$. From space to four dimensions the critical exponents known from numerical work of others give $1.214\le\phi\le1.237$. For the plane the exponent $\frac74$ is claimed in a preprint of 24 December 2026; we do not prove it. For planes joined to a magnet in space we compute both limits: they differ by a factor of $1.5$ to $3.1$ for $\Kpc$ between $0.4$ and $0.005$, and our own simulations lie between them.
+
+The proof assistant Lean~4 has checked the finite form of the lower side. The rest is proved in this paper only.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:result}
+
+\emph{The question in pictures.} ``Investigate mathematical relationships between Ising models in two, three and four dimensions'' is one of the open questions about the Ising magnet. There is a simple way to walk from one dimension to the next. Take many sheets of a square lattice. Every atom carries a spin $+1$ or $-1$ and wants to agree with its four neighbours in the sheet; the strength of this wish, divided by the temperature, is the coupling $K$. Now put the sheets on top of each other and join each atom to the one above and the one below by a bond of the strength $K'$. If $K'=0$, the sheets know nothing of each other: this is the magnet in the plane, which Onsager solved~\cite{Onsager1944}. If $K'=K$, this is the magnet in space. Weak bonds stand between the two dimensions.
+
+A sheet orders by itself when $K$ exceeds $\Kc(2)=\frac12\ln(1+\sqrt2)=0.4407$. Suppose that $K$ is a little smaller. Then there are large regions in which the spins agree, but no order over all distances. A region in one sheet acts on the region above it with all its bonds together. So even very weak bonds between the sheets can be enough. How weak may they be?
+
+The same question can be asked from space to four dimensions, or from any $d$ to $d+1$. We call the $d$-dimensional magnets \emph{layers}.
+
+\emph{Two numbers of one layer.} Let $\sigma_x=\pm1$ be the spin at the place $x$, and let $G_d(x)=\avg{\sigma_0\sigma_x}$ be the correlation in one infinite layer with the coupling $K$. We assume $K<\Kc(d)$, so the layer is not ordered. Its \emph{susceptibility} $\chi$ and its \emph{correlation length} $\xi$ are
+\begin{equation}\label{eq:chixi}
+\chi=\sum_{x\in\Z^d}G_d(x),\qquad \xi^2=\frac1{2d\,\chi}\sum_{x\in\Z^d}|x|^2G_d(x) .
+\end{equation}
+In words, $\chi$ says with how many spins one spin agrees, and $\xi$ how far this reaches. Both grow without limit when $K\to\Kc(d)$. Let $\Kpc(K)$ be the smallest strength of the bonds between the layers for which the sum of all correlations in the joined magnet is infinite. Below it there is no order.
+
+\emph{The answer.} For every $d\ge2$, up to the details in the theorems,
+\begin{equation}\label{eq:answer}
+\boxed{\quad\frac1{2\chi}\ \lesssim\ \Kpc(K)\ \lesssim\ C\,\frac{\xi^2}{\chi^2}\quad}
+\end{equation}
+with an explicit number $C$. The left side is the old guess of mean-field theory: the joined magnet orders when a layer in the field of its two neighbours answers with more than it gets. It is a true lower limit in every dimension. The right side is larger by a factor proportional to $\xi^2/\chi$, which grows only slowly (like $\xi^{1/4}$ in the plane, and like $\xi^{0.036}$ in space according to numerical work). In five and more dimensions the left side is exact in the limit $K\to\Kc(d)$.
+
+\subsection*{The theorems}
+
+Layers can also be stacked in a more general way. Let $H$ be a graph; its vertices are the layers, and $K'$ joins the atoms at the same place in two layers that are neighbours in $H$. A line of layers gives the lattice $\Z^{d+1}$, layers arranged as $\Z^s$ give $\Z^{d+s}$, and a path with $N$ vertices gives a \emph{film} of $N$ layers. We write $\joined$ for the sum of all correlations with one atom in the joined magnet, and $\rho$ for the largest eigenvalue of a matrix.
+
+\begin{theorem}[No order]\label{th:warm}
+\begin{enumerate}[label=(\alph*)]
+\item If every layer has at most $D$ neighbours and $(D\chi-1)\tanh K'<1$, then $\joined<\infty$, and there is no order. For $\Z^{d+s}$ this is $(2s\chi-1)\tanh K'<1$.
+\item Let $H$ be finite. Let $M$ be the matrix whose rows and columns are the bonds of $H$ with a direction, with the entry $\chi$ for a step $m\to m'$ followed by $m'\to m''\ne m$, and the entry $\chi-1$ for $m\to m'$ followed by $m'\to m$. If $\rho(M)\tanh K'<1$, then $\joined<\infty$.
+\end{enumerate}
+\end{theorem}
+
+For a film of two layers condition (b) is $(\chi-1)\tanh K'<1$. For $K=0$ we have $\chi=1$, and (a) says $\tanh K'<1$ for $\Z^{d+1}$: separate chains never order. So the ``$-1$'' cannot be made larger.
+
+For the other side let $t=\tanh K$, let $g=G_d(e)$ be the correlation of two neighbours in one layer, and
+\begin{equation}\label{eq:aE}
+a=t+\frac1t-2g\ \le\ \frac1t-t,\qquad E(p)=\sum_{i=1}^d4\sin^2\frac{p_i}2 .
+\end{equation}
+For a function $w$ on $\Z^d$ let $\widehat w(p)=\sum_xw(x)\cos(p\cdot x)$. Integrals over $p$ are mean values over $[-\pi,\pi]^d$.
+
+\begin{theorem}[Order]\label{th:cold}
+Let $d\ge2$, $s\ge1$ and $K<\Kc(d)$. The magnet on $\Z^{d+s}$ is ordered in each of these cases:
+\begin{enumerate}[label=(\alph*)]
+\item There is a function $w\ge0$ on $\Z^d$ with a finite sum and with $\widehat w\ge0$ such that
+\begin{equation}\label{eq:test}
+\sum_xw(x)\,G_d(x)>\int\widehat w(p)\,B(p)\,dp,\qquad B(p)=\Big[\frac{E(p)}a\Big(\frac{E(p)}a+2\sinh2K'\Big)\Big]^{-1/2}.
+\end{equation}
+\item For some integer $L\ge1$, with $X_L=L^{-d}\sum_{x,y}G_d(x-y)$ over all $x,y$ in a cube of side $L$,
+\begin{equation}\label{eq:cube}
+\sinh2K'>\frac a8\Big(\frac d{d-1}\Big)^2\frac{L^2}{X_L^2} .
+\end{equation}
+\item In terms of $\chi$ and $\xi$ alone:
+\begin{equation}\label{eq:xichi}
+\sinh2K'>\frac a8\Big(\frac d{d-1}\Big)^2\,\frac{(1+4\sqrt2\,d\,\xi)^2}{\chi^2} .
+\end{equation}
+\end{enumerate}
+If $\xi\to\infty$ for $K\to\Kc(d)$, then
+\begin{equation}\label{eq:limsup}
+\limsup_{K\to\Kc(d)}\ \frac{\chi^2\sinh2\Kpc}{a\,\xi^2}\ \le\ \frac{27d}8\,\kappa_d^2,\qquad \kappa_d=\frac{\Gamma(\frac{d-1}2)}{\sqrt2\,\Gamma(\frac d2)} ,
+\end{equation}
+which is $10.61$ for $d=2$ and $6.45$ for $d=3$.
+\end{theorem}
+
+\begin{theorem}[The sharp law]\label{th:sharp}
+Let $d\ge5$ and $s\ge1$, and let $K$ grow to $\Kc(d)$. For the magnet on $\Z^{d+s}$
+\begin{equation}\label{eq:sharp}
+2s\,\chi(K)\,\Kpc(K)\ \longrightarrow\ 1 .
+\end{equation}
+The left side is never below $1$. For every $\varepsilon>0$ and $K$ close enough to $\Kc(d)$ the magnet is ordered if $K'>(1+\varepsilon)/(2s\chi)$. If $\Kc(K')$ is the critical value of $K$ for a given $K'$, then $\Kc(d)-\Kc(K')\ge\frac sd\,K'\,(1-o(1))$ for $K'\to0$.
+\end{theorem}
+
+\subsection*{Exponents}
+
+Let $\tau=\Kc(d)-K$. One expects powers for $\tau\to0$. We write $f\approx\tau^b$ if $\ln f/\ln\tau\to b$. The exponents $\gamma,\nu$ and the \emph{crossover exponent} $\phi$ are defined by $\chi\approx\tau^{-\gamma}$, $\xi\approx\tau^{-\nu}$ and $\Kpc\approx\tau^{\phi}$.
+
+\begin{corollary}\label{co:exp}
+\begin{enumerate}[label=(\alph*)]
+\item Let $d\ge2$. If $\gamma$ and $\nu$ exist, then the lower and the upper limit of $\ln\Kpc/\ln\tau$ lie between $2(\gamma-\nu)$ and $\gamma$. So $2(\gamma-\nu)\le\phi\le\gamma$ if $\phi$ exists. With Fisher's relation $\gamma=(2-\eta)\nu$ the width of this window is $\eta\nu$.
+\item For $d\ge4$ the exponents $\gamma$ and $\phi$ exist, and $\phi=\gamma=1$.
+\end{enumerate}
+\end{corollary}
+
+\emph{From space to four dimensions.} With $\nu=0.62997$ and $\gamma=1.23708$, which are numerical results of others for the magnet in space and not theorems about it~\cite{Kos2016}, the window is $1.2142\le\phi\le1.2371$. \emph{From the plane to space} $\gamma=\frac74$ and $\nu=1$, and the window is $\frac32\le\phi\le\frac74$. Here a preprint of 24 December 2026 claims the full answer, $\phi=\frac74$ (Section~\ref{sec:known}). Borel, Procacci, Sanchis and Silva~\cite{BPSS2024} proved $\phi\le\gamma$ and left $\phi=\gamma$ open. If the claim for the plane is right, this question is now open only for $d=3$, where the two sides are $0.023$ apart.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_layers.pdf}
+\caption{Planes joined to a magnet in space. (a)~The strength $\Kpc$ of the bonds between the planes that is needed for order, against the coupling $K$ in the planes. Below the lower line there is no order (Theorem~\ref{th:warm}), above the upper line there is order (Theorem~\ref{th:cold}(a)). The circles are our own simulations; their statistical errors are smaller than the marks. The square is the isotropic magnet in space, $K=K'=0.22165$~\cite{FXL2018}. At $K=0.4407$ a single plane orders. (b)~The same numbers multiplied by $2\chi$. The grey line at $1$ is the mean-field rule, which is exact in the limit for layers of five and more dimensions (Theorem~\ref{th:sharp}). The lines are computed from exact correlations of the plane, with ordinary rounding.}
+\label{fig:layers}
+\end{figure}
+
+\section{Tools}\label{sec:tools}
+
+We use these known facts. All couplings are $\ge0$.
+\begin{enumerate}[label=(F\arabic*)]
+\item\label{F1} \emph{Griffiths' inequalities}~\cite{Griffiths1967}: mean values of products of spins are $\ge0$ and do not fall if a coupling grows or a bond is added.
+\item\label{F2} \emph{Sharpness}~\cite{ABF1987,DCT2016}: take a magnet on $\Z^n$ that looks the same from every atom and has bonds of finite length, and multiply all its couplings by the same factor $r$. There is one $r_{\mathrm c}$ such that the sum of all correlations is finite for $r<r_{\mathrm c}$, and the magnet is ordered (it has a spontaneous magnetization) for $r>r_{\mathrm c}$.
+\item\label{F3} \emph{Finite criterion}~\cite{Simon1980,Lieb1980,DCT2016}: the sum of all correlations is finite if and only if there is a finite set $S\ni0$ with $\varphi_S=\sum_{x\in S,\,y\notin S}\tanh(K_{xy})\avg{\sigma_0\sigma_x}_S<1$. Then the correlations decay exponentially, all boundary conditions give the same mean values, and the same exponential bound holds on every torus that is large compared with $S$.
+\item\label{F4} \emph{Tree diagram bound}~\cite{Aizenman1982}: with $G_{xy}=\avg{\sigma_x\sigma_y}$ in any finite magnet,
+\[
+\avg{\sigma_0\sigma_x\sigma_y\sigma_z}\ \ge\ G_{0x}G_{yz}+G_{0y}G_{xz}+G_{0z}G_{xy}-2\sum_uG_{0u}G_{xu}G_{yu}G_{zu} .
+\]
+\end{enumerate}
+
+\begin{lemma}[Leaving a piece]\label{lem:leave}
+Let $E$ be the set of bonds of a finite network, $F\subset E$, and let $b,z$ be atoms. Then
+\begin{equation}\label{eq:leave}
+\avg{\sigma_b\sigma_z}_E\le\avg{\sigma_b\sigma_z}_F+\sum_{(x,y)}\tanh(K_{xy})\,\avg{\sigma_b\sigma_x}_F\,\avg{\sigma_y\sigma_z}_{E\setminus\{x,y\}} ,
+\end{equation}
+where the sum runs over the ordered pairs $(x,y)$ such that $\{x,y\}$ is a bond in $E$ but not in $F$.
+\end{lemma}
+
+This sharper form of the inequality of Simon and Lieb is from an earlier paper of the author~\cite{Dang}, where all couplings were equal. The bond through which one leaves the piece $F$ is not available for the rest of the way. The proof goes bond by bond: for a bond $\{b,c\}$ with $j=\tanh K_{bc}$ one has
+\[
+\avg{\sigma_b\sigma_z}_{E}=\frac{\avg{\sigma_b\sigma_z}_{E'}+j\,\avg{\sigma_c\sigma_z}_{E'}}{1+j\,\avg{\sigma_b\sigma_c}_{E'}},\qquad E'=E\setminus\{b,c\},
+\]
+because $\sigma_b^2=1$. If $F$ has no bond at $b$, take away the bonds of $E$ at $b$ one after the other and leave out the denominators. Otherwise take a bond $\{b,c\}$ of $F$ away from $E$ and from $F$, use \eqref{eq:leave} for the smaller sets with the starting points $b$ and $c$, and compare the denominators: the one for $E$ is at least the one for $F$ by~\ref{F1}. Lean has checked the lemma with a coupling of its own for every bond.
+
+\section{No order: proof of Theorem~\ref{th:warm}}\label{sec:warm}
+
+Take a finite box of $\Z^d$, a finite part of $H$, and all bonds $E$ between their atoms. For a step $m\to m'$ of $H$ let $X(m\to m')$ be the largest value, over the places $y$ in the box, of
+\[
+\sum_z\avg{\sigma_{(y,m')}\sigma_z}_{E\setminus\{(y,m),(y,m')\}} ,
+\]
+where $z$ runs over all atoms. This is what one finds behind a bond after one has gone through it. Apply Lemma~\ref{lem:leave} to $E$ without this bond, with the starting point $b=(y,m')$, and with $F$ the set of all bonds inside the layer $m'$. The factor $\avg{\sigma_b\sigma_x}_F$ is zero unless $x$ lies in the layer $m'$. So one leaves the layer from an atom $(w,m')$ through a bond to $(w,m'')$. If $m''\ne m$, every $w$ is possible, and by~\ref{F1} the weights sum to at most $\chi$. If $m''=m$, the place $w=y$ is not possible, since this bond is missing. Its weight would be $\avg{\sigma_b^2}=1$, so the weights sum to at most $\chi-1$. The last factor in~\eqref{eq:leave}, summed over $z$, is at most $X(m'\to m'')$ by~\ref{F1}. Therefore, with $t'=\tanh K'$ and for every component,
+\begin{equation}\label{eq:X}
+X\ \le\ \chi\,(1,\dots,1)+t'\,MX .
+\end{equation}
+In (b) the matrix $M$ has entries $\ge0$ and $t'\rho(M)<1$. So $X\le(1-t'M)^{-1}\chi\,(1,\dots,1)$, a bound that does not depend on the size of the box. In (a) let $X_0$ be the largest component. A step $m\to m'$ is followed by at most $D-1$ steps away from $m$ and by one step back, so $X_0\le\chi+t'\big((D-1)\chi+\chi-1\big)X_0$, that is,
+\[
+X_0\le\frac\chi{1-t'(D\chi-1)} .
+\]
+Finally Lemma~\ref{lem:leave} for $E$ itself gives $\sum_z\avg{\sigma_b\sigma_z}\le\chi\,(1+Dt'X_0)$. The bound does not depend on the number of layers, so it holds for infinitely many as well. If the sum of all correlations is finite, there is no order~\ref{F3}.\qed
+
+\begin{remark}
+The proof never uses that a bond between two layers joins the same place in both. It is enough that every atom has at most $D$ bonds to other layers. This is the form that Lean has checked (Section~\ref{sec:lean}).
+\end{remark}
+
+\section{Order: proof of Theorem~\ref{th:cold}}\label{sec:cold}
+
+\subsection{The infrared bound with different couplings}
+
+Let $T$ be the torus with an even side $N\ge4$ in all $n$ directions, with the coupling $K_i>0$ in the direction $i$. Let $t_i=\tanh K_i$, let $g_i$ be the correlation of two neighbours in the direction $i$ on the torus, and $a_i=t_i+1/t_i-2g_i$.
+
+\begin{proposition}\label{pr:ir}
+For every $p\in\frac{2\pi}N\Z^n$, $p\ne0$, the correlation $G_T$ on the torus satisfies
+\begin{equation}\label{eq:ir}
+\widehat G_T(p)\ \le\ \Big[\sum_i\frac{4\sin^2(p_i/2)}{a_i}\Big]^{-1} .
+\end{equation}
+\end{proposition}
+
+The original bound of Fr\"ohlich, Simon and Spencer~\cite{FSS1976} has $K_i$ in place of $1/a_i$, which is smaller. For equal couplings the form with $g$ is due to Qiu~\cite{Qiu2026}, a preprint; the proof here extends the one in~\cite{Dang}.
+
+\begin{proof}
+Let $\cos2\omega_i=e^{-2K_i}$ with $0<\omega_i<\frac\pi4$, let $T_i=\tan2\omega_i$, and let $c_i>0$ be any numbers. For a real function $h$ on the torus let
+\[
+Z(h)=\sum_\sigma\prod_i\prod_{\{x,y\}\text{ in direction }i}\cos\big(\omega_i(\sigma_x-\sigma_y)+c_i(h_x-h_y)\big) .
+\]
+For $h=0$ a bond has the weight $1$ for equal and $e^{-2K_i}$ for opposite spins, as in the usual magnet.
+
+\emph{Mirrors.} A plane through the middles of parallel bonds, together with the opposite plane, cuts the torus into two halves that are mirror images. Every bond that is cut joins an atom with its image. Write $\cos(u-v)=\cos u\cos v+\sin u\sin v$ for these bonds and multiply out. Then $Z(h)=\sum_jA_jB_j$, where $A_j$ depends on $h$ in one half and $B_j$ on $h$ in the other. So $Z(h)^2\le\sum A_j^2\sum B_j^2=Z(h')Z(h'')$, where $h'$ and $h''$ are the two mirror-symmetric functions that agree with $h$ in one half.
+
+\emph{The maximum.} Among all $h$ with values in $[-1,1]$ and the largest $|Z(h)|$ choose one with the fewest bonds on which $h$ is not constant. If there is such a bond, use a mirror that cuts it. Then $h'$ and $h''$ have the largest value, too, but together fewer than twice as many such bonds. This is a contradiction. So $h$ is constant and $|Z(h)|\le Z(0)$ for all $h$ with values in $[-1,1]$.
+
+\emph{Second order.} Put $h=\varepsilon k$, $\delta=k_x-k_y$ and $u=\frac12(\sigma_x-\sigma_y)\in\{0,\pm1\}$. Relative to $h=0$ a bond gets the factor $1-\varepsilon T_ic_iu\delta-\frac12\varepsilon^2c_i^2\delta^2+\dots$ From $Z(\varepsilon k)+Z(-\varepsilon k)\le2Z(0)$ we get
+\[
+\Big\langle\Big(\sum T_ic_i\,u\,\delta\Big)^2\Big\rangle\le\sum c_i^2\delta^2\big(1+T_i^2\avg{u^2}\big) ,
+\]
+with sums over all bonds. Here $\avg{u^2}=\frac12(1-g_i)$ and $T_i^2=e^{4K_i}-1=4t_i/(1-t_i)^2$, so $T_i^{-2}+\frac12(1-g_i)=\frac14a_i$. Let $q_i=T_ic_i$; these can be any positive numbers. Take $k=\cos(p\cdot x)$ and $k=\sin(p\cdot x)$ and add. With $E_i=4\sin^2(p_i/2)$ and the number $|T|$ of atoms this is
+\[
+\tfrac14\Big(\sum_iq_iE_i\Big)^2|T|\,\widehat G_T(p)\le|T|\sum_iq_i^2\,\frac{a_i}4\,E_i .
+\]
+The choice $q_i=1/a_i$ gives~\eqref{eq:ir}.
+\end{proof}
+
+\subsection{Part (a)}\label{sec:parta}
+
+By~\ref{F1} it is enough to consider $s=1$. Suppose that $\joined<\infty$ at $(K,K')$. By~\ref{F3} the correlations of large tori converge to those of the infinite lattice with a common exponential bound. So $\widehat G$ is continuous and inherits~\eqref{eq:ir}. In the limit two neighbours in a layer have a correlation of at least $g$, and two neighbours in different layers one of at least $t'=\tanh K'$. The right side of~\eqref{eq:ir} grows with $a_i$. So with $p\in[-\pi,\pi]^d$ along the layers and $q$ across them, $(p,q)\ne0$,
+\begin{equation}\label{eq:irlayer}
+\widehat G(p,q)\le\Big[\frac{E(p)}a+\frac{4\sin^2(q/2)}{a'}\Big]^{-1},\qquad a'=\frac1{t'}-t'=\frac2{\sinh2K'} .
+\end{equation}
+The mean value over $q$ of the right side is $B(p)$, since $\frac1{2\pi}\int_{-\pi}^\pi\frac{dq}{e+4\sin^2(q/2)}=\frac1{\sqrt{e(e+4)}}$. For $p\to0$ it grows like $1/|p|$, so it can be integrated for $d\ge2$. Let $G(x,0)$ be the correlation of two atoms of the same layer in the joined magnet. By~\ref{F1} it is at least $G_d(x)$. Since $w\ge0$ and $\widehat w\ge0$,
+\[
+\sum_xw(x)G_d(x)\le\sum_xw(x)G(x,0)=\int\widehat w(p)\,\widehat G(p,q)\,dp\,dq\le\int\widehat w(p)\,B(p)\,dp ,
+\]
+against~\eqref{eq:test}. So $\joined=\infty$ whenever~\eqref{eq:test} holds. Both sides of~\eqref{eq:test} are continuous in $K<\Kc(d)$ and $K'>0$, and the inequality is strict. So it holds also for $(rK,rK')$ with some $r<1$, and $\joined=\infty$ there as well. By~\ref{F2} the magnet is ordered at $(K,K')$.\qed
+
+\subsection{Parts (b) and (c)}
+
+(b) Let $w(x)$ be the number of pairs in the cube with the difference $x$. Then $w\ge0$, $\widehat w=|\sum_{x\in\text{cube}}e^{ip\cdot x}|^2\ge0$ and $\sum wG_d=L^dX_L$. Leave out $E/a$ in the second bracket of $B$: $B\le(a/(2\sinh2K'))^{1/2}E^{-1/2}$. Use
+\[
+E^{-1/2}=\frac1{\sqrt\pi}\int_0^\infty r^{-1/2}e^{-rE}\,dr,\qquad
+\int\widehat wE^{-1/2}dp=\frac{L^{2d}}{\sqrt\pi}\int_0^\infty r^{-1/2}A(r)^d\,dr ,
+\]
+where $A(r)=L^{-2}\sum_{i,j=1}^Lp_r(i-j)$ and $p_r(n)=\frac1{2\pi}\int_{-\pi}^\pi e^{-4r\sin^2(u/2)}\cos nu\,du$. Since $\sum_np_r(n)=1$ and $p_r\ge0$, we have $A(r)\le1/L$. Since $4\sin^2(u/2)\ge4u^2/\pi^2$, we have $A(r)\le p_r(0)\le b\,r^{-1/2}$ with $b=\sqrt\pi/4$. With the first bound for $r\le b^2L^2$ and the second one for larger $r$ the integral is at most $2bL^{1-d}\big(1+\frac1{d-1}\big)$. So
+\[
+\int\widehat w\,E^{-1/2}\,dp\le\frac d{2(d-1)}\,L^{d+1} ,
+\]
+and~\eqref{eq:cube} implies~\eqref{eq:test}.
+
+(c) We have $X_L=\sum_xG_d(x)\prod_i\max(0,1-|x_i|/L)\ge\sum_xG_d(x)\big(1-\sum_i|x_i|/L\big)$. By the inequality of Cauchy and Schwarz and~\eqref{eq:chixi}, $\sum_x|x_i|G_d(x)\le\big(\chi\sum_xx_i^2G_d(x)\big)^{1/2}=\sqrt2\,\xi\chi$. So $X_L\ge\chi(1-c/L)$ with $c=\sqrt2\,d\,\xi$. Let $L$ be the smallest integer with $L\ge1$ and $L\ge2c$. Then $L/(1-c/L)\le4c+1$: for $c<\frac12$ this is $1/(1-c)\le1+2c$. For $c\ge\frac12$ the function $L^2/(L-c)$ grows for $L\ge2c$, and at $L=2c+1$ it is $(4c^2+4c+1)/(c+1)\le4c+1$. Put this into~\eqref{eq:cube}.
+
+\emph{The limit~\eqref{eq:limsup}.} Take $w(x)=\prod_ip_r(x_i)$, so $\widehat w=e^{-rE}$. From $1-\cos nu\le n^2(1-\cos u)$ we get $p_r(n)\ge p_r(0)(1-n^2\varrho_r)$ with $\varrho_r=1-p_r(1)/p_r(0)$ and $r\varrho_r\to\frac14$ for $r\to\infty$. So $\sum wG_d\ge p_r(0)^d\chi\,(1-2d\,\xi^2\varrho_r)$. The right side of~\eqref{eq:test} is at most $(a/(2\sinh2K'))^{1/2}\,p_r(0)^dJ(r)$, where $J(r)$ is the mean value of $E^{-1/2}$ with the weight $e^{-rE}$. For $r\to\infty$ this weight becomes a normal distribution, and $J(r)/\sqrt{2r}\to\kappa_d$, the mean value of $1/|Y|$ for a standard normal vector $Y$ in $d$ dimensions. With $r=\frac32d\,\xi^2$ the bracket tends to $\frac23$ and $J^2/\xi^2$ to $3d\,\kappa_d^2$. This gives $\frac12\cdot\frac94\cdot3d\,\kappa_d^2=\frac{27d}8\kappa_d^2$.\qed
+
+\section{The sharp law: proof of Theorem~\ref{th:sharp}}\label{sec:sharp}
+
+The lower side is Theorem~\ref{th:warm}(a), since $\Kpc\ge\tanh\Kpc\ge1/(2s\chi-1)$. For the upper side let $0<\varepsilon\le1$ and
+\[
+K_1=\frac{1+\varepsilon}{2s\chi} .
+\]
+Then $K_1\chi\le1$, and $K_1\to0$ for $K\to\Kc(d)$. Suppose that $\joined<\infty$ at $(K,K_1)$. We show that this is impossible if $K$ is close to $\Kc(d)$.
+
+Let $K\ge K_0=\frac12\Kc(d)$, $A=1/\tanh K_0-\tanh K_0$ and $\mathcal D(p)=A/E(p)$. Since $d\ge5$, the function $\mathcal D^2$ can be integrated. Let $0\le K'\le K_1$ and $t'=\tanh K'$. We write $\|f\|^2=\sum f^2$ over all atoms of $\Z^{d+s}$.
+
+\emph{Step 1.} By~\eqref{eq:irlayer}, for $s$ directions across the layers, $\widehat G(p,q)\le\mathcal D(p)$. For one layer alone $\widehat G_d(p)\le\mathcal D(p)$ as well, and also $\widehat G_d(p)\le\chi$. So $\|G\|^2=\int\widehat G^2\le\int\mathcal D^2=:B_0$.
+
+\emph{Step 2: little correlation outside of the own layer.} Let $G^*$ be equal to $G$ outside of the layer $0$ and zero in this layer. Lemma~\ref{lem:leave} with the starting point $0$ and $F$ the bonds of the layer $0$ gives for every atom $(x,n)$ with $n\ne0$
+\[
+G(x,n)\le t'\sum_yG_d(y)\sum_eG(x-y,n-e) ,
+\]
+where $e$ runs over the $2s$ unit steps across the layers. All terms are $\ge0$. By Parseval's formula
+\[
+\|G^*\|\le2s\,t'\,\big\|\widehat G_d\,\widehat G\big\|\le2s\Big(\int\min(t'\chi,\,t'\mathcal D)^2\,\mathcal D^2dp\Big)^{1/2}\le2s\,\epsilon(K') ,
+\]
+with $\epsilon(K')^2=\int\min(1,t'\mathcal D)^2\,\mathcal D^2dp$, because $t'\chi\le1$. The function under the last integral is at most $\mathcal D^2$ and tends to $0$ at every $p\ne0$ when $K'\to0$. So $\epsilon(K')\to0$. It grows with $K'$ and does not depend on $K$.
+
+\emph{Step 3.} For a unit step $v$ across the layers let $B_v=\sum_yG(y)G(y+v)$, with the sum over all atoms $y$. At least one of the atoms $y$ and $y+v$ lies outside of the layer $0$. So
+\begin{equation}\label{eq:Bv}
+B_v\le2\,\|G^*\|\,\|G\|\le4s\,\epsilon(K')\sqrt{B_0}=:\delta(K') .
+\end{equation}
+
+\emph{Step 4: the growth of the sum of correlations.} On a torus with side $N$ let $\chi_N=\sum_xG_N(x)$. Then
+\[
+\frac{d\chi_N}{dK'}=\sum_x\sum_{\{y,z\}}\big(\avg{\sigma_0\sigma_x\sigma_y\sigma_z}-\avg{\sigma_0\sigma_x}\avg{\sigma_y\sigma_z}\big) ,
+\]
+where $\{y,z\}$ runs over the bonds between layers. By~\ref{F4} this is at least the sum of $G_{0y}G_{xz}+G_{0z}G_{xy}$, which is $2s\chi_N^2$, minus $2\sum_uG_{0u}\sum_xG_{xu}\sum_{\{y,z\}}G_{yu}G_{zu}=2\chi_N^2\sum_vB_{v,N}$, where $v$ runs over the $s$ directions across the layers. We assumed $\joined<\infty$ at $K_1$. So there is a finite set $S$ with $\varphi_S<1$ at $K_1$, and by~\ref{F1} also at every $K'\le K_1$. By~\ref{F3} the correlations on large tori decay exponentially, uniformly in $N$ and in $K'\le K_1$. So $\chi_N$ and $B_{v,N}$ converge and are bounded. Divide by $\chi_N^2$, integrate from $0$ to $K_1$ and let $N\to\infty$. At $K'=0$ the sum is that of one layer. We get
+\[
+\frac1\chi\ \ge\ \frac1\chi-\frac1{\joined(K,K_1)}\ \ge\ 2s\int_0^{K_1}\big(1-\delta(K')\big)\,dK'\ \ge\ 2sK_1\big(1-\delta(K_1)\big)=\frac{(1+\varepsilon)(1-\delta(K_1))}\chi .
+\]
+For $K\to\Kc(d)$ we have $\delta(K_1)\to0$, and the right side is larger than $1/\chi$. This is the contradiction. So $\Kpc\le K_1$.
+
+\emph{Order.} Let $K'>(1+\varepsilon)/(2s\chi(K))$. Since $\chi$ is continuous below $\Kc(d)$, the same holds at $(rK,rK')$ for some $r<1$ close to $1$. So $\joined=\infty$ there, and by~\ref{F2} the magnet is ordered at $(K,K')$.
+
+\emph{The shift.} In one layer $d\chi/dK\le2d\chi^2$ by the inequality of Lebowitz~\cite{Lebowitz1974}, so $1/\chi(K)\le2d\,(\Kc(d)-K)$. If $K<\Kc(K')$, then $K'\le\Kpc(K)\le(1+\varepsilon)/(2s\chi)\le(1+\varepsilon)\frac ds(\Kc(d)-K)$.\qed
+
+\section{The exponents: proof of Corollary~\ref{co:exp}}
+
+(a) By Theorem~\ref{th:warm} $\Kpc\ge1/(2s\chi)\approx\tau^\gamma$, and by~\eqref{eq:xichi} $\Kpc\le C\xi^2/\chi^2\approx\tau^{2\gamma-2\nu}$.
+
+(b) For $d\ge5$ use Theorem~\ref{th:sharp} and $c/\tau\le\chi\le C/\tau$~\cite{Aizenman1982,DCP2025}. For $d=4$ Duminil-Copin and Panis~\cite{DCP2025} proved that there is a length $\ell(K)$ with $\ell=\tau^{-1/2+o(1)}$, $\chi=\ell^{2+o(1)}$ and $G_4(x)\ge c/(|x|^2\ln|x|)$ for $2\le|x|\le\ell$. For a cube of side about $\ell$ this gives $X_L\ge c'\ell^2/\ln\ell$, and~\eqref{eq:cube} gives $\Kpc\le C(\ln\ell)^2/\ell^2=\tau^{1+o(1)}$. Theorem~\ref{th:warm} gives $\Kpc\ge1/(2s\chi)=\tau^{1+o(1)}$.\qed
+
+\section{Numbers}\label{sec:numbers}
+
+\emph{Planes joined to a magnet in space.} The correlations of the plane are known exactly. We compute them from determinants and from the quadratic relations of Perk~\cite{Perk1980}, with $100$ to $600$ digits, and use them in Theorem~\ref{th:warm}(a) and in the test~\eqref{eq:test}. There we take $w(x)=\prod_ip_r(x_i)$ and the best $r\ge0$ of a list; for $K\le0.35$ the best choice among those we tried is $r=0$, that is, $w$ is $1$ at $0$ and zero elsewhere. The remaining sums and integrals are computed with ordinary rounding, so these numbers are not certified by interval arithmetic. The sums over the plane are cut at $15$ correlation lengths, which leaves out about $10^{-6}$ of $\chi$. For comparison we simulated three points with Wolff's clusters~\cite{Wolff1989}, for two sizes of the box each, and took the crossing of the ratio $\avg{m^4}/\avg{m^2}^2$ of the magnetization $m$. Table~\ref{tab:space} and Figure~\ref{fig:layers} show the result. All three points lie between the limits.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}rrrccccc@{}}
+\toprule
+$K$ & $\chi$ & $\xi$ & no order & measured & order & \multicolumn{2}{c}{$2\chi$ times}\\
+ & (plane) & (plane) & for $K'\le$ & $\Kpc$ & for $K'\ge$ & measured & upper limit\\
+\midrule
+$0.15$ & $2.06297$ & $0.561$ & $0.33153$ & & $0.48912$ & & $2.02$\\
+$0.20$ & $2.85937$ & $0.769$ & $0.21518$ & & $0.33746$ & & $1.93$\\
+$0.25$ & $4.27755$ & $1.066$ & $0.13314$ & & $0.22160$ & & $1.90$\\
+$0.30$ & $7.24281$ & $1.553$ & $0.07428$ & $0.09658(5)$ & $0.13223$ & $1.40$ & $1.92$\\
+$0.35$ & $15.52026$ & $2.551$ & $0.03330$ & $0.04397(4)$ & $0.06576$ & $1.36$ & $2.05$\\
+$0.40$ & $62.65520$ & $5.954$ & $0.00804$ & $0.01076(3)$ & $0.02043$ & $1.35$ & $2.56$\\
+$0.42$ & $204.0279$ & $11.898$ & $0.00245$ & & $0.00753$ & & $3.07$\\
+\bottomrule
+\end{tabular}
+\caption{From the plane to space. The limits are computed from Theorems~\ref{th:warm} and~\ref{th:cold}. The measured values are from short simulations with two sizes each. The number in brackets is the statistical error of the last digit. A shift that comes from the small boxes (at most $32\times32\times24$, $40\times40\times20$ and $64\times64\times16$ atoms) is not included.}
+\label{tab:space}
+\end{table}
+
+At equal couplings, $K=K'$, the two theorems give $0.20523<\Kc(3)<0.24079$. Better limits are known, $0.21717<\Kc(3)<0.229391$~\cite{Dang,Qiu2026}. The simple form~\eqref{eq:xichi} is much weaker than the test~\eqref{eq:test} at these short lengths: for $K=0.40$ it gives $0.49$ in place of $0.0204$. It is meant for the limit and for general $d$.
+
+\emph{Films.} Table~\ref{tab:films} shows what Theorem~\ref{th:warm}(b) gives for films of $N$ square layers with equal couplings. By~\ref{F1} a film orders at a larger $K$ than the magnet in space, so $\Kc(N)>0.21717$ is known already. The theorem gives more for $N=2$ to $5$.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+layers $N$ & $2$ & $3$ & $4$ & $5$ & $6$ & $8$ & $10$\\
+\midrule
+no order for $K\le$ & $0.26390$ & $0.23662$ & $0.22515$ & $0.21909$ & $0.21546$ & $0.21149$ & $0.20946$\\
+measured $\Kc(N)$~\cite{LPS2004} & $0.31176$ & & $0.25839$ & & $0.24284$ & $0.23580$ & $0.23193$\\
+\bottomrule
+\end{tabular}
+\caption{Films of $N$ square layers with equal couplings. The measured values are $1/T_{\mathrm c}$ from simulations of others.}
+\label{tab:films}
+\end{table}
+
+\emph{Tests of the inequalities.} For columns with a periodic cross-section of $4\times4$ atoms and infinite length all correlations can be computed exactly with the transfer matrix, up to rounding. There we tested Proposition~\ref{pr:ir}, the inequality in Step~2, both sides of the growth in Step~4 and Theorem~\ref{th:warm}(a), for six pairs $(K,K')$ in \texttt{check.py} and, except for the last statement, for $14$ random pairs before. For tori of $4$, $6$ or $8$ by $4$ or $6$ atoms we tested Proposition~\ref{pr:ir} for $36$ random pairs. Nothing was violated. The tightest case is Step~2, with a ratio of $1.00007$ of the two sides. Simulations for $d\ge5$, which would show~\eqref{eq:sharp} directly, were not made.
+
+\emph{How small is $\delta$?} In the proof of Theorem~\ref{th:sharp} the error~\eqref{eq:Bv} falls slowly. For $d=5$, $s=1$ its leading form for small $K'$ falls like $K'^{1/4}$ and is $0.77$ at $K'=10^{-3}$ and $0.14$ at $K'=10^{-6}$. So the theorem says what happens in the limit, but gives no useful number at ordinary couplings.
+
+\section{What Lean has checked}\label{sec:lean}
+
+The file \texttt{Layers.lean} was accepted by the proof assistant Lean~4.33~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020}. It uses only the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). It proves for finite networks, with a coupling $K_e\ge0$ of its own for every bond:
+\begin{itemize}
+\item \texttt{leave}: Lemma~\ref{lem:leave}.
+\item \texttt{layers\_exp}: the finite form of Theorem~\ref{th:warm}(a). Let the atoms be pairs of a place and a layer. Let the sum of all correlations with one atom be at most $c$ in every layer alone, let every atom have at most $D$ bonds to other layers, with $\tanh K_e\le t$ on these bonds, and let $t(Dc-1)<1$. Then in the whole network the sum of all correlations with one atom is at most
+\[
+c\,\Big(1+\frac{D\,t\,c}{1-t\,(Dc-1)}\Big) .
+\]
+\end{itemize}
+Lean has not checked part (b) of Theorem~\ref{th:warm}, the step to infinite lattices, Theorems~\ref{th:cold} and~\ref{th:sharp}, the corollary or any number.
+
+\section{What was known, what is new, what is open}\label{sec:known}
+
+\emph{Known.} That a weak bond between layers shifts the critical point with the exponent $\phi=\gamma$ was argued around 1970 by Abe~\cite{Abe1970}, Suzuki~\cite{Suzuki1971}, and Liu and Stanley~\cite{LiuStanley1972,LiuStanley1973}. Borel, Procacci, Sanchis and Silva~\cite{BPSS2024} proved that $\Z^{d+s}$ is not ordered if $2s\chi\tanh K'<1$, and from this $\phi\le\gamma$; Theorem~\ref{th:warm}(a) replaces $2s\chi$ by $2s\chi-1$. For percolation Gomes, Sanchis and Silva~\cite{GSS2020} proved that the crossover exponent is $1$ for $d\ge11$. That the tree diagram bound gives mean-field behaviour above four dimensions is due to Aizenman~\cite{Aizenman1982}; Theorem~\ref{th:sharp} uses the same idea for the bonds between layers.
+
+\emph{A preprint of the same week.} On 24 December 2026 Shmalo~\cite{Shmalo2026b} posted a preprint about layered Ising models. We could not open its text with our tools. We read its abstract in the database OpenAlex. It says that for two identical square lattices the critical shift is of order $u^{4/7}$ in the coupling $u$ between them, and that the same power holds for an infinite stack. This is $\phi=\frac74$. It also says that for fixed unequal strengths of the layers the shift is quadratic in every layer dimension from two on. The abstract does not mention equal layers of three or more dimensions, but we do not know what the text contains. An earlier preprint~\cite{Shmalo2026a} has the free energy of critical planes with weak bonds. Neither has been reviewed as far as we know. Nothing in this paper uses them.
+
+\emph{New, as far as we know:} the upper limit for $\Kpc$ in Theorem~\ref{th:cold}, with the window $2(\gamma-\nu)\le\phi\le\gamma$; the sharp law of Theorem~\ref{th:sharp}; $\phi=\gamma=1$ for the Ising magnet with $d\ge4$; the bound for films and other arrangements of layers; and the numbers of Table~\ref{tab:space}. Our search of the literature was short.
+
+\emph{Open.} Is $\phi=\gamma$ for $d=3$? The two sides of~\eqref{eq:answer} differ by a factor proportional to $\xi^2/\chi$. Our picture of the reason, which is not a proof, is this. The infrared bound allows the magnetization of a large block to wander slowly from layer to layer, while one expects that it can only flip as a whole, which is rare. A proof that such flips are rare could close the gap. In the plane the measured product $2\chi\Kpc$ is about $1.35$ to $1.4$. Its limit is not known to us.
+
+The critical point of the magnet in space itself is not touched by this paper. A preprint without review~\cite{Huang2026} claims a construction of its scaling limit; we have not checked it and do not use it.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to number~41, ``dimensional interpolation: investigate mathematical relationships between Ising models in 2D, 3D and 4D''. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 28 December 2026. No human expert has checked them yet. Of the papers~\cite{BPSS2024,GSS2020,DCP2025,LPS2004} we read parts. The preprints of Shmalo we know only from their abstracts. The classical papers~\cite{Abe1970,Suzuki1971,LiuStanley1972,LiuStanley1973,FSS1976,Aizenman1982,ABF1987,DCT2016,Simon1980,Lieb1980,Griffiths1967,Lebowitz1974,Perk1980,Onsager1944,Wolff1989} and~\cite{Kos2016,FXL2018,Qiu2026} we know from their records and from the literature that quotes them. All references were looked up.
+
+The paper comes with the folder \texttt{lean}, which has the proof for Lean and a text that explains how to run it, and with the folder \texttt{programs}. There \texttt{check.py} repeats the numbers of this paper and the exact tests, \texttt{wolff.c} is the simulation, and \texttt{mc.txt} and \texttt{mc2.txt} are its results. The columns of $4\times4$ atoms with random pairs and the small tori of Section~\ref{sec:numbers} were computed before \texttt{check.py} was written; their programs are \texttt{cylinder.py} and \texttt{smalltorus.py}.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1.5pt plus 1pt}\setlength{\parskip}{0pt}
+
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+
+\bibitem{Kos2016} F.~Kos, D.~Poland, D.~Simmons-Duffin, A.~Vichi, Precision islands in the Ising and $O(N)$ models, \emph{J. High Energy Phys.} \textbf{08} (2016) 036. \href{https://doi.org/10.1007/JHEP08(2016)036}{doi:10.1007/JHEP08(2016)036}
+
+\bibitem{BPSS2024} E.~F.~Borel, A.~Procacci, R.~Sanchis, R.~W.~C.~Silva, Anisotropic Ising model in $d+s$ dimensions, \emph{Ann. Henri Poincar\'e} (2024). \href{https://doi.org/10.1007/s00023-024-01475-6}{doi:10.1007/s00023-024-01475-6}, \href{https://arxiv.org/abs/2404.07079}{arXiv:2404.07079}
+
+\bibitem{FXL2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967) 478. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{ABF1987} M.~Aizenman, D.~J.~Barsky, R.~Fern\'andez, The phase transition in a general class of Ising-type models is sharp, \emph{J. Stat. Phys.} \textbf{47} (1987) 343. \href{https://doi.org/10.1007/BF01007515}{doi:10.1007/BF01007515}
+
+\bibitem{DCT2016} H.~Duminil-Copin, V.~Tassion, A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model, \emph{Commun. Math. Phys.} \textbf{343} (2016) 725. \href{https://doi.org/10.1007/s00220-015-2480-z}{doi:10.1007/s00220-015-2480-z}
+
+\bibitem{Simon1980} B.~Simon, Correlation inequalities and the decay of correlations in ferromagnets, \emph{Commun. Math. Phys.} \textbf{77} (1980) 111. \href{https://doi.org/10.1007/BF01982711}{doi:10.1007/BF01982711}
+
+\bibitem{Lieb1980} E.~H.~Lieb, A refinement of Simon's correlation inequality, \emph{Commun. Math. Phys.} \textbf{77} (1980) 127. \href{https://doi.org/10.1007/BF01982712}{doi:10.1007/BF01982712}
+
+\bibitem{Aizenman1982} M.~Aizenman, Geometric analysis of $\varphi^4$ fields and Ising models. Parts I and II, \emph{Commun. Math. Phys.} \textbf{86} (1982) 1. \href{https://doi.org/10.1007/BF01205659}{doi:10.1007/BF01205659}
+
+\bibitem{Dang} V.~Dang, A polynomial-time algorithm for the critical temperature of the three-dimensional Ising model, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{FSS1976} J.~Fr\"ohlich, B.~Simon, T.~Spencer, Infrared bounds, phase transitions and continuous symmetry breaking, \emph{Commun. Math. Phys.} \textbf{50} (1976) 79. \href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}
+
+\bibitem{Qiu2026} Z.~Qiu, Upper and lower bounds for the critical point of the three-dimensional Ising model, preprint (2026). \href{https://arxiv.org/abs/2611.31872}{arXiv:2611.31872}
+
+\bibitem{Lebowitz1974} J.~L.~Lebowitz, GHS and other inequalities, \emph{Commun. Math. Phys.} \textbf{35} (1974) 87. \href{https://doi.org/10.1007/BF01646608}{doi:10.1007/BF01646608}
+
+\bibitem{DCP2025} H.~Duminil-Copin, R.~Panis, New lower bounds for the (near) critical Ising and $\varphi^4$ models' two-point functions, \emph{Commun. Math. Phys.} (2025). \href{https://doi.org/10.1007/s00220-025-05236-2}{doi:10.1007/s00220-025-05236-2}, \href{https://arxiv.org/abs/2404.05700}{arXiv:2404.05700}
+
+\bibitem{Perk1980} J.~H.~H.~Perk, Quadratic identities for Ising model correlations, \emph{Phys. Lett. A} \textbf{79} (1980) 3. \href{https://doi.org/10.1016/0375-9601(80)90299-6}{doi:10.1016/0375-9601(80)90299-6}
+
+\bibitem{Wolff1989} U.~Wolff, Collective Monte Carlo updating for spin systems, \emph{Phys. Rev. Lett.} \textbf{62} (1989) 361. \href{https://doi.org/10.1103/PhysRevLett.62.361}{doi:10.1103/PhysRevLett.62.361}
+
+\bibitem{LPS2004} Y.~Laosiritaworn, J.~Poulter, J.~B.~Staunton, Magnetic properties of Ising thin films with cubic lattices, \emph{Phys. Rev. B} \textbf{70} (2004) 104413. \href{https://doi.org/10.1103/PhysRevB.70.104413}{doi:10.1103/PhysRevB.70.104413}, \href{https://arxiv.org/abs/cond-mat/0307291}{arXiv:cond-mat/0307291}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{Abe1970} R.~Abe, Some remarks on perturbation theory and phase transition with an application to anisotropic Ising model, \emph{Prog. Theor. Phys.} \textbf{44} (1970) 339. \href{https://doi.org/10.1143/PTP.44.339}{doi:10.1143/PTP.44.339}
+
+\bibitem{Suzuki1971} M.~Suzuki, Scaling with a parameter in spin systems near the critical point. I, \emph{Prog. Theor. Phys.} \textbf{46} (1971) 1054. \href{https://doi.org/10.1143/PTP.46.1054}{doi:10.1143/PTP.46.1054}
+
+\bibitem{LiuStanley1972} L.~L.~Liu, H.~E.~Stanley, Some results concerning the crossover behavior of quasi-two-dimensional and quasi-one-dimensional systems, \emph{Phys. Rev. Lett.} \textbf{29} (1972) 927. \href{https://doi.org/10.1103/PhysRevLett.29.927}{doi:10.1103/PhysRevLett.29.927}
+
+\bibitem{LiuStanley1973} L.~L.~Liu, H.~E.~Stanley, Quasi-one-dimensional and quasi-two-dimensional magnetic systems: determination of crossover temperature and scaling with anisotropy parameters, \emph{Phys. Rev. B} \textbf{8} (1973) 2279. \href{https://doi.org/10.1103/PhysRevB.8.2279}{doi:10.1103/PhysRevB.8.2279}
+
+\bibitem{GSS2020} P.~A.~Gomes, R.~Sanchis, R.~W.~C.~Silva, A note on the dimensional crossover critical exponent, \emph{Lett. Math. Phys.} (2020). \href{https://doi.org/10.1007/s11005-020-01336-3}{doi:10.1007/s11005-020-01336-3}, \href{https://arxiv.org/abs/1912.08709}{arXiv:1912.08709}
+
+\bibitem{Shmalo2026b} Y.~Shmalo, Dimensional crossover in layered Ising models and fluctuations of a two-component plasma, preprint without review, Zenodo (24 December 2026). \href{https://doi.org/10.5281/zenodo.25600084}{doi:10.5281/zenodo.25600084}
+
+\bibitem{Shmalo2026a} Y.~Shmalo, The cubic Ising pressure: determinants, weakly coupled planes and a certified expansion, preprint without review, Zenodo (14 December 2026). \href{https://doi.org/10.5281/zenodo.25201153}{doi:10.5281/zenodo.25201153}
+
+\bibitem{Huang2026} T.~C.~Huang, Construction of the three-dimensional Ising conformal field theory, preprint without review, Hexagon 2612.02399v2 (16 December 2026). \href{https://hexagonmath.org/2612.02399}{hexagonmath.org/2612.02399}
+
+\end{thebibliography}
+\end{document}

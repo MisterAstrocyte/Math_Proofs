@@ -1,0 +1,30 @@
+PAPER 16
+From d to d + 1 dimensions: when weakly joined Ising layers order
+Dang Van Viet, Dresden. 28 December 2026, 15:26.
+
+IN ONE SENTENCE
+Layers that are a little too warm to order alone order together when the bonds between them reach a certain strength, and this strength lies between two limits that one single layer gives.
+
+HOW SURE
+Proved on paper, Lean checked one side. Lean has checked the finite form of the lower side. Tables and simulations are in ordinary precision.
+
+PLEASE NOTE
+- It quotes the older window 0.21717 < K_c < 0.229391, see the box about K_c.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+layers_paper_2026-12-28_1526.pdf (in this folder)
+Its name in the chat was layers_paper_2026-12-28_1526.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  earlier/Magnet_critical_temperature_27Dec_2111.pdf  =  ../critical_temperature_algorithm/Magnet_critical_temperature_27Dec_2111.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  figures/
+  layers_paper_2026-12-28_1526.tex
+  lean/
+  programs/
+
+The name of this folder in the chat was layers_and_dimensions.

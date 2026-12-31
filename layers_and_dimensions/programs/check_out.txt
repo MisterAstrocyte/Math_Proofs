@@ -1,0 +1,35 @@
+1. plane: chi(0.1) = 1.56708748993  series to order 13: 1.56708747102
+   G(0,1), G(1,1), G(0,2), G(1,2) at K=0.3 : [0.35224954 0.20710671 0.14129904 0.1049249 ]
+2. Watson constant from the same quadrature: 0.25273101 (0.252731010)
+   K      chi_2        xi_2    lower limit   upper limit   ratio   s of the best test   2*lower*chi  2*upper*chi
+   0.15     2.062973   0.5611   0.331539      0.489112     1.475      0.000             1.3679      2.0181
+   0.20     2.859369   0.7691   0.215182      0.337450     1.568      0.000             1.2306      1.9298
+   0.25     4.277551   1.0658   0.133142      0.221597     1.664      0.000             1.1390      1.8958
+   0.30     7.242811   1.5527   0.074289      0.132224     1.780      0.000             1.0761      1.9153
+   0.35    15.520264   2.5507   0.033301      0.065755     1.975      0.000             1.0337      2.0411
+   0.40    62.655197   5.9537   0.008045      0.020423     2.539      0.897             1.0081      2.5592
+   0.42   204.027905  11.8978   0.002457      0.007521     3.062      7.291             1.0025      3.0691
+   equal couplings: disorder proved for K <= 0.205239
+   equal couplings: order proved for K >= 0.240784
+3. films of N layers, equal couplings: no order for K below ...  (measured 1/Tc, Laosiritaworn et al. 2003)
+   N= 2  0.263910    0.31176
+   N= 3  0.236624    
+   N= 4  0.225155    0.25839
+   N= 5  0.219096    
+   N= 6  0.215469    0.24284
+   N= 8  0.211495    0.2358
+   N=10  0.209467    0.23193
+4. smallest (right side)/(left side); every number has to be >= 1:
+   infrared bound 1.050528 | dchi/dK' >= 2chi^2(1-B) 1.091388 | dchi/dK' <= 2chi^2 1.063949 | leaving a layer 1.001879 | chi <= chi_1(1+2t'chi_1/(1-(2chi_1-1)t')) 1.002252
+5. d=3: 2(gamma-nu) = 1.2142 <= phi <= gamma = 1.2371 ; width 2nu-gamma = eta*nu = 0.0229
+   constant (27 d/8) kappa_d^2 for d=2: 10.603 ; cube version 4 d^4/(d-1)^2 = 64.0
+   constant (27 d/8) kappa_d^2 for d=3: 6.446 ; cube version 4 d^4/(d-1)^2 = 81.0
+   constant (27 d/8) kappa_d^2 for d=4: 5.301 ; cube version 4 d^4/(d-1)^2 = 113.8
+   constant (27 d/8) kappa_d^2 for d=5: 4.775 ; cube version 4 d^4/(d-1)^2 = 156.2
+6. d=5: B0=1.4659; leading form of delta(K') for small K':  0.001: 0.771  0.0001: 0.433  1e-05: 0.244  1e-06: 0.137
+6. d=6: B0=1.2203; leading form of delta(K') for small K':  0.001: 0.111  0.0001: 0.035  1e-05: 0.011  1e-06: 0.004
+6. d=7: B0=1.1458; leading form of delta(K') for small K':  0.001: 0.022  0.0001: 0.004  1e-05: 0.001  1e-06: 0.000
+7. K=0.30: crossings K'_c = 0.09658(5)   limits 0.07429 ... 0.13222   2 K'_c chi_2 = 1.399
+7. K=0.35: crossings K'_c = 0.04397(4)   limits 0.03330 ... 0.06576   2 K'_c chi_2 = 1.365
+7. K=0.40: crossings K'_c = 0.01076(3)   limits 0.00804 ... 0.02042   2 K'_c chi_2 = 1.348
+time 68 s

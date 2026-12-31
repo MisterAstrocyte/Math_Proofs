@@ -1,0 +1,2 @@
+smallest right/left: infrared bound 1.029164, lower growth 1.002100, upper growth 1.015151, leaving a layer 1.000072
+smallest bound/value = 1.0374407561691206
