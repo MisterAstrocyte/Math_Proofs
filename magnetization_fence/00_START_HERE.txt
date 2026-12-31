@@ -1,0 +1,31 @@
+PAPER 13
+A closed fence for the magnetization of the Ising magnet in space
+Dang Van Viet, Dresden. 28 December 2026, 15:15.
+
+IN ONE SENTENCE
+Two closed formulas enclose the magnetization M of the cold magnet at every temperature; with small blocks one gets for example M between 0.746 and 0.908 at K = 0.30.
+
+HOW SURE
+Proved on paper, Lean checked a step. Lean has checked the central step about the exits of a finite set. The tables are calculated in ordinary precision.
+
+PLEASE NOTE
+- Some rows use K_c < 0.22939 from an unrefereed preprint (Qiu). The paper says which rows.
+- Result R03 has a better lower limit for K > 0.276.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+fence_paper_2026-12-28_1515.pdf (in this folder)
+Its name in the chat was fence_paper_2026-12-28_1515.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  earlier/Magnet_critical_temperature_27Dec_2111.pdf  =  ../critical_temperature_algorithm/Magnet_critical_temperature_27Dec_2111.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  fence_paper_2026-12-28_1515.tex
+  figures/
+  lean/
+  programs/
+
+The name of this folder in the chat was magnetization_fence.

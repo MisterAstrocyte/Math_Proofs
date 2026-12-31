@@ -1,0 +1,29 @@
+K 0.05 L 1 rho0 0.2498 kappa 2.78530  B(0.98 kappa) 22.833  chi <= 1.400
+K 0.05 L 2 rho0 0.1249 kappa 2.78534  B(0.98 kappa) 22.831  chi <= 1.399
+K 0.05 L 3 rho0 0.1057 kappa 2.78536  B(0.98 kappa) 22.826  chi <= 1.399
+K 0.05 L 4 rho0 0.1028 kappa 2.78537  B(0.98 kappa) 22.824  chi <= 1.399
+K 0.10 L 1 rho0 0.4983 kappa 1.85235  B(0.98 kappa) 43.969  chi <= 2.192
+K 0.10 L 2 rho0 0.3107 kappa 1.85300  B(0.98 kappa) 43.910  chi <= 2.190
+K 0.10 L 3 rho0 0.2485 kappa 1.85354  B(0.98 kappa) 43.775  chi <= 2.184
+K 0.10 L 4 rho0 0.2287 kappa 1.85387  B(0.98 kappa) 43.726  chi <= 2.183
+K 0.10 L 5 rho0 0.2225 kappa 1.85409  B(0.98 kappa) 43.644  chi <= 2.182
+K 0.15 L 1 rho0 0.7444 kappa 1.14512  B(0.98 kappa) 102.959  chi <= 4.495
+K 0.15 L 2 rho0 0.5791 kappa 1.15001  B(0.98 kappa) 101.756  chi <= 4.448
+K 0.15 L 3 rho0 0.4839 kappa 1.15432  B(0.98 kappa) 99.908  chi <= 4.372
+K 0.15 L 4 rho0 0.4332 kappa 1.15706  B(0.98 kappa) 98.982  chi <= 4.343
+K 0.15 L 5 rho0 0.4071 kappa 1.15889  B(0.98 kappa) 97.855  chi <= 4.310
+K 0.18 L 1 rho0 0.8904 kappa 0.69702  B(0.98 kappa) 261.373  chi <= 10.749
+K 0.18 L 2 rho0 0.7912 kappa 0.71278  B(0.98 kappa) 248.295  chi <= 10.236
+K 0.18 L 3 rho0 0.7098 kappa 0.72731  B(0.98 kappa) 233.285  chi <= 9.630
+K 0.18 L 4 rho0 0.6507 kappa 0.73671  B(0.98 kappa) 224.902  chi <= 9.320
+K 0.18 L 5 rho0 0.6100 kappa 0.74307  B(0.98 kappa) 217.057  chi <= 9.023
+K 0.20 L 1 rho0 0.9869 kappa 0.23050  B(0.98 kappa) 2294.265  chi <= 91.240
+K 0.20 L 2 rho0 0.9583 kappa 0.29323  B(0.98 kappa) 1404.176  chi <= 56.017
+K 0.20 L 3 rho0 0.9174 kappa 0.34414  B(0.98 kappa) 985.396  chi <= 39.394
+K 0.20 L 4 rho0 0.8771 kappa 0.37480  B(0.98 kappa) 815.762  chi <= 32.753
+K 0.20 L 5 rho0 0.8414 kappa 0.39474  B(0.98 kappa) 712.900  chi <= 28.589
+K 0.21 L 1 rho0 1.0348 -
+K 0.21 L 2 rho0 1.0504 -
+K 0.21 L 3 rho0 1.0440 -
+K 0.21 L 4 rho0 1.0291 -
+K 0.21 L 5 rho0 1.0109 -

@@ -1,0 +1,430 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\tc}{t_{\mathrm c}}
+\newcommand{\gc}{g_{\mathrm c}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\gh}{\mathsf g}
+\DeclareMathOperator{\sech}{sech}
+\hypersetup{pdftitle={A closed fence for the magnetization of the Ising magnet in space},pdfauthor={Viet Dang}}
+\title{\vspace{-16mm}A closed fence for the magnetization\\ of the Ising magnet in space}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 3pt}\setlength{\belowdisplayskip}{6pt plus 2pt minus 3pt}\setlength{\abovedisplayshortskip}{2pt plus 2pt}\setlength{\belowdisplayshortskip}{4pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 3pt}\allowdisplaybreaks
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+For the spontaneous magnetization $M$ of the Ising magnet on the square lattice Yang found a formula in 1952. For the cubic lattice no formula is known, and this paper has none. It gives limits with proof. (1)~For every coupling $K$ above the critical one, $\Kc$, we prove
+$\sech^2(6K)\le1-M(K)^2\le e^{-2a(K-\Kc)}$, with $a=(1-\tc\gc)/(\tc(1-\tc))$, where $\tc=\tanh\Kc$ and $\gc$ is the correlation of two neighbours at $\Kc$. Without any measured number $2a\ge10.52$; with the measured numbers $2a=10.88$; and $2a$ can never exceed $12$. This improves the bound $1-M^2\le(\Kc/K)^2$ of Duminil-Copin and Tassion at every $K>\Kc$, and it bounds the correlation of two spins at every distance from below. (2)~Two further limits use exact calculations in small blocks. They close in on $M$ when the blocks grow, so $M(K)$ can be calculated with a proved error at every temperature. With blocks of up to $175$ atoms we get for example $0.746\le M\le0.908$ at $K=0.30$ and $0.984\le M\le0.995$ at $K=0.50$. (3)~Above the critical temperature we enclose the rate at which correlations die out with the distance, by two closed formulas and more closely by small matrices: $1.8540\le m\le1.8553$ at $K=0.10$.
+
+The proof assistant Lean~4 has checked the central new step of~(1): at the critical temperature every finite set of atoms has at least $a$ ``exits''. Lean has not checked the rest, and no human expert has checked the paper.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:result}
+
+\emph{The question.} Every atom $x$ of the lattice $\Z^d$ carries a spin $\sigma_x=\pm1$. The probability of a state is proportional to $\exp(K\sum\sigma_x\sigma_y+H\sum\sigma_x)$. The first sum runs over all pairs of neighbours, also called bonds. $K\ge0$ is the coupling divided by the temperature, so a large $K$ means cold. $H\ge0$ is the magnetic field. Let $M(K,H)$ be the mean spin of the infinite magnet in a field $H>0$. If the field is switched off slowly, a cold magnet keeps a part of its magnetization, the \emph{spontaneous magnetization} $M(K)=\lim_{H\to0+}M(K,H)$. It is zero below the critical coupling $\Kc$ and positive above it. For the square lattice $M=(1-\sinh^{-4}2K)^{1/8}$ (Yang~\cite{Yang1952}). For the cubic lattice, $d=3$, there is no such formula. The curve has been measured in simulations~\cite{TalapovBloete1996}, and it is known to reach zero without a jump~\cite{ADCS2015}.
+
+We ask what can be \emph{proved} about the numbers $M(K)$, at every temperature. Write $t=\tanh K$, and let $\avg{\sigma_x\sigma_y}$ be the correlation of two spins, the mean value of their product, in the infinite magnet without a field. For two neighbours it is called $g$; it is, up to the sign, the energy per bond.
+
+\begin{theorem}[A formula below the magnetization at every temperature]\label{th:main}
+Let $d\ge2$, let $\tc=\tanh\Kc$, let $\gc$ be the correlation of two neighbours at $\Kc$, and let
+\begin{equation}\label{eq:a}
+a=\frac{1-\tc\gc}{\tc(1-\tc)} .
+\end{equation}
+Then for every $K\ge\Kc$
+\begin{equation}\label{eq:main}
+\frac1{\cosh^2(2dK)}\ \le\ 1-M(K)^2\ \le\ e^{-2a(K-\Kc)} .
+\end{equation}
+More generally, for $\Kc\le K_1\le K_2$ and every field $H\ge0$,
+\begin{equation}\label{eq:step}
+1-M(K_2,H)^2\ \le\ \big(1-M(K_1,H)^2\big)\,e^{-2a(K_2-K_1)} .
+\end{equation}
+For the cubic lattice $a\ge5.2639$. With the bound $\Kc<0.2293910295$ from a preprint of Qiu~\cite{Qiu2026}, which nobody has refereed yet, $a\ge5.2809$.
+\end{theorem}
+
+So for the magnet in space, for every $K\ge\Kc$,
+\begin{equation}\label{eq:space}
+M(K)^2\ \ge\ 1-e^{-10.52\,(K-\Kc)}\ \ge\ 1-e^{-10.52\,(K-0.23071)} ,
+\end{equation}
+where the last form contains no measured number, since $\Kc\le0.23071$ is proved (Section~\ref{sec:numbers}). For~\eqref{eq:space} we use published theorems, the proofs below, and two lemmas from an earlier paper of the author~\cite{Kc} that Lean has checked. With Qiu's bound the two numbers in it become $10.56$ and $0.22940$. If one puts in the measured numbers $\Kc=0.221654626$~\cite{FXL2018} and $\gc=0.990604/3$~\cite{FengBloete2010}, one gets $2a=10.88$.
+
+Three remarks on~\eqref{eq:main}. First, the best bound of this kind that we know of is $1-M^2\le(\Kc/K)^2$ by Duminil-Copin and Tassion~\cite{DCT2016}. Our bound is better at every $K>\Kc$, in every dimension: since $\gc<1$ and $\tc<\Kc$ we have $a>1/\tc>1/\Kc$, and $\ln(K/\Kc)\le(K-\Kc)/\Kc$. In the cold the true $1-M^2$ falls exponentially, and so does our bound, while $(\Kc/K)^2$ falls only like a power. Second, the left side of~\eqref{eq:main} shows that $2a$ can never be larger than $4d$, which is $12$ in space. So the rate $10.52$ is at most $13\,\%$ below the best possible one. Third, the formula bounds the correlations at \emph{every} distance: for $K>\Kc$ and all $x\ne0$, in the magnet with $M>0$,
+\begin{equation}\label{eq:all}
+1-e^{-2a(K-\Kc)}\ \le\ \avg{\sigma_0\sigma_x}\ \le\ \tanh(2dK) .
+\end{equation}
+The left side holds since $\avg{\sigma_0\sigma_x}\ge M^2$ (Griffiths' inequality), the right side since the mean value of $\sigma_0$ for given neighbours is at most $\tanh2dK$ in absolute value.
+
+Near $\Kc$ the fence is wide: formula~\eqref{eq:main} starts like $(K-\Kc)^{1/2}$, the measured magnetization like $(K-\Kc)^{0.326}$. Section~\ref{sec:close} adds two limits from exact calculations in small blocks (Table~\ref{tab:M}, Figure~\ref{fig:fence}a). Section~\ref{sec:hot} treats the correlations above the critical temperature (Table~\ref{tab:hot}, Figure~\ref{fig:fence}b).
+
+\section{Proof of Theorem~\ref{th:main}}\label{sec:proof}
+
+\emph{The exits of a set.} For a finite set $S$ of atoms with $0\in S$ let $\avg{\cdot}_S$ be the mean value in the magnet that consists of $S$ alone, without a field, and let
+\begin{equation}\label{eq:psi}
+\psi_S(K)=\sum_{x\in S}\ \sum_{\substack{y\notin S\\ y\sim x}}\avg{\sigma_0\sigma_x}_S ,
+\end{equation}
+where $y\sim x$ means that $x$ and $y$ are neighbours. We call $\psi_S$ the \emph{exits} of $S$: every way to leave $S$ counts with the correlation between $0$ and the last atom in $S$. For the single atom $\psi_{\{0\}}=2d$.
+
+The proof has three parts. The first is a differential inequality for finite magnets (Proposition~\ref{pr:finite}). It is due to Duminil-Copin and Tassion~\cite[Lemma~2.6]{DCT2016}, and we follow their proof. We keep the exits $\psi_S$ in it, where they use the estimate $\psi_S\ge\varphi_S/K$ with $\varphi_S=t\,\psi_S$ and the fact that $\varphi_S\ge1$ from $\Kc$ on. The second part is the limit of large magnets, also theirs. The third part is new: from $\Kc$ on \emph{every} finite set has at least $a$ exits, and $a>1/\Kc$ (Lemma~\ref{lem:exits}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_fence.pdf}
+\caption{The two fences for the cubic lattice. (a)~The spontaneous magnetization lies in the blue region. The upper edge comes from tiles of $4^3$ atoms (Theorem~\ref{th:upper}). The lower edge is formula~\eqref{eq:main} with $a=5.2809$ and $0.2293910$ in place of $\Kc$; from $K=0.30$ on it is raised by exact correlations in a block of $5\times5\times7$ atoms, at $K=0.30$, $0.32$, $0.35$, $0.40$ and $0.45$, and continued by~\eqref{eq:step}. This makes the steps. Dashed: the bound of~\cite{DCT2016} with the same number for $\Kc$. Dotted: measured~\cite{TalapovBloete1996}. (b)~The decay rate $m$ of the correlations on the hot side lies between the blue lines (Theorem~\ref{th:hot}), and also between the two formulas~\eqref{eq:closed}.}
+\label{fig:fence}
+\end{figure}
+
+\subsection{Currents}\label{sec:currents}
+
+Take a finite set $\Lambda$ of atoms with the bonds between them, and a field $H>0$. We add one more point $\gh$, the \emph{ghost}, which is joined to every atom by a bond with the coupling $H$ and has the fixed spin $+1$. A \emph{current} $n$ gives a number $n_b\in\{0,1,2,\dots\}$ to each bond $b$, also to those of the ghost. Its weight is $w(n)=\prod_bJ_b^{\,n_b}/n_b!$ with $J_b=K$ or $J_b=H$. The \emph{sources} $\partial n$ are the points at which the sum of the $n_b$ is odd. Their number is even. For a set $A$ of points let $Z^A=\sum_{\partial n=A}w(n)$. If one expands $e^{J_b\sigma\sigma'}$ into its power series and sums over the spins, one gets
+\begin{equation}\label{eq:currents}
+\avg{\textstyle\prod_{x\in A}\sigma_x}=\frac{Z^A}{Z^\varnothing}\quad(|A|\text{ even}),\qquad \avg{\textstyle\prod_{x\in A}\sigma_x}=\frac{Z^{A\cup\{\gh\}}}{Z^\varnothing}\quad(|A|\text{ odd}).
+\end{equation}
+We look at pairs $(n_1,n_2)$ of currents. Two points are \emph{connected}, $u\leftrightarrow v$, if there is a path between them on bonds with $n_1+n_2>0$. The \emph{switching lemma}~\cite{GHS1970,Aizenman1982} says: for every set $A$, all points $u\ne v$ and every function $F\ge0$ of the sum $n_1+n_2$
+\begin{equation}\label{eq:switch}
+\sum_{\partial n_1=A,\;\partial n_2=\{u,v\}}w(n_1)w(n_2)F(n_1+n_2)=\sum_{\partial n_1=A\triangle\{u,v\},\;\partial n_2=\varnothing}w(n_1)w(n_2)F(n_1+n_2)\,\mathbf 1[u\leftrightarrow v] ,
+\end{equation}
+where $A\triangle B$ contains the points that lie in exactly one of the two sets. In words: the sources $u,v$ of the second current may be moved to the first one, at the price that $u$ and $v$ have to be connected. With $A=\{u,v\}$, $F=1$ and~\eqref{eq:currents} this gives for example
+\begin{equation}\label{eq:square}
+\avg{\sigma_0}^2=\mathbf P(0\leftrightarrow\gh),
+\end{equation}
+where $\mathbf P$ is the probability for two independent currents without sources, with weights $w(n)/Z^\varnothing$.
+
+\begin{proposition}\label{pr:finite}
+Let $\Lambda$ be a finite set of atoms and $H>0$. For $S\ni0$ let $p(S)$ be the probability, under $\mathbf P$, that $S$ is exactly the set of the atoms that are not connected with the ghost. Then $\sum_{S\ni0}p(S)=1-\avg{\sigma_0}^2$ and
+\begin{equation}\label{eq:finite}
+\frac{d\avg{\sigma_0}}{dK}\ \ge\ \sum_{S\ni0}p(S)\sum_{x\in S}\ \sum_{\substack{y\in\Lambda\setminus S\\ y\sim x}}\frac{\avg{\sigma_0\sigma_x}_S}{\avg{\sigma_y}} .
+\end{equation}
+\end{proposition}
+\begin{proof}
+\emph{The derivative.} We have $\frac{d}{dK}\avg{\sigma_0}=\sum_{\{x,y\}}\big(\avg{\sigma_0\sigma_x\sigma_y}-\avg{\sigma_0}\avg{\sigma_x\sigma_y}\big)$, with a sum over the bonds in $\Lambda$. Fix a bond, and let $A=\{0\}\triangle\{x\}\triangle\{y\}\triangle\{\gh\}$. By~\eqref{eq:currents} the first term is $(Z^\varnothing)^{-2}$ times the sum of $w(n_1)w(n_2)$ over $\partial n_1=A$, $\partial n_2=\varnothing$. The second term is $(Z^\varnothing)^{-2}$ times the sum over $\partial n_1=\{x,y\}$, $\partial n_2=\{0,\gh\}$. By~\eqref{eq:switch} this is the sum over $\partial n_1=A$, $\partial n_2=\varnothing$ with the condition $0\leftrightarrow\gh$. So the difference is the sum over the pairs for which $0$ is \emph{not} connected with $\gh$. All points that are connected with $0$ form a cluster. No current leaves it, so it contains an even number of sources. Hence it contains exactly one of the atoms $x$ and $y$, and the other one belongs to the cluster of $\gh$, for the same reason. (If $0=x$ or $0=y$, this is true as well.) So the difference is $(T_{xy}+T_{yx})/(Z^\varnothing)^2$ with
+\begin{equation}\label{eq:T}
+T_{xy}=\sum_{\partial n_1=A,\;\partial n_2=\varnothing}w(n_1)w(n_2)\,\mathbf 1[0\leftrightarrow x,\ y\leftrightarrow\gh,\ 0\not\leftrightarrow\gh] .
+\end{equation}
+
+\emph{First decomposition: the cluster of $0$.} We want to remove the sources $y$ and $\gh$. We split the sum~\eqref{eq:T} according to the set $C$ of all atoms that are connected with $0$. It contains $x$ but not $y$. Let $R=\Lambda\setminus C$. There is no current between $C$ and $R\cup\{\gh\}$. So for a given $C$ the sum is a product of two sums. The first one is about the currents inside $C$: $n_1$ has the sources $\{0\}\triangle\{x\}$, $n_2$ has none, and together they connect all of $C$. We do not touch it and call it $\alpha_C$. The second one is about the currents in $R\cup\{\gh\}$: $n_1$ has the sources $y$ and $\gh$, $n_2$ has none, and there is no other condition. By~\eqref{eq:currents}, used for the magnet on $R$ alone, this sum is
+\[
+Z_R^{\{y,\gh\}}\,Z_R^{\varnothing}=\avg{\sigma_y}_{R,H}\,(Z_R^{\varnothing})^2 .
+\]
+Here $\avg{\cdot}_{R,H}$ is the mean value in the magnet on $R$ with the field $H$. By Griffiths' inequalities~\cite{Griffiths1967,KellySherman1968} it is not larger than the mean value $\avg{\sigma_y}$ in the larger magnet $\Lambda$. We multiply by $\avg{\sigma_y}$ and get
+\[
+\avg{\sigma_y}\cdot\avg{\sigma_y}_{R,H}(Z_R^\varnothing)^2\ \ge\ \big(\avg{\sigma_y}_{R,H}Z_R^\varnothing\big)^2=\big(Z_R^{\{y,\gh\}}\big)^2=\sum_{\partial n_1=\partial n_2=\varnothing\text{ in }R\cup\{\gh\}}w(n_1)w(n_2)\,\mathbf 1[y\leftrightarrow\gh] .
+\]
+The last step is~\eqref{eq:switch} with $A=\{y,\gh\}$. Now we put the two factors together again and sum over $C$. The result is
+\begin{equation}\label{eq:first}
+\avg{\sigma_y}\,T_{xy}\ \ge\ T'_{xy}:=\sum_{\partial n_1=\{0\}\triangle\{x\},\;\partial n_2=\varnothing}w(n_1)w(n_2)\,\mathbf 1[y\leftrightarrow\gh,\ 0\not\leftrightarrow\gh] .
+\end{equation}
+
+\emph{Second decomposition: the atoms that are not connected with the ghost.} We split the sum~\eqref{eq:first} in a different way, according to the set $S$ of all atoms that are not connected with $\gh$. It contains $0$. It contains $x$ too, because $0$ and $x$ are the only sources of $n_1$ and therefore connected. It does not contain $y$. There is no current between $S$ and $(\Lambda\setminus S)\cup\{\gh\}$. So for a given $S$ the sum is again a product. Outside of $S$ neither current has sources, and the condition is that every atom is connected with $\gh$. This factor, call it $\beta_S$, does not depend on $x$. Inside $S$ there is no condition: every pair of currents with the right sources counts, and no bond of the ghost is used. So this factor is $Z_S^{\{0\}\triangle\{x\}}Z_S^\varnothing=\avg{\sigma_0\sigma_x}_S\,(Z_S^\varnothing)^2$, where $Z_S$ belongs to the magnet on $S$ without a field. If $n_1$ has no sources at all, the same splitting gives $(Z_S^\varnothing)^2\beta_S=p(S)\,(Z^\varnothing)^2$. Hence
+\begin{equation}\label{eq:second}
+T'_{xy}=(Z^\varnothing)^2\sum_{S:\,0,x\in S,\;y\notin S}p(S)\,\avg{\sigma_0\sigma_x}_S .
+\end{equation}
+
+\emph{End.} We divide~\eqref{eq:first} by $\avg{\sigma_y}$, insert~\eqref{eq:second} and sum over all ordered pairs of neighbours $x,y$. This is~\eqref{eq:finite}. The sum of $p(S)$ over the sets with $0\in S$ is the probability that $0$ is not connected with $\gh$, and by~\eqref{eq:square} this is $1-\avg{\sigma_0}^2$.
+\end{proof}
+
+\subsection{Large magnets}\label{sec:large}
+
+Let $\Lambda_n=\{-n,\dots,n\}^d$ and let $m_n=\avg{\sigma_0}_n$ be the mean spin at the centre in the magnet on $\Lambda_n$ with the field $H>0$. By Griffiths' inequalities $m_n$ increases to $M(K,H)$, and $\avg{\sigma_y}_n\le M(K,H)$ for every $y\in\Lambda_n$. Let $c_n=m_n/M(K,H)$, a number that tends to $1$. We multiply~\eqref{eq:finite} by $2m_n$. In~\eqref{eq:finite} the exits of $S$ that leave $\Lambda_n$ are missing; at an atom $x$ of the boundary $\partial\Lambda_n$ there are at most $d$ of them. By the second decomposition, with no condition on $y$, $\sum_{S\ni0,x}p(S)\avg{\sigma_0\sigma_x}_S=\avg{\sigma_0\sigma_x}_n-\avg{\sigma_0}_n\avg{\sigma_x}_n$. So
+\begin{equation}\label{eq:mn}
+\frac{d(m_n^2)}{dK}\ \ge\ 2c_n\Big(\sum_{S\ni0}p(S)\,\psi_S(K)-\delta_n\Big),\qquad \delta_n=d\sum_{x\in\partial\Lambda_n}\big(\avg{\sigma_0\sigma_x}_n-\avg{\sigma_0}_n\avg{\sigma_x}_n\big) .
+\end{equation}
+
+The error $\delta_n$ tends to $0$. This is Remark~2.3 of~\cite{DCT2016}: let $f(s)$ be the mean spin at the centre if the field on the atoms of $\partial\Lambda_n$ is $s$ and the field on the others is still $H$. By the inequality of Griffiths, Hurst and Sherman~\cite{GHS1970} $f$ is concave for $s\ge0$. So $H f'(H)\le f(H)-f(0)$. Here $f(H)=m_n$, $f'(H)=\delta_n/d$, and $f(0)\ge m_{n-1}$ by Griffiths' inequalities. Hence $0\le\delta_n\le d\,(m_n-m_{n-1})/H$, which tends to $0$ and is never larger than $d/H$.
+
+Now suppose that $\psi_S(K)\ge a$ for every finite $S\ni0$ and every $K\ge\Kc$ (Lemma~\ref{lem:exits}). Since $\sum p(S)=1-m_n^2$, formula~\eqref{eq:mn} gives for $K\ge\Kc$
+\[
+\frac{d}{dK}\ln\frac1{1-m_n^2}\ \ge\ 2c_n\Big(a-\frac{\delta_n}{1-m_n^2}\Big).
+\]
+For $K\le K_2$ we have $m_n\le\tanh(2dK_2+H)<1$, so everything stays bounded. We integrate from $K_1$ to $K_2$ and let $n\to\infty$. This is~\eqref{eq:step} for $H>0$. For $H\to0$ it follows for $H=0$. With $K_1=\Kc$ and $M(\Kc)^2\ge0$ we get the right side of~\eqref{eq:main}. The left side holds since $\sigma_0$ has the mean value $\tanh\big(K\sum_{y\sim0}\sigma_y+H\big)\le\tanh(2dK+H)$ if its neighbours are given.
+
+\subsection{Every finite set has at least \texorpdfstring{$a$}{a} exits}\label{sec:exits}
+
+The next lemma is the test for the critical temperature from~\cite{Kc}. It sharpens the inequality of Simon~\cite{Simon1980} and Lieb~\cite{Lieb1980} by one missing bond.
+
+\begin{lemma}[\cite{Kc}, checked by Lean]\label{lem:test}
+Let $B$ be a finite set of atoms, $y\in B$, and let $x$ be a neighbour of $y$, in $B$ or not. Let $\avg{\cdot}'$ be the mean value in the magnet on $B$ from which the bond $\{x,y\}$ is removed, if it is there. For $w\in B$ let $n(w)$ be the number of neighbours of $w$ outside of $B$; for $w=y$ the neighbour $x$ is not counted. If
+$t\sum_{w\in B}n(w)\avg{\sigma_y\sigma_w}'<1$ at the coupling $K$, then $K<\Kc$.
+\end{lemma}
+
+\begin{lemma}[Exits, checked by Lean]\label{lem:exits}
+For every $K\ge\Kc$ and every finite $S\ni0$ we have $\psi_S(K)\ge a$, with $a$ from~\eqref{eq:a}.
+\end{lemma}
+\begin{proof}
+By Griffiths' inequalities the correlations increase with $K$. So we may take $K=\Kc$, $t=\tc$. Then the sum in Lemma~\ref{lem:test} is at least $1$ for every $B$, $y$ and $x$; otherwise $\Kc<\Kc$.
+
+\emph{Case A: a neighbour $z$ of $0$ is not in $S$.} Use Lemma~\ref{lem:test} with $B=S$, $y=0$, $x=z$. No bond is removed, and exactly one exit is not counted, the one from $0$ to $z$ with the value $1$. So $t\,\psi_S\ge1+t$. This is enough: $\gc\ge\tc$, because two neighbours alone already have the correlation $t$, and therefore $a\le(1-t^2)/(t(1-t))=(1+t)/t$.
+
+\emph{Case B: all neighbours of $0$ are in $S$.} Let $z$ be one of them, and let $\avg{\cdot}'$ belong to the magnet on $S$ without the bond $\{0,z\}$. This bond contributes the factor $e^{K\sigma_0\sigma_z}=\cosh K\,(1+t\,\sigma_0\sigma_z)$. Since $\sigma_0^2=1$, for every $x\in S$
+\begin{equation}\label{eq:bond}
+\avg{\sigma_0\sigma_x}_S=\frac{\avg{\sigma_0\sigma_x}'+t\,\avg{\sigma_z\sigma_x}'}{1+t\,g'},\qquad g'=\avg{\sigma_0\sigma_z}' .
+\end{equation}
+Multiply by $t$ times the number of exits at $x$ and sum over $x$. The two sums on the right are those of Lemma~\ref{lem:test}: once started at $y=0$ with $x=z$, once started at $y=z$ with $x=0$. Both are at least $1$. So $t\,\psi_S\ge(1+t)/(1+tg')$. Now we bound $g'$. For $x=z$ formula~\eqref{eq:bond} says $\avg{\sigma_0\sigma_z}_S=(g'+t)/(1+tg')$. This is at most $\gc$, since the infinite magnet contains $S$. So $g'(1-t\gc)\le\gc-t$, and $(1+tg')(1-t\gc)\le1-t^2$. Hence
+\[
+t\,\psi_S\ \ge\ \frac{1+t}{1+tg'}\ \ge\ \frac{(1+t)(1-t\gc)}{1-t^2}=\frac{1-t\gc}{1-t} .\qedhere
+\]
+\end{proof}
+
+\subsection{The numbers for the cubic lattice}\label{sec:numbers}
+
+Let $E(p)=\sum_{i=1}^32(1-\cos p_i)$ and $C(x)=(2\pi)^{-3}\int_{[-\pi,\pi]^3}\cos(p\cdot x)/E(p)\,dp$, the Green function of the lattice. Watson~\cite{Watson1939} found $C(0)=0.2527310\ldots$, and $C(e_1)=C(0)-\frac16$ for a unit vector $e_1$. We use the infrared bound of Fröhlich, Simon and Spencer~\cite{FSS1976} in a sharper form with the energy, which is due to Qiu~\cite[Prop.~6.1]{Qiu2026}; a short proof is in~\cite{Kc}, and Lean has checked it there. On the periodic lattice with an even side $N\ge4$ let $\widehat G_N(p)$ be the Fourier transform of $\avg{\sigma_0\sigma_x}_N$ and $g_N$ the correlation of neighbours. Then
+\begin{equation}\label{eq:ir}
+0\le\widehat G_N(p)\le\frac{t+1/t-2g_N}{E(p)}\qquad(p\ne0) .
+\end{equation}
+
+\emph{A bound for $\gc$.} For $K<\Kc$ let $N\to\infty$. Multiply by $2+2\cos p_1\ge0$ and integrate. This gives $2+2g\le(t+\frac1t-2g)\,(2C(0)+2C(e_1))$. With $\alpha=2C(0)-\frac16=0.3387953$ we get $g\le\big((t+\frac1t)\alpha-1\big)/(1+2\alpha)$, and the same at $\Kc$, because $g$ is continuous from the left. Put this into~\eqref{eq:a}. The result is a decreasing function of $\tc$ for all possible values of $\Kc$.
+
+\emph{A bound for $\Kc$.} Multiply~\eqref{eq:ir} by $E(p)$ and sum over $p$: $6(1-g_N)\le t+\frac1t-2g_N$, so $g_N\ge\frac14(6-t-\frac1t)$ and $t+\frac1t-2g_N\le\frac{3(1-t)^2}{2t}=6/(e^{4K}-1)$. The sum of $\widehat G_N(p)/N^3$ over all $p$ is $1$. So the part of $p=0$ stays above $1-6C(0)/(e^{4K}-1)$ for $N\to\infty$, and the magnet is ordered if this is positive (compare the proof of Theorem~\ref{th:lower}). Hence $\Kc\le\frac14\ln(1+6C(0))=0.230706$. This bound is Corollary~6.3 of~\cite{Qiu2026}. At this end $a=5.2639$. At $\Kc=0.2293910295$ we get $a=5.2809$, and at the measured $\Kc$ without the measured energy $a=5.3858$. This completes the proof of Theorem~\ref{th:main}.\hfill$\square$
+
+\section{Two fences that close}\label{sec:close}
+
+Formula~\eqref{eq:main} does not become better with more work. The next two theorems do. Both turn exact numbers for a small block into a limit for the infinite magnet.
+
+\begin{theorem}[Lower fence from a block]\label{th:lower}
+Let $d=3$ and $K>0$. For finitely many $x\in\Z^3$ let $c_x\le\avg{\sigma_0\sigma_x}$ be lower limits, for example the correlations of two atoms at the distance $x$ in any finite block; $c_0=1$. Let $w_x=w_{-x}$ be numbers with $\sum_xw_x=1$ and $w_x\ge0$ for $x\ne0$, and $\widehat w(p)=\sum_xw_x\cos(p\cdot x)$. Then, with $(r)_+=\max(r,0)$,
+\begin{equation}\label{eq:lower}
+M(K)^2\ \ge\ \sum_xw_xc_x-\Big(t+\frac1t-2c_{e_1}\Big)\frac1{(2\pi)^3}\int_{[-\pi,\pi]^3}\frac{(\widehat w(p))_+}{E(p)}\,dp .
+\end{equation}
+For every $K\ne\Kc$ and every $\varepsilon>0$ there are a block and numbers $w_x$ for which the right side is larger than $M(K)^2-\varepsilon$.
+\end{theorem}
+\begin{proof}
+Take the periodic lattice with an even side $N$ that is large enough for the blocks. By Griffiths' inequalities its correlations $G_N(x)$ satisfy $G_N(x)\ge c_x$ and $g_N\ge c_{e_1}$. Let $q_N=\widehat G_N(0)/N^3$. It is the mean of $G_N(x)$ over all $x$. By~\eqref{eq:ir}
+\[
+\sum_xw_xc_x\le\sum_xw_xG_N(x)=q_N+\frac1{N^3}\sum_{p\ne0}\widehat w(p)\,\widehat G_N(p)\le q_N+\Big(t+\frac1t-2c_{e_1}\Big)\frac1{N^3}\sum_{p\ne0}\frac{(\widehat w(p))_+}{E(p)} .
+\]
+For $N\to\infty$ the last sum tends to the integral in~\eqref{eq:lower}. It remains to show that $q_N$ is at most $M^2$ in the limit. Take cubes with the side $2R+1$ around $0$ and around $x$. If they are disjoint, set all spins on their outer layers to $+1$. By Griffiths' inequalities the correlation of $\sigma_0$ and $\sigma_x$ does not become smaller, and it is now the square of the mean spin $m_R^+$ at the centre of one cube with $+$ walls. The other $x$ are a share of all atoms that goes to $0$. So $\limsup q_N\le(m_R^+)^2$, and $m_R^+\to M$ for $R\to\infty$.
+
+\emph{The fence closes.} Let $Q$ be a cube of side $L$, let $w_x$ be the number of pairs in $Q\times Q$ with the difference $x$, divided by $L^6$, and take the $c_x$ from a large block around $Q$. Then $\widehat w\ge0$, the integral is the mean of $C(x-y)$ over $Q\times Q$, and this is less than $0.59/L$~\cite{Kc}. When the block grows, $\sum w_xc_x$ tends to the mean over $Q\times Q$ of the correlations of the infinite magnet without field. For $K\ne\Kc$ this magnet is an equal mixture of the two states with the magnetizations $\pm M$ (Raoufi~\cite{Raoufi2020}), so its correlations are at least $M^2$.
+\end{proof}
+
+With $w_0=1$ alone~\eqref{eq:lower} is the infrared bound. The best $w_x$ solve a linear program.
+
+\begin{theorem}[Upper fence from a tile]\label{th:upper}
+Cut $\Z^d$ into copies of a finite box $Q$, the tiles. For numbers $m_x$, $x\in Q$, continued periodically, let $F(m)_x$ be the mean value of $\sigma_x$ in the magnet on $Q$ alone, with the field $h_x=K\sum m_y$ at the atom $x$; the sum runs over the neighbours $y$ of $x$ in other tiles. Start with $m=1$ and replace $m$ by $F(m)$ again and again. The numbers $m_x$ never grow, and after each step $M(K)\le m_x$ for all $x\in Q$. If $Q$ grows, the smallest $m_x$ after one step tends to $M(K)$.
+\end{theorem}
+\begin{proof}
+Let $H>0$, and let $F_H$ be $F$ with the additional field $H$ at every atom. By Griffiths' inequalities $F_H(m)$ increases with $m$, and $F_H(1)\le1$. So the numbers do not grow, and each step satisfies $F_H(m)\le m$. Fix such an $m$. Consider a large periodic lattice made of tiles. For $0\le r\le1$ give the coupling $rK$ to the bonds between tiles, and the field $H+(1-r)h_x$ to the atom $x$. Let $D_x(r)=\avg{\sigma_x}_r-m_x$. For $r=0$ the tiles are separate, and $D(0)=F_H(m)-m\le0$. Let $\avg{\sigma_x;\sigma_u}$ be the covariance. The inequality of Griffiths, Hurst and Sherman~\cite{GHS1970} says that the covariance of $\sigma_x$ and $\sigma_u\sigma_v$ is at most $\avg{\sigma_u}\avg{\sigma_x;\sigma_v}+\avg{\sigma_v}\avg{\sigma_x;\sigma_u}$. So
+\[
+D_x'(r)\ \le\ K\sum_{\{u,v\}}\big(D_v(r)\,\avg{\sigma_x;\sigma_u}_r+D_u(r)\,\avg{\sigma_x;\sigma_v}_r\big),
+\]
+with a sum over the bonds between tiles. All covariances are $\ge0$ and bounded. By Gronwall's lemma the largest positive part of the $D_x$ stays $0$. At $r=1$ this says that the mean spins of the periodic lattice are at most $m_x$. They are at least those of free blocks, so $M(K,H)\le m_x$. Let $H\to0$ with a fixed number of steps. After one step $m_x$ is the mean spin in the box $Q$ with $+$ walls, which tends to $M$ at the centre when $Q$ grows.
+\end{proof}
+
+For a tile with one atom this is the mean-field equation $m=\tanh(2dKm)$. That its solution lies above $M$ was proved by Thompson~\cite{Thompson1971}. The method with the inequality of Griffiths, Hurst and Sherman is that of~\cite{Pearce1981,TasakiHara1984,Vigfusson1985}.
+
+\begin{corollary}\label{cor:computable}
+There is an algorithm that takes $K\ge0$ and $\varepsilon>0$ and returns $M(K)$ with a proved error of at most $\varepsilon$, for the cubic lattice, at every temperature, also at the critical one. The same holds for each correlation $\avg{\sigma_0\sigma_x}$ without a field.
+\end{corollary}
+\begin{proof}
+Calculate both fences for larger and larger blocks, with $0$ if the lower one is negative, until they differ by less than $\varepsilon$. For $K\ne\Kc$ both close. At $\Kc$ we have $M=0$~\cite{ADCS2015}, and the upper one closes. For the correlations use free blocks from below and blocks with $+$ walls from above. Both have the same limit, for $K\ne\Kc$ by~\cite{Raoufi2020} and at $\Kc$ by~\cite{ADCS2015}.
+\end{proof}
+
+We do not say how long this takes; see Section~\ref{sec:open} for a recent preprint with a running time.
+
+\emph{The numbers in Table~\ref{tab:M}.} The lower fence for $K\ge0.30$ uses the exact correlations at $31$ distances in the free block of $5\times5\times7$ atoms, calculated with a transfer matrix. The integral in~\eqref{eq:lower} is $\sum w_xC(x)$ plus the integral of the negative part of $\widehat w/E$, which we bounded from above on $360^3$ small cells. The upper fence uses the tiles $5^3$ for $K=0.24$ to $0.30$ and $4^3$ elsewhere. We calculated in double precision and estimated the rounding errors, which are below $10^{-7}$ for the transfer matrices; this is not interval arithmetic. The printed digits are rounded outwards.
+
+\begin{table}[t]
+\centering\small
+\caption{Proved limits for the spontaneous magnetization of the cubic lattice, up to the rounding described in the text. The second column is~\eqref{eq:main} without a preprint, that is, with $a=5.2639$ and $0.230706$ in place of $\Kc$. The third column uses Qiu's bound for $\Kc$ in the rows $K<0.30$; from $0.30$ on it comes from~\eqref{eq:lower}, and at $0.50$ from~\eqref{eq:lower} at $0.45$ with~\eqref{eq:step}. The last two columns are for comparison: the bound of~\cite{DCT2016} with $\Kc<0.2293911$, and the fit of~\cite{TalapovBloete1996} to simulations, which its authors give for $K\lesssim0.30$.}\label{tab:M}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$K$ & formula alone & \textbf{lower fence} & \textbf{upper fence} & bound of~\cite{DCT2016} & measured\\
+\midrule
+0.23 & 0 & 0.0800 & 0.6695 & 0.0727 & 0.5454\\
+0.24 & 0.3053 & 0.3255 & 0.7117 & 0.2940 & 0.6758\\
+0.25 & 0.4287 & 0.4422 & 0.7671 & 0.3976 & 0.7509\\
+0.26 & 0.5151 & 0.5255 & 0.8098 & 0.4707 & 0.8019\\
+0.28 & 0.6362 & 0.6434 & 0.8696 & 0.5734 & 0.8674\\
+0.30 & 0.7196 & 0.7465 & 0.9079 & 0.6445 & 0.9072\\
+0.32 & 0.7806 & 0.8409 & 0.9345 & 0.6972 & --\\
+0.35 & 0.8456 & 0.9084 & 0.9584 & 0.7553 & --\\
+0.40 & 0.9120 & 0.9534 & 0.9796 & 0.8192 & --\\
+0.45 & 0.9490 & 0.9728 & 0.9896 & 0.8603 & --\\
+0.50 & 0.9701 & 0.9840 & 0.9946 & 0.8885 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The upper fence is close to the truth: at $K=0.28$ and $0.30$ it is $0.3\,\%$ and $0.1\,\%$ above the measured value. The lower fence is the weak side, because the infrared bound loses much near $\Kc$.
+
+\section{Correlations at all distances above the critical temperature}\label{sec:hot}
+
+Let $d=3$ and $K<\Kc$. We add up the correlations between one atom and a whole plane of atoms, $S_n=\sum_{y\in\Z^2}\avg{\sigma_0\sigma_{(n,y)}}$. Since all correlations are $\ge0$, $\avg{\sigma_0\sigma_x}\le S_{|x_i|}$ for $i=1,2,3$.
+
+Consider a bar that is infinitely long and has a periodic cross-section of $L\times L$ atoms. For $L=2$ two neighbours in the cross-section are joined by two bonds. Its transfer matrix is symmetric with positive eigenvalues $\lambda_0>\lambda_1\ge\dots$, and the same sums in the bar are $S_n^{(L)}=\sum_jc_j(\lambda_j/\lambda_0)^n$ with $c_j\ge0$. Here $\lambda_1$ is the largest one with $c_1>0$. Let $m_L=\ln(\lambda_0/\lambda_1)$. For $L\to\infty$ we have $S^{(L)}_n\to S_n$. So $\ln S_n$ is a convex function of $n$, and the limit $m(K)=\lim_{n\to\infty}\ln(S_n/S_{n+1})$ exists. This is the rate at which the correlations die out; $1/m$ is the correlation length.
+
+\begin{theorem}[A fence for the decay]\label{th:hot}
+Let $0<K<\Kc$ and $d=3$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $L\ge2$ and all $n\ge0$ we have $S_n\ge S_n^{(L)}$. So $m(K)\le m_L(K)$, and $m_{2L}(K)\le m_L(K)$.
+\item Cut $\Z^3$ into cubes of side $\ell$. Let $b=(x\to y)$ and $b'=(x'\to y')$ run over the finitely many directed bonds that lead from one cube into the next one, up to translations by whole cubes. If $b'$ leaves the cube of $y$ and is not $b$ turned round, let
+\begin{equation}\label{eq:kernel}
+k_\kappa(b,b')=t\,\avg{\sigma_y\sigma_{x'}}_{\mathrm{cube}}\,e^{\kappa(y'_1-y_1)}\qquad(\kappa\ge0),
+\end{equation}
+and $0$ otherwise. If the largest eigenvalue of this matrix is below $1$, then $S_n\le B\,e^{-\kappa n}$ for all $n$, with an explicit number $B$. So $m(K)\ge\kappa_\ell(K)$, where $\kappa_\ell$ is the value of $\kappa$ with the largest eigenvalue~$1$.
+\item For $\ell=1$ and $L=2$ both limits are closed formulas. For $t<\frac15$ and all $n\ge0$
+\begin{equation}\label{eq:closed}
+\begin{gathered}
+S_n\le\frac{1-t^2}{2t\sinh\kappa_1}\,e^{-\kappa_1n},\qquad \cosh\kappa_1=\frac{1-4t+5t^2}{2t},\\
+\kappa_1\le m(K)\le m_2=q(\tfrac\pi4)+q(\tfrac{3\pi}4)-q(\tfrac\pi2)-\tfrac12q(\pi)+K^*-2K,
+\end{gathered}
+\end{equation}
+with $\cosh q(\theta)=\cosh2K^*\cosh4K-\sinh2K^*\sinh4K\cos\theta$, $q\ge0$, and $K^*=-\frac12\ln\tanh K$. The upper limit $m_2$ holds for all $K<\Kc$.
+\end{enumerate}
+\end{theorem}
+
+Part~(a) rests on an inequality for covers that is known: Watanabe~\cite[Theorem~D]{Watanabe2026} states it in a preprint for all finite covers, and Liu, Panis and Slade~\cite[Prop.~1.7]{LPS2025} proved it for periodic cubes. We need double covers only, and there is a short proof.
+
+\begin{lemma}\label{lem:cover}
+Let $G$ be a finite network with couplings $K_e\ge0$ and a sign $\varepsilon_e=\pm1$ for each bond. Let $G'$ be its double cover: each atom $x$ has two copies $x_1,x_2$; a bond $xy$ with $\varepsilon=1$ gives the bonds $x_1y_1$ and $x_2y_2$, a bond with $\varepsilon=-1$ gives $x_1y_2$ and $x_2y_1$, with the same coupling. Then $\avg{\sigma_a\sigma_b}_G\le\avg{\sigma_{a_1}\sigma_{b_1}}_{G'}+\avg{\sigma_{a_1}\sigma_{b_2}}_{G'}$ for all atoms $a,b$ of $G$.
+\end{lemma}
+\begin{proof}
+We compare $G'$ with two separate copies of $G$, the cover in which all signs are $1$. In the separate copies let $u_x=\sigma_{x_1}+\sigma_{x_2}$ and $v_x=\sigma_{x_1}-\sigma_{x_2}$. In $G'$ write $u'_x$ and $v'_x$ for the same numbers. A bond contributes $\frac{K_e}2(u_xu_y+v_xv_y)$ to the exponent in the separate copies and $\frac{K_e}2(u'_xu'_y+\varepsilon_ev'_xv'_y)$ in $G'$. We take both magnets together, independent of each other. Their exponent is a sum of products of two factors out of $u\pm u'$ and $v\pm v'$, with coefficients that are not negative, because $u_xu_y+u'_xu'_y=\frac12[(u+u')_x(u+u')_y+(u-u')_x(u-u')_y]$, the same with $v$ for $\varepsilon_e=1$, and
+\[
+v_xv_y-v'_xv'_y=\tfrac12\big[(v+v')_x(v-v')_y+(v-v')_x(v+v')_y\big]\quad\text{for }\varepsilon_e=-1 .
+\]
+Also $u_au_b-u'_au'_b=\frac12[(u+u')_a(u-u')_b+(u-u')_a(u+u')_b]$. We expand the exponential and take the mean over all states, atom by atom. At one atom we need the mean of $(u+u')^i(u-u')^j(v+v')^k(v-v')^l$. It is zero unless $i,j,k,l$ are all even or all odd. To see this, turn all four spins, exchange the two copies in both magnets, or exchange the two magnets. If all are even, the mean is $\ge0$. If all are odd, it is $\le0$: the product is $(u^2-u'^2)(v^2-v'^2)$ times squares, and $u^2+v^2=4=u'^2+v'^2$ turns this into $-(u^2-u'^2)^2$ times squares. Now count the factors $u+u'$ in a whole term of the expansion. Each bond gives $0$ or $2$, and the function in front gives $1$. So their number is odd, and hence the number of atoms with odd powers is odd. So every term is $\le0$. This means that the mean of $u_au_b$ in the separate copies, which is $2\avg{\sigma_a\sigma_b}_G$, is at most the mean of $u'_au'_b$ in $G'$, which is $2\avg{\sigma_{a_1}\sigma_{b_1}}_{G'}+2\avg{\sigma_{a_1}\sigma_{b_2}}_{G'}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:hot}]
+(a)~If one side of a periodic box is doubled, the new box is a double cover of the old one. By Lemma~\ref{lem:cover} the correlation of two atoms in a periodic box is at most the sum of the correlations over all atoms that lie above the second one in a box with doubled sides, and so on. For $K<\Kc$ there is a finite set $B$ that passes the test of Lemma~\ref{lem:test}~\cite{DCT2016}. It also works on every periodic box that is larger than $B$, so the correlations of large periodic boxes decay exponentially with constants that do not depend on the size, and they tend to those of the infinite lattice. So the correlation in the first box is at most the sum of the correlations of the infinite lattice over all atoms above the second one. Let the length of the box go to infinity and sum over the cross-section. This is $S_n^{(L)}\le S_n$. The doubling of the cross-section alone gives $S^{(L)}_n\le S^{(2L)}_n$. Compare both sides for $n\to\infty$.
+
+(b)~For a set $E$ of bonds, a part $F$ of it and atoms $a,z$, the inequality behind Lemma~\ref{lem:test} says~\cite{Kc}
+\begin{equation}\label{eq:leave}
+\avg{\sigma_a\sigma_z}_E\le\avg{\sigma_a\sigma_z}_F+\sum t\,\avg{\sigma_a\sigma_x}_F\,\avg{\sigma_y\sigma_z}_{E\setminus\{x,y\}} ,
+\end{equation}
+where the sum runs over the directed bonds $x\to y$ in $E$ but not in $F$. Let $F$ consist of the bonds inside the cube of $a$. The walk leaves this cube through $x\to y$ and is then in the next cube, and the bond $\{x,y\}$ is no longer there. Apply~\eqref{eq:leave} again, with $y$ in place of $a$ and the cube of $y$. The way straight back is not possible. After many steps we have a sum over chains of directed bonds with the weights~\eqref{eq:kernel}. The factors $e^{\kappa(\cdot)}$ multiply to $e^{\kappa(z_1-a_1)}$, up to the last piece. If the largest eigenvalue is below $1$, the sum over all chains and all $z$ is finite, and it bounds $e^{\kappa n}S_n$.
+
+(c)~For $\ell=1$ the chains are the walks that never turn straight back. Let $W_n$ be the sum of $e^{ip\cdot x}$ over the end points $x$ of all such walks with $n$ steps, and $\lambda=2\sum\cos p_i$. Then $W_0=1$, $W_1=\lambda$, $W_2=\lambda^2-6$ and $W_{n+1}=\lambda W_n-5W_{n-1}$ for $n\ge2$. So $\sum_nt^nW_n=(1-t^2)/(1-\lambda t+5t^2)$. Put $p_2=p_3=0$. The coefficient of $e^{ip_1n}$ is the first line of~\eqref{eq:closed}. For $L=2$ the cross-section is a ring of four atoms with the coupling $2K$. The eigenvalues of such a ring are given by Kaufman's formula~\cite{Kaufman1949}; $m_2$ is the difference between the lowest odd and the lowest even level. We compared it with the matrix of $16\times16$ numbers: they agree in all of the $8$ decimal places that we printed.
+\end{proof}
+
+Table~\ref{tab:hot} shows the result. Up to $K=0.15$, which is two thirds of $\Kc$, the decay is known to about one per cent. Close to $\Kc$ the fence opens. At $K=0.21$ the largest eigenvalue of the tiles of side~$5$ at $\kappa=0$ is $1.011$, so there they give no lower limit any more.
+
+\begin{table}[t]
+\centering\small
+\caption{Proved limits for the decay rate $m$ above the critical temperature (cubic lattice; eigenvalues in double precision, rounded outwards). The tile is $5^3$, and $4^3$ for $K=0.05$; the bar is $5\times5\times\infty$. The outer columns are the formulas~\eqref{eq:closed}.}\label{tab:hot}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$K$ & $\kappa_1$ & \textbf{lower limit} $\kappa_\ell$ & \textbf{upper limit} $m_5$ & $m_2$ & width\\
+\midrule
+0.05 & 2.7853 & 2.7853 & 2.7855 & 2.7968 & 0.01\,\%\\
+0.10 & 1.8523 & 1.8540 & 1.8553 & 1.9094 & 0.07\,\%\\
+0.15 & 1.1451 & 1.1588 & 1.1696 & 1.3229 & 0.9\,\%\\
+0.18 & 0.6970 & 0.7430 & 0.7850 & 1.0447 & 6\,\%\\
+0.20 & 0.2305 & 0.3947 & 0.5261 & 0.8835 & 33\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Checks, and what Lean has checked}\label{sec:lean}
+
+\emph{Lean.} The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked Lemma~\ref{lem:exits}, for the lattice $\Z^n$ of every dimension $n\ge1$. The theorem is called \texttt{exits\_ge}. It says: let $0<t<1$; suppose that at $t$ the sums $\sum_z\avg{\sigma_a\sigma_z}_A$ over all finite sets $A$ and all $a\in A$ have no common bound, and that no two neighbours in a finite set have a correlation above $g\le1$. Then for all $t'\in[t,1]$ every finite set, seen from each of its atoms, has exits of at least $(1-tg)/(t(1-t))$ at $t'$. At the critical point the sums have no common bound. Otherwise the correlations between $0$ and all other atoms would have a finite sum, their sum over the boundary of a large box would be small, this box would pass the test of Lemma~\ref{lem:test}, and $\Kc$ would not be critical. The file \texttt{Exits.lean} has 261 lines and builds on \texttt{WarmTest.lean}, which contains Lemma~\ref{lem:test} and inequality~\eqref{eq:leave} and is a part of the file of~\cite{Kc}. There are no gaps, and only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used. Lean has not checked Proposition~\ref{pr:finite}, the limit of large magnets, the numbers, or the other theorems.
+
+\emph{Exact tests.} We tested the inequalities on small systems, where everything can be calculated from all states: Proposition~\ref{pr:finite} on $60$ random networks with $3$ to $6$ atoms, random couplings and fields; the inequality behind~\eqref{eq:lower} on the periodic $4\times4$ square at $5$ temperatures with $20\,000$ random choices of $w$; Theorem~\ref{th:upper} on the same square; and Lemma~\ref{lem:cover} on $1500$ random networks. All hold. In the plane, $\tc=\sqrt2-1$ and $\gc=1/\sqrt2$ give $a=2.9142$, and~\eqref{eq:main} is in accordance with Yang's formula for all $K$ up to $3$. The decay rate in the plane is $m=\ln\coth K-2K$~\cite{Onsager1944}; at $K=0.30$ this is $0.633$, between $0.583$ from tiles of side $3$ and $0.637$ from the bar with $7$ atoms.
+
+\section{What was known, what is new, what is open}\label{sec:open}
+
+\emph{Known.} Lower limits for $M$ near $\Kc$ go back to Aizenman, Barsky and Fern\'andez~\cite{ABF1987}; the differential inequality and the bound $(\Kc/K)^2$ are by Duminil-Copin and Tassion~\cite{DCT2016}. The infrared bound is by Fr\"ohlich, Simon and Spencer~\cite{FSS1976}. For quantum magnets it was combined with the energy before~\cite{KLS1988}. Its form with the energy that we use, and the use of it with more general test functions for a bound on $\Kc$, are in Qiu's preprint~\cite{Qiu2026}. The inequality $\varphi_S\ge(1-t\gc)/(1-t)$ at $\Kc$ is contained in~\cite{Kc} for periodic lattices, but it was used there only to locate $\Kc$. Upper limits from mean fields are classical~\cite{Thompson1971,Pearce1981,TasakiHara1984,Vigfusson1985}, and Theorem~\ref{th:upper} may well be contained in these papers, of which we could not read the last three. The cover inequality is known~\cite{Watanabe2026,LPS2025}. Limits for correlations at short distances were calculated with semidefinite programs~\cite{Cho2022}. A preprint of Ma from 27 December 2026~\cite{Ma2026} announces an algorithm for $M$ on any interval of couplings above $\Kc$, with a bound for its running time; we know only its abstract. A preprint of H\"ubner~\cite{Huebner2026} derives intervals for $\Kc$ from upper limits for the magnetization in a field.
+
+\emph{New, as far as we know.} Theorem~\ref{th:main}: the constant $a$, which uses that every finite set has at least $a$ exits, and with it a fence with exponential edges for all $K\ge\Kc$. Formula~\eqref{eq:lower} with the positive part and free weights, and the proof that it closes. The numbers in Table~\ref{tab:M}. The use of periodic bars as proved upper limits for the decay rate in space, and the numbers in Table~\ref{tab:hot}.
+
+\emph{Open.} There is still no formula for $M(K)$ or for the correlations. At the critical temperature itself this paper adds nothing. There it is proved that the exponent $\eta$ of the decay, if it exists, is at most $\frac12$~\cite{DCP2025}. A preprint of December 2026 claims a scaling limit and a power law for the two-point function~\cite{Huang2026}. Nobody has reviewed it, we have not checked it, and nothing in this paper uses it.
+
+A clear question is left over from Section~\ref{sec:exits}: \emph{is $\psi_S(\Kc)\ge2d$ for every finite set $S$?} If so, then Section~\ref{sec:large} gives $M(K)^2\ge1-e^{-4d(K-\Kc)}$, with the best possible rate. We calculated $\psi_S$ at the measured $\Kc$ for all $674$ connected sets of up to $6$ atoms in space, where sets that differ by a symmetry count once. The smallest value is $6$, for the single atom. The next ones are $6.090$ for two atoms and $6.110$ for three.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to the numbers~3, ``exact spontaneous magnetization'', and~5, ``exact correlation functions''. It gives limits, not formulas. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 28 December 2026. No human expert has checked them yet.
+
+We read \cite{DCT2016}, \cite{Qiu2026}, \cite{LPS2025}, \cite{Watanabe2026} and \cite{Huebner2026} in part. Of \cite{ADCS2015}, \cite{Thompson1971}, \cite{Raoufi2020}, \cite{Cho2022}, \cite{DCP2025} and \cite{Ma2026} we know only the abstracts or first pages, and from \cite{TalapovBloete1996} and \cite{FengBloete2010} we took only the formula and the number. The preprint~\cite{Huang2026} we have not read. The remaining papers are quoted from general knowledge of the literature; their titles and places were checked in a database.
+
+The folder \texttt{lean} has the two files for Lean and explains how to run them. In the folder \texttt{programs}, \texttt{check.py} repeats the numbers and tests of this paper from the files in \texttt{data}. They were written by the C programs \texttt{bar.c} and \texttt{cube.c} (free blocks), \texttt{tile.c} (Theorem~\ref{th:upper}) and \texttt{per.c} (periodic bars).
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{Yang1952} C.~N.~Yang, The spontaneous magnetization of a two-dimensional Ising model, \emph{Phys. Rev.} \textbf{85} (1952) 808. \href{https://doi.org/10.1103/PhysRev.85.808}{doi:10.1103/PhysRev.85.808}
+
+\bibitem{TalapovBloete1996} A.~L.~Talapov, H.~W.~J.~Bl\"ote, The magnetization of the 3D Ising model, \emph{J. Phys. A} \textbf{29} (1996) 5727. \href{https://doi.org/10.1088/0305-4470/29/17/042}{doi:10.1088/0305-4470/29/17/042}
+
+\bibitem{ADCS2015} M.~Aizenman, H.~Duminil-Copin, V.~Sidoravicius, Random currents and continuity of Ising model's spontaneous magnetization, \emph{Commun. Math. Phys.} \textbf{334} (2015) 719. \href{https://doi.org/10.1007/s00220-014-2093-y}{doi:10.1007/s00220-014-2093-y}
+
+\bibitem{Qiu2026} Z.~Qiu, Upper and lower bounds for the critical point of the three-dimensional Ising model, preprint (2026). \href{https://arxiv.org/abs/2611.31872}{arXiv:2611.31872}
+
+\bibitem{Kc} V.~Dang, A polynomial-time algorithm for the critical temperature of the three-dimensional Ising model, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{FXL2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{FengBloete2010} X.~Feng, H.~W.~J.~Bl\"ote, Specific heat of the simple-cubic Ising model, \emph{Phys. Rev. E} \textbf{81} (2010) 031103. \href{https://doi.org/10.1103/PhysRevE.81.031103}{doi:10.1103/PhysRevE.81.031103}
+
+\bibitem{DCT2016} H.~Duminil-Copin, V.~Tassion, A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model, \emph{Commun. Math. Phys.} \textbf{343} (2016) 725. \href{https://doi.org/10.1007/s00220-015-2480-z}{doi:10.1007/s00220-015-2480-z}
+
+\bibitem{GHS1970} R.~B.~Griffiths, C.~A.~Hurst, S.~Sherman, Concavity of magnetization of an Ising ferromagnet in a positive external field, \emph{J. Math. Phys.} \textbf{11} (1970) 790. \href{https://doi.org/10.1063/1.1665211}{doi:10.1063/1.1665211}
+
+\bibitem{Aizenman1982} M.~Aizenman, Geometric analysis of $\varphi^4$ fields and Ising models. Parts I and II, \emph{Commun. Math. Phys.} \textbf{86} (1982) 1. \href{https://doi.org/10.1007/BF01205659}{doi:10.1007/BF01205659}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967) 478. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{KellySherman1968} D.~G.~Kelly, S.~Sherman, General Griffiths' inequalities on correlations in Ising ferromagnets, \emph{J. Math. Phys.} \textbf{9} (1968) 466. \href{https://doi.org/10.1063/1.1664600}{doi:10.1063/1.1664600}
+
+\bibitem{Simon1980} B.~Simon, Correlation inequalities and the decay of correlations in ferromagnets, \emph{Commun. Math. Phys.} \textbf{77} (1980) 111. \href{https://doi.org/10.1007/BF01982711}{doi:10.1007/BF01982711}
+
+\bibitem{Lieb1980} E.~H.~Lieb, A refinement of Simon's correlation inequality, \emph{Commun. Math. Phys.} \textbf{77} (1980) 127. \href{https://doi.org/10.1007/BF01982712}{doi:10.1007/BF01982712}
+
+\bibitem{Watson1939} G.~N.~Watson, Three triple integrals, \emph{Quart. J. Math.} \textbf{10} (1939) 266. \href{https://doi.org/10.1093/qmath/os-10.1.266}{doi:10.1093/qmath/os-10.1.266}
+
+\bibitem{FSS1976} J.~Fr\"ohlich, B.~Simon, T.~Spencer, Infrared bounds, phase transitions and continuous symmetry breaking, \emph{Commun. Math. Phys.} \textbf{50} (1976) 79. \href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}
+
+\bibitem{Raoufi2020} A.~Raoufi, Translation-invariant Gibbs states of the Ising model: general setting, \emph{Ann. Probab.} \textbf{48} (2020) 760. \href{https://doi.org/10.1214/19-AOP1374}{doi:10.1214/19-AOP1374}
+
+\bibitem{Thompson1971} C.~J.~Thompson, Upper bounds for Ising model correlation functions, \emph{Commun. Math. Phys.} \textbf{24} (1971) 61. \href{https://doi.org/10.1007/BF01907034}{doi:10.1007/BF01907034}
+
+\bibitem{Pearce1981} P.~A.~Pearce, Mean-field bounds on the magnetization for ferromagnetic spin models, \emph{J. Stat. Phys.} \textbf{25} (1981) 309. \href{https://doi.org/10.1007/BF01022189}{doi:10.1007/BF01022189}
+
+\bibitem{TasakiHara1984} H.~Tasaki, T.~Hara, Mean field bound and GHS inequality, \emph{J. Stat. Phys.} \textbf{35} (1984) 99. \href{https://doi.org/10.1007/BF01017367}{doi:10.1007/BF01017367}
+
+\bibitem{Vigfusson1985} J.~O.~Vigfusson, New upper bounds for the magnetization in ferromagnetic one-component systems, \emph{Lett. Math. Phys.} \textbf{10} (1985) 71. \href{https://doi.org/10.1007/BF00704589}{doi:10.1007/BF00704589}
+
+\bibitem{Watanabe2026} Y.~Watanabe, A covering conjecture for the first Lee--Yang zero of the ferromagnetic Ising model, preprint (2026). \href{https://arxiv.org/abs/2612.02542}{arXiv:2612.02542}
+
+\bibitem{LPS2025} Y.~Liu, R.~Panis, G.~Slade, The torus plateau for the high-dimensional Ising model, \emph{Commun. Math. Phys.} \textbf{406} (2025) 159. \href{https://doi.org/10.1007/s00220-025-05321-6}{doi:10.1007/s00220-025-05321-6}
+
+\bibitem{Kaufman1949} B.~Kaufman, Crystal statistics. II. Partition function evaluated by spinor analysis, \emph{Phys. Rev.} \textbf{76} (1949) 1232. \href{https://doi.org/10.1103/PhysRev.76.1232}{doi:10.1103/PhysRev.76.1232}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+
+\bibitem{ABF1987} M.~Aizenman, D.~J.~Barsky, R.~Fern\'andez, The phase transition in a general class of Ising-type models is sharp, \emph{J. Stat. Phys.} \textbf{47} (1987) 343. \href{https://doi.org/10.1007/BF01007515}{doi:10.1007/BF01007515}
+
+\bibitem{KLS1988} T.~Kennedy, E.~H.~Lieb, B.~S.~Shastry, Existence of N\'eel order in some spin-1/2 Heisenberg antiferromagnets, \emph{J. Stat. Phys.} \textbf{53} (1988) 1019. \href{https://doi.org/10.1007/BF01023854}{doi:10.1007/BF01023854}
+
+\bibitem{Cho2022} M.~Cho, B.~Gabai, Y.-H.~Lin, V.~A.~Rodriguez, J.~Sandor, X.~Yin, Bootstrapping the Ising model on the lattice, preprint (2022). \href{https://arxiv.org/abs/2206.12538}{arXiv:2206.12538}
+
+\bibitem{Ma2026} Q.~Ma, Computing Ising pressure and magnetization down to zero field in three dimensions, preprint, Zenodo (27 December 2026). \href{https://doi.org/10.5281/zenodo.25677311}{doi:10.5281/zenodo.25677311}
+
+\bibitem{Huebner2026} K.~H\"ubner, Critical intervals from field moments of the Ising model, preprint, Hexagon 2612.06063 (22 December 2026). \href{https://hexagonmath.org/2612.06063}{hexagonmath.org/2612.06063}
+
+\bibitem{DCP2025} H.~Duminil-Copin, R.~Panis, New lower bounds for the (near) critical Ising and $\varphi^4$ models' two-point functions, \emph{Commun. Math. Phys.} (2025). \href{https://doi.org/10.1007/s00220-025-05236-2}{doi:10.1007/s00220-025-05236-2}
+
+\bibitem{Huang2026} T.~C.~Huang, Construction of the three-dimensional Ising conformal field theory, preprint without review, Hexagon 2612.02399v2 (16 December 2026). \href{https://hexagonmath.org/2612.02399}{hexagonmath.org/2612.02399}
+\end{thebibliography}
+\end{document}
