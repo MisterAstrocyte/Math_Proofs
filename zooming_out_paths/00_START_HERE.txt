@@ -1,0 +1,31 @@
+PAPER 18
+The paths of the Ising magnet under zooming out: a plane with a fence, two exact paths and a measured one
+Dang Van Viet, Dresden. 28 December 2026, 15:31.
+
+IN ONE SENTENCE
+When one zooms out, a magnet moves along a path in a plane that has a proved fence; two such paths are exact.
+
+HOW SURE
+Proved on paper, Lean checked the fence. Lean has checked the fence for every finite ferromagnet. The two exact paths are proved on paper.
+
+PLEASE NOTE
+- The path of the cubic magnet is measured with a simulation, not proved.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+paths_paper_2026-12-28_1531.pdf (in this folder)
+Its name in the chat was paths_paper_2026-12-28_1531.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  earlier/scaling_paper_2026-12-27_2251.pdf  =  ../scaling_functions/scaling_paper_2026-12-27_2251.pdf
+  earlier/walls_paper_2026-12-27_2047.pdf  =  ../The-law-of-the-walls-in-a-long-Ising-magnet-below-the-critical-temperature/walls_paper_2026-12-27_2047.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  figures/
+  lean/
+  paths_paper_2026-12-28_1531.tex
+  programs/
+
+The name of this folder in the chat was zooming_out_paths.

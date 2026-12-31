@@ -1,0 +1,378 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\ms}{m^*}
+\hypersetup{pdftitle={The paths of the Ising magnet under zooming out},pdfauthor={Viet Dang}}
+\title{The paths of the Ising magnet under zooming out:\\ a plane with a fence, two exact paths and a measured one}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+Zooming out changes a magnet: this is the flow of the renormalization group. For the energy function this flow is known to fail in three dimensions at low temperatures. We follow instead the distribution of the total magnetization $S$ of a box while the box grows; it always exists. Two numbers describe its shape, $a=(3-q)/6$ and $c=(r-15q+30)/120$, where $q$ and $r$ are the fourth and the sixth moment of $S$ in units of the second. A box is a point in the plane of $a$ and $c$, and zooming out moves the point. (1)~We prove that every finite ferromagnet, at every temperature, stays inside a fence in this plane. For large magnets it reads $a^2\le c\le a^{3/2}/\sqrt2$, together with $a\le\frac13$ and $c\ge(6a^2+9a-1)/20$. Parts of both edges are reached. (2)~Two paths are exact. Long cold boxes in $d\ge3$ dimensions run along an explicit curve from the two peaks of a cold cube to the bell curve, and a box that is $b$ times longer has moved $b$ times as far in the parameter of the curve. It is the path of a magnet on a line. The magnet in which every atom sees every other one has a second explicit path, through its critical point. (3)~Every path enters the bell curve along a parabola $c=(3-\tfrac3{10}r_6)\,a^2$, where $r_6$ is the six-point ratio of the equation of state, and the fence gives $r_6<\frac{20}3$ at every temperature above the critical one. At the cold end there are two directions, with the slopes $\frac35$ and $\frac9{14}$. (4)~For cubes in three dimensions we measure the path with simulations of $8^3$ to $32^3$ atoms at 21 temperatures each. All points fall on one curve. It passes the critical point at $a=0.23222(26)$, $c=0.07518(14)$ with the slope $0.5238(3)$, and doubling the side multiplies the distance from this point by $3.01(3)$; the known exponent gives $3.005$. Towards the hot end the measured $c/a^2$ rises to $2.39(7)$, where $r_6=2.056(5)$ from series gives $2.383$.
+
+The proof assistant Lean~4 has checked the exact form of the fence in~(1), for every finite ferromagnet. The inequalities between the sums over the zeros behind it are of the kind Newman derived in 1975; the plane, its edges, the exact paths and the measurement are, as far as we know, new. At the critical temperature the path of the cube is measured and not derived.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:result}
+
+\emph{The question.} ``Derive exact renormalization group flow trajectories'' is one of the open questions about the three-dimensional Ising magnet. The renormalization group describes what happens to a magnet when one looks at it from further and further away. One replaces blocks of atoms by single block spins and asks for the magnet that the block spins form.
+
+There are two ways to say what ``the magnet that the block spins form'' is. The first asks for its energy function. Griffiths and Pearce~\cite{GriffithsPearce1979} noticed that this function may not exist, and van Enter, Fern\'andez and Sokal~\cite{vEFS1993} proved it: in $d\ge3$ dimensions at low temperatures the block spins of several common rules (decimation, Kadanoff's rule, the average of the block) have a distribution that belongs to no reasonable energy function. Near the fixed points at very high and very low temperature there are rigorous results in two dimensions~\cite{KennedyRychkov2022,Arz2026}. At the critical temperature in three dimensions there is no reviewed proof. A preprint of December 2026 claims that the spin field has a limit there~\cite{Huang2026}; nobody has reviewed it, we have not checked it, and nothing in this paper uses it.
+
+The second way asks only for the distribution of the block spins. It always exists. Binder~\cite{Binder1981} and Bruce~\cite{Bruce1981} introduced it into simulations, and the fixed point of the flow is then the distribution of the magnetization of a critical block, which is known very precisely~\cite{TsypinBloete2000,Hasenbusch2010}. We take this way, with the simplest block: the whole box.
+
+\emph{Setting.} A periodic box has $N$ atoms with spins $\sigma_x=\pm1$. The probability of a state is proportional to $e^{K\sum\sigma_x\sigma_y}$ with the sum over all pairs of neighbours; $K$ is the coupling divided by the temperature, and $\Kc$ its critical value. Let $S=\sum_x\sigma_x$ and $A_n=\avg{S^n}$. We write
+\begin{equation}\label{eq:ac}
+q=\frac{A_4}{A_2^2},\qquad r=\frac{A_6}{A_2^3},\qquad a=\frac{3-q}6,\qquad c=\frac{r-15q+30}{120} .
+\end{equation}
+These numbers are the first terms of the answer of the magnet to a field~\cite{Scaling}: for $f(t)=\avg{e^{tS/\sqrt{A_2}}}$,
+\[
+\ln f(t)=\frac{t^2}2-\frac a4\,t^4+\frac c6\,t^6-\dots
+\]
+The bell curve has $a=c=0$. A cold cube has two peaks, $f(t)=\cosh t$, which is the point $a=\frac13$, $c=\frac2{15}$. We call them the hot point and the cold point. When the box grows at a fixed temperature, the point $(a,c)$ moves. Its way is the path of the magnet. For cubes every path ends in the hot or in the cold point, except at the critical temperature, where it ends in a point of its own~\cite{Binder1981}.
+
+\emph{The fence.} By the circle theorem of Lee and Yang~\cite{LeeYang1952} the function $\avg{e^{hS}}$ has all its zeros at purely imaginary fields. This restricts the moments.
+
+\begin{theorem}[The fence]\label{th:fence}
+Take a finite network of at least two atoms with couplings $K_e\ge0$ on its bonds, at any temperature. Let $\kappa_2=A_2$, $\kappa_4=A_4-3A_2^2$ and $\kappa_6=A_6-15A_2A_4+30A_2^3$ be the cumulants of $S$, and
+\[
+V=\frac{4\kappa_2-\kappa_4}6,\qquad T=\frac{64\kappa_2-20\kappa_4+\kappa_6}{120} .
+\]
+Then
+\begin{equation}\label{eq:fence}
+A_2\le V,\qquad V^2\le A_2\,T,\qquad 2\,T^2\le V^3,\qquad A_2^2\le A_4,\qquad A_4^2\le A_2A_6 .
+\end{equation}
+For the numbers~\eqref{eq:ac} this means
+\begin{equation}\label{eq:fencefinite}
+\frac1{3A_2}\le a\le\frac13,\qquad a^2+\frac1{45A_2^2}\le c,\qquad \frac{6a^2+9a-1}{20}\le c,\qquad 2\Big(c+\frac a{A_2}+\frac8{15A_2^2}\Big)^2\le\Big(a+\frac2{3A_2}\Big)^3 .
+\end{equation}
+So every limit of points $(a,c)$ of ferromagnets with $A_2\to\infty$ lies in the region
+\begin{equation}\label{eq:region}
+0\le a\le\frac13,\qquad \max\Big\{a^2,\ \frac{6a^2+9a-1}{20}\Big\}\ \le\ c\ \le\ \frac{a^{3/2}}{\sqrt2} .
+\end{equation}
+\end{theorem}
+
+The first three inequalities in~\eqref{eq:fence} come from the zeros, the last two say that no probability is negative. In particular $c>a^2$ holds for every finite ferromagnet, not only in the limit. The region~\eqref{eq:region} is a curved strip from the hot to the cold point (Figure~\ref{fig:paths}). At the cold end it is narrow: for $a=\frac13$ it allows $0.1333\le c\le0.1361$. Parts of its edges are reached (Section~\ref{sec:fence}): the lower edge for $\frac16\le a\le\frac13$ by the magnet with two atoms, and the upper edge for $a\le\frac29$ by distributions that have the property of Lee and Yang. The last of these, at $a=\frac29$, $c=\frac2{27}$, is the distribution of Maxwell with a random sign.
+
+\emph{Two exact paths.} For a box with $d-1$ sides $L$ and $M$ layers let $a_L=\ln(\lambda_0/\lambda_1)$ be the distance of the two highest levels of the transfer matrix of a layer, and $\mu_B=Ma_L/2$. For $K>\Kc$ this is the mean number of walls between up and down in the box~\cite{Walls}.
+
+\begin{theorem}[The path of long cold boxes]\label{th:chain}
+Let $d\ge3$ and $K>\Kc$. For boxes $B$ with $M\ge L$ layers and $L\to\infty$, uniformly in $M$,
+\[
+a_B-\alpha(\mu_B)\to0,\qquad c_B-\gamma(\mu_B)\to0,
+\]
+with
+\begin{equation}\label{eq:chain}
+\alpha(\mu)=\frac{\sinh\mu\cosh\mu-\mu}{2\mu\sinh^2\mu},\qquad
+\gamma(\mu)=\frac{3\sinh\mu\cosh^2\mu-3\mu\cosh\mu-2\mu^2\sinh\mu}{8\mu^2\sinh^3\mu} .
+\end{equation}
+Both functions fall strictly, from $(\frac13,\frac2{15})$ at $\mu=0$ to $(0,0)$ at $\mu=\infty$. A box that is $b$ times longer has $b$ times the $\mu$. The curve leaves the cold point with the slope $\frac9{14}$ and reaches the hot point along $c=\frac32a^2$. A ring of $n$ spins on a line with the coupling $J$ has the same limit, for $n\to\infty$ and $ne^{-2J}\to\mu$.
+\end{theorem}
+
+So a long cold magnet in three dimensions zooms out exactly like a magnet on a line, at every temperature below the critical one. The walls play the role of the broken bonds of the chain.
+
+The second exact path belongs to the complete graph: $n$ atoms, every pair with the coupling $\beta/n$. Its critical point is $\beta=1$. This case is classical~\cite{EllisNewman1978}.
+
+\begin{proposition}[The path of the complete graph]\label{pr:cw}
+For $n\to\infty$ and $(1-\beta)\sqrt n\to\lambda$ the distribution of $S/n^{3/4}$ tends to the density proportional to $e^{-x^4/12-\lambda x^2/2}$, with all its moments. So the complete graph runs along the curve of the points $(a,c)$ of these densities, $-\infty<\lambda<\infty$, and a magnet with $b$ times as many atoms at the same temperature has $\sqrt b$ times the $\lambda$. The curve passes the critical point $\lambda=0$ at $a=0.1353$, $c=0.0312$, where $q=\Gamma(\frac14)\Gamma(\frac54)/\Gamma(\frac34)^2=2.1884$. It leaves the cold point with the slope $\frac35$ and reaches the hot point along $c=3a^2$.
+\end{proposition}
+
+\emph{The two ends.} What the two exact paths show at their ends holds in general.
+
+\begin{proposition}[The ends of the paths]\label{pr:ends}
+\begin{enumerate}[label=(\alph*)]
+\item Hot end. Let a sequence of ferromagnets with $N\to\infty$ atoms have cumulants per atom that converge: $\kappa_2(S)/N\to\chi_2>0$, $\kappa_4(S)/N\to\chi_4<0$, $\kappa_6(S)/N\to\chi_6$. Then
+\[
+N\,a\to-\frac{\chi_4}{6\chi_2^2},\qquad \frac c{a^2}\to\frac3{10}\,\frac{\chi_6\chi_2}{\chi_4^2}=3-\frac3{10}\,r_6 ,\qquad r_6=10-\frac{\chi_6\chi_2}{\chi_4^2},
+\]
+and Theorem~\ref{th:fence} gives
+\[
+-\chi_4\ge2\chi_2,\qquad \chi_6\chi_2\ \ge\ \frac{10}3\chi_4^2+\frac43\chi_2\,(5|\chi_4|-8\chi_2)\ >\ \frac{10}3\chi_4^2,\qquad\text{so}\qquad r_6<\frac{20}3 .
+\]
+For boxes with free boundaries at $K<\Kc$ the cumulants per atom converge~\cite{JiangNewman2023}.
+\item Cold end. For every distribution with $\avg{S^2}=A_2$ let $\delta=S^2/A_2-1$. Then
+\[
+\frac13-a=\frac{\avg{\delta^2}}6,\qquad \frac2{15}-c=\frac{\avg{\delta^2}}{10}-\frac{\avg{\delta^3}}{120},\qquad\text{so}\qquad
+\frac{\frac2{15}-c}{\frac13-a}=\frac35-\frac{\avg{\delta^3}}{20\avg{\delta^2}} .
+\]
+Two peaks that only become narrow have $\avg{\delta^3}/\avg{\delta^2}\to0$ and the slope $\frac35$. Walls make $\delta$ lopsided and give $\frac9{14}$. No distribution has a slope above $\frac{13}{20}$.
+\end{enumerate}
+\end{proposition}
+
+The number $r_6$ is the coefficient of the sixth power in the expansion of the free energy in the magnetization. The sign rule of Newman~\cite{Newman1975}, $\chi_6\ge0$, gives $r_6\le10$; the fence improves this to $r_6<\frac{20}3$, at every temperature above the critical one. Close to the critical temperature it is universal: $r_6=2.056(5)$ in three dimensions~\cite{CPRV2002}, $r_6=0$ for the complete graph, and $r_6=5$ on the path of Theorem~\ref{th:chain}. So the paths enter the hot point along the parabolas $c=2.383\,a^2$, $c=3a^2$ and $c=\frac32a^2$.
+
+\emph{The cube in three dimensions.} Between the ends the path of the cube is not known exactly. We measured it (Section~\ref{sec:measure}, Figure~\ref{fig:paths}). The points of all sizes and temperatures fall on one curve, as the theory of finite-size scaling says they must~\cite{Binder1981}. Table~\ref{tab:path} lists the curve. At the critical temperature the cubes rest at
+\[
+a^*=0.23222(26),\qquad c^*=0.07518(14),
+\]
+close to the far more precise numbers $q=1.6036(1)$, $r=3.1053(5)$ of Hasenbusch~\cite{Hasenbusch2010}, which give $0.23273(2)$ and $0.07543(1)$. The curve passes this point with the slope $dc/da=0.5238(3)$. One doubling of the side multiplies the distance from the critical point along the curve by 3.01(3); the exponent $\nu=0.62997$ gives $2^{1/\nu}=3.005$. At both ends one doubling divides the distance to the end point by $8$.
+
+\emph{What is new.} That the cumulants of a ferromagnet are sums of powers over its zeros is a formula of Newman~\cite{Newman1975}, and inequalities between such sums are his method. We could not read his paper in full here, so we do not know whether~\eqref{eq:fence} occurs there in this form. New, as far as we know, are the exact form for finite magnets with its check by Lean, the plane with its edges, the two exact paths in it, the rule for the hot end with the bound $r_6<\frac{20}3$, the two slopes at the cold end, and the measured path with its step for doubling. To plot one such number against another, and to follow a number under doubling of the box, are standard tools~\cite{LWW1991,CEPS1995}. The path of the cube at the critical temperature is measured here and not derived. So the question we started from stays open at its centre.
+
+\section{The fence}\label{sec:fence}
+
+\emph{The zeros.} Let $n\ge2$ be the number of atoms and $X=\sinh^2h$. By the circle theorem all zeros of $\avg{e^{hS}}$ lie at purely imaginary fields, and this gives the product~\cite[formula (9)]{Scaling}
+\begin{equation}\label{eq:zeros}
+\avg{e^{hS}}^2=\prod_{j=1}^n(1+w_jX),\qquad w_j\ge1 .
+\end{equation}
+A zero at $e^{-2h}=e^{i\theta}$ contributes $w=1/\sin^2(\theta/2)$. The zeros come in pairs $\pm\theta$ with the same $w$, and the number $1$ stands for zeros that are missing. So for every $j$ there is a $k\ne j$ with $w_k\ge w_j$, or $w_j=1$, and in both cases
+\begin{equation}\label{eq:pair}
+2w_j^2\le\sum_kw_k^2 .
+\end{equation}
+
+\emph{Three sums.} For an integer $s$,
+\[
+\cosh(sh)=1+\frac{s^2}{2!}X+\frac{s^2(s^2-4)}{4!}X^2+\frac{s^2(s^2-4)(s^2-16)}{6!}X^3+\dots
+\]
+Since up and down are equally likely, $\avg{e^{hS}}=\avg{\cosh(hS)}$, and so
+\[
+\avg{e^{hS}}=1+\frac{A_2}2X+\frac{A_4-4A_2}{24}X^2+\frac{A_6-20A_4+64A_2}{720}X^3+\dots
+\]
+Squaring this and comparing with~\eqref{eq:zeros} gives the first three elementary symmetric functions of the $w_j$, and Newton's formulas turn them into the sums of powers:
+\begin{equation}\label{eq:sums}
+\sum_jw_j=A_2,\qquad\sum_jw_j^2=V,\qquad\sum_jw_j^3=T,
+\end{equation}
+with $V$ and $T$ as in Theorem~\ref{th:fence}; written with the moments, $V=(4A_2+3A_2^2-A_4)/6$ and $T=(30A_2^3-15A_2A_4+60A_2^2+A_6-20A_4+64A_2)/120$. The first two are in~\cite{Scaling}; the third is new. In Lean we obtain~\eqref{eq:sums} by differentiating both sides of~\eqref{eq:zeros} six times at $h=0$.
+
+\emph{Proof of Theorem~\ref{th:fence}.} Since $w_j\ge1$ we have $w_j\le w_j^2$, so $A_2\le V$. By the inequality of Cauchy and Schwarz,
+\[
+V^2=\Big(\sum_jw_j^{1/2}\,w_j^{3/2}\Big)^2\le\sum_jw_j\,\sum_jw_j^3=A_2T .
+\]
+By~\eqref{eq:pair} every $w_j$ is at most $\sqrt{V/2}$, so $T=\sum_jw_j\,w_j^2\le\sqrt{V/2}\;V$, which is $2T^2\le V^3$. The inequalities $A_2^2\le A_4$ and $A_4^2\le A_2A_6$ hold for the moments of every distribution, again by Cauchy and Schwarz. This is~\eqref{eq:fence}. Dividing by powers of $A_2$,
+\[
+\frac V{A_2^2}=a+\frac2{3A_2},\qquad\frac T{A_2^3}=c+\frac a{A_2}+\frac8{15A_2^2} .
+\]
+So $A_2\le V$ is $a\ge1/3A_2$, and $2T^2\le V^3$ is the last inequality of~\eqref{eq:fencefinite}. Next,
+\[
+c-a^2-\frac1{45A_2^2}=\frac{3\,(A_2T-V^2)+A_2\,(V-A_2)}{3A_2^4}\ \ge0 .
+\]
+Finally $A_4\ge A_2^2$ is $q\ge1$, that is, $a\le\frac13$, and $A_4^2\le A_2A_6$ is $r\ge q^2$, which with $q=3-6a$ reads $c\ge(q^2-15q+30)/120=(6a^2+9a-1)/20$. This is~\eqref{eq:fencefinite}, and~\eqref{eq:region} follows for $A_2\to\infty$. \qed
+
+The two lower limits in~\eqref{eq:region} cross at $a=\frac17$. For smaller $a$ the zeros give the stronger limit, for larger $a$ the positivity of the probabilities.
+
+\emph{Which edges are reached.} Two atoms with one bond have $S\in\{-2,0,2\}$, and $S=0$ has the probability $p_0=1/(1+e^{2K})\le\frac12$. Then $q=1/(1-p_0)$ and $r=q^2$. So this smallest magnet lies exactly on the lower edge $c=(6a^2+9a-1)/20$, and with $K$ from $0$ to $\infty$ it covers the part $\frac16\le a\le\frac13$. One expects the same of two large cold cubes that are joined by a few bonds: each cube is one large spin.
+
+The upper edge $c=a^{3/2}/\sqrt2$ means that one pair of zeros carries the whole sum of the squares. In the limit of large magnets this is the function
+\[
+f(t)=(1+bt^2)\,e^{(\frac12-b)t^2},\qquad a=2b^2,\quad c=2b^3 .
+\]
+It belongs to the density $\big(1+b\,(x^2/s^4-1/s^2)\big)\,e^{-x^2/2s^2}/\sqrt{2\pi s^2}$ with $s^2=1-2b$, which is not negative exactly for $b\le\frac13$. So for $a\le\frac29$ the upper edge is reached by distributions whose zeros lie where the theorem of Lee and Yang wants them. Whether Ising magnets come close to these distributions we do not know. The last one, $b=\frac13$, has the density $3\sqrt{3/2\pi}\;x^2e^{-3x^2/2}$: the distribution of Maxwell for a speed, with a random sign. It has $q=\frac53$, close to the $1.6036$ of the critical cube in three dimensions. For $a>\frac29$ the true upper edge lies below $a^{3/2}/\sqrt2$, because at the cold point the positivity alone forces $c=\frac2{15}$. The densities proportional to $|x|^{m-1}e^{-mx^2/2}$ with $m=5,7,9,\dots$ also have the property of Lee and Yang (their $f$ is a Hermite polynomial of $it$ times a bell curve). They have $a=(m-1)/3m$ and $c=(2m-1)(m-1)/15m^2$, which is between $1.4$ and $2.1\,\%$ below $a^{3/2}/\sqrt2$.
+
+At the critical point of the cube, $a^*=0.23273$, the fence allows $0.0710\le c\le0.0794$. The measured value is $0.0754$. So the second and the fourth moment alone fix the sixth cumulant of the critical cube to within $\pm6\,\%$.
+
+\section{The exact paths and the ends}\label{sec:paths}
+
+\emph{Proof of Theorem~\ref{th:chain}.} By Theorem~1 of~\cite{Scaling}, for $K>\Kc$ and $d\ge3$ the functions $f_B(t)=\avg{e^{tS/\sqrt{A_2}}}_B$ satisfy $f_B(t)-f_{\mu_B}(t)\to0$, uniformly for complex $|t|\le1$ and for all boxes with $M\ge L\to\infty$, where
+\[
+f_\mu(t)=\frac{\cosh\sqrt{\mu^2+\mu\coth\mu\;t^2}}{\cosh\mu} .
+\]
+All these functions have Taylor coefficients that are not negative and are at most $e^{t^2/2}$ for real $t$, so $|f-1|\le e^{1/8}-1<\frac12$ for $|t|\le\frac12$. Hence $\ln f_B-\ln f_{\mu_B}\to0$ uniformly on this disc, and by Cauchy's formula the coefficients of $t^4$ and $t^6$ converge: $a_B-\alpha(\mu_B)\to0$ and $c_B-\gamma(\mu_B)\to0$, where $\alpha$ and $\gamma$ are the numbers~\eqref{eq:ac} of $f_\mu$.
+
+To compute them let $\varphi(m)=\ln\cosh\sqrt m=\sum_j\ln(1+m/\pi_j^2)$ with $\pi_j=\pi(j-\frac12)$, and $u_j=1/(\mu^2+\pi_j^2)$. Then $\ln f_\mu(t)=\varphi(\mu^2+st^2)-\varphi(\mu^2)$ with $s=\mu\coth\mu=1/(2\sum_ju_j)$, and
+\begin{equation}\label{eq:usums}
+\alpha(\mu)=-2s^2\varphi''(\mu^2)=\frac{\sum_ju_j^2}{2\,(\sum_ju_j)^2},\qquad
+\gamma(\mu)=s^3\varphi'''(\mu^2)=\frac{\sum_ju_j^3}{4\,(\sum_ju_j)^3} .
+\end{equation}
+Carrying out the derivatives of $\ln\cosh\sqrt m$ gives~\eqref{eq:chain}. Since $du_j/d(\mu^2)=-u_j^2$,
+\[
+\frac{d\ln\alpha}{d(\mu^2)}=-2\Big(\frac{\sum u^3}{\sum u^2}-\frac{\sum u^2}{\sum u}\Big)<0,\qquad
+\frac{d\ln\gamma}{d(\mu^2)}=-3\Big(\frac{\sum u^4}{\sum u^3}-\frac{\sum u^2}{\sum u}\Big)<0,
+\]
+by the inequality of Cauchy and Schwarz, because the $u_j$ are not all equal. The series $\alpha=\frac13-\frac2{45}\mu^2+\dots$ and $\gamma=\frac2{15}-\frac1{35}\mu^2+\dots$ give the slope $\frac9{14}$ at the cold point. For large $\mu$, $\alpha=1/2\mu$ and $\gamma=3/8\mu^2$ up to terms of the order $e^{-2\mu}$, so $\gamma=\frac32\alpha^2$ there. A box with $bM$ layers has $\mu=bMa_L/2$.
+
+For a ring of $n$ spins on a line with the coupling $J$ and the field $h$ the transfer matrix has the levels $e^J\cosh h\pm\sqrt{e^{2J}\sinh^2h+e^{-2J}}$. For $n\to\infty$ with $ne^{-2J}\to\mu$ and $nh\to y$ the $n$-th powers of the levels, divided by $e^{nJ}$, tend to $e^{\pm\sqrt{\mu^2+y^2}}$. So $\avg{e^{hS}}\to\cosh\sqrt{\mu^2+y^2}/\cosh\mu$, which is $f_\mu$ again. \qed
+
+Formula~\eqref{eq:usums} also shows where the path lies in the fence: the numbers $u_j$ are, up to a factor, the numbers $w_j$ of~\eqref{eq:zeros}, and $\gamma/\alpha^2=\sum u\sum u^3/(\sum u^2)^2$ rises from $\frac65$ at the cold point to $\frac32$ at the hot point.
+
+\emph{Proof of Proposition~\ref{pr:cw}.} On the complete graph the probability of $S=s$ is proportional to $\binom n{(n+s)/2}e^{\beta s^2/2n}$. For $s=xn^{3/4}$ Stirling's formula gives $\ln\binom n{(n+s)/2}=\mathrm{const}-s^2/2n-s^4/12n^3+O(s^6/n^5)$, so the logarithm of the probability is $\mathrm{const}-(1-\beta)\sqrt n\,x^2/2-x^4/12+O(x^6/\sqrt n)$. The term $x^4/12$ bounds all moments uniformly, which gives the limit with its moments; for $\lambda=0$ this is the theorem of Ellis and Newman~\cite{EllisNewman1978}. The numbers $a$ and $c$ of the density $e^{-x^4/12-\lambda x^2/2}$ follow from one-dimensional integrals (program \texttt{check.py}). For $\lambda\to\infty$ the density is a bell curve with a small term $x^4$, whose free energy as a function of the magnetization has no sixth power: $r_6=0$ and $c/a^2\to3$. For $\lambda\to-\infty$ it has two narrow peaks, each a bell curve, which gives the slope $\frac35$ by Proposition~\ref{pr:ends}(b). \qed
+
+\emph{Proof of Proposition~\ref{pr:ends}.} (a) The cumulants of $S/\sqrt{A_2}$ are $\kappa_4(S)/A_2^2=-6a$ and $\kappa_6(S)/A_2^3=120c$, and $A_2=\kappa_2(S)$. So $Na\to-\chi_4/6\chi_2^2$, $N^2c\to\chi_6/120\chi_2^3$, and $c/a^2\to\frac{36}{120}\,\chi_6\chi_2/\chi_4^2$. In this limit $A_2$, $V$ and $T$ all grow like $N$: $V/N\to(4\chi_2-\chi_4)/6$ and $T/N\to(64\chi_2-20\chi_4+\chi_6)/120$. So $A_2\le V$ gives $-\chi_4\ge2\chi_2$, and $V^2\le A_2T$ gives $10\,(4\chi_2-\chi_4)^2\le3\chi_2\,(64\chi_2-20\chi_4+\chi_6)$, which is the inequality for $\chi_6\chi_2$ in the statement. Its last term is positive because $5|\chi_4|\ge10\chi_2$. The expansion of the free energy in the magnetization is the Legendre transform of the cumulants, and its sixth coefficient in the usual units is $r_6=10-\chi_6\chi_2/\chi_4^2$~\cite[formula (4.21)]{CPRV2002}.
+
+For boxes with free boundaries and $K<\Kc$, Jiang and Newman~\cite{JiangNewman2023} proved that the zeros of all boxes stay outside one disc around $h=0$. By~\eqref{eq:zeros} and $\sum w_j=A_2\le\chi_2N$ the functions $N^{-1}\ln\avg{e^{hS}}$ are then bounded on a smaller disc, uniformly in the box. They converge for real $h$, so by Vitali's theorem they converge with all derivatives at $h=0$.
+
+(b) With $S^2=A_2(1+\delta)$ we have $\avg\delta=0$, $q=1+\avg{\delta^2}$ and $r=1+3\avg{\delta^2}+\avg{\delta^3}$. Insert this into~\eqref{eq:ac}. The inequality $r\ge q^2$ is $\avg{\delta^3}\ge-\avg{\delta^2}+\avg{\delta^2}^2$, which bounds the slope by $\frac35+\frac1{20}$. If $S=\pm(mN+\sqrt{\chi N}\,G)$ with a variable $G$ that tends to a standard bell curve with its moments, then $\delta=2\varepsilon G+O(\varepsilon^2)$ with $\varepsilon^2=\chi/m^2N$, so $\avg{\delta^2}=4\varepsilon^2$ and $\avg{\delta^3}=O(\varepsilon^4)$. This gives the slope $\frac35$ and
+\[
+N\,\Big(\frac13-a\Big)\to\frac{2\chi}{3m^2} .
+\]
+The complete graph below its critical temperature is of this kind. For cubes in three dimensions below $\Kc$ it is what one expects: the walls that would make $\delta$ lopsided have a probability that falls like $e^{-\mathrm{const}\cdot L^{2}}$. \qed
+
+\emph{Speeds at the ends.} By part~(a) one doubling of the side of a box in $d$ dimensions divides $a$ by $2^d$ at the hot end, and by part~(b) it divides $\frac13-a$ by $2^d$ at the cold end of a cube. On the path of Theorem~\ref{th:chain} the cold end is different: there $\frac13-a\approx\frac2{45}\mu^2$ grows by the factor $4$ when the length doubles. For long boxes the cold point repels, for cubes it attracts.
+
+\section{The path of the cube in three dimensions, measured}\label{sec:measure}
+
+\emph{Method.} We simulated periodic cubes with $L=8,12,16,24,32$ atoms per side by the algorithm of Swendsen and Wang~\cite{SW1987}, each at 21 couplings $K=\Kc\,(1+xL^{-1/\nu})$ with $x$ between $-8$ and $8$, where $\Kc=0.221654626$~\cite{Ferrenberg2018} and $1/\nu=1.5874$. These two numbers only choose the temperatures. In this algorithm the spins are grouped into clusters whose signs are independent coins. So for clusters with the sizes $n_i$ and $p_k=\sum_in_i^k$ the moments of $S$ follow without further noise:
+\[
+S^2\to p_2,\qquad S^4\to3p_2^2-2p_4,\qquad S^6\to15p_2^3-30p_2p_4+16p_6 .
+\]
+The derivative of a mean of such a quantity $F$ with respect to $K$ is $2\,(1-e^{-2K})^{-1}$ times the covariance of $F$ with the number of open bonds. With it we obtain the direction $dc/da$ of the path from one temperature, and we interpolate between the temperatures with cubic polynomials. Each point has 800,000, 500,000, 300,000, 150,000 and 60,000 sweeps for the five sizes, in 20 blocks, and ten times as many at $\Kc$. All errors come from leaving out one block at a time.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_paths.pdf}
+\caption{The paths of a magnet under zooming out end in the hot or the cold point, and the cube in three dimensions runs between two exact paths. (a)~The plane of the numbers $a$ and $c$ of~\eqref{eq:ac}. Grey: the region~\eqref{eq:region} that Theorem~\ref{th:fence} allows. Dashed: long cold boxes (Theorem~\ref{th:chain}). Dash-dotted: the complete graph (Proposition~\ref{pr:cw}). Dots: simulated cubes with $8^3$ to $32^3$ atoms at 21 temperatures each. Triangle: the distribution of Maxwell with a sign, on the upper edge. (b)~The same with $c/a^2$ on the vertical axis, which separates the curves. Error bars are one standard error; points with an error above $0.12$ are left out. The open triangle on the axis is $3-\frac3{10}r_6=2.383$ with $r_6$ from series~\cite{CPRV2002}, where the path of the cube must end. (c)~One doubling of the side at a fixed temperature: $a$ of the larger cube against $a$ of the smaller one. The three open circles are the hot point, the critical point and the cold point, where the map crosses the diagonal. The errors are smaller than the symbols.}\label{fig:paths}
+\end{figure}
+
+\emph{One curve.} Table~\ref{tab:path} gives $c$ at ten values of $a$ for the three largest sizes. The sizes agree within their errors, except for differences of a few units in the last digit near the cold end, where the errors are of the order $10^{-5}$. So the points of different sizes and temperatures lie on one curve, the path of the cube. It runs between the path of the long cold boxes and the path of the complete graph, much closer to the second: at $a=0.2327$ the cube has $c=0.07536(1)$, the complete graph $0.0758$ and the cold boxes $0.0732$. All 105 simulated points satisfy the inequalities~\eqref{eq:fencefinite} for finite magnets.
+
+\begin{table}[t]
+\centering\small
+\caption{The path of the cube: $c$ at given $a$ for three sizes, with the two edges of the fence~\eqref{eq:region} and the two exact paths. The errors (in units of the last digit) are those of the nearest simulated temperature, across the path.}\label{tab:path}
+\begin{tabular}{@{}lllllllll@{}}
+\toprule
+ & \multicolumn{3}{c}{cube with side} & \multicolumn{2}{c}{fence} & cold & complete\\
+$a$ & 16 & 24 & 32 & lower & upper & boxes & graph\\
+\midrule
+$0.0200$ & $0.00097(7)$ & $0.00097(10)$ & $0.00080(9)$ & $0.0004$ & $0.0020$ & $0.0006$ & $0.0010$\\
+$0.0500$ & $0.00519(8)$ & $0.00513(11)$ & $0.00517(19)$ & $0.0025$ & $0.0079$ & $0.0037$ & $0.0056$\\
+$0.1000$ & $0.01810(4)$ & $0.01812(8)$ & $0.01813(14)$ & $0.0100$ & $0.0224$ & $0.0150$ & $0.0187$\\
+$0.1500$ & $0.03638(4)$ & $0.03646(4)$ & $0.03639(8)$ & $0.0242$ & $0.0411$ & $0.0330$ & $0.0370$\\
+$0.2000$ & $0.05880(1)$ & $0.05884(2)$ & $0.05890(5)$ & $0.0520$ & $0.0632$ & $0.0561$ & $0.0593$\\
+$0.2327$ & $0.07534(1)$ & $0.07536(1)$ & $0.07537(1)$ & $0.0710$ & $0.0794$ & $0.0732$ & $0.0758$\\
+$0.2600$ & $0.09011(1)$ & $0.09012(1)$ & $0.09014(2)$ & $0.0873$ & $0.0937$ & $0.0885$ & $0.0904$\\
+$0.2900$ & $0.10726(1)$ & $0.10728(1)$ & $0.10728(1)$ & $0.1057$ & $0.1104$ & $0.1063$ & $0.1075$\\
+$0.3100$ & $0.11918(1)$ & $0.11919(1)$ & $0.11920(1)$ & $0.1183$ & $0.1220$ & $0.1186$ & $0.1193$\\
+$0.3250$ & $0.12829(1)$ & $0.12830(1)$ & $0.12830(1)$ & $0.1279$ & $0.1310$ & $0.1280$ & $0.1283$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The critical point.} Table~\ref{tab:crit} lists the cubes at $\Kc$. The point moves a little with the size, which is the known correction to scaling. With the form $\mathrm{value}+\mathrm{const}\cdot L^{-0.83}$, where $0.83$ is the known exponent of the leading correction, the five sizes give for large cubes
+\[
+a^*=0.23222(26),\qquad c^*=0.07518(14),\qquad \frac{dc}{da}=0.5238(3) .
+\]
+The values $0.23273(2)$ and $0.07543(1)$ from Hasenbusch~\cite{Hasenbusch2010} are far more precise; ours lie below them by up to 2.0 standard errors, which is at the edge of what chance allows; a second correction term, which our fit leaves out, would act in this way. Along the path the size matters much less than at a fixed temperature. At $\Kc$ the number $a$ changes in the third digit between the sizes $16$ and $32$, but at $a=0.2327$ the values of $c$ in Table~\ref{tab:path} differ only in the fifth. So the correction to scaling moves the point mainly along the path, and the path itself hardly at all. The small remaining drift goes towards the value $0.07541$ that the numbers of Hasenbusch give at this $a$.
+
+\begin{table}[t]
+\centering\small
+\caption{Cubes at the critical coupling. The last column is the ratio of $da/dK$ between the cube with the side $2L$ and the cube with the side $L$.}\label{tab:crit}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+$L$ & $a$ & $c$ & $dc/da$ & $c/a^2$ & step $L\to2L$\\
+\midrule
+8 & $0.24096(8)$ & $0.07963(4)$ & $0.53578(10)$ & $1.37140(17)$ & $3.055(8)$\\
+12 & $0.23852(12)$ & $0.07838(6)$ & $0.53239(15)$ & $1.37782(27)$ & $3.048(13)$\\
+16 & $0.23702(18)$ & $0.07762(9)$ & $0.53035(23)$ & $1.3817(4)$ & $3.048(22)$\\
+24 & $0.23553(27)$ & $0.07685(14)$ & $0.5284(4)$ & $1.3854(6)$ & \\
+32 & $0.2358(5)$ & $0.07698(26)$ & $0.5288(6)$ & $1.3850(11)$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The step for doubling.} Near the critical point $a$ depends on the temperature and the size only through $(K-\Kc)L^{1/\nu}$. So the distance from the critical point along the path grows by $2^{1/\nu}=3.005$ with every doubling, and so does $da/dK$ at $\Kc$. The last column of Table~\ref{tab:crit} gives the measured factors, $3.055(8)$, $3.048(13)$ and $3.048(22)$ for the three pairs of sizes. They lie a little above the expected value. A fit of $da/dK$ over all five sizes with the same correction $L^{-0.83}$ gives the factor $3.01(3)$ for large cubes ($\chi^2=1.2$ for 2 free numbers), in agreement with $3.005$. Without the correction the fit gives $3.057(5)$, so the difference is the correction to scaling of small cubes. Figure~\ref{fig:paths}(c) shows the whole map: $a$ after one doubling against $a$ before. It has three fixed points, the hot point, the critical point and the cold point. At the critical point it is steeper than the diagonal, so the point is driven away; at the two ends it is flatter, with the slope $\frac18$ of Proposition~\ref{pr:ends}.
+
+\emph{The two ends.} At the cold end the 35 simulated points with $a>0.3$ have slopes $(\frac2{15}-c)/(\frac13-a)$ between $0.601$ and $0.608$. This is the slope $\frac35$ of two peaks that become narrow, not the $\frac9{14}$ of the walls: a cold cube has no walls. At the hot end the path must reach the parabola $c=2.383\,a^2$. The measured $c/a^2$ rises towards this value when $a$ falls (Figure~\ref{fig:paths}(b)): it is $1.6182(11)$ at $a=0.15$, $1.811(4)$ at $a=0.10$, $2.068(24)$ at $a=0.05$ and $2.31(12)$ at $a=0.02$. For smaller $a$ our errors grow quickly, because $c$ is then a small difference of large moments. A straight line through the 15 points with $a<0.07$ of the three largest sizes gives $2.39(7)$ at $a=0$. This agrees with $2.383$, but the straight line is only a guess for the form of the curve, so the hot end is not tested sharply here. The rule itself is exact for the complete graph and for the cold boxes.
+
+\section{What Lean has checked}\label{sec:lean}
+
+The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked the inequalities~\eqref{eq:fence} and~\eqref{eq:fencefinite} of Theorem~\ref{th:fence} for every finite network with couplings that are not negative, and the third sum in~\eqref{eq:sums} (Table~\ref{tab:lean}). The file \texttt{Flow.lean} has 335 lines. It builds on \texttt{Scaling.lean} of~\cite{Scaling}, which contains the product~\eqref{eq:zeros}, the inequality~\eqref{eq:pair} and the first two sums, and through it on the circle theorem. There are no gaps, and only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used.
+
+\begin{table}[t]
+\centering\small
+\caption{What Lean has checked. $A$, $B$, $C$ stand for $A_2$, $A_4$, $A_6$.}\label{tab:lean}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{112mm}@{}}
+\toprule
+name in Lean & statement\\
+\midrule
+\texttt{power\_sums3}, \texttt{sinh\_derivs6} & the third derivative of a product of factors $1+wx$, and six derivatives of a polynomial in $\sinh^2h$\\
+\texttt{weights\_moments6} & $\sum_jw_j^3=T$, the third sum in~\eqref{eq:sums}\\
+\texttt{cauchy3}, \texttt{pairs3}, \texttt{sq\_sum\_ge} & three inequalities between sums of powers of numbers\\
+\texttt{plane\_fence} & formula~\eqref{eq:fence}: $0<A$, $A^2\le B$, $B^2\le AC$, $V^2\le AT$, $2T^2\le V^3$, $A\le V$\\
+\texttt{plane\_fence\_scaled} & $(V/A^2)^2\le T/A^3$ and $2\,(T/A^3)^2\le(V/A^2)^3$\\
+\texttt{plane\_fence\_plain} & the first three parts of formula~\eqref{eq:fencefinite}: $1/3A\le a\le\frac13$, $a^2+1/45A^2\le c$, $(6a^2+9a-1)/20\le c$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{What Lean has not checked.} It has not checked the limit~\eqref{eq:region} of large magnets, which follows from~\eqref{eq:fencefinite} by letting $A_2$ grow, nor Theorem~\ref{th:chain} and Propositions~\ref{pr:cw} and~\ref{pr:ends}. Theorem~\ref{th:chain} rests on Theorem~1 of~\cite{Scaling}, which is proved there on paper with theorems about the infinite lattice that are quoted~\cite{DGR2020,Bodineau2006}. Nor has it checked any measured number. The program \texttt{check.py} tests~\eqref{eq:sums} and~\eqref{eq:fence} once more with exact fractions on 300 random networks with up to 9 atoms.
+
+\section{What was known, what is new, what is open}\label{sec:open}
+
+\emph{Known.} The flow of the distribution of a block and its fixed point go back to Binder and Bruce~\cite{Binder1981,Bruce1981}; the critical distribution of the cube and its moments are known precisely~\cite{TsypinBloete2000,Hasenbusch2010}. Following a ratio under doubling of the box is the step scaling function of L\"uscher, Weisz and Wolff~\cite{LWW1991}, used for spin models in~\cite{CEPS1995}. That the cumulants of a ferromagnet are sums of powers over the zeros is Newman's formula~\cite{Newman1975}, with the signs of the cumulants as a consequence; later work proves that the cumulants are also monotone in the couplings~\cite{CJN2023}. The limit of the complete graph is classical~\cite{EllisNewman1978}. That block rules can have no energy function is proved in~\cite{vEFS1993}; the block spins then still have a description as Gibbs states in a weaker sense~\cite{BKL1998}.
+
+\emph{New, as far as we know.} The third sum in~\eqref{eq:sums} and the fence of Theorem~\ref{th:fence} in its exact form for finite magnets, with its check by Lean; the description of its edges; the path of long cold boxes with its formula~\eqref{eq:chain}; the rule for the hot end with $r_6<\frac{20}3$; the two slopes at the cold end; and the measured path of the cube with its position between the two exact paths.
+
+\emph{Open.} The path of the cube at the critical temperature is measured and not derived, and neither are its critical point $(a^*,c^*)$ and its direction there. For that one would have to know the critical distribution itself, which is the question of the exact scaling functions~\cite{Scaling}. The preprint~\cite{Huang2026} claims that this distribution exists; it gives no formula for it. We have also not found the exact upper edge of the fence for $a>\frac29$, and we do not know whether Ising magnets come close to the upper edge at all: the three paths of this paper keep a clear distance from it. A proof that the measured path is the same for all magnets of the Ising class in three dimensions would be a proof of universality, which is open. We followed only one block, the whole box. The joint distribution of many blocks is the full flow. Away from the critical temperature its limit is known: independent bell curves on the hot side~\cite{Newman1980}, and blocks that all point the same way on the cold side~\cite{Bodineau2006}.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to number~26, ``renormalization group flow trajectories: derive exact flow trajectories''. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 28 December 2026. No human expert has checked them yet. Of the papers~\cite{vEFS1993,Arz2026,JiangNewman2023,CJN2023,Newman1975} we read only the abstracts or first pages, and of~\cite{CPRV2002} the definition of $r_6$ and its value. The papers~\cite{GriffithsPearce1979,KennedyRychkov2022,BKL1998,Binder1981,Bruce1981,LWW1991,CEPS1995} we know only from their abstracts or from the literature that quotes them. The other classical results are quoted from our general knowledge of the literature, with checked references. We may have missed earlier versions of Theorem~\ref{th:fence}.
+
+The paper comes with the folder \texttt{lean}, which has the proof for Lean and a text that explains how to run it, and with the folder \texttt{programs}. There \texttt{flow.c} is the simulation of the cubes, the files \texttt{cubes\_LL.txt} are its results for the side $LL$, one line for each block of sweeps, and \texttt{check.py} tests the formulas and repeats all numbers of this paper from these files.
+\begin{thebibliography}{99}\small
+
+\bibitem{GriffithsPearce1979} R.~B.~Griffiths, P.~A.~Pearce, Mathematical properties of position-space renormalization-group transformations, \emph{J. Stat. Phys.} \textbf{20} (1979) 499. \href{https://doi.org/10.1007/BF01012897}{doi:10.1007/BF01012897}
+
+\bibitem{vEFS1993} A.~C.~D.~van~Enter, R.~Fern\'andez, A.~D.~Sokal, Regularity properties and pathologies of position-space renormalization-group transformations: scope and limitations of Gibbsian theory, \emph{J. Stat. Phys.} \textbf{72} (1993) 879. \href{https://doi.org/10.1007/BF01048183}{doi:10.1007/BF01048183}
+
+\bibitem{KennedyRychkov2022} T.~Kennedy, S.~Rychkov, Tensor RG approach to high-temperature fixed point, \emph{J. Stat. Phys.} \textbf{187} (2022) 33. \href{https://doi.org/10.1007/s10955-022-02924-4}{doi:10.1007/s10955-022-02924-4}
+
+\bibitem{Arz2026} F.~Arz, Cluster representation of renormalization group transformations and a rigorous proof for convergence of the RG-flow of the Ising model to trivial fixed points away from criticality, preprint (2026). \href{https://arxiv.org/abs/2608.18862}{arXiv:2608.18862}
+
+\bibitem{Huang2026} T.~C.~Huang, Construction of the three-dimensional Ising conformal field theory, preprint without review, Hexagon 2612.02399v2 (16 December 2026). \href{https://hexagonmath.org/2612.02399}{hexagonmath.org/2612.02399}
+
+\bibitem{Binder1981} K.~Binder, Finite size scaling analysis of Ising model block distribution functions, \emph{Z. Phys. B} \textbf{43} (1981) 119. \href{https://doi.org/10.1007/BF01293604}{doi:10.1007/BF01293604}
+
+\bibitem{Bruce1981} A.~D.~Bruce, Probability density functions for collective coordinates in Ising-like systems, \emph{J. Phys. C} \textbf{14} (1981) 3667. \href{https://doi.org/10.1088/0022-3719/14/25/012}{doi:10.1088/0022-3719/14/25/012}
+
+\bibitem{TsypinBloete2000} M.~M.~Tsypin, H.~W.~J.~Bl\"ote, Probability distribution of the order parameter for the three-dimensional Ising-model universality class: a high-precision Monte Carlo study, \emph{Phys. Rev. E} \textbf{62} (2000) 73. \href{https://doi.org/10.1103/PhysRevE.62.73}{doi:10.1103/PhysRevE.62.73}
+
+\bibitem{Hasenbusch2010} M.~Hasenbusch, Finite size scaling study of lattice models in the three-dimensional Ising universality class, \emph{Phys. Rev. B} \textbf{82} (2010) 174433. \href{https://doi.org/10.1103/PhysRevB.82.174433}{doi:10.1103/PhysRevB.82.174433}
+
+\bibitem{Scaling} V.~Dang, The scaling functions of the Ising magnet: one family at every temperature except the critical one, and a window at the critical one, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{LeeYang1952} T.~D.~Lee, C.~N.~Yang, Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model, \emph{Phys. Rev.} \textbf{87} (1952) 410. \href{https://doi.org/10.1103/PhysRev.87.410}{doi:10.1103/PhysRev.87.410}
+
+\bibitem{Walls} V.~Dang, The law of the walls in a long Ising magnet below the critical temperature, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{EllisNewman1978} R.~S.~Ellis, C.~M.~Newman, Limit theorems for sums of dependent random variables occurring in statistical mechanics, \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{44} (1978) 117. \href{https://doi.org/10.1007/BF00533049}{doi:10.1007/BF00533049}
+
+\bibitem{JiangNewman2023} J.~Jiang, C.~M.~Newman, Thermodynamic limit of the first Lee--Yang zero, \emph{Comm. Pure Appl. Math.} \textbf{77} (2024) 1224. \href{https://doi.org/10.1002/cpa.22159}{doi:10.1002/cpa.22159}
+
+\bibitem{Newman1975} C.~M.~Newman, Inequalities for Ising models and field theories which obey the Lee--Yang theorem, \emph{Commun. Math. Phys.} \textbf{41} (1975) 1. \href{https://doi.org/10.1007/BF01608542}{doi:10.1007/BF01608542}
+
+\bibitem{CPRV2002} M.~Campostrini, A.~Pelissetto, P.~Rossi, E.~Vicari, 25th-order high-temperature expansion results for three-dimensional Ising-like systems on the simple-cubic lattice, \emph{Phys. Rev. E} \textbf{65} (2002) 066127. \href{https://doi.org/10.1103/PhysRevE.65.066127}{doi:10.1103/PhysRevE.65.066127}
+
+\bibitem{LWW1991} M.~L\"uscher, P.~Weisz, U.~Wolff, A numerical method to compute the running coupling in asymptotically free theories, \emph{Nucl. Phys. B} \textbf{359} (1991) 221. \href{https://doi.org/10.1016/0550-3213(91)90298-C}{doi:10.1016/0550-3213(91)90298-C}
+
+\bibitem{CEPS1995} S.~Caracciolo, R.~G.~Edwards, S.~J.~Ferreira, A.~Pelissetto, A.~D.~Sokal, Extrapolating Monte Carlo simulations to infinite volume: finite-size scaling at $\xi/L\gg1$, \emph{Phys. Rev. Lett.} \textbf{74} (1995) 2969. \href{https://doi.org/10.1103/PhysRevLett.74.2969}{doi:10.1103/PhysRevLett.74.2969}
+
+\bibitem{SW1987} R.~H.~Swendsen, J.-S.~Wang, Nonuniversal critical dynamics in Monte Carlo simulations, \emph{Phys. Rev. Lett.} \textbf{58} (1987) 86. \href{https://doi.org/10.1103/PhysRevLett.58.86}{doi:10.1103/PhysRevLett.58.86}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{DGR2020} H.~Duminil-Copin, S.~Goswami, A.~Raoufi, Exponential decay of truncated correlations for the Ising model in any dimension for all but the critical temperature, \emph{Commun. Math. Phys.} \textbf{374} (2020) 891. \href{https://doi.org/10.1007/s00220-019-03633-y}{doi:10.1007/s00220-019-03633-y}
+
+\bibitem{Bodineau2006} T.~Bodineau, Translation invariant Gibbs states for the Ising model, \emph{Probab. Theory Relat. Fields} \textbf{135} (2006) 153. \href{https://doi.org/10.1007/s00440-005-0457-0}{doi:10.1007/s00440-005-0457-0}
+
+\bibitem{CJN2023} F.~Camia, J.~Jiang, C.~M.~Newman, Monotonicity of Ursell functions in the Ising model, \emph{Commun. Math. Phys.} \textbf{401} (2023) 2459. \href{https://doi.org/10.1007/s00220-023-04693-x}{doi:10.1007/s00220-023-04693-x}
+
+\bibitem{BKL1998} J.~Bricmont, A.~Kupiainen, R.~Lefevere, Renormalization group pathologies and the definition of Gibbs states, \emph{Commun. Math. Phys.} \textbf{194} (1998) 359. \href{https://doi.org/10.1007/s002200050362}{doi:10.1007/s002200050362}
+
+\bibitem{Newman1980} C.~M.~Newman, Normal fluctuations and the FKG inequalities, \emph{Commun. Math. Phys.} \textbf{74} (1980) 119. \href{https://doi.org/10.1007/BF01197754}{doi:10.1007/BF01197754}
+
+\end{thebibliography}
+
+\end{document}
