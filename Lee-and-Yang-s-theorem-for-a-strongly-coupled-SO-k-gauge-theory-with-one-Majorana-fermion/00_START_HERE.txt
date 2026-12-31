@@ -1,0 +1,31 @@
+PAPER 03
+Lee and Yang’s theorem for a strongly coupled SO(k) gauge theory with one Majorana fermion
+Dang Van Viet, Dresden. 27 December 2026, 13:54.
+
+IN ONE SENTENCE
+In this gauge theory all zeros of the partition function lie on 2k straight rays, for every finite network.
+
+HOW SURE
+Lean checked the theorem. Lean has checked the theorem, including the equality of the two models.
+
+PLEASE NOTE
+- It does not say where on the rays the zeros lie, and it gives no critical point.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+lee_yang_twin.pdf (in this folder)
+Its name in the chat was lee_yang_twin.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  ising_twin.pdf  =  ../The-Ising-model-as-a-strongly-coupled-SO-k-gauge-theory-with-one-Majorana-fermion/ising_twin.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  check_lee_yang.py
+  check_numbers.py
+  check_output.txt
+  figures/
+  lean/
+  lee_yang_twin.tex
+
+The name of this folder in the chat was lee_yang_twin.

@@ -1,0 +1,32 @@
+two atoms, one bond, k = 2, 12 points, 15 bonds, kappa = 0.3+0.25i
+   magnet          7.1592220504+0.3190074428i
+   sets of bonds   7.1592220504+0.3190074428i
+   all rotations   7.1592220504+0.3190074428i
+   first zero: tanh H = 1.36456056 i, kappa = 0.4768928181-0.4768928181i, angle / (pi/2k) = -1.0000000000, gauge theory there: 9.8e-15
+two atoms, one bond, k = 4, 12 points, 15 bonds, kappa = 0.3+0.25i
+   magnet          8.1408486872-0.1248555255i
+   sets of bonds   8.1408486872-0.1248555255i
+   60000 random matrices of SO(4): 8.436-0.033i, error of the mean 0.275
+   first zero: tanh H = 1.36456056 i, kappa = 0.2387961040-0.5765047929i, angle / (pi/2k) = -3.0000000000, gauge theory there: 4.4e-15
+two atoms, one bond, k = 6, 12 points, 15 bonds, kappa = 0.3+0.25i
+   magnet          7.9817073150+0.0348914610i
+   sets of bonds   7.9817073150+0.0348914610i
+   first zero: tanh H = 1.36456056 i, kappa = 0.1573745153-0.5873296871i, angle / (pi/2k) = -5.0000000000, gauge theory there: 2.2e-14
+two atoms, one bond, k = 8, 12 points, 15 bonds, kappa = 0.3+0.25i
+   magnet          8.0009890731-0.0081862727i
+   sets of bonds   8.0009890731-0.0081862727i
+   first zero: tanh H = 1.36456056 i, kappa = 0.1170979252-0.5886910237i, angle / (pi/2k) = -7.0000000000, gauge theory there: 3.9e-14
+triangle, k = 2, 24 points, 30 bonds, kappa = 0.3+0.25i
+   magnet          11.1257960066+2.3448169347i
+   sets of bonds   11.1257960066+2.3448169347i
+   all rotations   11.1257960066+2.3448169347i
+   first zero: tanh H = 0.74026927 i, kappa = 0.3512523471-0.3512523471i, angle / (pi/2k) = -1.0000000000, gauge theory there: 1.5e-14
+triangle, k = 4, 24 points, 30 bonds, kappa = 0.3+0.25i
+   magnet          18.3410971340-0.9177320380i
+   sets of bonds   18.3410971340-0.9177320380i
+   first zero: tanh H = 0.74026927 i, kappa = 0.2049398733-0.4947686215i, angle / (pi/2k) = -3.0000000000, gauge theory there: 2.6e-14
+cube of eight atoms, tanh K = 0.3: distance of the zeros from the unit circle at most 6.7e-16
+   zeros at tanh H = +- i * ['0.403541', '0.884343', '1.807206', '5.479105']
+   k = 2: |kappa| = ['0.366761', '0.542937', '0.776146', '1.351432'] on 4 rays
+   k = 4: |kappa| = ['0.460162', '0.559879', '0.669409', '0.883317'] on 8 rays
+   k = 6: |kappa| = ['0.496311', '0.565644', '0.637197', '0.766580'] on 12 rays
