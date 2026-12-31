@@ -43,7 +43,7 @@ We prove that the Ising model on every finite network, with any real couplings, 
 
 The proof is short. The average over one gauge matrix keeps only two terms: no colour crosses the bond, or all colours cross it together. What remains is the expansion of the Ising model in closed loops. The only danger is a phase of the loops. If the hopping matrices on the cubic lattice belong to the four directions of a tetrahedron, the phases cancel exactly when $k$ is a multiple of six. We give the reason: the directions along a loop walk on the edges of a cube, and each of its six faces contributes $60^\circ$.
 
-All theorems, with Haar's measure on $\SO(k)$, have been checked by the proof assistant Lean~4. They hold at infinite coupling and do not prove the conjectured dualities of the continuum theories.
+All theorems, with Haar's measure on $\SO(k)$, have been checked by the proof assistant Lean~4. They hold at infinite coupling and do not prove the conjectured dualities of the continuum theories. They translate the Ising model but do not solve it: no closed formula for its critical point or its critical exponents in three dimensions follows from them.
 \end{abstract}
 
 \section{Introduction}
@@ -427,7 +427,7 @@ control & cubic lattice, $2\times1\times2$ atoms & $\SO(2)$ & $138.5757-0.38\,i$
 \begin{itemize}
 \item \emph{Finite coupling.} The theorems hold at infinite gauge coupling. With a plaquette term the gauge theory is a different one. We do not know which magnet, if any, corresponds to it exactly.
 \item \emph{The continuum.} The conjectured dualities~\cite{Aharony2017,Metlitski2017} speak about theories with a Chern--Simons term near their critical points. The theorems support the picture that the spin is a baryon, as in~\cite{Shankar2022}. They do not prove a duality of continuum theories. Remark~(ii) shows how little of the group is visible at infinite coupling.
-\item \emph{The solution of the model.} The theorems translate the three-dimensional Ising model into another problem. They give no formula for its critical coupling or its exponents.
+\item \emph{The solution of the model.} The theorems translate the three-dimensional Ising model into another problem. They give no closed formula for its critical coupling or its critical exponents. We know of no accepted one, and whether one exists is an open question.
 \end{itemize}
 
 A next step would be a plaquette term as a small correction. Then the theories with different $k$ are no longer equivalent, and one could ask whether their critical points stay in the Ising class down to weak coupling.

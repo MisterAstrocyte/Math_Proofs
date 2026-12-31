@@ -1,0 +1,26 @@
+PAPER 02
+The Ising model as a strongly coupled SO(k) gauge theory with one Majorana fermion: an exact lattice duality, checked by a proof assistant
+Dang Van Viet, Dresden. 27 December 2026, 12:43.
+
+IN ONE SENTENCE
+Every finite Ising magnet is exactly the same as a gauge theory with one kind of fermion and k colours (k even) at infinite coupling.
+
+HOW SURE
+Lean checked all theorems. All theorems are checked by Lean, with Haar's measure on SO(k).
+
+PLEASE NOTE
+- It translates the magnet into another language. It does not solve it.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+ising_twin.pdf (in this folder)
+Its name in the chat was ising_twin.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  check_numbers.py
+  figures/
+  ising_twin.tex
+  lean/
+
+The name of this folder in the chat was ising_twin.
