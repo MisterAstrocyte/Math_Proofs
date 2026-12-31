@@ -7,7 +7,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
-/-! Cores of Lemma 1(c) and of the uniqueness step of the agent "ladder" (31 December 2026), p = 1.
+/-! Cores of Lemma 1(c) and of the uniqueness step in Section 2 of "Exact solutions of the crossing equation" (31 December 2026), p = 1.
 q = m + 1/2, c = lam + 3/4, D(q) = q^2 + c. -/
 namespace Ladder
 

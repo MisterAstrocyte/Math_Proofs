@@ -24,7 +24,7 @@
 \hypersetup{pdftitle={Exact solutions of the crossing equation: moving fields on a line, a region in the plane, and closed ways in space},pdfauthor={Dang Van Viet}}
 \title{Exact solutions of the crossing equation:\\ moving fields on a line, a region in the plane,\\ and closed ways in space}
 \author{Dang Van Viet\\[2pt] \normalsize Dresden, Germany\\ \normalsize \href{mailto:viet.dang.de@gmail.com}{viet.dang.de@gmail.com}}
-\date{31 December 2026}
+\date{31 December 2026 (version 2)}
 \begin{document}
 \maketitle
 \vspace{-4mm}
@@ -39,12 +39,12 @@ Does the crossing equation have a solution with the spectrum of the critical Isi
 \emph{In space} finite sums of products of powers never give a solution with $e>2s$ if $s<2$. At $s=3$ we write down one that works.
 Newton's method needs a bounded inverse of the linearized equations. On a line it exists. In the plane and in space, at the free field, a single new field with spin two or more has no bounded repair.
 
-So a proof for space has to move whole lines of fields together. The numbers of the magnet are not found here.
+So a proof of this kind for space has to move whole lines of fields together. The numbers of the magnet are not found here.
 \end{abstract}
 
 \section{What we ask, and what we find}\label{sec:intro}
 
-The crossing equation says that one can compute the correlation of four fields in two ways and must get the same result. For the critical Ising magnet in three dimensions the conformal bootstrap uses it to bound the dimension $s$ of the spin and the dimension $e$ of the energy~\cite{Chang}. The bounds are sharp: the allowed region is a tiny island. But a bound can only say \emph{no}. It does not show that a solution exists inside of the island. In~\cite{P3} we called this missing proof (E), and we showed that on a line, where fields live in one dimension, a finite calculation can say \emph{yes}. There all heavy fields sit at fixed places, the rungs of a ladder.
+The crossing equation says that one can compute the correlation of four fields in two ways and must get the same result. For the critical Ising magnet in three dimensions the conformal bootstrap uses it to bound the dimension $s$ of the spin and the dimension $e$ of the energy~\cite{Chang}. The bounds are sharp: the allowed region is a tiny island. But a bound can only say \emph{no}. It does not show that a solution exists inside of the island. In~\cite{P3} we called this missing proof (E), and we showed that on a line, where fields live in one dimension, a finite calculation can say \emph{yes}. There all heavy fields sit at fixed places, the rungs of a ladder. (A solution could also come from the lattice. A preprint of 338 pages by T.~C.~Huang~\cite{Huang2} claims that the critical magnet in space has exactly one scaling limit and that this limit is conformal. The preprint is not refereed. We have read 72 pages and found no error there~\cite{P8}, and we use nothing from it.)
 
 This paper asks how one could say yes in more difficult situations. It has four parts, which can be read one by one.
 
@@ -706,7 +706,7 @@ The author asked Claude, an AI model made by Anthropic, to try the best ideas th
 
 \emph{Tests by the second instance.} The solutions of Table~\ref{tab:ladder} were computed again with an older program and another form of Newton's method at four points $(e,g)$; all numbers lie inside the proved bounds. The criterion of Theorem~\ref{th:planeregion-one} was compared with the signs of the strengths at 26 random points. The functions of order four behind Theorem~\ref{th:planeregion-two} were put into the crossing equation at five points near the magnet, with an error below $10^{-37}$. The sums of Theorems~\ref{th:powers-two} and~\ref{th:powers-three} were expanded in blocks of three dimensions with fractions and an independent recursion, up to dimension 18 and 20. The explicit inverse in Appendix~\ref{app:inverse} was compared with derivatives of the random walk of~\cite{P3} for four values of $p$. None of these tests found a disagreement.
 
-The package has one folder for each section.
+The package \texttt{exact\_solutions.zip} contains this text, one folder for each section with programs, data, Lean files and outputs, and a \texttt{README.md} that says how to run them.
 \begin{itemize}
 \item \texttt{ladder}: \texttt{prove.py} and \texttt{more.py} (Theorem~\ref{th:ladder-point}), \texttt{cover.py}, \texttt{prove0.py} and \texttt{check\_boxes.py} (Theorem~\ref{th:ladder-region}), \texttt{Ladder.lean}, and eight programs with tests.
 \item \texttt{planeregion}: \texttt{prove\_strip.py} and \texttt{corner.py} (Theorem~\ref{th:planeregion-two}), \texttt{prove\_points.py} (Section~\ref{sec:planeregion-gap}), \texttt{checks\_theorem1.py}, \texttt{gap\_check.py}, and the program for Figure~\ref{fig:planeregion}.
@@ -714,6 +714,8 @@ The package has one folder for each section.
 \item \texttt{inverse}: \texttt{allp.py} (Theorem~\ref{th:inverse-line} for $s\ge0.7$), the programs for Table~\ref{tab:inverse}, and tests.
 \end{itemize}
 The computer proofs use ball arithmetic with the library Arb~\cite{Arb}. The Lean files have no gaps and use only the three standard axioms of Lean~\cite{Lean}. They contain the steps named in the text and not the whole proofs. The formula for the Ashkin--Teller blocks~\cite{Zamolodchikov1986} and the error bound for Stirling's series are quoted from memory.
+
+\emph{What has changed in version 2.} The theorems, their numbers and the proofs are the same. Section~\ref{sec:intro} names a claim about the lattice magnet in space. The last paragraph of the abstract now says ``a proof of this kind''. The references name the packages.
 
 \appendix
 \section{Bounds for infinitely many moving fields}\label{app:ladder}
@@ -1166,7 +1168,9 @@ For $\omega\ge\omega_0>0$ this is at most $C(\omega_0)(1+\log(n+1))$. Hence $|\p
 \end{proof}
 \begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}\setlength{\parsep}{2pt}
 \bibitem{Chang} C.-H.~Chang, V.~Dommes, R.~S.~Erramilli, P.~Kravchuk, M.~S.~Mitchell, D.~Poland, D.~Simmons-Duffin, Spectra and correlators in the 3d Ising CFT, preprint (17 December 2026). \href{https://arxiv.org/abs/2612.29505}{arXiv:2612.29505}
-\bibitem{P3} Dang Van Viet, Three missing proofs for the numbers of the critical Ising magnet: partial results, manuscript with programs and Lean files (31 December 2026).
+\bibitem{P3} Dang Van Viet, Three missing proofs for the numbers of the critical Ising magnet: partial results, version 2, manuscript (31 December 2026). Text, programs, data and Lean files: package \texttt{three\_proofs.zip}.
+\bibitem{Huang2} T.~C.~Huang (listed contributor), Construction of the three-dimensional Ising conformal field theory, preprint, 338 pages, Hexagon 2612.02399v2 (15 December 2026). \href{https://hexagonmath.org/pdf/2612.02399v2}{hexagonmath.org/pdf/2612.02399v2}
+\bibitem{P8} Dang Van Viet, The critical Ising magnet in space is never the free field: a checked and shortened proof, and what follows, manuscript (31 December 2026). Text, programs and Lean files: package \texttt{never\_free.zip}.
 \bibitem{CaronHuot2017} S.~Caron-Huot, Analyticity in spin in conformal theories, \emph{J. High Energy Phys.} \textbf{09} (2017) 078. \href{https://doi.org/10.1007/JHEP09(2017)078}{doi:10.1007/JHEP09(2017)078}
 \bibitem{Arb} F.~Johansson, Arb: Efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017) 1281. \href{https://doi.org/10.1109/TC.2017.2690633}{doi:10.1109/TC.2017.2690633}
 \bibitem{MP1} D.~Maz\'a\v c, M.~F.~Paulos, The analytic functional bootstrap. Part I: 1D CFTs and 2D S-matrices, \emph{J. High Energy Phys.} \textbf{02} (2019) 162. \href{https://doi.org/10.1007/JHEP02(2019)162}{doi:10.1007/JHEP02(2019)162}
@@ -1184,7 +1188,7 @@ For $\omega\ge\omega_0>0$ this is at most $C(\omega_0)(1+\log(n+1))$. Hence $|\p
 \bibitem{Hogervorst2016} M.~Hogervorst, Dimensional reduction for conformal blocks, \emph{J. High Energy Phys.} \textbf{09} (2016) 017. \href{https://doi.org/10.1007/JHEP09(2016)017}{doi:10.1007/JHEP09(2016)017}
 \bibitem{PQR} S.~Pal, J.~Qiao, S.~Rychkov, Twist accumulation in conformal field theory: a rigorous approach to the lightcone bootstrap, \emph{Commun. Math. Phys.} \textbf{402} (2023) 2169. \href{https://doi.org/10.1007/s00220-023-04767-w}{doi:10.1007/s00220-023-04767-w}
 \bibitem{MRZ2021} D.~Maz\'a\v c, L.~Rastelli, X.~Zhou, A basis of analytic functionals for CFTs in general dimension, \emph{J. High Energy Phys.} \textbf{08} (2021) 140. \href{https://doi.org/10.1007/JHEP08(2021)140}{doi:10.1007/JHEP08(2021)140}
-\bibitem{P2} Dang Van Viet, Convergence of the numerical conformal bootstrap II: islands of several scalars, manuscript with programs and Lean files (31 December 2026).
+\bibitem{P2} Dang Van Viet, Convergence of the numerical conformal bootstrap II: islands of several scalars, manuscript (31 December 2026). Text, programs and Lean files: package \texttt{bootstrap\_islands.zip}.
 \bibitem{SSW2018} D.~Simmons-Duffin, D.~Stanford, E.~Witten, A spacetime derivation of the Lorentzian OPE inversion formula, \emph{J. High Energy Phys.} \textbf{07} (2018) 085. \href{https://doi.org/10.1007/JHEP07(2018)085}{doi:10.1007/JHEP07(2018)085}
 \bibitem{SD} D.~Simmons-Duffin, The lightcone bootstrap and the spectrum of the 3d Ising CFT, \emph{J. High Energy Phys.} \textbf{03} (2017) 086. \href{https://doi.org/10.1007/JHEP03(2017)086}{doi:10.1007/JHEP03(2017)086}
 \bibitem{Atkinson1968} D.~Atkinson, A proof of the existence of functions that satisfy exactly both crossing and unitarity. I, \emph{Nucl. Phys. B} \textbf{7} (1968) 375. \href{https://doi.org/10.1016/0550-3213(68)90091-6}{doi:10.1016/0550-3213(68)90091-6}

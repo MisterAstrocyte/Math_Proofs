@@ -6,7 +6,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Sums of power products below s = d - 1: the finite core of Theorem 1
+# Sums of power products below s = d - 1: the finite core of Theorem 12 of the paper
 31 December 2026.  Made with Claude, an AI model by Anthropic.
 
 `B` is the finite set of the exponents `b` on the line of the largest exponent `m`, `c b` the coefficient of the point `(m, b, s-m-b)`.
@@ -74,7 +74,7 @@ theorem sum_pos_of_partner (B : Finset ℝ) (c : ℝ → ℝ) (hB : B.Nonempty) 
     rw [split, hN0, hPB]; simp only [sum_empty, zero_add]
     exact sum_pos (fun b hb => posP b (by rw [hPB]; exact hb)) hB
 
-/-- The finite core of Theorem 1: the lightest scalar has a positive strength. -/
+/-- The finite core of Theorem 12: the lightest scalar has a positive strength. -/
 theorem lightest_scalar_pos {s m nu : ℝ} (hnu1 : nu ≤ 1) (hs : s < 1 + 2 * nu) (hm : m ≤ s - nu) (hm0 : 0 < s - m)
     (B : Finset ℝ) (c : ℝ → ℝ) (hB : B.Nonempty) (h0 : ∀ b ∈ B, c b ≠ 0)
     (top : ∀ b ∈ B, c b < 0 → s - m - b ≠ 0 → ∃ k : ℝ, 1 ≤ k ∧ s - m - b + k ≤ m)

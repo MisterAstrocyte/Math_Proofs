@@ -46,5 +46,5 @@ def draw(sizes=(9,8,8)):
     ins.set_facecolor('white')
     return fig,ax,ins
 if __name__=='__main__':
-    plt.rcParams.update({'font.size':9,'axes.labelsize':9,'xtick.labelsize':8,'ytick.labelsize':8,'axes.spines.top':False,'axes.spines.right':False,'xtick.direction':'out','ytick.direction':'out','xtick.major.size':3,'ytick.major.size':3,'pdf.fonttype':42,'axes.linewidth':.8})
+    plt.rcParams.update({'font.family':'DejaVu Sans','font.size':9,'axes.labelsize':9,'xtick.labelsize':8,'ytick.labelsize':8,'axes.spines.top':False,'axes.spines.right':False,'xtick.direction':'out','ytick.direction':'out','xtick.major.size':3,'ytick.major.size':3,'pdf.fonttype':42,'axes.linewidth':.8})
     fig,ax,ins=draw(); out=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else H/'plane_region.pdf'; fig.savefig(out); print('drawn',out.name)

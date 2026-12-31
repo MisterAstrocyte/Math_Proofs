@@ -1,0 +1,30 @@
+PAPER 30
+Exact solutions of the crossing equation: moving fields on a line, a region in the plane, and closed ways in space
+Dang Van Viet, Dresden. 31 December 2026, 12:46, version 2.
+
+IN ONE SENTENCE
+The basic equation of these theories has exact solutions with moving fields on a line, and they fill a whole region in the plane; in space the paper shows which ways are closed.
+
+HOW SURE
+Proved, partly with a computer. Lean has checked single steps (Ladder.lean, Powers.lean), not the whole proofs.
+
+PLEASE NOTE
+- For space there is no solution with the numbers of the magnet here.
+- Version 1 is in 09_earlier_versions. The theorems are the same.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+exact_solutions.pdf (in this folder)
+Its name in the chat was exact_solutions.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.md
+  exact_solutions.tex
+  figures/
+  inverse/
+  ladder/
+  planeregion/
+  powers/
+
+The name of this folder in the chat was report_143/exact_solutions.
