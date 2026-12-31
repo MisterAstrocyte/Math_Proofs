@@ -1,0 +1,5 @@
+1. difference of the Casimir numbers and its lower bound: wrong in 0 of 2000 cases
+2. plane: coefficients that differ, coefficients compared: (0, 74) (0, 75) (0, 66)
+3. d = 2 : coefficients 4380  negative 0  largest |a'|/(bound*a) 0.3330
+3. d = 3 : coefficients 4380  negative 0  largest |a'|/(bound*a) 0.4742
+3. d = 4 : coefficients 4380  negative 0  largest |a'|/(bound*a) 0.4834

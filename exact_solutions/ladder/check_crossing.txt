@@ -1,0 +1,35 @@
+more.json e 1.5 g 0.5
+  z = 0.35: z^-1 F(z) = 3.4966994399344, reflected = 3.4966994539513, difference -1.4e-8, allowed by the proved radii 3.39e-6
+  z = 0.2: z^-1 F(z) = 5.3414121111562, reflected = 5.3414121510193, difference -3.99e-8, allowed by the proved radii 6.05e-6
+  z = 0.1: z^-1 F(z) = 10.187412846426, reflected = 10.187412940933, difference -9.45e-8, allowed by the proved radii 1.3e-5
+  z = 0.05: z^-1 F(z) = 20.113741581601, reflected = 20.113741783127, difference -2.02e-7, allowed by the proved radii 2.73e-5
+more.json e 1.5 g 0.25
+  z = 0.35: z^-1 F(z) = 3.4430366076217, reflected = 3.4430366149945, difference -7.37e-9, allowed by the proved radii 1.05e-6
+  z = 0.2: z^-1 F(z) = 5.2930817194201, reflected = 5.2930817403875, difference -2.1e-8, allowed by the proved radii 1.86e-6
+  z = 0.1: z^-1 F(z) = 10.147325195392, reflected = 10.147325245099, difference -4.97e-8, allowed by the proved radii 3.99e-6
+  z = 0.05: z^-1 F(z) = 20.081848046823, reflected = 20.081848152805, difference -1.06e-7, allowed by the proved radii 8.34e-6
+more.json e 1.5 g 0.75
+  z = 0.35: z^-1 F(z) = 3.5582716627027, reflected = 3.5582716814795, difference -1.88e-8, allowed by the proved radii 1.02e-5
+  z = 0.2: z^-1 F(z) = 5.3962418226454, reflected = 5.3962418760479, difference -5.34e-8, allowed by the proved radii 1.84e-5
+  z = 0.1: z^-1 F(z) = 10.2321005749, reflected = 10.232100701523, difference -1.27e-7, allowed by the proved radii 3.98e-5
+  z = 0.05: z^-1 F(z) = 20.148665298615, reflected = 20.148665568688, difference -2.7e-7, allowed by the proved radii 8.35e-5
+more.json e 1.25 g 0.5
+  z = 0.35: z^-1 F(z) = 3.6528315216175, reflected = 3.6528317881272, difference -2.67e-7, allowed by the proved radii 4.54e-6
+  z = 0.2: z^-1 F(z) = 5.4939823285835, reflected = 5.4939830864275, difference -7.58e-7, allowed by the proved radii 8.1e-6
+  z = 0.1: z^-1 F(z) = 10.332684572934, reflected = 10.332686369131, difference -1.8e-6, allowed by the proved radii 1.74e-5
+  z = 0.05: z^-1 F(z) = 20.249243923456, reflected = 20.249247751782, difference -3.83e-6, allowed by the proved radii 3.65e-5
+more.json e 1.75 g 0.5
+  z = 0.35: z^-1 F(z) = 3.4166463099269, reflected = 3.4166463093257, difference 6.01e-10, allowed by the proved radii 9.09e-7
+  z = 0.2: z^-1 F(z) = 5.2684204945681, reflected = 5.2684204928596, difference 1.71e-9, allowed by the proved radii 1.62e-6
+  z = 0.1: z^-1 F(z) = 10.125628820596, reflected = 10.125628816551, difference 4.04e-9, allowed by the proved radii 3.47e-6
+  z = 0.05: z^-1 F(z) = 20.063467885744, reflected = 20.063467877147, difference 8.6e-9, allowed by the proved radii 7.25e-6
+more.json e 1.5 g 1.0
+  z = 0.35: z^-1 F(z) = 3.6303733975027, reflected = 3.6303734075489, difference -1.0e-8, allowed by the proved radii 3.96e-5
+  z = 0.2: z^-1 F(z) = 5.4594028706192, reflected = 5.4594028991922, difference -2.86e-8, allowed by the proved radii 6.97e-5
+  z = 0.1: z^-1 F(z) = 10.28232313315, reflected = 10.282323200905, difference -6.78e-8, allowed by the proved radii 0.000142
+  z = 0.05: z^-1 F(z) = 20.18698081635, reflected = 20.18698096089, difference -1.45e-7, allowed by the proved radii 0.000277
+more.json e 1.75 g 1.25
+  z = 0.35: z^-1 F(z) = 3.4775211100696, reflected = 3.4775211009644, difference 9.11e-9, allowed by the proved radii 2.96e-5
+  z = 0.2: z^-1 F(z) = 5.320136294631, reflected = 5.3201362687472, difference 2.59e-8, allowed by the proved radii 5.19e-5
+  z = 0.1: z^-1 F(z) = 10.164470971756, reflected = 10.16447091046, difference 6.13e-8, allowed by the proved radii 0.000106
+  z = 0.05: z^-1 F(z) = 20.090998437073, reflected = 20.090998306664, difference 1.3e-7, allowed by the proved radii 0.000206

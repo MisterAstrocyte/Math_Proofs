@@ -1,0 +1,3 @@
+finite rows: largest |T(x)-centre|/radius = 0.658 (proved < 1, Krawczyk value 0.669)
+tail rows: X_n gam_n(new) in [0.34068, 0.34118]  (proved interval [0.33957, 0.34207], allowed [0.33584, 0.34584])
+tail rows: sqrt(X_n)|P_n(new)-2| <= 0.0005 (proved 0.0859, allowed 0.1200)

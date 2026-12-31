@@ -1,0 +1,9 @@
+(a) I_m: recursion - integral, largest difference 2.7e-12
+(b) largest |I-1/(2D)| 4 lam D = 0.5926 (must be <= 1);  |I'| D/t1 = 0.9998;  |I''| D/t2 = 0.5997
+    source: formula - direct 2.1e-16, smallest s 1.6e-14, largest s D = 0.5000 (must be <= 0.5)
+(c) nu 0.200: bound for 2 X_n |V_n|, n >= 81: 1.940e-02, largest value for 81 <= n <= 2000: 1.841e-02
+(c) nu 0.500: bound for 2 X_n |V_n|, n >= 81: 1.261e-03, largest value for 81 <= n <= 2000: 1.204e-03
+(c) nu 1.154: bound for 2 X_n |V_n|, n >= 81: 4.406e-04, largest value for 81 <= n <= 2000: 9.620e-07
+(c) nu 3.028: bound for 2 X_n |V_n|, n >= 81: 3.427e-04, largest value for 81 <= n <= 2000: 5.706e-07
+(c) nu 5.011: bound for 2 X_n |V_n|, n >= 81: 3.295e-04, largest value for 81 <= n <= 2000: 1.362e-06
+(d) coupling of the tail with itself: Phi 7.740e-05 <= bound 1.551e-03;  Psi 0.0256 <= bound 0.0630

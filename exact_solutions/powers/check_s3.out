@@ -1,0 +1,15 @@
+1. closed 4d form of V and of the free part: bad 0
+2. B_{n,0}(6,0) = theta_n g_{n,0}(3): bad 0
+3. V(3d) bound: bad 0 ; Cauchy-Schwarz: bad 0 ; ratio R: bad 0
+4. S(1..4, l=0): ['0', '0', '0', '2161/574']
+   closed form for twist 4: bad 0
+   smallest strength for twist <= 48, l <= 40: 0  1s
+   negative strengths for twist <= 80, l <= 60: []  5s
+   table (twist, l=0,2,4,6):
+    2 ['0', '2.19512', '0.627178', '0.0997783']
+    4 ['0', '0.276257', '0.0611436', '0.00864745']
+    6 ['0', '1.98226', '0.814654', '0.184147']
+    8 ['3.76481', '2.10449', '0.554256', '0.102245']
+    10 ['1.16268', '0.662166', '0.158655', '0.0272255']
+    12 ['0.51597', '0.186721', '0.0375586', '0.00582243']
+5. s=3: number of coefficients compared, number of differences: (49, 0)  5s

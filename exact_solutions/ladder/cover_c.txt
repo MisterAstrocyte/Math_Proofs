@@ -1,0 +1,2 @@
+100 100 4 area 0.0193 g up to 0.05 15s
+boxes proved 104 tested 104 not proved 0 left 0 area 0.020000 of 0.020000 largest contraction constant 0.123 COMPLETE 16s

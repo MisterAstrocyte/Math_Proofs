@@ -1,0 +1,17 @@
+  Krawczyk 0 False 2.1840260923360266
+  Krawczyk 1 True 0.7489007156170063
+  tail y 0.4804424154572189 0.5593628347851336 allowed 0.426830576353757 0.6142196100567099 True  tail z 0.31329104490578175 0.8705250932052334 True  pos True  unique True 0.031128641803850308
+e in [5/4,129/100], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.2508 +- 0.0044, tail y n(n+1) in [0.4804, 0.5594], |z| sqrt(n(n+1)) <= 0.313, contraction 0.031 0.3s
+e in [129/100,133/100], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.2526 +- 0.0032, tail y n(n+1) in [0.4751, 0.5535], |z| sqrt(n(n+1)) <= 0.310, contraction 0.032 0.5s
+e in [133/100,137/100], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.2519 +- 0.0040, tail y n(n+1) in [0.4632, 0.5415], |z| sqrt(n(n+1)) <= 0.302, contraction 0.033 0.8s
+e in [137/100,141/100], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.2486 +- 0.0054, tail y n(n+1) in [0.4453, 0.5234], |z| sqrt(n(n+1)) <= 0.292, contraction 0.034 1.0s
+e in [141/100,29/20], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.2429 +- 0.0067, tail y n(n+1) in [0.4216, 0.4994], |z| sqrt(n(n+1)) <= 0.278, contraction 0.035 1.3s
+e in [29/20,149/100], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.2349 +- 0.0079, tail y n(n+1) in [0.3928, 0.4700], |z| sqrt(n(n+1)) <= 0.261, contraction 0.036 1.6s
+e in [149/100,153/100], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.2247 +- 0.0092, tail y n(n+1) in [0.3595, 0.4358], |z| sqrt(n(n+1)) <= 0.241, contraction 0.038 1.8s
+e in [153/100,157/100], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.2124 +- 0.0106, tail y n(n+1) in [0.3225, 0.3975], |z| sqrt(n(n+1)) <= 0.220, contraction 0.041 2.1s
+e in [157/100,161/100], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.1984 +- 0.0120, tail y n(n+1) in [0.2830, 0.3557], |z| sqrt(n(n+1)) <= 0.196, contraction 0.045 2.3s
+e in [161/100,33/20], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.1827 +- 0.0134, tail y n(n+1) in [0.2420, 0.3116], |z| sqrt(n(n+1)) <= 0.172, contraction 0.049 2.6s
+e in [33/20,169/100], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.1657 +- 0.0148, tail y n(n+1) in [0.2006, 0.2662], |z| sqrt(n(n+1)) <= 0.147, contraction 0.054 2.8s
+e in [169/100,173/100], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.1474 +- 0.0163, tail y n(n+1) in [0.1600, 0.2206], |z| sqrt(n(n+1)) <= 0.121, contraction 0.061 3.1s
+e in [173/100,7/4], 0 < g <= 1/100: proved, y_1 = gam_1/g in 0.1331 +- 0.0073, tail y n(n+1) in [0.1448, 0.1732], |z| sqrt(n(n+1)) <= 0.099, contraction 0.041 3.3s
+STRIP COMPLETE

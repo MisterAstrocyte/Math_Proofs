@@ -1,0 +1,6 @@
+e 1.50 g 0.50 N 40: identity+e: 1.1e-05  w(D_j) max 1.4e-16  slope at D_0 0.6320 (1/P_0 = 0.6320) 
+   smallest value of w lam^2/(2nu+1) for D_0 < D < 41: 9.46e-07 at D = 6.0118  values at D = 3,5,7,15,31: [ 1.1103  1.0544  1.0992  1.6921 12.6398]  below D_0: max of w -6.32e-04
+e 1.50 g 0.50 N 80: identity+e: 2.8e-06  w(D_j) max 1.3e-17  slope at D_0 0.6320 (1/P_0 = 0.6320) 
+   smallest value of w lam^2/(2nu+1) for D_0 < D < 81: 9.39e-07 at D = 6.0118  values at D = 3,5,7,15,31: [1.11   1.0505 1.0818 1.2547 3.9954]  below D_0: max of w -6.32e-04
+e 1.50 g 1.00 N 80: identity+e: 9.3e-05  w(D_j) max 1.3e-15  slope at D_0 0.7556 (1/P_0 = 0.7556) 
+   smallest value of w lam^2/(2nu+1) for D_0 < D < 81: 7.83e-07 at D = 18.0068  values at D = 3,5,7,15,31: [ 1.1212  0.9277  0.98    1.8174 17.4369]  below D_0: max of w -7.57e-04

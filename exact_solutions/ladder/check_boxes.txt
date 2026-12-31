@@ -1,0 +1,3 @@
+663 boxes: e from 5/4 to 7/4 , g from 1/100 to 3/4 , gaps: 0    13 strips 0 < g <= 1/100 , e up to 7/4
+largest contraction constant 0.663  largest gam_1 0.3089  smallest P_1 1.2795  ALL COVERED
+proved again: 20 of 20

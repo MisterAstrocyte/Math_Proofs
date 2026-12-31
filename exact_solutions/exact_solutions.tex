@@ -1,0 +1,1195 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\emergencystretch=1.5em
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\F}{{}_2F_1}
+\newcommand{\FF}{{}_3F_2}
+\hypersetup{pdftitle={Exact solutions of the crossing equation: moving fields on a line, a region in the plane, and closed ways in space},pdfauthor={Dang Van Viet}}
+\title{Exact solutions of the crossing equation:\\ moving fields on a line, a region in the plane,\\ and closed ways in space}
+\author{Dang Van Viet\\[2pt] \normalsize Dresden, Germany\\ \normalsize \href{mailto:viet.dang.de@gmail.com}{viet.dang.de@gmail.com}}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+Does the crossing equation have a solution with the spectrum of the critical Ising magnet in three dimensions? This is open. Numerical bounds can only exclude. We collect ways to prove that a solution \emph{exists}, and we find out how far each of them goes.
+
+\emph{On a line} we prove that solutions exist in which infinitely many heavy fields sit at places that are not known beforehand. For the outer dimension $\frac12$ we give error bounds for all places and all strengths, for a whole rectangle of the dimension and the strength of the lowest field. The linear part of the problem is an orthogonal matrix.
+\emph{In the plane} we prove that exact solutions fill a region of the pairs $(s,e)$ of the two lowest dimensions. Two polynomials decide which strengths are positive. The magnet of the plane is a limit point of an open set of exact solutions.
+\emph{In space} finite sums of products of powers never give a solution with $e>2s$ if $s<2$. At $s=3$ we write down one that works.
+Newton's method needs a bounded inverse of the linearized equations. On a line it exists. In the plane and in space, at the free field, a single new field with spin two or more has no bounded repair.
+
+So a proof for space has to move whole lines of fields together. The numbers of the magnet are not found here.
+\end{abstract}
+
+\section{What we ask, and what we find}\label{sec:intro}
+
+The crossing equation says that one can compute the correlation of four fields in two ways and must get the same result. For the critical Ising magnet in three dimensions the conformal bootstrap uses it to bound the dimension $s$ of the spin and the dimension $e$ of the energy~\cite{Chang}. The bounds are sharp: the allowed region is a tiny island. But a bound can only say \emph{no}. It does not show that a solution exists inside of the island. In~\cite{P3} we called this missing proof (E), and we showed that on a line, where fields live in one dimension, a finite calculation can say \emph{yes}. There all heavy fields sit at fixed places, the rungs of a ladder.
+
+This paper asks how one could say yes in more difficult situations. It has four parts, which can be read one by one.
+
+\begin{enumerate}
+\item \emph{A line} (Section~\ref{sec:ladder}). In space the heavy fields do not sit at fixed places. So we first prove on a line that solutions exist whose infinitely many heavy fields all move. The proof is Newton's method with bounds for all fields at once.
+\item \emph{The plane} (Section~\ref{sec:planeregion}). Here differential equations of low order give exact solutions. We show in which region of the pairs $(s,e)$ all their strengths are positive. The region touches the line of the plane magnets, and with a second family it comes arbitrarily close to the Ising magnet itself.
+\item \emph{Space, with finite sums} (Section~\ref{sec:powers}). One could hope to write down a solution with finitely many terms. We prove that this is impossible for $s<2$ if the lowest scalar lies above $2s$, as it does for the magnet.
+\item \emph{Newton's method in space} (Section~\ref{sec:inverse}). We measure how large the inverse of the linearized equations is. It stays bounded on a line. In the plane and in space it does not, if one counts errors field by field. We say why, and what this suggests.
+\end{enumerate}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}p{0.29\textwidth}p{0.63\textwidth}@{}}
+\toprule
+Where&What is proved\\
+\midrule
+Line, $s=\frac12$, $\frac54\le e\le\frac74$, strength of $e$ up to $\frac34$&A solution exists, with one moving field in each interval $(n+1,n+2)$, $n$ odd (computer proof, Theorem~\ref{th:ladder-region})\\
+Line, $\frac12\le s\le5$&Solutions with infinitely many moving fields exist for a small strength of one new field (Corollary~\ref{cor:inverse-exact})\\
+Plane, $0.1494\ldots\le s\le\frac12$&A solution exists for every $e$ from the free field to the line of the plane magnets (Theorem~\ref{th:planeregion-one})\\
+Plane, near the Ising magnet&A solution exists in a strip below that line (Theorem~\ref{th:planeregion-two})\\
+Space, $s<2$&No finite sum of power products has $e>2s$ (Theorem~\ref{th:powers-main})\\
+Space, $s=3$&A finite sum with $e=8$ works (Theorem~\ref{th:powers-three})\\
+Plane and space, free field&One new field with spin $\ge2$ has no bounded repair (Theorem~\ref{th:inverse-spin})\\
+\bottomrule
+\end{tabular}
+\caption{The main statements. All of them are about one correlator of four equal fields.}
+\label{tab:main}
+\end{table}
+
+\emph{What this means for the magnet.} Three ways are closed: a finite sum, a finite list of chosen fields with some room to spare (\cite[Theorem 5]{P3}, if the magnet stands alone), and Newton's method with errors counted field by field. One way is left that we know of. The fields with spin two or more are values of functions that are analytic in the spin~\cite{CaronHuot2017}. One has to move these functions as a whole, and solve a fixed point problem for them. Section~\ref{sec:inverse} says more. We have not done this.
+
+\emph{Notation.} The dimension of the outer field is $s$, the dimension of the lowest further field is $e$, and $p=2s$ in the parts about a line. A solution always has strengths $\ge0$. ``Numbers'' are computed in ordinary arithmetic and prove nothing.
+
+
+\section{Infinitely many heavy fields may move}\label{sec:ladder}
+
+In~\cite{P3} an exact solution on a line consists of finitely many chosen fields and of free fields on a ladder of fixed places. In space this way is closed~\cite[Section~2.5]{P3}: there infinitely many heavy fields sit at places that nobody knows beforehand. So one question comes first. Can a computer prove that a solution exists if infinitely many places and strengths are unknown?
+
+On a line the answer is yes. We take the outer size $s=\frac12$, a lowest field $e$ and its strength $g$. We prove that there is an exact solution whose other fields are exactly one field in each of the intervals $(2,3),(4,5),(6,7),\dots$ None of these fields sits on a rung of the ladder, and all places and strengths come with proved error bounds. The proof works because the linear part of the problem has an explicit inverse. Up to simple factors it is an orthogonal matrix. What remains is Newton's method with proved bounds.
+
+\subsection{Notation}
+The setting is that of~\cite[Section~2]{P3} with $p=2s=1$. The block of a field of dimension $\Delta$ is $G_\Delta(z)=z^\Delta\F(\Delta,\Delta;2\Delta;z)$. A solution is a sum $F=1+\sum f_\Delta G_\Delta$ with $f_\Delta\ge0$ and
+\begin{equation}\label{eq:ladder-cross}
+z^{-1}F(z)=(1-z)^{-1}F(1-z),\qquad 0<z<1 .
+\end{equation}
+We measure strengths in units of $a(\Delta)=\Gamma(\Delta)^2/\Gamma(2\Delta-1)$. The rungs are the dimensions $1+m$ with $m=0,1,2,\dots$, and $a_m=a(1+m)$. We write $\nu=\Delta-1$, $\lambda=\nu(\nu+1)$ and $X_m=m(m+1)$. By~\cite[Theorem~1]{P3} every field has a completion: there are bounded numbers $r_m$ such that
+\begin{equation}\label{eq:ladder-W}
+W_\Delta(z)=z^{-1}\Big(a(\Delta)\,G_\Delta(z)+\sum_{m\ge0}a_m\,r_m\,G_{1+m}(z)\Big)\quad\text{satisfies}\quad W_\Delta(z)=W_\Delta(1-z).
+\end{equation}
+The free fermion is the solution with the fields $\nu=1,3,5,\dots$, all with the strength $2$:
+\begin{equation}\label{eq:ladder-free}
+\frac1z+\frac1{1-z}-1=\frac1z\Big(1+\sum_{m\ \mathrm{odd}}2\,a_m\,G_{1+m}(z)\Big).
+\end{equation}
+
+Let $P_m$ be the Legendre polynomials and $Q_\nu$ the Legendre function of the second kind that falls like $x^{-\nu-1}$ at infinity. Then $a(\Delta)G_\Delta(z)=2(2\nu+1)\,Q_\nu(\frac2z-1)$. For $\nu>0$ we define the functions
+\begin{gather}
+I_m=\int_0^1P_m(2z-1)\,Q_\nu\big(\tfrac2z-1\big)\frac{dz}z,\qquad K_m=\frac1{\lambda-X_m}+2I_m,\qquad L_m=\frac1{\lambda-X_m}-2I_m,\label{eq:ladder-I}\\
+r_m=-(-1)^m(2\nu+1)\,\frac{\sin\pi\nu}\pi\,K_m,\qquad B_n=\frac4{\pi^2}\,(2\nu+1)\cos^2\frac{\pi\nu}2\;L_n\quad(n\text{ odd}).\label{eq:ladder-rB}
+\end{gather}
+of $\nu$. At whole numbers the values are limits. The function $r_m$ has simple zeros at the rungs $\nu\ne m$, and $r_m(m)=-1$. The function $B_n$ has double zeros at the odd rungs $\nu\ne n$, and $B_n(n)=0$, $B_n'(n)=1$.
+
+\begin{lemma}\label{lem:ladder-table}
+Let $\nu>0$ and $N_m=X_m+\lambda+1$.
+\begin{enumerate}[label=(\alph*)]
+\item The numbers $r_m(\nu)$ in~\eqref{eq:ladder-rB} are the numbers $r_m$ in~\eqref{eq:ladder-W} for $\Delta=1+\nu$.
+\item $(X_m+1+2\lambda)\,I_m+\frac1{2m+1}\big((m+1)^3I_{m+1}+m^3I_{m-1}\big)=1$ for all $m\ge0$.
+\item $\big|I_m-\frac1{2N_m}\big|\le\frac1{4\lambda N_m}$ for all $m\ge0$.
+\end{enumerate}
+\end{lemma}
+\noindent(Proved by hand; the algebra of (c) is checked with Lean: \texttt{source}, \texttt{square}, \texttt{source\_bound}.)
+\begin{proof}
+(a) In the integral formula for $r_m$ in the proof of~\cite[Theorem~1]{P3} the polynomial $h_m(y)$ is $P_m(1-2y)$ for $p=1$. With $y=\frac1{1+x}=1-z$ the first part of the integral is $-(-1)^m(2\nu+1)\frac{\sin\pi\nu}\pi\,2I_m$. The second part is the term with $\sinc$ in~\cite[Theorem~2]{P3}, which is $-(-1)^m(2\nu+1)\frac{\sin\pi\nu}\pi\frac1{\lambda-X_m}$. (b) is the equation of the walker in~\cite[Theorem~2]{P3} for $U_m=-(-1)^m2\sigma I_m$, divided by $(-1)^m\sigma$, with $\sigma=(2\nu+1)\frac{\sin\pi\nu}\pi$; at whole numbers it holds by continuity.
+
+(c) Let $q=m+\frac12$ and $c=\lambda+\frac34$, so $N_m=q^2+c$ and $N_{m\pm1}=(q\pm1)^2+c$. The rest $V_m=I_m-\frac1{2N_m}$ satisfies (b) with the right side
+\[
+s_m=\frac12\bigg(\frac{X_m+1}{N_m}-\frac1{2m+1}\Big(\frac{(m+1)^3}{N_{m+1}}+\frac{m^3}{N_{m-1}}\Big)\bigg)=\frac{(2\lambda+1)q^2+\frac\lambda2+\frac34}{N_{m-1}N_mN_{m+1}} .
+\]
+Since $N_{m-1}N_{m+1}-2\big((2\lambda+1)q^2+\frac\lambda2+\frac34\big)=(q^2-c-\frac12)^2\ge0$, we have $0<s_m\le\frac1{2N_m}$. For a sequence $w$ let $\mathcal Lw_m=(X_m+1+2\lambda)w_m-\frac1{2m+1}\big((m+1)^3w_{m+1}+m^3w_{m-1}\big)$. Then $\mathcal L(1/N)_m=\frac{2\lambda}{N_m}+2s_m\ge\frac{2\lambda}{N_m}$. So the bounded functions $w_m=\frac1{4\lambda N_m}\pm(-1)^mV_m$ satisfy $\mathcal Lw_m\ge\frac1{2N_m}-s_m\ge0$. This means that the walker of~\cite{P3} with death does not raise them. By the proof of~\cite[Theorem~2]{P3} such functions are nowhere negative.
+\end{proof}
+
+\subsection{The matrix of the linear problem is orthogonal}
+A small shift of the heavy field at the odd rung $n$ changes the rung $m$ by $r_m'(n)$. For even $m$ this is $(2n+1)K_m(n)$. We need the inverse of this infinite matrix.
+
+\begin{theorem}\label{th:ladder-orth}
+For even $m$ and odd $n$ let $O_{mn}=\frac2\pi\sqrt{(2m+1)(2n+1)}\,K_m(n)$. The matrix $O$ is orthogonal, $O^{\mathsf T}O=1$ and $OO^{\mathsf T}=1$. So the matrix $(r'_m(n))$ with $m$ even and $n$ odd has the inverse $\big(\frac4{\pi^2}(2m+1)K_m(n)\big)$.
+\end{theorem}
+\begin{proof}[Proof (by hand)]
+Let $Hf(z)=\frac1\pi\,\mathrm{PV}\!\int_{\R}\frac{f(u)}{z-u}\,du$ be the Hilbert transform on $L^2(\R)$. It is unitary and $H^2=-1$. Put $(f|t)(z)=f(1-z)$ and $(f|s)(z)=\frac1zf(\frac1z)$. Both maps are unitary, and a change of variables gives $H(f|t)=-(Hf)|t$ and $H(f|s)=-(Hf)|s$. So $H$ maps the space $V_+=\{f:\ f|t=f,\ f|s=-f\}$ into $V_-=\{f:\ f|t=-f,\ f|s=f\}$ and $V_-$ into $V_+$. Because of $H^2=-1$ it maps $V_+$ onto $V_-$.
+
+Every $\rho\in L^2(0,1)$ with $\rho(1-z)=\rho(z)$ is the restriction of exactly one $f\in V_+$, namely $f(u)=-\frac1u\rho(\frac1u)$ for $u>1$ and $f(u)=-\frac1{1-u}\rho(\frac1{1-u})$ for $u<0$. In the same way every odd function, $\eta(1-z)=-\eta(z)$, is the restriction of exactly one $f\in V_-$. The intervals $(-\infty,0)$, $(0,1)$ and $(1,\infty)$ contribute equally to the norm, so $\|f\|^2=3\|\rho\|^2$ in both cases. Hence $T_0\rho=(Hf)|_{(0,1)}$ is a unitary map from the even onto the odd functions in $L^2(0,1)$. With $u=\frac1v$ and $u=1-\frac1v$ on the outer intervals we get
+\begin{equation}\label{eq:ladder-T0}
+\pi(T_0\rho)(z)=\mathrm{PV}\!\int_0^1\frac{\rho(v)}{z-v}\,dv+\varphi(z)-\varphi(1-z),\qquad \varphi(z)=\int_0^1\frac{\rho(v)}{1-zv}\,dv .
+\end{equation}
+The functions $\sqrt{2m+1}\,P_m(2v-1)$ with even $m$ are an orthonormal basis of the even functions, and $\sqrt{2n+1}\,P_n(2z-1)$ with odd $n$ of the odd ones. Let $\rho=P_m(2\,\cdot-1)$. By Neumann's formula $\int_0^1\frac{P_n(2z-1)}{1-zv}dz=\frac2vQ_n(\frac2v-1)$, so the last two terms of~\eqref{eq:ladder-T0} have the product $4I_m(n)$ with $P_n(2z-1)$. The first term gives $-\int_{-1}^1P_mQ_n\,dx=\frac2{X_n-X_m}$, with $Q_n$ on the cut, by Legendre's equation. So the matrix element of $\pi T_0$ is $2K_m(n)$, and $O$ is the matrix of $T_0$.
+\end{proof}
+
+The rows of the inverse turn the simple zeros of the $r_m$ into double zeros.
+
+\begin{theorem}\label{th:ladder-double}
+Let $\nu>0$ and let $n$ be odd. Then $\sum_{m\ \mathrm{even}}(2m+1)\,r_m(\nu)^2<\infty$ and
+\begin{equation}\label{eq:ladder-double}
+\frac4{\pi^2}\sum_{m\ \mathrm{even}}(2m+1)\,K_m(n)\,r_m(\nu)=B_n(\nu).
+\end{equation}
+\end{theorem}
+\begin{proof}[Proof (by hand)]
+Let $q_0(z)=\frac1zQ_\nu(\frac2z-1)$, $q_1(z)=q_0(1-z)$, $q_\infty(z)=Q_\nu(2z-1)$, and in the upper half plane
+\[
+\mathcal E(z)=\tfrac i\pi\Big[(1+e^{i\pi\nu})\big(q_\infty(z)-q_1(z)\big)+(1+e^{-i\pi\nu})\,q_0(z)\Big].
+\]
+$\mathcal E$ is analytic there, it has at most logarithms at $0$ and $1$, and it is $O(|z|^{-1}\log|z|)$ at infinity. So it belongs to the Hardy space $H^2$, and on the real line $\mathcal E=X+iY$ with $Y=HX$. From $Q_\nu(-w)=-e^{i\pi\nu}Q_\nu(w)$ for $\operatorname{Im}w>0$ we get $\overline{\mathcal E(1-\bar z)}=\mathcal E(z)$ and $\frac1z\overline{\mathcal E(1/\bar z)}=-\mathcal E(z)$. So $X\in V_+$. On $(0,1)$, with $x=2z-1$ and with $P_\nu(x)$, $Q_\nu(x)$ on the cut, $q_\infty=Q_\nu(x)-\frac{i\pi}2P_\nu(x)$ and
+\begin{align*}
+X&=\tfrac12(1+\cos\pi\nu)P_\nu(x)-\tfrac{\sin\pi\nu}\pi Q_\nu(x)+\tfrac{\sin\pi\nu}\pi(q_0+q_1),\\
+\pi Y&=(1+\cos\pi\nu)\big(Q_\nu(x)+q_0-q_1\big)+\tfrac\pi2\sin\pi\nu\,P_\nu(x).
+\end{align*}
+By $P_\nu(-x)=\cos\pi\nu\,P_\nu(x)-\frac2\pi\sin\pi\nu\,Q_\nu(x)$ the function $X$ is the even part of $\frac{2\sin\pi\nu}\pi q_0(z)+P_\nu(1-2z)$. For even $m$, Legendre's equation gives $\int_0^1P_m(2z-1)P_\nu(1-2z)\,dz=\frac{\sin\pi\nu}\pi\frac1{\lambda-X_m}$. So $r_m(\nu)=-(2\nu+1)\int_0^1P_m(2z-1)X(z)\,dz$. Hence the sum of the $(2m+1)r_m^2$ is $(2\nu+1)^2\|X\|^2_{L^2(0,1)}$, and $\sum(2m+1)r_mP_m(2z-1)=-(2\nu+1)X$. We apply $\pi T_0$, use that $2K_m(n)$ are its matrix elements, and find
+\[
+\sum_{m\ \mathrm{even}}(2m+1)K_m(n)\,r_m(\nu)=-\tfrac\pi2(2\nu+1)\int_0^1P_n(2z-1)\,Y(z)\,dz .
+\]
+For odd $n$, $\int_{-1}^1P_nQ_\nu dx=-\frac{1+\cos\pi\nu}{\lambda-X_n}$ and $\int_{-1}^1P_nP_\nu dx=-\frac2\pi\frac{\sin\pi\nu}{\lambda-X_n}$, again by Legendre's equation. So the last integral is $\frac1\pi(1+\cos\pi\nu)\big(2I_n(\nu)-\frac1{\lambda-X_n}\big)$, and this is~\eqref{eq:ladder-double}.
+\end{proof}
+
+\subsection{Infinitely many fields}
+Let $\nu_*=e-1>0$ with a strength $g\ge0$. For $n=1,3,5,\dots$ let $\nu_n=n+\gamma_n$ with strengths $P_n\ge0$. The field number $n$ has the dimension $D_n=n+1+\gamma_n$. We assume $\sup_nP_n<\infty$, $|\gamma_n|\le\frac34$ and $|\gamma_n|\le C/n^2$ for some $C$. Put
+\begin{align}
+R_m&=1-(-1)^m+g\,r_m(\nu_*)+\sum_kP_k\,r_m(\nu_k),&&m=0,1,2,\dots,\label{eq:ladder-R}\\
+\Phi_n&=g\,B_n(\nu_*)+\sum_kP_k\,B_n(\nu_k),\qquad\Psi_n=R_n,&&n\text{ odd}.\label{eq:ladder-system}
+\end{align}
+
+\begin{theorem}\label{th:ladder-many}
+All these series converge absolutely. All $R_m$ with $m\ge0$ are zero if and only if $\Phi_n=\Psi_n=0$ for all odd $n$. In this case
+\begin{equation}\label{eq:ladder-F}
+F=1+g\,a(e)\,G_e+\sum_{n\ \mathrm{odd}}P_n\,a(D_n)\,G_{D_n}
+\end{equation}
+is an exact solution of~\eqref{eq:ladder-cross}, and it has no other fields.
+\end{theorem}
+\begin{proof}[Proof (by hand)]
+\emph{Convergence.} By Lemma~\ref{lem:ladder-table}(c), $|r_m(\nu_k)|\le C|\gamma_k|$ for $m\ne k$, since $|\sin\pi\nu_k|\le\pi|\gamma_k|$ and $|\nu_k-m|\ge\frac14$; and $|r_k(\nu_k)|\le C$. So $\sum_kP_k|r_m(\nu_k)|$ is bounded uniformly in $m$. By Theorems~\ref{th:ladder-orth} and~\ref{th:ladder-double},
+\[
+\sum_{m\ \mathrm{even}}(2m+1)\,r_m(\nu_k)^2=\frac{\pi^2}4\sum_{n\ \mathrm{odd}}(2n+1)\,B_n(\nu_k)^2\le C\,k\,\gamma_k^2 .
+\]
+So the even rungs converge absolutely in the norm $(\sum(2m+1)x_m^2)^{1/2}$, because $\sum\sqrt k\,|\gamma_k|<\infty$.
+
+\emph{Equivalence.} For even $m$ the first two terms in~\eqref{eq:ladder-R} cancel. Each row of~\eqref{eq:ladder-double} is a continuous functional in this norm, so $\frac4{\pi^2}\sum_{m\ \mathrm{even}}(2m+1)K_m(n)R_m=\Phi_n$. If all $R_m$ are zero, then so are all $\Phi_n$. If all $\Phi_n$ are zero, then $O^{\mathsf T}x=0$ for the vector $x_m=\sqrt{2m+1}\,R_m$ in $\ell^2$, and $x=OO^{\mathsf T}x=0$. Here we need that $O$ is orthogonal and not only an isometry.
+
+\emph{Crossing.} For $0<z<1$ we have $\sum_ma_mG_{1+m}(z)=\frac z{1-z}<\infty$, and $a(\Delta)G_\Delta(z)=2(2\nu+1)Q_\nu(\frac2z-1)$ falls exponentially in $\nu$. So the sums may be exchanged, and by~\eqref{eq:ladder-W} and~\eqref{eq:ladder-free}
+\[
+\frac1z+\frac1{1-z}-1+g\,W_e(z)+\sum_nP_nW_{D_n}(z)=\frac1z\Big(F(z)+\sum_{m\ge0}a_mR_mG_{1+m}(z)\Big)=\frac{F(z)}z .
+\]
+Every term on the left is symmetric under $z\to1-z$, and the series converges absolutely at $z$ and at $1-z$.
+\end{proof}
+
+So we have two equations, $\Phi_n=0$ and $\Psi_n=0$, for the two unknowns $\gamma_n$ and $P_n$. At the free fermion the linear part of $\Phi_n$ is $2\gamma_n$. It does not mix different $n$.
+
+\begin{theorem}\label{th:ladder-point}
+Let $s=\frac12$ and let $(e,g)$ be one of the four points of Table~\ref{tab:ladder}. There is an exact solution~\eqref{eq:ladder-F} with $P_n>0$ and $n+1<D_n<n+2$ for all odd $n$, and the bounds of the table hold. It is the only solution of $\Phi=\Psi=0$ in the set $\mathcal X$ of Appendix~\ref{app:ladder}.
+\end{theorem}
+\noindent(Proved with a computer in ball arithmetic~\cite{Arb}: \texttt{prove.py}, \texttt{more.py}.)
+
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}cclllllc@{}}
+\toprule
+$e$&$g$&$D_1$&$D_3$&$P_1$&$P_3$&$n(n+1)\gamma_n$&$\sqrt{n(n+1)}\,|P_n-2|$\\
+\midrule
+$3/2$&$1/2$&2.1542605(4)&4.02759228(7)&1.582374(4)&1.970099(4)&$[0.3395,0.3422]$&$\le0.087$\\
+$3/2$&$1$&2.50779(3)&4.14913(2)&1.32342(3)&1.84996(4)&$[1.9530,2.0099]$&$\le0.410$\\
+$5/4$&$1/2$&2.1614786(5)&4.0343310(2)&1.661313(5)&1.963544(5)&$[0.4218,0.4287]$&$\le0.108$\\
+$7/4$&$5/4$&2.50938(3)&4.093454(8)&0.93874(3)&1.89227(3)&$[1.1393,1.1645]$&$\le0.284$\\
+\bottomrule
+\end{tabular}
+\caption{Exact solutions with one moving field in each interval $(n+1,n+2)$, $n$ odd. The digit in brackets is the proved radius in units of the last digit. The last two columns hold for all odd $n\ge81$, in the second row for all odd $n\ge101$. The file \texttt{more.json} has the radii of all lower fields.}
+\label{tab:ladder}
+\end{table}
+
+\begin{theorem}\label{th:ladder-region}
+For every pair $(e,g)$ with $\frac54\le e\le\frac74$ and $0<g\le\frac34$ there is an exact solution~\eqref{eq:ladder-F} with $P_n>0$ and $n+1<D_n<n+2$ for all odd $n$. Moreover $\sup_nn^2\gamma_n<\infty$ and $P_n\to2$.
+\end{theorem}
+\noindent(Proved with a computer in ball arithmetic on 663 boxes and 13 strips that cover the rectangle: \texttt{cover.py}, \texttt{prove0.py}; the cover is checked with fractions in \texttt{check\_boxes.py}.) The proofs of both theorems are in Appendix~\ref{app:ladder}. For small strengths no computer is needed.
+
+\begin{theorem}\label{th:ladder-small}
+Let $s=\frac12$ and $e>1$. There are $g_0>0$ and $C$ such that for $0<g<g_0$ there is an exact solution~\eqref{eq:ladder-F} with $P_n>0$, $|\gamma_n|\le\frac{Cg}{n(n+1)}$ and $|P_n-2|\le\frac{Cg}{\sqrt{n(n+1)}}$. It is analytic in $g$, and $\gamma_n=-\frac g2B_n(e-1)+O\big(\frac{g^2}{n(n+1)}\big)$.
+\end{theorem}
+\noindent So for small $g$ the field $e$ pushes heavier fields up and lighter fields down.
+\begin{proof}[Proof (by hand)]
+We use the space of all $x=(\gamma_n,\delta_n)$ with $P_n=2+\delta_n$ and the norm $\|x\|=\max(\sup X_n|\gamma_n|,\ \sup\sqrt{X_n}|\delta_n|)$, and the same norm for $(\Phi,\Psi)$. Write $(\Phi,\Psi)=g\,y+\Lambda x+\mathcal N(x)$ with $y_n=(B_n(\nu_*),r_n(\nu_*))$ and the linear part $\Lambda(\gamma,\delta)=(2\gamma,\,M\gamma-\delta)$, $M_{mn}=2r_m'(n)$. The norm of $y$ is finite by Lemma~\ref{lem:ladder-table}(c), because $e(e-1)>0$. Let $k_{nk}=\frac1{|X_n-X_k|}+\frac1{X_n+X_k}$. By Lemma~\ref{lem:ladder-sums} in the appendix
+\begin{equation}\label{eq:ladder-S}
+\sup_nX_n\sum_{k\ne n}\frac{2k+1}{X_k^2}\,k_{nk}<\infty,\qquad \sup_n\sqrt{X_n}\sum_{k\ne n}\frac{2k+1}{X_k}\,k_{nk}<\infty .
+\end{equation}
+By the second bound $M$ is bounded, so $\Lambda$ has the bounded inverse $(\phi,\psi)\mapsto(\frac12\phi,\ \frac12M\phi-\psi)$. For $|\gamma|\le\frac14$ and $k\ne n$ the first two derivatives of $r_n(k+\gamma)$ are at most $C(2k+1)k_{nk}$, by Lemma~\ref{lem:ladder-table}(c) and~\eqref{eq:ladder-deriv}. For $B_n(k+\gamma)$, its first and its second derivative the bounds are $C\gamma^2(2k+1)k_{nk}$, $C|\gamma|(2k+1)k_{nk}$ and $C(2k+1)k_{nk}$. For $k=n$, $B_n(n+\gamma)=\gamma+O(\gamma^2)$ and $r_n(n+\gamma)=-1+O(\gamma)$. With~\eqref{eq:ladder-S} this gives $\|\mathcal N(x)-\mathcal N(x')\|\le C(\|x\|+\|x'\|)\|x-x'\|$ for small $\|x\|$ and $\|x'\|$. So for small $g$ the map $x\mapsto-\Lambda^{-1}(g\,y+\mathcal N(x))$ is a contraction of the ball $\|x\|\le2g\|\Lambda^{-1}y\|$ into itself. At its fixed point $\Phi=\Psi=0$, and Theorem~\ref{th:ladder-many} applies. The equations are analytic in $g$ and $x$, and to first order in $g$ the first component is $-\frac g2B_n(\nu_*)$.
+\end{proof}
+
+\begin{corollary}\label{cor:ladder-c}
+Let $\Phi_n=\Psi_n=0$ for all odd $n$, as in Theorem~\ref{th:ladder-many}, and let $P_n\to2$. Then
+\[
+\lim_{n\to\infty}n(n+1)\,\gamma_n=c:=\frac4{\pi^2}\Big[g\,(2e-1)\sin^2\frac{\pi e}2+\sum_{n\ \mathrm{odd}}P_n\,(2D_n-1)\sin^2\frac{\pi D_n}2\Big]\ge0 .
+\]
+\end{corollary}
+\noindent(Proved by hand. For the first row of the table \texttt{more.py} proves $0.340834\le c\le0.340837$.)
+\begin{proof}
+Let $h(\nu)=\frac4{\pi^2}(2\nu+1)\cos^2\frac{\pi\nu}2$, so $B_n=hL_n$. From $\Phi_n=0$ we get $X_nP_nB_n(\nu_n)=-\sum P\,h(\nu)\,X_nL_n(\nu)$, where the sum runs over all other fields. For fixed $\nu$, $X_nL_n(\nu)\to-2$. For $k\ne n$ we have $X_n|L_n(\nu_k)|\le Ck$ and $h(\nu_k)\le Ck\gamma_k^2$. So the terms are at most $Ck^2\gamma_k^2\le C'k^{-2}$, and the limit may be taken in each term. It gives $2c$. On the left, $B_n(\nu_n)=\gamma_n(1+o(1))$ and $P_n\to2$.
+\end{proof}
+
+\subsection{Newton needs no room}
+In~\cite[Theorem~5]{P3} we showed that a certificate with room to spare exists exactly when a certain functional does not exist, and we concluded: room can be proved, a point cannot. This is a statement about finite certificates: finitely many chosen fields, and all allowed rungs with a strength of at least some $\delta>0$. Where a solution stands alone there is no such certificate.
+
+The proof in this section is of another kind. No inequality for the rungs has room: every single $R_m$ is exactly zero. What replaces the room is a count and a derivative. There are as many equations as unknowns, two for each $n$, and the derivative at an approximate solution has a bounded inverse. Then a true solution lies near the approximate one, and it is the only one near it. So a solution that stands alone is not out of reach of a proof by computer. For the magnet one has to look for a system with as many equations as unknowns, and not for more room.
+
+Numbers (not proved) say that our solutions stand alone in this sense, if $e$ and $g$ are prescribed. At $(\frac32,\frac12)$ and $(\frac32,1)$ the first row of the inverse derivative is a functional that is zero at $D_1$, has double zeros at $D_3,D_5,\dots$, and is positive at all other tested $\Delta$ between $D_1$ and $81$. If this holds for all $\Delta>D_1$, and if the sums may be exchanged, then for the given $e$ and $g$ there is no other solution whose remaining fields all have $\Delta\ge D_1$.
+
+\subsection{What is known, what is open}
+The functionals with double zeros at the dimensions of the free fermion are the basis of the analytic functional bootstrap~\cite{MP1,MP2}. Ghosh, Paulos and Suchel~\cite{GPS} compute solutions of the same kind with Newton's method and treat the heavy fields by perturbation theory. They conjecture that such solutions become free at large dimension, and they say that they cannot prove it. Extremal solutions on a line exist by compactness~\cite{HL}. What we add are error bounds for all places and strengths at once, and the orthogonal matrix. We have not found these in the literature; our search was short.
+
+\emph{Tests.} The proofs do not rest on them. We put the blocks of the four solutions into~\eqref{eq:ladder-cross}, without any use of rungs or functionals. At $z=0.35,\,0.2,\,0.1,\,0.05$ the two sides differ by at most $4\cdot10^{-6}$, inside the proved radii. The inequalities of the appendix were tested with random numbers.
+
+\emph{Open.} The closed form of the inverse belongs to $s=\frac12$. For other $s$ the same matrix can serve as an approximate inverse. Numbers say that its defect in the norm of Theorem~\ref{th:ladder-small} is $0.06$ at $2s=1.0363$, twice the size of the spin of the magnet, and $0.70$ at $2s=1.5$. Proved bounds for the far rows are missing. In space the unknowns have two indices, we know no closed inverse, and nothing forces the shifts to vanish for large twist at fixed spin. This section says nothing about the numbers of the magnet.
+
+\section{A region of exact solutions in the plane}\label{sec:planeregion}
+
+A numerical bootstrap calculation can only exclude. For one correlator $\langle\sigma\sigma\sigma\sigma\rangle$ in the plane it excludes the pairs $(s,e)$ above a curve. Here $s$ is the dimension of $\sigma$ and $e$ the dimension of the lowest scalar in $\sigma\times\sigma$. For $s\ge\frac18$ this curve runs, as far as the numbers tell, along the line $e=(8s+2)/3$ on which the magnets of the plane lie~\cite{LRR2013,Behan2018}. We call this line the \emph{street}. The Ising magnet is its point $(\frac18,1)$.
+
+A point that is not excluded need not have a solution. We ask where exact solutions exist. One hypergeometric equation of order three for each pair $(s,e)$ gives an exact crossing symmetric function, and two polynomials decide whether all its strengths are nonnegative (Theorem~\ref{th:planeregion-one}). For $0.1494\ldots\le s\le\frac12$ these solutions fill the whole space between the generalized free field $e=2s$ and the street. Near the Ising magnet one strength is negative. An equation of order four repairs this (Theorem~\ref{th:planeregion-two}). So the Ising magnet of the plane is a limit point of an open set of pairs $(s,e)$ with exact solutions. In the plane the yes of this section and the no of the numerical bound meet at the street. All statements are about one correlator, and they say nothing about space.
+
+\begin{figure}[ht]\centering
+\includegraphics{figures/plane_region.pdf}
+\caption{Pairs $(s,e)$ with an exact solution for one correlator in the plane; $s$ is the dimension of $\sigma$, $e$ the dimension of the lowest scalar. \emph{Shaded:} proved by hand (Theorem~\ref{th:planeregion-one}). The region reaches from the generalized free field $e=2s$ up to the curve $e_*(s)$ for $s<s_0=0.1494\ldots$ and up to the street of the plane magnets for $s\ge s_0$. Below the dashed line $e=4s$ only one scalar has a dimension less than~$2$. \emph{Circles on the street:} the minimal models $m=3$ (the Ising magnet, black), $4,5,6,\dots$ \emph{Hatched:} the strip below the street from Theorem~\ref{th:planeregion-two}. Its width is schematic, because the theorem gives no number for it. \emph{Dash-dotted:} the vertical line $s=\frac18$ of Theorem~\ref{th:planeregion-three}, which ends at the magnet. \emph{Inset:} the surroundings of the magnet. Each dot is a pair for which a computer proof gives an exact solution, also for all pairs in some neighbourhood (Section~\ref{sec:planeregion-gap}). The white part between the dots is open.}
+\label{fig:planeregion}
+\end{figure}
+
+\subsection{One equation for each pair}
+
+Let $k_b(z)=z^b\F(b,b;2b;z)$. An \emph{exact solution} for the dimension $s$ is a single valued function
+\[
+G(z)=1+\sum P_{h,\bar h}\,k_h(z)\,k_{\bar h}(\bar z),\qquad P_{h,\bar h}\ge0,\qquad |z|^{-2s}G(z)=|1-z|^{-2s}G(1-z),
+\]
+on the plane without $0$ and $1$, where the sum runs over pairs $(h,\bar h)\ne(0,0)$ with $h,\bar h\ge0$. The field $(h,\bar h)$ has the dimension $h+\bar h$ and the spin $|h-\bar h|$, and $P_{h,\bar h}$ is its strength. Put $e'=2+4s-e$, $h_1=0$, $h_2=\frac e2$, $h_3=\frac{e'}2$, $y=\frac{z^2}{1-z}$, and for $\{i,j,k\}=\{1,2,3\}$
+\begin{equation}\label{eq:planeregion-F}
+F_i(z)=y^{h_i/2}\,\FF\Big(\tfrac{h_i}2-s,\ \tfrac{h_i}2+h_2-s,\ \tfrac{h_i}2+h_3-s;\ 1+\tfrac{h_i-h_j}2,\ 1+\tfrac{h_i-h_k}2;\ -\tfrac y4\Big).
+\end{equation}
+Since $y$ does not change under $z\mapsto\frac z{z-1}$, we have $F_i=\sum_{n\ge0}a^{(i)}_n\,k_{h_i+2n}$ with $a^{(i)}_0=1$. We look for
+\begin{equation}\label{eq:planeregion-G}
+G=|F_1|^2+X_2\,|F_2|^2+X_3\,|F_3|^2 .
+\end{equation}
+This function has the fields $(h_i+2n,h_i+2m)$ with the strengths $X_i\,a^{(i)}_na^{(i)}_m$, where $X_1=1$. Let
+\begin{equation}\label{eq:planeregion-p}
+p(s,x)=x^2(4+x)(1+x-2s)-(x+1)(x-4s)(3x-4s)(4+4s-x).
+\end{equation}
+
+\begin{theorem}\label{th:planeregion-one}
+Let $0<s<1$, $2s\le e\le\min(2,\frac{8s+2}3)$ and $e<e'$.
+\begin{enumerate}[label=(\alph*)]
+\item There are $X_2>0$ and $X_3\ge0$ such that $G$ satisfies the crossing equation. $X_3=0$ holds exactly on the street.
+\item All strengths are $\ge0$ if and only if $p(s,e)\ge0$ and, in addition, $p(s,e')\ge0$ or $X_3=0$.
+\item Let $s_0=0.149444391829\ldots$ be the root of $2s^3-45s^2-87s+14$ in $(0,\frac12)$. For $s_0\le s\le\frac12$ all strengths are $\ge0$ for every $e$ with $2s\le e\le\frac{8s+2}3$. For $0<s<s_0$ this is true for $2s\le e\le e_*(s)$ and false for $e_*(s)<e<\frac{8s+2}3$, where $e_*(s)=2+4s-x$ with the only root $x$ of $p(s,x)=0$ in $(\frac{4+4s}3,2)$. On the street it is true for $\frac18\le s<\frac12$ and false for $s<\frac18$. For $\frac12\le s<1$ it is true for all $e$ with $2s\le e\le2$.
+\item For $e=2s$ the function is the generalized free field. The field $(2,0)$ has the strength $\frac{s^2}{2c}$ with
+\[
+c=\frac{s\,(4-e)(2+e-4s)}{2\,(e-2s)(2+2s-e)} .
+\]
+\end{enumerate}
+\end{theorem}
+\noindent(Proved by hand. The statement (b) and the numbers $a^{(i)}_n$ with $n\le9$ agree at $1500$ random points; \texttt{checks\_theorem1.py}.)
+
+We have $e_*(s)>4s$, for example $e_*(\frac1{10})=0.4946$ and $e_*(\frac18)=0.6841$. So all pairs with $2s\le e\le4s$ are in the region. There $e'\ge2$, and $e$ is the only scalar with a dimension below $2$. At the magnet $c=\frac12$.
+
+\begin{proof}
+\emph{1. The equation.} With $\theta=y\frac{d}{dy}$ the $F_i$ solve
+\[
+\Big[\theta\big(\theta-\tfrac{h_2}2\big)\big(\theta-\tfrac{h_3}2\big)+\tfrac y4\,(\theta-s)(\theta+h_2-s)(\theta+h_3-s)\Big]F=0 .
+\]
+At $y=-4$ the exponents are $0,1,\frac12$, because $h_2+h_3=1+2s$. Since $y+4=\frac{(z-2)^2}{1-z}$, they are $0,2,1$ at $z=2$, without a logarithm, so $z=2$ is an ordinary point. Hence the functions $H_i=z^{-s}F_i$ solve an equation of order three with the singular points $0,1,\infty$ only and with the exponents $h_j-s$ at $0$, $h_j-s$ at $1$ and $h_j$ at $\infty$. The equations with these exponents form a line, since one can only add a multiple of $z^{-2}(z-1)^{-2}H$. The group $\mathfrak S_3$ of the M\"obius maps that permute $0,1,\infty$ acts on this line by affine maps; $z\mapsto1-z$ acts by $H(1-z)$, and $z\mapsto\frac z{z-1}$ acts by $(1-z)^{-s}H(\frac z{z-1})$. A finite group of affine maps of a line has a common fixed point. The map $z\mapsto1-z$ acts with the factor $-1$, because $H'''$ changes its sign and the free term does not. Its conjugate $z\mapsto\frac z{z-1}$ then also has the factor $-1$ and only one fixed point. Our equation is fixed by $z\mapsto\frac z{z-1}$. So it is the common fixed point, and it is invariant under $z\mapsto1-z$.
+
+Therefore $H_i(1-z)=\sum_jC_{ij}H_j(z)$ with a real matrix $C$ and $C^2=1$. The point $\frac12$ is ordinary, so $C$ has the eigenvalues $1,1,-1$. We write $C=1-2\rho w^T$ with $w^T\rho=1$, where $\rho_i=H_i'(\frac12)$ up to a common factor.
+
+\emph{2. The numbers $p_j=\rho_jw_j$.} Let $\beta_j=e^{i\pi(h_j-s)}$ and $B=\operatorname{diag}(\beta_j)$. In the upper half plane $H(\frac z{z-1})=(1-z)^sB^{-1}H(z)$, in the lower half plane the same is true with $B$. So $H(\frac{z-1}z)=z^sBC\,H(z)$ in the upper half plane. The map $z\mapsto\frac{z-1}z$ has order three. Its fixed point $z_*=e^{i\pi/3}$ is an ordinary point, and the local solutions $(z-z_*)^m(1+\dots)$, $m=0,1,2$, get three different factors. So $(BC)^3=\omega=e^{-i\pi s}$, the matrix $BC$ has three different eigenvalues, and $\det(\lambda-BC)=\lambda^3-\omega$. On the other hand $\det(\lambda-BC)=\prod_j(\lambda-\beta_j)\,\big(1+2\sum_j\frac{\beta_jp_j}{\lambda-\beta_j}\big)$. The residues give $p_1+p_2+p_3=1$ and
+\begin{equation}\label{eq:planeregion-pj}
+p_j=-\frac{\sin\pi(\frac32h_j-s)}{4\prod_{k\ne j}\sin\frac\pi2(h_j-h_k)} ,\qquad
+2\sum_lp_l\beta_l^2=\sum_l\beta_l^2+\sum_{l<m}\beta_l\beta_m ,
+\end{equation}
+where the second equation is the term $\lambda^{-2}$ at infinity. In our region $p_1=\frac{\sin\pi s}{4\sin\frac{\pi e}4\sin\frac{\pi e'}4}>0$, and $p_2>0$ because $0<\frac34e-s<1$. With $s_d=\frac{2+8s-3e}4\in[0,1)$ we have $p_3=\frac{\sin\pi s_d}{4\sin\frac{\pi e'}4\sin\frac{\pi(e'-e)}4}\ge0$, and $p_3=0$ exactly on the street.
+
+\emph{3. The signs of the $\rho_j$.} Let $0<z\le\frac12$ and $t=\frac{27y}{4(1+y)^3}\in(0,1]$. Then also
+\begin{equation}\label{eq:planeregion-t}
+F_i=y^{\frac{h_i}2}(1+y)^{s-\frac{3h_i}2}\,\FF\Big(\tfrac{h_i}2-\tfrac s3,\ \tfrac{h_i}2-\tfrac s3+\tfrac13,\ \tfrac{h_i}2-\tfrac s3+\tfrac23;\ 1+\tfrac{h_i-h_j}2,\ 1+\tfrac{h_i-h_k}2;\ t\Big),
+\end{equation}
+because the right side solves an equation with the same exponents that is invariant under $\mathfrak S_3$, and by step~1 there is only one. The growth of the coefficients of this series gives its term $(1-t)^{1/2}$ at $t=1$. The rest is even under $z\mapsto1-z$. So, with one positive constant for all $i$,
+\[
+\rho_i=\mathrm{const}\cdot2^{h_i}\,\Gamma\big(1+\tfrac{h_i-h_j}2\big)\,\Gamma\big(1+\tfrac{h_i-h_k}2\big)\big/\,\Gamma\big(\tfrac32h_i-s\big),\qquad \rho_1<0<\rho_2,\rho_3 .
+\]
+
+\emph{4. Crossing.} Put $X_j=\frac{p_j}{p_1}\big(\frac{\rho_1}{\rho_j}\big)^2$ and $X=\operatorname{diag}(X_j)$. Then $X_j\rho_j=\frac{\rho_1^2}{p_1}w_j$, so $XC=X-\frac{2\rho_1^2}{p_1}ww^T$ is symmetric and $C^TXC=XC^2=X$. This means $\sum_jX_j|H_j(1-z)|^2=\sum_jX_j|H_j(z)|^2$. The function $G$ is single valued around $0$ and hence around $1$. This proves (a).
+
+\emph{5. The first coefficients.} From $y^\kappa=\sum_{j\ge0}\frac{4^{-j}(\kappa)_j^2}{j!\,(2\kappa+j-\frac12)_j}\,k_{2\kappa+2j}(z)$ we get the $a^{(i)}_n$ as finite sums, in particular
+\begin{equation}\label{eq:planeregion-a1}
+a^{(1)}_1=\frac{s(e-2s)(2+2s-e)}{(4-e)(4-e')},\qquad a^{(i)}_1=\frac{p(s,x)}{32(x+1)(x+4)(1+x-2s)}\ \text{ with }x=2h_i,\ i=2,3 .
+\end{equation}
+This proves (d). For $e=2s$ the three functions are combinations of $1$, $z^s$ and $(\frac z{1-z})^s$.
+
+\emph{6. Two tables of signs.} Let $S=\operatorname{diag}(S_j)$ with $S_j=\sin^2\pi(h_j-s)$. By steps 2 and 3, $C_{ij}=\delta_{ij}-2p_j\rho_i/\rho_j$. So $C_{12},C_{13},C_{21},C_{31}\ge0$ and $C_{23},C_{32}\le0$. From $h_2+h_3=1+2s$ we get $C_{11}=\frac{\sin\pi(h_2-s)}{\sin\pi(h_2-s)+\sin\pi s}\ge0$. For $i\ne j$ and the third index $m$, \eqref{eq:planeregion-pj} gives
+\begin{equation}\label{eq:planeregion-CSC}
+(CSC)_{ij}=4p_j\frac{\rho_i}{\rho_j}\cos\tfrac\pi2(h_m-h_i)\cos\tfrac\pi2(h_m-h_j)\cos\tfrac\pi2(h_i+h_j).
+\end{equation}
+In the rows $i=2,3$ this is a nonnegative number times $-\cos\frac{\pi e}4\cos\frac{\pi e'}4$, because $0<h_3-h_2\le1$ and $\cos\frac\pi2(h_2+h_3)=-\sin\pi s$. So these entries are $\ge0$ for $e\le4s$, that is $e'\ge2$, and $\le0$ for $e\ge4s$. The diagonal entries are $\ge0$.
+
+\emph{7. All coefficients at once.} For $b=h_i+2n>1$ we have (Lemma~\ref{lem:planeregion-inv} in the appendix)
+\begin{equation}\label{eq:planeregion-inv}
+\begin{aligned}
+a^{(i)}_n&=\frac{2\,\Gamma(b)^4}{\pi^2\,\Gamma(2b)\Gamma(2b-1)}\int_0^1k_b(z)\,\Phi_i(z)\,\frac{dz}{z^2},\\
+\Phi_i(z)&=z^s\sum_jC_{ij}S_jH_j(1-z)=\sum_k(CSC)_{ik}F_k(z).
+\end{aligned}
+\end{equation}
+
+\emph{8. Growing quotients.} We show that on $(0,1)$ all $H_j$ are positive and that $\frac{H_2}{H_1},\frac{H_3}{H_1},\frac{H_3}{H_2}$ grow. Note that $e'<4$, because $e\ge2s$ and $s<1$. For $z\le\frac12$ all parameters in~\eqref{eq:planeregion-t} are positive for $i=2,3$, so $H_2,H_3>0$. For $i=1$ exactly one parameter, $-\frac s3$, is negative. So the series is $1$ minus a series with positive coefficients, and it falls in $t$. At $z=\frac12$ it is positive because $(1-C_{11})H_1=C_{12}H_2+C_{13}H_3$. So $H_1>0$ on $(0,\frac12]$, and $H_1(1-z)=\sum_jC_{1j}H_j(z)>0$ there. Next, let $W_{12}=H_1H_2'-H_1'H_2$. The function $[z(1-z)]^{(h_2+1)/2}\,W_{12}/h_2$ belongs to the same family. Its exponents are the sums $h_i+h_j-2s-1$ with a common shift, all other points are ordinary, and it is invariant under $z\mapsto1-z$, so step~1 applies. It is the function $H_1$ of the pair
+\begin{equation}\label{eq:planeregion-dual}
+s_d=\tfrac14(2+8s-3e),\qquad e_d=e'-e,\qquad e_d'=e' .
+\end{equation}
+This pair has $0\le s_d<1$, $e_d-2s_d=1-\frac e2\ge0$, $e_d<e_d'<4$ and $0<\frac34e_d-s_d<1$. This is all that we used for $H_1>0$, and for $s_d=0$ the function is $1$. So $W_{12}>0$. The Wronskian $W_{123}$ is a positive constant times a power of $z(1-z)$. With $u=\frac{H_2}{H_1}$ and $v=\frac{H_3}{H_1}$ the quotient $g=\frac{v'}{u'}=\frac{W_{13}}{W_{12}}$ has the derivative $\frac{H_1W_{123}}{W_{12}^2}>0$ and starts at $0$. So $g>0$, $v=\int gu'<gu$ and $(\frac vu)'=\frac{u'(gu-v)}{u^2}>0$.
+
+\emph{9. One change of sign.} Let $\Phi\le0$ on $(0,z_0)$ and $\Phi\ge0$ on $(z_0,1)$, not identically $0$, and let $b'>b>1$. The quotient $\frac{k_{b'}}{k_b}$ grows, because $\frac d{dz}\big[(1-z)(k_bk_{b'}'-k_b'k_{b'})\big]=\frac{b'(b'-1)-b(b-1)}{z^2}\,k_bk_{b'}>0$. So $\int k_b\Phi\frac{dz}{z^2}\ge0$ implies $\int k_{b'}\Phi\frac{dz}{z^2}>\frac{k_{b'}}{k_b}(z_0)\int k_b\Phi\frac{dz}{z^2}\ge0$.
+
+\emph{10. End.} For $i=1$ all $C_{1j}\ge0$, so $\Phi_1\ge0$ and $a^{(1)}_n\ge0$. For $e\le4s$ also $\Phi_2,\Phi_3\ge0$ by step~6, and all $a^{(i)}_n\ge0$. Let $e>4s$. Then $\Phi_3$ is a combination of $F_1(z),F_2(z),F_3(z)$ with the signs $-,-,+$. After division by $F_3$ it grows, so it changes its sign at most once, from $-$ to $+$. As a function of $x=1-z$, $\Phi_2$ is a combination of $F_1(x),F_2(x),F_3(x)$ with the signs $+,?,-$. After division by $F_2(x)$ or by $F_1(x)$, according to the middle sign, it falls in $x$. So $\Phi_2$ also changes its sign at most once and is positive near $z=1$. By step~9, $a^{(i)}_1\ge0$ implies $a^{(i)}_n>0$ for all $n\ge2$. If $a^{(i)}_1<0$ and $X_i>0$, the strength of $(h_i+2,h_i)$ is negative. With~\eqref{eq:planeregion-a1} this proves (b). Part (c) is a calculation with the polynomial $p$ (Lemma~\ref{lem:planeregion-region}).
+\end{proof}
+
+\subsection{A strip below the whole street}
+
+Near the magnet the function~\eqref{eq:planeregion-G} fails because $a^{(3)}_1<0$. One more field with a free dimension gives enough room.
+
+\begin{theorem}\label{th:planeregion-two}
+There is $\delta>0$ such that for all $\frac18<s\le\frac12$ and all $e$ with $\frac{8s+2}3-\delta<e<\frac{8s+2}3$ there is an exact solution whose lowest scalar has the dimension $e$.
+\end{theorem}
+\noindent(Proved by hand up to two facts from ball arithmetic~\cite{Arb}, Lemma~\ref{lem:planeregion-computer}, programs \texttt{prove\_strip.py} and \texttt{corner.py}, and one quoted theorem of Katz~\cite{Katz1996}. We have no number for $\delta$.)
+
+\begin{proof}
+For $s\ge s_0$ this is Theorem~\ref{th:planeregion-one}. Let $s<s_0$. We write $e_{\rm st}=\frac{8s+2}3$, $d=e_{\rm st}-e>0$ and $\varsigma=s-\frac18$.
+
+\emph{A. The family.} Take $h=(0,\frac e2,\frac{e_3}2,h_4)$ with $\sum_jh_j=2+\frac{8s}3$ and a free number $e_3>e_{\rm st}$. In the variable $t$ of~\eqref{eq:planeregion-t}, with $\vartheta=t\frac d{dt}$, there is exactly one equation
+\begin{equation}\label{eq:planeregion-four}
+\big[Q_0(\vartheta)+t\,Q_1(\vartheta)+t^2Q_2(\vartheta)\big]f=0,\quad Q_0=\prod_{j=1}^4\big(\vartheta-\tfrac{h_j-s}2\big),\quad Q_2=\prod_{\nu=0}^3\big(\vartheta+\tfrac{s+2\nu}6\big),
+\end{equation}
+with a polynomial $Q_1$ of degree four such that the exponents at $t=1$ are $0,\frac12,1,\frac32$ and no logarithm appears at $t=1$ and at $t=\infty$ (appendix). So $H_j=(1-z+z^2)^{-s/2}f_j(t)$ and $F_j=z^sH_j$ have the singular points $0,1,\infty$ only. As before $H(1-z)=CH(z)$ with $C$ real and $C^2=1$, now with the eigenvalues $1,1,-1,-1$, and $(BC)^3=e^{-i\pi s}$. The eigenvalues of $BC$ have the multiplicities $2,1,1$.
+
+\emph{B. Crossing.} On the convex set $D=\{\frac18<s<0.15,\ 0.98<e<e_{\rm st}<e_3<1.25\}$ the pair $(B,C)$ is irreducible (appendix). The matrices $B$, $C$, $BC$ commute with spaces of matrices of the dimensions $4$, $8$, $6$, and $4+8+6=4^2+2$. For irreducible systems with this property Katz~\cite{Katz1996} proves: every other system with the same local data is isomorphic to it. This is the only statement that we quote. The pair $(B,C^T)$ has the same local data. So there is an invertible matrix $M$ with $MB=BM$ and $MC=C^TM$. It is diagonal, because the $\beta_j$ are different, and up to a factor it is unique and real. With $X_j=M_j/M_1$ we get $C^TXC=X$. So $G=\sum_jX_j|F_j|^2$ is single valued and satisfies the crossing equation. The numbers $X_j$ are continuous and never $0$ on $D$. At $(s,e,e_3)=(0.14,1,1.2)$ the values $X_j=C_{1j}/C_{j1}$ are $1$, $0.23919\ldots$, $0.03985\ldots$, $0.0000598\ldots$ (ball arithmetic). So all $X_j>0$ on $D$.
+
+\emph{C. The limit.} For $e=e_{\rm st}$ and any $e_3$ the operator in~\eqref{eq:planeregion-four} is a product $L'L$, where $L$ is the operator of order two of the street (appendix). So for $e,e_3\to e_{\rm st}$ the functions $F_1$ and $F_2,F_3$ tend to the functions $F_1$ and $F_2$ of the street, and $2h_4\to\frac83$. For the street functions Theorem~\ref{th:planeregion-one} gives $a_n^{(1)}>0$ for $n\ge1$, $a_n^{(2)}>0$ for $n\ge2$ and $s\ge\frac18$, and $a_1^{(2)}>0$ for $s>\frac18$. For the fourth function in the limit $a_n^{(4)}>0$ for all $n\ge1$ and all $\frac18\le s\le\frac3{20}$. This is what the program proves (Lemma~\ref{lem:planeregion-computer}).
+
+\emph{D. All $n$ at once.} The formula~\eqref{eq:planeregion-inv} holds for the four functions, with sums over four indices. The functions $F_1$, $F_2$, $\frac{F_3-F_2}{h_3-h_2}$, $F_4$ depend continuously on the parameters, also at the double exponent $h_2=h_3$. So near the limit $\Phi_i$ is bounded by a constant times $1+|\log z|$ for $z\le1-x_1$, and $(1-z)^s\Phi_i\ge c>0$ for $1-z\le x_1$, because $C_{i1}S_1>0$ in the limit for all four $i$ (step~6 above for $i\le3$, Lemma~\ref{lem:planeregion-computer} for $i=4$). Since $\frac{k_b(z)}{k_b(z')}\to0$ for $z<z'$ and $b\to\infty$, there is an $n_*$ such that $a_n^{(i)}>0$ for all $n\ge n_*$ and all parameters near the limit. The other $a^{(i)}_n$ are finitely many continuous functions. So for every $s\in(\frac18,s_0]$ all strengths are positive if $d>0$ is small and $e_3=e_{\rm st}+d$, also for all $s'$ near $s$.
+
+\emph{E. The corner.} Near the magnet only $a^{(2)}_1$ and $a^{(3)}_1$ need care, because they vanish there. We take $e_3=e_{\rm st}+\varsigma$. Exact fractions give (\texttt{corner.py})
+\[
+a^{(2)}_1=\tfrac7{80}\,\varsigma+\tfrac3{896}\,d+O\big((\varsigma+d)^2\big),\qquad a^{(3)}_1=\varsigma\cdot U(\varsigma,d),\quad U(0,0)=\tfrac{377}{4480},
+\]
+with a continuous function $U$. The factor $\varsigma$ is there because for $\varsigma=0$ we have $e_3=e_{\rm st}=1$, and then $F_3$ is the function $F_2$ of the magnet for every $d$. So there is $r>0$ such that all strengths are positive for $0<\varsigma<r$, $0<d<r$. By compactness finitely many neighbourhoods from step D cover the rest $\frac18+\frac r2\le s\le s_0$.
+\end{proof}
+
+\subsection{The vertical line through the magnet}
+
+\begin{theorem}\label{th:planeregion-three}
+For $s=\frac18$ and every $0<e\le1$ there is an exact solution whose lowest scalar has the dimension $e$.
+\end{theorem}
+\noindent(Proved by hand from a quoted formula of Zamolodchikov~\cite{Zamolodchikov1986}. This is the Ashkin--Teller line, which physicists know.)
+\begin{proof}
+Let $q=\exp(-\pi K(1-z)/K(z))=e^{i\pi\tau}$ and
+\[
+G(z)=\frac{|1-z|^{-1/4}}{|\theta_3(q)|^2}\sum_{m,n\in\Z}q^{\frac12(m\sqrt e+n/\sqrt e)^2}\,\bar q^{\,\frac12(m\sqrt e-n/\sqrt e)^2} .
+\]
+Under $z\mapsto1-z$, that is $\tau\mapsto-1/\tau$, both $|\theta_3|^2$ and the sum over the even self-dual lattice get the factor $|\tau|$. So $|z|^{-1/4}G$ is invariant. The function $(16q)^h(1-z)^{-1/8}\theta_3(q)^{-1}$ is the Virasoro block with central charge $1$, outer weight $\frac1{16}$ and inner weight $h$~\cite{Zamolodchikov1986}. For $h\ge0$ this representation is unitary, so the block is a sum of functions $k_{h+2n}$ with coefficients $\ge0$. The fields of the sum have the dimensions $m^2e+n^2/e$ and the spins $2|mn|$. The lowest scalar has the dimension $e\le\frac1e$.
+\end{proof}
+
+\subsection{Between the curve \texorpdfstring{$e_*(s)$}{e*(s)} and the strip}\label{sec:planeregion-gap}
+
+For $\frac18<s<s_0$ a piece between $e_*(s)$ and the strip is left. We tested the family~\eqref{eq:planeregion-four} with $e_3=\frac{8s+2}3+(s-\frac18)$ on a grid of $90$ pairs: ten values of $s$ from $0.1253$ to $0.1493$, and for each of them nine values of $e$ from $e_*(s)$ to $99$ percent of the way up to the street. For $87$ pairs ball arithmetic proves that all strengths are nonnegative (\texttt{prove\_points.py}). All inequalities in these proofs are strict. So each of the $87$ pairs has a neighbourhood of exact solutions. For the other three pairs, all next to the street, the error bounds were too large to decide. In ordinary numbers $240$ pairs show no negative strength (\texttt{gap\_check.py}). A proof for the whole piece is open. It needs the same calculation on boxes in $(s,e)$ that cover it. We have not done this.
+
+\subsection{What is known, what is open}
+
+\emph{Known.} The generalized free field, the free boson at $e=4s$, the pair of Ising magnets at $(\frac14,1)$, the Ashkin--Teller line and the street are known solutions. The positivity on the street was conjectured in~\cite{LRR2013} and proved in~\cite{Behan2018} in another way; Theorem~\ref{th:planeregion-one} contains it. Equations of finite order for four point functions with the symmetry $\mathfrak S_3$ are the subject of~\cite{MukhiMuralidhara2018}, and solutions with finitely many towers were studied without positivity in~\cite{EFR2016}. The functions~\eqref{eq:planeregion-F} may be in this literature. The formula~\eqref{eq:planeregion-inv} is the inversion formula of~\cite{CaronHuot2017} in one variable. We have not found the criterion with two polynomials, its proof, and Theorem~\ref{th:planeregion-two} in the literature; our search was short.
+
+\emph{Open.} A proof for the piece of Section~\ref{sec:planeregion-gap}, a number for $\delta$, and the left side of the magnet, $s<\frac18$ and $e>e_*(s)$. There our second family fails near the magnet.
+
+\emph{Weak points.} We treat one correlator only. The solutions of Theorem~\ref{th:planeregion-two} have a second scalar just above the street and a third one near $\frac83$. If only one scalar below $2$ is allowed, then we have the part $2s\le e\le4s$, which touches the street only at its end $(\frac12,2)$. No part of this section is checked with Lean.
+
+\section{Space: sums of finitely many power products}\label{sec:powers}
+
+In space it is hard to write down exact solutions. One kind is simple. Take a product of powers of the six distances between the four points and add all permutations of the exponents. The crossing equation then holds without any work, and only the signs of the strengths have to be checked. The coefficients of such sums may have any sign. Can one find in this way a solution in space whose first scalar $e$ lies above $2s$, as it does for the magnet? A finite calculation would then say \emph{yes} in space.
+
+The answer is no for every $s<2$ (Theorem~\ref{th:powers-main}). The number 2 is sharp: at $s=2$ exactly one sum works, the free Majorana fermion (Theorem~\ref{th:powers-two}), and at $s=3$ we write down a sum with $e=8$ (Theorem~\ref{th:powers-three}). The magnet has $s\approx0.518$. There also infinite sums and integrals of power products fail (Theorem~\ref{th:powers-infinite}). So a solution with $s<2$ and $e>2s$ needs infinitely many different powers of $u$ (Proposition~\ref{th:powers-finite}).
+
+\emph{Setting.} Let $d=3$ or $d=4$ and $\nu=\frac{d-2}2$. We write $u=z\bar z$, $v=(1-z)(1-\bar z)$ with $0<z,\bar z<1$, and $k_\beta(x)=x^{\beta/2}\F(\frac\beta2,\frac\beta2;\beta;x)$. The block $G_{\Delta,l}$ of a field with dimension $\Delta$ and spin $l$ is normalized by $G_{\Delta,l}=z^{(\Delta-l)/2}(k_{\Delta+l}(\bar z)+O(z))$. The number $\Delta-l$ is the \emph{twist}. A \emph{solution} is a function
+\begin{equation}\label{eq:powers-solution}
+F=1+\sum_{\Delta,l}P_{\Delta,l}\,G_{\Delta,l},\qquad P_{\Delta,l}\ge0,\qquad F(u,v)=F\Big(\frac uv,\frac1v\Big)=\Big(\frac uv\Big)^sF(v,u),
+\end{equation}
+where the sum converges for $0<z,\bar z<1$ and contains only even $l$, scalars with $\Delta\ge\nu$, and fields with $l\ge2$ and $\Delta\ge l+2\nu$ (the bounds of unitarity). By $e$ we mean the dimension of its first scalar.
+
+For $a+b+c=s$ the \emph{power product} with the exponents $(a,b,c)$ is $u^{s-a}v^{-c}$. The first symmetry in~\eqref{eq:powers-solution} exchanges $b$ and $c$, the second one $a$ and $c$. Let $O\{a,b,c\}$ be the sum over the different permutations of $(a,b,c)$. The generalized free field is $O\{s,0,0\}=1+u^s+(u/v)^s$. A \emph{power sum} is a function
+\begin{equation}\label{eq:powers-sum}
+F=O\{s,0,0\}+\sum_{(a,b,c)\in H}C(a,b,c)\,u^{s-a}v^{-c},
+\end{equation}
+where $H$ is a finite set of triples with $a+b+c=s$, closed under permutations and without $(s,0,0)$, and $C$ is symmetric, real and nowhere zero on $H$. Souza~\cite{Souza2021} studied such sums with coefficients of any sign in the plane. There the strengths factorize, and linear programming finds sums with $e>2s$ for whole numbers $s\le18$. Our statements concern space, $d=3$, and also $d=4$. There the strengths do not factorize in this way, and unitarity forbids small twists.
+
+\begin{theorem}\label{th:powers-main}
+Let $d=3$ and $s<2$, or $d=4$ and $s<3$. Let $F$ be a power sum that is a solution, and not the generalized free field. Then the lowest twist of $F$ (without the identity) is smaller than $2s$, and $F$ contains a scalar whose dimension is this lowest twist. So $e<2s$.
+\end{theorem}
+\noindent[Proved by hand. The finite part of the proof, that is (ii), (iii) and (v) with (i) and~\eqref{eq:powers-partner} as assumptions, was also checked with Lean: \texttt{lightest\_scalar\_pos}.]
+
+\begin{proposition}\label{th:powers-finite}
+Let $F(u,v)=\sum_{j=1}^Ju^{A_j}g_j(v)$ be a solution with finitely many different powers of $u$. Then $F$ is a power sum or the generalized free field.
+\end{proposition}
+\begin{proof}
+By crossing, $F(u,v)=\sum_ku^sg_k(u)v^{A_k-s}$. Choose $u_1,\dots,u_J\in(0,\frac14)$ with $\det(u_i^{A_j})\ne0$. Then each $g_j(v)$, $0<v<\frac14$, is a linear combination of the $F(u_i,v)$, that is, a finite sum of the powers $v^{A_k-s}$. So $F=\sum_{j,k}M_{jk}u^{A_j}v^{A_k-s}$, and by~\eqref{eq:powers-solution} the coefficients are symmetric in the three exponents. In~\eqref{eq:powers-solution} the lowest power of $z$ is $z^0$, with the coefficient 1. So $(s,0,0)$ has the coefficient 1, and all other triples have only exponents smaller than $s$.
+\end{proof}
+
+\subsection{Why the way is closed below \texorpdfstring{$s=2$}{s=2}}
+
+We use two facts about blocks. (B1)~If $(\Delta,l)$ satisfies the bounds of unitarity, all coefficients of $G_{\Delta,l}$ in powers of $z$ and $\bar z$ are $\ge0$, because they are squares of matrix elements between states of the radial quantization. (B2)~Let $\beta=\Delta+l$. The first two terms are $G_{\Delta,l}=z^{(\Delta-l)/2}(k_\beta(\bar z)+z\,H_{\Delta,l}(\bar z)+\dots)$ with
+\begin{equation}\label{eq:powers-block}
+H_{\Delta,l}=\frac{\nu l}{l+\nu-1}\,k_{\beta-2}+\frac{\Delta-l}4\,k_\beta+\frac{\nu(\Delta-1)}{\Delta-\nu}\,\gamma_\beta\,k_{\beta+2},\qquad\gamma_\beta=\frac{\beta^2}{16(\beta^2-1)} ,
+\end{equation}
+where the first term is absent for $l=0$. One finds this by inserting the ansatz into the Casimir equation, with $\frac1xk_\beta=k_{\beta-2}+\frac12k_\beta+\gamma_\beta k_{\beta+2}$ and $(1-x)k_\beta'=\frac\beta2k_{\beta-2}-(\frac\beta2-1)\gamma_\beta k_{\beta+2}$.
+
+By the \emph{line} $a$ we mean all points $(a,b,c)$ of~\eqref{eq:powers-sum} with first exponent $a$. The free part has the points $(0,s,0)$ and $(0,0,s)$ on the line 0; the identity is left out. The line $a$ contributes $u^{s-a}g_a(v)$ with $g_a(v)=\sum_cC(a,\cdot,c)\,v^{-c}$. Different powers of $v$ are independent, so $g_a\ne0$ if the line is not empty. For fixed $\bar z$ both sides of $F-1=\sum PG$ are absolutely convergent sums of powers of $z$, and such expansions are unique. Hence we may compare coefficients. Let $a_0$ be a line that is not empty, while the lines $a_0+1,a_0+2,\dots$ are empty. We call such a line a \emph{top line}. With $A=s-a_0$ the coefficients of $z^A$ and $z^{A+1}$ give
+\begin{align}
+\bar z^Ag_{a_0}(1-\bar z)&=\sum_lP_l\,k_{2A+2l}(\bar z),\label{eq:powers-h0}\\
+\bar z^A\sum_cc\,C(a_0,\cdot,c)(1-\bar z)^{-c}+\bar z^{A+1}g_{a_0-1}(1-\bar z)&=\sum_lP_l\,H_{2A+l,l}(\bar z)+\sum_lP'_l\,k_{2A+2+2l}(\bar z),\label{eq:powers-h1}
+\end{align}
+where $P_l,P_l'\ge0$ are the strengths of the fields with spin $l$ and twist $2A$ and $2A+2$. In particular both left sides are $\ge0$.
+
+\begin{lemma}\label{lem:powers-bound}
+All exponents in $H$ are $\le s-\nu$. So they lie between $2\nu-s$ and $s-\nu$.
+\end{lemma}
+\begin{proof}
+Let $a$ be the largest one, and suppose that $A=s-a<\nu$. The line $a$ is a top line. By unitarity only a scalar can have the twist $2A$, so~\eqref{eq:powers-h0} reads $\bar z^Ag_a(1-\bar z)=P_0\,k_{2A}(\bar z)$, and the right side is absent for $A\le0$. For $\bar z\to1$ the function $k_{2A}(\bar z)$ grows like $\log\frac1{1-\bar z}$. A finite sum of powers of $1-\bar z$ does not do this. So $P_0=0$ and $g_a=0$, a contradiction. The lower bound follows from $a+b+c=s$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:powers-main}]
+The assumption on $s$ is $s<1+2\nu$. Let $m$ be the largest exponent in $H$. Then $0<\frac s3\le m\le s-\nu$. We put $b^*=s-m-b$ and $c_b=C(m,b,b^*)$, so that $c_b=c_{b^*}$, and let $B\subset[s-2m,m]$ be the finite set of all $b$ with $c_b\ne0$. The line $m$ is a top line. We compare the lowest powers of $\bar z$ in~\eqref{eq:powers-h0}: the scalar with $\Delta=2(s-m)$ has the strength
+\begin{equation}\label{eq:powers-P}
+P_0=g_m(1)=\sum_{b\in B}c_b .
+\end{equation}
+The lowest twist of $F$ is $2(s-m)<2s$. So we have to show that $P_0>0$. Let $c_b<0$.
+
+(i)~\emph{If $b^*\ne0$, then $b^*\le m-1$.} The line $b^*$ contains the point $(b^*,b,m)$ with the coefficient $c_b<0$, and $m$ is the largest exponent $c$ on it. If it were a top line, the left side of~\eqref{eq:powers-h0} would tend to $-\infty$ for $\bar z\to1$. So a line $b^*+k$ with $k\in\{1,2,\dots\}$ is not empty. It is not the line 0, since $b^*\ge2\nu-s>-1$. So it contains points of $H$, and $b^*+k\le m$. In the same way $b\le m-1$ if $b\ne0$.
+
+(ii)~\emph{$b$ and $b^*$ are not 0.} If $b^*=0$, then $b=s-m>0$, and (i) gives $s-m\le m-1$, so $s+1\le2m\le2s-2\nu$. This contradicts $s<1+2\nu$. The same holds for $b=0$. So $b,b^*\le m-1$, and $b=s-m-b^*\ge s-2m+1$.
+
+(iii)~\emph{$b^*+1$ is a top line.} Otherwise $b^*+2\le m$, so $b\ge s-2m+2$, and with $b\le m-1$ we get $s+3\le3m\le3s-3\nu$, that is $s\ge\frac{3+3\nu}2\ge1+2\nu$, since $\nu\le1$.
+
+(iv)~\emph{We compare $c_b$ with its partner $c_{b-1}$.} We use~\eqref{eq:powers-h0} and~\eqref{eq:powers-h1} for $a_0=b^*+1$, so $A=m+b-1$. Let $p=C(b^*+1,b-1,m)=c_{b-1}$, and $p=0$ if this point is not in $H$. We multiply both equations by $(1-\bar z)^m$ and let $\bar z\to1$. The left sides tend to $p$ and to $mp+c_b$. So $p\ge0$ and $mp+c_b\ge0$, hence $p>0$. Now let $\eps>0$. For $l\ge1$ the first coefficient in~\eqref{eq:powers-block} is at least $\nu$, and $\frac{\Delta-1}{\Delta-\nu}\to1$ for $l\to\infty$. So for all large $l$
+\[
+H_{2A+l,l}\ge\nu(1-\eps)\Big(k_{\beta-2}+\frac{k_\beta}2+\gamma_\beta k_{\beta+2}\Big)+\frac{A-\nu}2k_\beta=\Big(\frac{\nu(1-\eps)}{\bar z}+\frac{A-\nu}2\Big)k_\beta\ge\Big(\frac{A+\nu}2-\nu\eps\Big)k_\beta .
+\]
+The finitely many other $l$ contribute only $O(\log\frac1{1-\bar z})$ to~\eqref{eq:powers-h0}. So the limit gives $mp+c_b\ge(\frac{A+\nu}2-\nu\eps)p$ for every small $\eps>0$, that is
+\begin{equation}\label{eq:powers-partner}
+c_b\ge-\frac{m-b+1-\nu}2\,c_{b-1},\qquad c_{b-1}>0 .
+\end{equation}
+
+(v)~\emph{The sum is positive.} By (ii), $m-b+1-\nu\le3m-s-\nu\le2s-4\nu$. So $|c_b|\le(s-2\nu)\,c_{b-1}$ with $s-2\nu<1$. The map $b\mapsto b-1$ sends different negative coefficients to different positive ones. Hence $\sum_Bc_b>0$.
+\end{proof}
+
+The proof uses arbitrarily large spins, and it has to. We looked with linear programming at sums on the grid $\frac14\Z$ for $s=\frac74$ whose lowest twist has no scalar, and tested the first two twists of every family for a selection of spins. With spins up to $10^2$, $10^3$, $10^4$, $10^5$ the coefficients on the line $m=\frac54$ can still be as large as $300$, $92$, $29$, $9$ (numbers, not proved). So a test with a few spins does not see the theorem.
+
+\subsection{Infinite sums at small \texorpdfstring{$s$}{s}}
+
+\begin{theorem}\label{th:powers-infinite}
+Let $d=3$, and let $\mu$ be a finite signed measure with bounded support on the plane $a+b+c=s$, symmetric under permutations and without mass at the permutations of $(s,0,0)$. Let $F=O\{s,0,0\}+\int u^{s-a}v^{-c}\,d\mu$ be a solution. If $s<\frac34$, then $\mu=0$. If $s\le1$ and $e\ge2s$, then $\mu=0$, too.
+\end{theorem}
+\noindent[Proved by hand, Appendix~\ref{app:powers-infinite}.]
+
+So the correlator of the magnet, with $s\approx0.518$ and $e\approx1.41$, is not an absolutely convergent superposition of power products of any kind.
+
+\subsection{Two sums that work}
+
+\begin{theorem}\label{th:powers-two}
+Let $d=3$ and $s=2$. The power sums that are solutions with $e\ge4=2s$, together with the generalized free field, are
+\[
+F_t=O\{2,0,0\}+t\,\big(O\{\tfrac32,\tfrac32,-1\}-O\{\tfrac32,\tfrac12,0\}\big),\qquad0\le t\le1 .
+\]
+For $t<1$ we have $e=4$. For $t=1$ the function $F_1$ is the correlator of $\bar\psi\psi$ for one free Majorana fermion, and $e=6$.
+\end{theorem}
+\noindent[Proved by hand, Appendix~\ref{app:powers-two}. That the strengths of $F_1$ are not negative follows from the theory of the free field; we also checked it in exact arithmetic for twists up to 24 and spins up to 30.]
+
+\begin{theorem}\label{th:powers-three}
+Let $d=3$ and $s=3$. The function
+\begin{equation}\label{eq:powers-three}
+F=O\{3,0,0\}+\tfrac{45}{41}\big(O\{2,2,-1\}-O\{2,1,0\}\big)-\tfrac{30}{41}\,O\{1,1,1\}
+\end{equation}
+is a solution. All its twists are even numbers, and its first scalar has $e=8>2s$ with the strength $\frac{2161}{574}$.
+\end{theorem}
+\noindent[Proved by hand, Appendix~\ref{app:powers-three}. In exact arithmetic all strengths with twist up to 80 and spin up to 60 were checked, and both sides of the first equation in~\eqref{eq:powers-solution} were compared as power series up to total degree 14: \texttt{check\_s3.py}.]
+
+Here $O\{1,1,1\}=u^2/v$. So a sum with three added orbits and rational coefficients is an exact solution in space with $e>2s$. This is a finite calculation that says yes, but at a size that is far from the magnet.
+
+\subsection{What is known, what is open, weak points}
+
+Known are the ansatz, in the plane~\cite{Souza2021}, the strengths of the generalized free field~\cite{FitzpatrickKaplan2012}, the correlators of free fermions, and that blocks in $d$ dimensions are sums of blocks in $d-1$ dimensions with positive coefficients~\cite{Hogervorst2016}; we use the last fact for $d=4$. We have not found the statements of this section in the literature; our search was short.
+
+Open are infinite sums for $1<s<2$ if the largest exponent is not attained, and sums for other $s>2$. For $s=\frac52$ we have a candidate with $e=6$ that passes 220 exact tests, but no proof. It is also open whether $F$ in~\eqref{eq:powers-three} belongs to a full theory. It solves only this one crossing equation, and it has no field of twist 1, so no stress tensor.
+
+Weak points: Theorem~\ref{th:powers-main} is about exact solutions. It does not exclude sums that satisfy finitely many conditions. It says nothing about the magnet beyond this: a solution at $s\approx0.518$ with $e>2s$ needs infinitely many powers of $u$. This fits the known fact that, under a mild assumption, the twists of a solution in space accumulate at $2s$~\cite{PQR}. The analytic part of the proof was not checked with Lean, and no expert has read it yet.
+
+\section{How large is the inverse?}\label{sec:inverse}
+
+Newton's method turns an almost right solution into a true one if the linearized equations have an inverse and if the error is small compared with the size of this inverse. In Section~\ref{sec:ladder} this works on a line. So we ask how its size grows with the number $N$ of equations, on a line, in the plane and in space. If it stayed bounded for the magnet, existence would be a matter of accuracy.
+
+The answer has three parts. On a line the inverse is bounded for all equations together (Theorem~\ref{th:inverse-line}), and so exact solutions exist in which infinitely many heavy fields move (Corollary~\ref{cor:inverse-exact}). Where functionals prove in first order that a solution stands alone, there is no bounded inverse (Theorem~\ref{th:inverse-alone}). And at the free field in two and more dimensions a single further field with spin two or more cannot be repaired by bounded changes (Theorem~\ref{th:inverse-spin}). Numbers show the same for a model of the magnet in space. So we do not expect that accuracy alone leads to existence for the magnet. What is left is a scheme in which whole lines of fields move together.
+
+\subsection{The size of a repair}
+Let a solution have the fields $i=1,2,\dots$ with dimensions $\Delta_i$ and strengths $P_i>0$. Let $V_i$ be the vector of all crossing equations for this field with strength $1$, and $V_i'$ its derivative in the dimension. We change the strengths by the factors $1+x_i$ and the dimensions by $y_i$, to first order. An \emph{error} $E$ is the vector of one or several further fields. Let $w_i,v_i\ge0$ be bounded weights; $v_i=0$ means that the dimension is kept. The size of the smallest \emph{repair} of $E$ in the first $N$ equations is
+\begin{equation}\label{eq:inverse-M}
+M_N(E)=\inf\Big\{t\ge0:\ E+\sum_iP_i\big(x_iV_i+y_iV_i'\big)=0\text{ in the first $N$ equations},\ |x_i|\le tw_i,|y_i|\le tv_i\Big\}.
+\end{equation}
+It is $\infty$ if there is no repair. $M_\infty(E)$ is the same number for all equations at once. We assume that in every single equation the sums $\sum_iP_i|V_i|$ and $\sum_iP_i|V_i'|$ converge.
+
+\begin{lemma}\label{lem:inverse-limit}
+$M_N(E)$ does not fall when $N$ grows, and $M_N(E)\to M_\infty(E)$. Moreover $M_N(E)$ is the supremum of $\alpha(E)$ over all combinations $\alpha$ of the first $N$ equations with $\sum_iP_i\big(w_i|\alpha(V_i)|+v_i|\alpha(V_i')|\big)\le1$.
+\end{lemma}
+\noindent(Proved by hand; see Appendix~\ref{app:inverse}.)
+
+So $M_N(E)\to\infty$ means that there are functionals that vanish better and better, and twice, on all moving fields, but not on $E$. These are the functionals with double zeros of the analytic bootstrap~\cite{MP1,MP2,MRZ2021}.
+
+\subsection{On a line the inverse is bounded}
+We use the setting of~\cite[Section~2]{P3} with the outer dimension $s$ and $p=2s$. A field of dimension $\Delta$ and strength $a(\Delta)$ costs $r_m(\Delta)$ on the rung $p+m$, and a solution without fields on the rungs has the total cost zero on every rung. The generalized free fermion has the fields $\Delta_n=p+1+2n$ with $n\ge0$, all with strength $2$ in units of $a(\Delta)$. A small change of its strengths and dimensions changes the cost of the rung $m$ by
+\begin{equation}\label{eq:inverse-T}
+T(x,y)_m=2\sum_{n\ge0}\big[x_n\,r_m(\Delta_n)+y_n\,r_m'(\Delta_n)\big],\qquad m=0,1,2,\dots
+\end{equation}
+Let $\ell^2_\alpha$ be the space of all real sequences with $\|c\|_\alpha^2=\sum_m(m+1)^{2\alpha}c_m^2<\infty$.
+
+\begin{theorem}\label{th:inverse-line}
+Let $\frac12\le s\le5$ and $-\frac12<\alpha<\frac32$. Then $T$ is a bijection from $\ell^2_\alpha\oplus\ell^2_\alpha$ onto $\ell^2_\alpha$, and $T$ and $T^{-1}$ are bounded.
+\end{theorem}
+\noindent(Proved by hand for $\frac12\le s<0.749$. Proved with a computer in ball arithmetic~\cite{Arb} for $0.7\le s\le5$: \texttt{allp.py}.)
+
+For $s=\frac12$, Theorem~\ref{th:ladder-orth} says more: there the matrix is orthogonal up to simple factors, and Section~\ref{sec:ladder} reaches strengths $g$ of order one with proved error bounds. Here $s$ is free, but $g$ is small and we give no bound for it.
+
+\begin{corollary}\label{cor:inverse-exact}
+Let $\frac12\le s\le5$, $\frac12<\alpha<\frac32$ and $\Delta>\max(1,p-1)$. There is $g_0>0$ such that for $0\le g<g_0$ there are sequences $x,y\in\ell^2_\alpha$, small and unique as small solutions, for which
+\[
+F=1+g\,a(\Delta)\,G_\Delta+\sum_{n\ge0}2(1+x_n)\,a(\Delta_n+y_n)\,G_{\Delta_n+y_n}
+\]
+is an exact solution of the crossing equation. Its strengths are positive, and its heavy fields are one field in each interval of length $2$.
+\end{corollary}
+\noindent(Proved from Theorem~\ref{th:inverse-line} with the implicit function theorem; see Appendix~\ref{app:inverse}.)
+
+\begin{proof}[Proof of Theorem~\ref{th:inverse-line} for $s<0.749$]
+On the rung $m$ the field $\Delta_n$ costs $r_m(\Delta_n)=-1$ if $m=2n+1$ and $0$ otherwise. So the even rungs contain only $y$, and the odd rungs give $x$ once $y$ is known. Let $K$ be the matrix $r_m'(\Delta_n)$ with even $m$. By Lemma~\ref{lem:inverse-fredholm} in the appendix it is enough to show that $Ky=0$ only for $y=0$, and we may assume that $y\in\ell^2_\beta$ for every $\beta<\frac32$.
+
+\emph{From numbers to functions.} Let $Ky=0$ and $x_n=\sum_ky_k\,r'_{2n+1}(\Delta_k)$. Then $x\in\ell^2_\beta$ and $T(x,y)=0$. Put $f_\Delta(z)=a(\Delta)z^{-p}G_\Delta(z)$ and
+\[
+k(z)=2\sum_n\big[x_n\,f_{\Delta_n}(z)+y_n\,\partial_\Delta f_\Delta(z)|_{\Delta=\Delta_n}\big],\qquad v(z)=2\sum_ny_n\,f_{\Delta_n}(z).
+\]
+Both functions are analytic outside of $(-\infty,0]\cup[1,\infty)$. By~\cite[Theorem~1]{P3} the function $f_\Delta(z)+z^{-p}\sum_ma_mr_m(\Delta)G_{p+m}(z)$ does not change under $z\to1-z$, and so does its derivative in $\Delta$. We multiply by $2x_n$ and $2y_n$ and add. Since $\sum(|x_n|+|y_n|)<\infty$ and the numbers $r_m,r_m'$ are bounded, the sums may be exchanged. The sum over the rungs contains $T(x,y)=0$. So $k(z)=k(1-z)$.
+
+\emph{A second symmetry.} For $\operatorname{Im}z>0$ we have $G_\Delta(\frac z{z-1})=e^{-i\pi\Delta}G_\Delta(z)$, and $e^{-i\pi\Delta_n}=-e^{-i\pi p}$ for all $n$. With $k(\frac z{z-1})=k(\frac1{1-z})$ this gives
+\begin{equation}\label{eq:inverse-rot}
+(1-z)^{-p}\,k\Big(\frac1{1-z}\Big)=-k(z)+i\pi\,v(z),\qquad\operatorname{Im}z>0 .
+\end{equation}
+On $(0,1)$ let $u=k$, which is real and symmetric, and $\tilde v(z)=v(1-z)$. By~\eqref{eq:inverse-rot} the values of $k$ from above on the rest of the real line are, for $0<z<1$,
+\begin{equation}\label{eq:inverse-values}
+k\Big(\frac1{1-z}\Big)=(1-z)^p\,(-u+i\pi v)(z),\qquad k\Big(1-\frac1z\Big)=z^p\,(-u-i\pi\tilde v)(z).
+\end{equation}
+
+\emph{Two energy identities.} Let $a=\frac23(p-1)$, $g(w)=(w(1-w))^a$ and $k_2(w)=(1-w)^{-p}k(\frac1{1-w})$. The functions $gk^2$ and $gkk_2$ are analytic in the upper half plane. By Lemma~\ref{lem:inverse-growth} their integrals over the real line converge and are zero. We bring the three parts of the line to $(0,1)$ with~\eqref{eq:inverse-values}. The powers of $z$ and $1-z$ combine to $g$ again, because $2p-2-2a=a$, and $g$ has the phase $e^{-i\pi a}$ on $(1,\infty)$ and $e^{i\pi a}$ on $(-\infty,0)$. Let $\langle f_1,f_2\rangle=\int_0^1g\,f_1f_2\,dz$, let $v_\pm$ be the symmetric and the antisymmetric part of $v$, and put $A=\|u\|$, $S=\|v_+\|$, $Q=\|v_-\|$, $\omega=\langle u,v\rangle=\langle u,v_+\rangle$ and $\theta=\frac{\pi a}2$. The two identities are
+\begin{align}
+(1+2\cos2\theta)\,A^2&=2\pi^2\cos2\theta\,(S^2+Q^2)+4\pi\sin2\theta\;\omega,\label{eq:inverse-I}\\
+(1+2\cos\theta)\,A^2+\pi^2(S^2-Q^2)&=2\pi\sin\theta\;\omega.\label{eq:inverse-II}
+\end{align}
+We eliminate $Q$ and get
+\[
+(4\cos2\theta\cos\theta-1)\,A^2+4\cos2\theta\,(\pi S)^2+4\,(\sin2\theta-\cos2\theta\sin\theta)\,\pi\omega=0 .
+\]
+Since $|\omega|\le AS$, the left side is a positive definite form in $A$ and $\pi S$ if $\phi(\theta)=(4\cos2\theta\cos\theta-1)\cos2\theta-(\sin2\theta-\cos2\theta\sin\theta)^2>0$. On $[0,\frac\pi6]$ the function $\phi$ falls, because $4\cos2\theta\cos\theta-1$ and $\cos2\theta$ are positive and fall, and the last bracket is $\ge0$ and rises. Since $\phi(0.52152)>0$, we get $A=S=0$ for $\theta\le0.52152$, and this covers all $p<1.498$. Then $Q=0$ by~\eqref{eq:inverse-II}, so $v=0$ and $y=0$.
+\end{proof}
+
+For $s\ge0.7$ we write $K=H+R$, where $H$ has an explicit inverse $B$, and show $\|B\|\,\|R\|<1$ (Appendix~\ref{app:inverse}).
+
+\subsection{Alone or reachable by Newton, not both}
+Let the equations depend on $k$ parameters $\vartheta\in\R^k$, for example on $\vartheta=(s,e)$. We use the limit functionals of~\cite[Section~10.2]{P2}.
+A limit functional $\omega$ at $\vartheta^*$ gives a number $\omega(\vartheta,1)$ for the identity and a number $\omega(\vartheta,\chi)$ for every allowed field $\chi$ with strength $1$, both differentiable near $\vartheta^*$, and one may apply it to a solution field by field. Let $F$ be a solution at $\vartheta^*$ with the fields $\chi_i$ and the strengths $P_i$. We say that $\omega_1,\dots,\omega_m$ \emph{isolate $F$ in first order} if all $\omega_j(\vartheta^*,\cdot)$ are $\ge0$ on the identity and on all allowed fields, and if the vectors
+\[
+D_j=\partial_\vartheta\omega_j(\vartheta^*,1)+\sum_iP_i\,\partial_\vartheta\omega_j(\vartheta^*,\chi_i)\in\R^k
+\]
+have the property that for every $v\ne0$ some $D_j\cdot v$ is positive. If this is true for every solution at $\vartheta^*$, then $\vartheta^*$ is an isolated solvable point~\cite[Theorem~15]{P2}. 
+
+\begin{theorem}\label{th:inverse-alone}
+Let $\omega_1,\dots,\omega_m$ isolate $F$ in first order, and suppose that $0$ is the only limit functional at $\vartheta^*$ that vanishes at $\vartheta^*$ on all allowed fields. Then there is an allowed field $\chi$ whose vector $E$ has no bounded repair to which one may apply the $\omega_j$ field by field. This is so even if all strengths may change with either sign, all fields may move whose dimension is an inner point of the allowed set, and all $k$ parameters may change.
+\end{theorem}
+\noindent(Proved by hand.)
+\begin{proof}
+Leave out all $j$ with $\omega_j=0$; for these $D_j=0$. The rest still has the property of the $D_j$. So $0$ is an inner point of the convex hull of the $D_j$, and there are $c_j>0$ with $\sum_jc_jD_j=0$. Let $\omega=\sum_jc_j\omega_j$. At $\vartheta^*$ it is $\ge0$ on all allowed fields, and it is not $0$ on all of them, because otherwise every $\omega_j$ would vanish on all allowed fields and would be $0$. We apply $\omega$ to $F$ and get $0$ as a sum of terms $\ge0$. So $\omega(\vartheta^*,\chi_i)=0$ for all $i$. If the dimension of $\chi_i$ is an inner point of the allowed set, it is a minimum of $\omega$, and the derivative of $\omega$ in this dimension is $0$, too. The derivative of $\omega$ along the parameters is $\sum_jc_jD_j=0$. So $\omega$ is $0$ on every change of first order. Let $\chi$ be an allowed field with $\omega(\vartheta^*,\chi)>0$ and $E$ its vector. If $E$ had a repair, $\omega$ applied to the sum of $E$ and the repair would be $0$ and also $\omega(\vartheta^*,\chi)>0$.
+\end{proof}
+
+In words: the functionals that prove uniqueness are what stands in the way of Newton's method. This does not contradict Section~\ref{sec:ladder}. There $e$ and $g$ are prescribed, and for prescribed parameters a solution can stand alone and still have a bounded inverse. But if~\cite[Theorem~15]{P2} can be applied to the magnet, then its linearized equations have no bounded inverse, whatever one lets move.
+
+An example is the free fermion with $s=\frac12$. If the fields $4$ and $6$ keep their dimensions, the point $(s,e)=(\frac12,2)$ is isolated~\cite[Theorem~16]{P2}. A further field at $\Delta=7$ then has $M_N=2.0,\,11,\,31,\,76$ for $N=10,21,36,55$ rungs (numbers). If everything may move, the only repair in the spaces of Theorem~\ref{th:inverse-line} moves the fields $4$ and $6$ by $-0.0792$ and $-0.3664$. A change of $s$ moves both by the same amount, so it cannot bring both back.
+
+\subsection{A field with spin does not come alone}
+Now let $d\ge2$ and $s>\frac{d-2}2$. The generalized free field $G_0$ of dimension $s$ has the fields of twist $2s+2n$ with all even spins. We use the inversion formula~\cite{CaronHuot2017,SSW2018}: if a crossing symmetric function $H$ is bounded in the Regge limit, up to logarithms, then for all spins $J>1$ its strengths are given by an integral over $0<z,\bar z<1$ that contains only the \emph{double discontinuity} $H-\frac12(H^\circlearrowleft+H^\circlearrowright)$, where $H^\circlearrowleft$ and $H^\circlearrowright$ are the two continuations of $H$ in $\bar z$ around $1$. We also need a bound for the derivative of a block in $\Delta$, summed over all fields of $G_0$. It costs at most a logarithm (Lemma~\ref{lem:inverse-derivative} in the appendix).
+
+\begin{theorem}\label{th:inverse-spin}
+Let $E$ be the vector of finitely many fields with dimensions $\Delta_j$, even spins $J_j$ and strengths $e_j\ne0$. The fields satisfy the bounds of unitarity, and none of them is a field of $G_0$. If one of the spins $J_j$ is at least $2$, then $E$ has no repair at $G_0$ with bounded $x_i$ and $y_i$. So $M_N(E)\to\infty$.
+\end{theorem}
+\noindent(Proved by hand from the quoted inversion formula.)
+\begin{proof}
+Let $H=\sum_je_jG_{\Delta_j,J_j}+\sum_iP_i(x_iG_i+y_i\partial_\Delta G_i)$ be crossing symmetric with $|x_i|,|y_i|\le t$. We write $H$ in the crossed channel, that is as $\big(\frac{z\bar z}{(1-z)(1-\bar z)}\big)^s$ times the same sum of blocks at $(1-z,1-\bar z)$. Every block of twist $\tau$ is a sum of terms $c\,(1-z)^\alpha(1-\bar z)^\beta$ with $c\ge0$ and with $\alpha-\frac\tau2$ and $\beta-\frac\tau2$ whole numbers. So the continuation of $\bar z$ once around $1$ multiplies the whole crossed term by the phase $e^{\pm2\pi i(\tau/2-s)}$.
+
+\emph{Regge limit.} After the continuation let $z,\bar z\to0$ with a fixed quotient. All phases have absolute value $1$, and a derivative in $\Delta$ also acts on the phase and adds $\pi$ times the block. So by Lemma~\ref{lem:inverse-derivative} the part of $H$ with $x_i,y_i$ is at most $Ct\,(1+\log\frac1{\min(z,\bar z)})\,G_0(z,\bar z)$, and $G_0(z,\bar z)\to1$. The part with the $e_j$ is a finite sum of blocks at $(1-z,1-\bar z)$ times $(z\bar z)^s$, and this is bounded up to logarithms, since $s\ge\frac{d-2}2$. So the inversion formula holds for $H$ and all $J\ge2$.
+
+\emph{Double discontinuity.} A crossed term of twist $\tau$ gets the factor $1-\cos2\pi(\frac\tau2-s)=2\sin^2\pi(\frac\tau2-s)$. For $\tau=2s+2n$ this factor and its derivative in $\tau$ are zero. So all fields of $G_0$ drop out, together with their changes of first order. Only the finitely many blocks of $E$ remain. (If one of them has a twist $\tau\le2s-2$, its integral near $\bar z=1$ is defined by analytic continuation in $\tau$, as usual~\cite{CaronHuot2017}.)
+
+\emph{Contradiction.} For $z\to0$ a crossed block is $A(\bar z)\log z+B(\bar z)$ times a power series in $z$. With the factor $z^s$ the inversion formula then gives, for every $J\ge2$, only fields of twist $2s+2n$. But $H$ contains the field $(\Delta_j,J_j)$ with $J_j\ge2$ and $e_j\ne0$, and its twist is not $2s+2n$, because it is not a field of $G_0$.
+\end{proof}
+
+For $J=0$ the formula says nothing, and in the numbers below scalars are harmless. For the magnet itself we only have an expectation. There the other fields do not drop out, but their data are still analytic in the spin for $J>1$, and a change at a single spin does not fit to this.
+
+\subsection{Numbers}
+Table~\ref{tab:inverse} shows $M_N(E)$ for one further field with the (interpolated) strength of its neighbours. All weights are $1$ for what may move. On the line the equations are the first $N$ rungs, in the plane and in space the odd derivatives up to the order $L=7,11,15,19$ at $z=\bar z=\frac12$. ``Line'' means that new fields with all spins $0,2,4,\dots$ and the same twist are added at once. The linear programs use ordinary numbers; nothing in the table is proved.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lllrrrr@{}}
+\toprule
+&what may move&new field&$N=10$&$21$&$36$&$55$\\
+\midrule
+\emph{Line}, free fermion, $s=\frac12$&all, $s$ fixed&worst of 13 places&0.93&0.95&0.95&0.95\\
+&all but 4 and 6; $s$&$\Delta=7$&2.0&11&31&76\\
+\midrule
+\emph{Plane}, free field, $s=\frac18$&all, $s$ fixed&scalar, twist 1.5&1.7&2.2&2.4&2.4\\
+&&spin 2&0.56&1.4&2.2&3.0\\
+&&spin 4&0.23&1.4&2.5&4.9\\
+&&line&1.6&3.0&4.3&19\\
+\emph{Plane}, $c=\frac{14}{15}$, $s=0.35$&all but $T$; $s$&scalar, twist 1.5&0.80&0.82&0.84&0.85\\
+&&line&0.70&0.77&0.82&0.84\\
+\emph{Plane}, magnet, $s=\frac18$&all but $T$, $s$ fixed&scalar, twist 1.5&0.79&8.4&69&620\\
+&&spin 2&3.2&33&220&1900\\
+\midrule
+\emph{Space}, free field, $s=0.518$&all, $s$ fixed&scalar, twist 2.2&0.32&0.43&0.53&1.3\\
+&&spin 2&2.1&3.9&14&35\\
+&&spin 4&0.94&7.1&50&100\\
+\emph{Space}, model of the magnet&all but $T$; $s$&scalar, twist 2.2&0.16&0.37&0.78&0.99\\
+&&spin 2&0.68&4.2&13&32\\
+&&spin 4&0.23&4.6&12&18\\
+&&line&0.81&7.5&20&35\\
+&all but $T$, $s$ fixed&scalar&0.16&0.72&6.5&47\\
+\bottomrule
+\end{tabular}
+\caption{Size $M_N$ of the smallest repair of one further field (numbers). $T$ is the stress tensor.}
+\label{tab:inverse}
+\end{table}
+
+\emph{The model in space.} The rows ``model of the magnet'' are not about an exact solution. The model consists of 41 fields with the dimensions and strengths published in~\cite{SD}. All heavier fields are put at the places $2s+2n+l$ of the free field with free strengths. In our at most 66 equations the sum of all contributions is $5\cdot10^{-5}$, compared with $0.28$ for the identity.
+
+\emph{What we read from the table.} For the free field in the plane we went to 210 equations: the scalar stays at $2.43$, spin 2 reaches $36$, spin 4 reaches $1500$, and the line $9\cdot10^4$. At the magnet of the plane the size grows exponentially. There the fields $(h,\bar h)=(\frac52,\frac12+2m)$ have exactly the strength zero, so a whole line of directions is missing. On the curve of solutions with $\frac12<c<1$ (see~\cite[Section~10.6]{P2}) and with 55 equations the size is $1$ to $2$ for $s$ between $0.2$ and $0.43$, and $53$ near the magnet at $s=0.12515$. Fields with low twist grow on this curve, too, from about 80 equations on; we cannot explain this. In space a scalar costs about $1$ if $T$ stays and $s$ moves. If $s$ is fixed as well, one direction is missing, and the size grows by a factor of about $2$ to $3$ with each step of $L$. With 66 equations the last five rows are $1.1$, $40$, $19$, $42$ and $88$.
+
+\subsection{What this suggests}
+In space ``one field more'' is not a natural error. The fields with spin $J\ge2$ are values of functions that are analytic in $J$, and these functions have to move as a whole. This suggests to take the scalars and the double discontinuity as unknowns, and to iterate the map
+\[
+\text{fields}\ \longrightarrow\ \text{double discontinuity}\ \longrightarrow\ \text{inversion formula}\ \longrightarrow\ \text{fields}.
+\]
+Errors at a single spin do not appear in it. For the scattering of particles Atkinson proved with a fixed point theorem that functions exist which satisfy crossing and unitarity exactly~\cite{Atkinson1968}. Tourkine and Zhiboedov iterate such equations with a computer~\cite{TZ2023}. We know no such proof for the crossing equation of a conformal theory. A first test would be one scalar with a small strength at the free field in three dimensions. Theorem~\ref{th:inverse-alone} sets a limit: if the magnet is isolated in first order, even such a scheme has no bounded inverse at the magnet, unless one gives up some of the data that isolate it.
+
+\subsection{What is known, what is open}
+At the free fermion the rows of $T^{-1}$ are the functionals with double zeros of~\cite{MP1,MP2}; for higher dimensions see~\cite{MRZ2021}. We have not found in the literature: numbers for $M_N$, the proof of Theorem~\ref{th:inverse-line} by energy identities, Corollary~\ref{cor:inverse-exact} for a whole range of $s$, and Theorem~\ref{th:inverse-alone}. Our search was short. \emph{Weak points.} Theorem~\ref{th:inverse-spin} is about the free field only and rests on a quoted formula. In space the growth for the magnet is a number, and its heavy fields are a model. Other bounded weights change the numbers, but not Theorems~\ref{th:inverse-alone} and~\ref{th:inverse-spin}. \emph{Open} are an existence proof with the inversion formula, and whether the magnet is isolated in first order.
+
+\section{How this was made, and the files}\label{sec:made}
+The author asked Claude, an AI model made by Anthropic, to try the best ideas that were left for the three missing proofs of~\cite{P3}, in parallel. Four instances of Claude worked on this paper on 31 December 2026, one for each of Sections~\ref{sec:ladder} to~\ref{sec:inverse}. Another instance read the proofs, tested the main statements with its own programs and put the text together. No human expert has checked this paper.
+
+\emph{Tests by the second instance.} The solutions of Table~\ref{tab:ladder} were computed again with an older program and another form of Newton's method at four points $(e,g)$; all numbers lie inside the proved bounds. The criterion of Theorem~\ref{th:planeregion-one} was compared with the signs of the strengths at 26 random points. The functions of order four behind Theorem~\ref{th:planeregion-two} were put into the crossing equation at five points near the magnet, with an error below $10^{-37}$. The sums of Theorems~\ref{th:powers-two} and~\ref{th:powers-three} were expanded in blocks of three dimensions with fractions and an independent recursion, up to dimension 18 and 20. The explicit inverse in Appendix~\ref{app:inverse} was compared with derivatives of the random walk of~\cite{P3} for four values of $p$. None of these tests found a disagreement.
+
+The package has one folder for each section.
+\begin{itemize}
+\item \texttt{ladder}: \texttt{prove.py} and \texttt{more.py} (Theorem~\ref{th:ladder-point}), \texttt{cover.py}, \texttt{prove0.py} and \texttt{check\_boxes.py} (Theorem~\ref{th:ladder-region}), \texttt{Ladder.lean}, and eight programs with tests.
+\item \texttt{planeregion}: \texttt{prove\_strip.py} and \texttt{corner.py} (Theorem~\ref{th:planeregion-two}), \texttt{prove\_points.py} (Section~\ref{sec:planeregion-gap}), \texttt{checks\_theorem1.py}, \texttt{gap\_check.py}, and the program for Figure~\ref{fig:planeregion}.
+\item \texttt{powers}: \texttt{check\_s3.py} and \texttt{check\_ingredients.py} (exact arithmetic), \texttt{Powers.lean}, and the linear programs.
+\item \texttt{inverse}: \texttt{allp.py} (Theorem~\ref{th:inverse-line} for $s\ge0.7$), the programs for Table~\ref{tab:inverse}, and tests.
+\end{itemize}
+The computer proofs use ball arithmetic with the library Arb~\cite{Arb}. The Lean files have no gaps and use only the three standard axioms of Lean~\cite{Lean}. They contain the steps named in the text and not the whole proofs. The formula for the Ashkin--Teller blocks~\cite{Zamolodchikov1986} and the error bound for Stirling's series are quoted from memory.
+
+\appendix
+\section{Bounds for infinitely many moving fields}\label{app:ladder}
+
+Here we prove Theorems~\ref{th:ladder-point} and~\ref{th:ladder-region} and the two sums in~\eqref{eq:ladder-S}. The indices $n$ and $k$ are odd. As before $\nu_k=k+\gamma_k$, $\lambda_k=\nu_k(\nu_k+1)$, $h(\nu)=\frac4{\pi^2}(2\nu+1)\cos^2\frac{\pi\nu}2$, $N_m=X_m+\lambda+1$ and $V_m=I_m-\frac1{2N_m}$.
+
+\subsection*{Two lemmas}
+For the derivatives of $I_m$ with respect to $\nu>0$ we have
+\begin{equation}\label{eq:ladder-deriv}
+\begin{gathered}
+N_m|I_m|\le t_0,\qquad N_m|I_m'|\le t_1,\qquad N_m|I_m''|\le t_2,\\
+t_0=\frac12+\frac1{4\lambda},\qquad t_1=\frac{(2\nu+1)\,t_0}\lambda,\qquad t_2=\frac{2(2\nu+1)\,t_1+2t_0}\lambda .
+\end{gathered}
+\end{equation}
+The first bound is Lemma~\ref{lem:ladder-table}(c). We differentiate Lemma~\ref{lem:ladder-table}(b): $I'$ satisfies the same equation with the right side $-2(2\nu+1)I_m$, and $I''$ with $-4I_m-4(2\nu+1)I_m'$. Since $\mathcal L(1/N)_m\ge\frac{2\lambda}{N_m}$, the comparison with $t_1/N_m$ and $t_2/N_m$ works as in the proof of Lemma~\ref{lem:ladder-table}(c).
+
+\begin{lemma}\label{lem:ladder-sums}
+The two suprema in~\eqref{eq:ladder-S} are finite.
+\end{lemma}
+\begin{proof}
+For $k<n$, $\frac{X_n}{X_n-X_k}\le\frac n{n-k}\le\frac{k+2}2$, because $n-k\ge2$. For $k>n$, $\frac{X_n}{X_k-X_n}\le\frac n4\le\frac k4$. So the first sum times $X_n$ is at most $\sum_k\frac{2k+1}{X_k^2}\big(\frac{k+2}2+1\big)<\infty$. For the second one we use $\frac{2k+1}{X_k}\le\frac2k$, $\frac{\sqrt{X_n}}{|X_n-X_k|}\le\frac1{|n-k|}$ and $\frac{\sqrt{X_n}}{X_n+X_k}\le\frac1{2k}$. Then it is at most $\sum_{k\ne n}\frac2{k|n-k|}+\sum_k\frac1{k^2}$, and the first of these sums is $O\big(\frac{1+\log n}n\big)$.
+\end{proof}
+
+\subsection*{The set and the map}
+We choose $N$ and put $n_1=2N-1$, $n_2=n_1+2$. We used $N=40$ and $N=50$ for Table~\ref{tab:ladder} and $N=16$ on the boxes. The set $\mathcal X$ consists of all sequences $x=(\gamma_n,P_n)$ with
+\begin{equation}\label{eq:ladder-X}
+\begin{aligned}
+&|\gamma_n-\bar\gamma_n|\le\rho_n,&&|P_n-\bar P_n|\le\rho_n'&&(n\le n_1),\\
+&c_-\le X_n\gamma_n\le c_+,&&\textstyle|P_n-2|\le\rho_P/\sqrt{X_n}&&(n\ge n_2),
+\end{aligned}
+\end{equation}
+where $0<c_-<c_+$. The centres $\bar\gamma_n,\bar P_n$ come from ordinary Newton steps; nothing is assumed about them. $\mathcal X$ is convex, and it is compact for convergence in each component. We define a map $T$ on $\mathcal X$. For $n\ge n_2$ it solves $\Phi_n=0$ for the own shift and $\Psi_n=0$ for the own strength:
+\[
+\gamma_n\mapsto-\frac{\Phi_n-P_nB_n(\nu_n)}{P_n(1+\eta_n)},\qquad P_n\mapsto\frac{\Psi_n-P_nr_n(\nu_n)}{-r_n(\nu_n)},\qquad\text{with }B_n(n+\gamma_n)=\gamma_n(1+\eta_n).
+\]
+For $n\le n_1$ it is $x_F\mapsto x_F-A\,(\Phi_n,\Psi_n)_{n\le n_1}$. Here $x_F$ is the finite part of $x$, and $A$ is a fixed $2N\times2N$ matrix, the numerical inverse of the matrix of the derivatives. All series have majorants that do not depend on $x\in\mathcal X$, so $T$ is continuous. If $T(\mathcal X)\subset\mathcal X$, then $T$ has a fixed point by the theorem of Schauder and Tychonoff. If moreover $A$ is invertible, then all $\Phi_n$ and $\Psi_n$ vanish there, and Theorem~\ref{th:ladder-many} gives the exact solution. It remains to prove $T(\mathcal X)\subset\mathcal X$.
+
+Let $\gamma_{\max}=c_+/X_{n_2}$, $P_{\max}=2+\rho_P/\sqrt{X_{n_2}}$ and $\kappa=1+2\gamma_{\max}+1/X_{n_2}$. For $k\ge n_2$ we use
+\begin{equation}\label{eq:ladder-easy}
+\frac4{\pi^2}\cos^2\frac{\pi\nu_k}2\le\gamma_k^2,\qquad\frac{|\sin\pi\nu_k|}\pi\le\gamma_k,\qquad\frac{2\nu_k+1}{X_k}\le\frac2k,\qquad\lambda_k\ge X_k,\qquad 2|I_m(\nu_k)|\le\frac\kappa{N_m}.
+\end{equation}
+The tables $I_m(\nu)$, $I_m'(\nu)$ are computed in balls from the recursion in Lemma~\ref{lem:ladder-table}(b) for $m\le K$. At $m=K$ it is closed with Lemma~\ref{lem:ladder-table}(c) and~\eqref{eq:ladder-deriv}.
+
+\subsection*{Finite rows}
+Let $n\le n_1$. The tail enters $\Phi_n$ and $\Psi_n$ through sums over $k\ge n_2$. For $k\le M$ (801 or 4001) the program adds the terms in balls that contain all values allowed by~\eqref{eq:ladder-X}. For the rest let $f=(1-X_{n_1}/X_M)^{-1}$. Then
+\begin{align}
+&0\le\sum_{k>M}P_kB_n(\nu_k)\le P_{\max}\,c_+^2\,\frac f{4M^4},\tag{T1}\label{eq:ladder-T1}\\
+&0\le-\sum_{k>M}P_kr_n(\nu_k)\le P_{\max}\,c_+\,\frac{f+1+1/M}{2M^2}.\tag{T2}\label{eq:ladder-T2}
+\end{align}
+For $k>n$ the numbers $L_n(\nu_k)$ and $K_n(\nu_k)$ are positive, since $\lambda_k-X_n<N_n$. By~\eqref{eq:ladder-easy} they are at most $\frac f{X_k}$ and $\frac{f+1+1/M}{X_k}$. The sums over odd $k>M$ of $k^{-3}$ and $k^{-5}$ are at most $\frac1{4M^2}$ and $\frac1{8M^4}$. This proves both lines.
+
+Let $F(x_F)$ be the vector $(\Phi_n,\Psi_n)_{n\le n_1}$ for a given tail. By the mean value theorem $T(x)_F-\bar x_F=-A\,F(\bar x_F)+(1-AJ)(x_F-\bar x_F)$, where the entries of $J$ are values of the derivatives of $F$ on $\mathcal X$. The program proves in balls, with $\rho$ the vector of all radii $\rho_n,\rho_n'$,
+\begin{equation}\label{eq:ladder-K}
+|A\,F(\bar x_F)|_i+\sum_j|1-AJ|_{ij}\,\rho_j<\rho_i\qquad\text{for all }i.
+\end{equation}
+So $T$ maps the finite part into itself. By~\eqref{eq:ladder-K} the matrix $1-AJ$ has norm less than $1$ in the norm $\max|x_i|/\rho_i$. So $AJ$ and $A$ are invertible.
+
+\subsection*{Tail rows: the shifts (T3)}
+Let $n\ge n_2$. The new value of $X_n\gamma_n$ is
+\[
+\frac1{P_n(1+\eta_n)}\Big[g\,h(\nu_*)\big(-X_nL_n(\nu_*)\big)+\sum_{k\ne n}P_k\,h(\nu_k)\big(-X_nL_n(\nu_k)\big)\Big].
+\]
+(i) \emph{The field $e$ and the fields $k\le n_1$.} With $t=1/X_n$,
+\[
+-X_nL_n(\nu)=\frac{2+t}{1+t-\lambda(\lambda+1)t^2}+2X_nV_n(\nu).
+\]
+The fraction is evaluated in balls on the whole interval $0\le t\le1/X_{n_2}$. So the bound holds for all $n\ge n_2$ at once. For $k\ge7$ we use $2X_n|V_n|\le\frac1{2\lambda}$. For $e$ and for $k=1,3,5$ we need a better bound. Let $b=\min(\frac52,2+\nu)$, $q=m+\frac12$ and $\tau=1/q$. For $w_m=q^{-b}$
+\[
+\mathcal Lw_m=q^{-b}\Big(2\lambda+\frac34-\frac{E(\tau)-1}{\tau^2}\Big),\qquad E(\tau)=\frac12\bigg(\frac{(1+\frac\tau2)^3}{(1+\tau)^b}+\frac{(1-\frac\tau2)^3}{(1-\tau)^b}\bigg),
+\]
+and $E(\tau)=1+(\frac{b^2}2-b+\frac34)\tau^2+O(\tau^4)$, where the rest is bounded in balls with the fourth derivative. The bracket is close to $2\lambda-\frac{b(b-2)}2$, which is positive because $b<2+2\nu$. The source $s_m$ in the proof of Lemma~\ref{lem:ladder-table}(c) is at most $q^{-4}\big(2\lambda+1+(\frac\lambda2+\frac34)\tau^2\big)(1-\tau^2)^{-2}$. So for a constant $C$ that the program computes, $Cq^{-b}\pm(-1)^mV_m$ is not negative at $m=n_1$, and the walker does not raise it on the rungs $m>n_1$. Hence $|V_m|\le Cq^{-b}$ for all $m\ge n_1$, and $2X_n|V_n|\le2C(n_2+\frac12)^{2-b}$ for all $n\ge n_2$.
+
+(ii) \emph{The fields $k\ge n_2$, $k\ne n$.} Here $\frac{X_n}{|\lambda_k-X_n|}\le\frac{k+2}{2-\gamma_{\max}}$. For $k<n$ the left side is at most $\frac n{n-k-\gamma_k}=\frac{k+j}{j-\gamma_k}$ with $j=n-k\ge2$, and this falls in $j$. For $k>n$ it is at most $\frac n4$. With~\eqref{eq:ladder-easy} the sum of these terms is at most
+\[
+P_{\max}\,c_+^2\sum_{k\ge n_2}\frac2{k^2(k+1)}\Big(\frac{k+2}{2-\gamma_{\max}}+\kappa\Big)\le\frac{P_{\max}\,c_+^2}{1-\gamma_{\max}/2}\cdot\frac{n_2+2+2\kappa}{n_2+1}\cdot\frac1{2(n_2-1)} .
+\]
+(iii) \emph{The denominator.} $|\eta_n|\le\frac{\pi^2\gamma_n^2}{12}+\frac{\gamma_n(2n+\kappa)\kappa}{2X_n}+\frac{\gamma_n}{2n+1}$, and this falls in $n$.
+
+\noindent The program adds (i) and (ii), divides by (iii), and proves that the result lies between $c_-$ and $c_+$.
+
+\subsection*{Tail rows: the strengths (T4)}
+Let $n\ge n_2$ and $\zeta_n=|1+r_n(\nu_n)|\le\frac{\pi^2\gamma_n^2}6+\frac{\gamma_n}{2n+1}+\frac{\gamma_n(2n+\kappa)\kappa}{2X_n}$. The new $P_n$ satisfies
+\[
+\sqrt{X_n}\,|P_n-2|\le\frac1{1-\zeta_n}\Big[\sqrt{X_n}\Big(g\,|r_n(\nu_*)|+\sum_{k\ne n}P_k\,|r_n(\nu_k)|\Big)+2\sqrt{X_n}\,\zeta_n\Big].
+\]
+For $e$ and for $k\le n_1$ we use $|K_n(\nu)|\le\frac{2\lambda+1}{(X_n-\lambda)(X_n+\lambda+1)}+\frac1{2\lambda N_n}$. Times $\sqrt{X_n}$ both parts fall in $n$, so the value at $n=n_2$ is the largest one. The fields $k\ge n_2$, $k\ne n$, give at most $2P_{\max}c_+(f_1+f_2+f_3)$ with
+\begin{gather*}
+f_1=\frac{1+2\log n_2-\log(2(n_2-1))}{2n_2(1-\gamma_{\max}/2)},\qquad f_2=\frac{\log(1+\frac{n_2}2)+0.5773}{4n_2},\qquad f_3=\frac\kappa{4(n_2-1)} .
+\end{gather*}
+These are bounds for the sums over $k<n$, over $k>n$, and over the parts with $2I_n$. For $k<n$ we use $\frac{\sqrt{X_n}}{|\lambda_k-X_n|}\le\frac1{(n-k)(1-\gamma_{\max}/2)}$, $\frac1{k(n-k)}=\frac1n(\frac1k+\frac1{n-k})$ and the harmonic sums $\sum_{n_2\le k<n}\frac1k\le\frac12\log\frac{n-1}{n_2-1}$, $\sum\frac1{n-k}\le\frac12(1+\log\frac{n-n_2}2)$. The result falls in $n$ for $n\ge n_2\ge33$. For $k>n$ we use $\frac{\sqrt{X_n}}{|\lambda_k-X_n|}\le\frac1{2(k-n)}$ and $\sum_{k>n}\frac1{k(k-n)}=\frac1{2n}\big(\psi(1+\frac n2)+0.5772\ldots\big)$ with $\psi(x)\le\log x$. For $f_3$ we use $\frac{\sqrt{X_n}}{X_k+X_n}\le\frac1{2k}$. The program proves that the total is less than $\rho_P$.
+
+\subsection*{Only one solution}
+Let $x$ and $x'$ in $\mathcal X$ be two solutions for the same $(e,g)$. Let $\alpha$ be the largest difference in the finite part, in units of the radii, $\beta=\sup_{n\ge n_2}X_n|\gamma_n-\gamma_n'|$ and $\omega=\sup_{n\ge n_2}\sqrt{X_n}|P_n-P_n'|$. We subtract the equations and use the estimates (T1) to (T4) once more, now with one factor replaced by its derivative. For $k\ge n_2$ and $n\ne k$, \eqref{eq:ladder-deriv} gives
+\begin{align*}
+\Big|\frac{\partial r_n(\nu_k)}{\partial\gamma_k}\Big|&\le(1+8\gamma_{\max})(2k+\kappa)\Big(\frac1{|\lambda_k-X_n|}+\frac\kappa{\lambda_k+X_n+1}\Big),\\
+\Big|\frac{\partial B_n(\nu_k)}{\partial\gamma_k}\Big|&\le2\gamma_k\,(1+8\gamma_{\max})(2k+\kappa)\Big(\frac1{|\lambda_k-X_n|}+\frac\kappa{\lambda_k+X_n+1}\Big).
+\end{align*}
+At the own rung $\partial B_n/\partial\gamma_n\ge1-10\gamma_{\max}$ and $|\partial r_n/\partial\gamma_n|\le\frac2n$, if $c_+\le\frac1{10}(n_2+1)$, which the program checks. For $k\le n_1$ the derivatives are bounded in balls at $n=n_2$. This is enough for all $n\ge n_2$, because $X_n(X_n-\lambda)^{-2}$ and $\sqrt{X_n}\,(X_n-\lambda)^{-2}$ fall in $n$ and $X_n|I_n'|\le t_1$. The result is $(\alpha,\beta,\omega)\le\mathcal M(\alpha,\beta,\omega)$ with a $3\times3$ matrix $\mathcal M\ge0$ that the program computes. It finds $v>0$ with $\mathcal Mv<v$. Then $\alpha=\beta=\omega=0$ (Lean: \texttt{only\_zero}). The largest eigenvalue of $\mathcal M$ is $0.025$ in the first row of Table~\ref{tab:ladder}, $0.48$ in the second and at most $0.67$ on all boxes.
+
+\subsection*{The numbers}
+In the first row of Table~\ref{tab:ladder} the left side of~\eqref{eq:ladder-K} is at most $0.67\,\rho_i$. The new values of $X_n\gamma_n$ fill less than half of the interval $[c_-,c_+]$, and the new values of $\sqrt{X_n}|P_n-2|$ are at most $0.087$. All balls for $\gamma_n$ and $P_n$ are positive and all $\gamma_n<1$. A fixed point lies in $T(\mathcal X)$, so the last two columns of the table are the bounds for $T(\mathcal X)$ and not for $\mathcal X$. This proves Theorem~\ref{th:ladder-point}.
+
+For Theorem~\ref{th:ladder-region} the same program runs with balls for $e$ and $g$. Then all estimates hold for every pair in the box. We move the centre with $(e,g)$, $\bar x_F(e,g)=\bar x_F+x_e(e-e_0)+x_g(g-g_0)$. In
+\[
+F(\bar x_F(e,g);e,g)\in F(\bar x_F;e_0,g_0)+(\partial_eF+Jx_e)(e-e_0)+(\partial_gF+Jx_g)(g-g_0)
+\]
+all derivatives are ranges over the box. With $x_e\approx-J^{-1}\partial_eF$ and $x_g\approx-J^{-1}\partial_gF$ the linear terms nearly cancel. This makes boxes with sides up to $\frac1{25}$ in $e$ and $\frac1{40}$ in $g$ possible. 663 boxes cover $\frac1{100}\le g\le\frac34$.
+
+For $0<g\le\frac1{100}$ we put $\gamma_n=g\,y_n$ and $P_n=2+g\,z_n$ and divide all equations by $g$. Then everything is regular on the ball $0\le g\le\frac1{100}$. The only term that needs care is $\frac1g(1-\frac{\sin\pi\gamma}{\pi\gamma})=\frac{\pi^2}6\,g\,y^2(1-\frac\theta{20}\pi^2\gamma^2)$ with $0\le\theta\le1$. The same proof with the unknowns $(y_n,z_n)$ works on 13 strips of width at most $\frac1{25}$ in $e$. This proves Theorem~\ref{th:ladder-region}.
+
+\section{Technical parts of Section~\ref{sec:planeregion}}\label{app:planeregion}
+
+\subsection*{The inversion formula}
+
+\begin{lemma}\label{lem:planeregion-inv}
+Let $0<s<1$ and $h\ge0$. Let $F=\sum_{n\ge0}a_nk_{h+2n}$ be $y^{h/2}$ times a power series in $y=\frac{z^2}{1-z}$, real on $(0,1)$. Let $F$ solve a linear differential equation with the singular points $0,1,\infty$ only, whose solutions are $O(|1-z|^{-s})$ at $1$, $O(|z|^s)$ at $\infty$ and $O(1+|\log z|)$ at $0$. For $0<z<1$ let $dF=F-\frac12(F^{\circlearrowleft}+F^{\circlearrowright})$, where $F^{\circlearrowleft}$ and $F^{\circlearrowright}$ are $F$ continued once around $1$ in the two directions. Then for $b=h+2n>1$
+\[
+a_n=\frac{\Gamma(b)^4}{\pi^2\,\Gamma(2b)\Gamma(2b-1)}\int_0^1k_b(z)\,dF(z)\,\frac{dz}{z^2}.
+\]
+\end{lemma}
+\noindent(Proved by hand. This is the inversion formula of~\cite{CaronHuot2017} in one variable. We checked it with numbers for $n\le3$ at seven pairs $(s,e)$.)
+
+For $F=F_i$ we have $F_i(z)=z^s\sum_jC_{ij}H_j(1-z)$, and $H_j(1-z)$ is $(1-z)^{h_j-s}$ times an analytic function. So $dF_i=2z^s\sum_jC_{ij}\sin^2\pi(h_j-s)\,H_j(1-z)=2\Phi_i$. This is~\eqref{eq:planeregion-inv}.
+
+\begin{proof}
+Let $q_b=\frac{2\Gamma(2b)}{\Gamma(b)^2}$, and let $\mathsf P(z)=\F(1-b,b;1;1-\frac1z)$, which is the Legendre function $P_{b-1}(\frac2z-1)$. It is analytic outside of $(-\infty,0]$. Known formulas for Legendre functions are
+\begin{equation}\label{eq:planeregion-leg}
+k_{1-b}=q_{1-b}\Big(\frac{k_b}{q_b}-\pi\cot(\pi b)\,\mathsf P\Big),\qquad \operatorname{Im}k_b(x+i0)=\frac\pi2\,q_b\,\mathsf P(x)\quad(x>1).
+\end{equation}
+
+\emph{(i)} The $k_b$ are eigenfunctions of $z^2\frac d{dz}(1-z)\frac d{dz}$ with the eigenvalues $b(b-1)$. This operator is symmetric for $\frac{dz}{z^2}$. So $a_n$ is the residue of $z^{-2}k_{1-b}(z)F(z)$ at $z=0$; this function is single valued around $0$, because $1-b+h=1-2n$. We open the small circle around $0$ to the cut $[1,\infty)$. The integrand is $O(|z|^{s-2}\log|z|)$ at infinity and $O(|1-z|^{-s}|\log|1-z||)$ at $1$, and $s<1$. So $a_n=\frac1\pi\operatorname{Im}\int_1^\infty x^{-2}(k_{1-b}F)(x+i0)\,dx$.
+
+\emph{(ii)} Let $J=\int_0^1z^{-2}k_bF\,dz$. We turn the path $(1,\infty)$ in the upper half plane into the paths from $1$ to $0$ and from $0$ to $-\infty$. On the negative axis we put $z=\frac w{w-1}$ with $0<w<1$. There $k_b(z)=e^{i\pi h}k_b(w)$, $F(z)=e^{i\pi h}F(w)$ and $\frac{dz}{z^2}=-\frac{dw}{w^2}$. So $\int_1^\infty x^{-2}(k_bF)(x+i0)\,dx=-(1+e^{2\pi ih})J$, with the imaginary part $-\sin(2\pi h)J$.
+
+\emph{(iii)} Let $g(x)=\operatorname{Im}F(x+i0)$ for $x>1$ and $L=\int_1^\infty x^{-2}\mathsf P(x)g(x)\,dx$. By~\eqref{eq:planeregion-leg}, $L=\frac2{\pi q_b}\operatorname{Im}\int_1^\infty x^{-2}k_b(x+i0)g(x)\,dx$. The function $g$ continues to the upper half plane. On $(0,1)$ it becomes $\frac1{2i}(F-F^{\circlearrowleft})$, whose imaginary part is $-\frac12dF$. At $z=\frac w{w-1}<0$ it becomes $\frac1{2i}(e^{i\pi h}F(w)-e^{-i\pi h}F^{\circlearrowright}(w))$. We turn the path as in (ii). Near $0$ the integrand is $O(|z|^{b-2}(1+|\log z|))$, and here we need $b>1$. The result is
+\[
+L=\frac2{\pi q_b}\Big(\int_0^1k_b\,dF\,\frac{dz}{z^2}-\sin^2(\pi h)\,J\Big).
+\]
+
+\emph{(iv)} By~\eqref{eq:planeregion-leg} and (i), $a_n=\frac{q_{1-b}}\pi\big(-\frac{\sin(2\pi h)J}{q_b}-\pi\cot(\pi h)L\big)$. The terms with $J$ cancel. The factor in front of the integral is $-\frac2\pi\cot(\pi b)\frac{q_{1-b}}{q_b}=\frac{\Gamma(b)^4}{\pi^2\Gamma(2b)\Gamma(2b-1)}$. If $b$ is a whole number, then $h$ is one, too, $k_{1-b}$ is a multiple of $\mathsf P$, and $\sin\pi h=0$, with the same result. If $b-\frac12$ is a whole number, the formula follows by continuity in $(s,e)$.
+\end{proof}
+
+\subsection*{The region in Theorem~\ref{th:planeregion-one}(c)}
+
+\begin{lemma}\label{lem:planeregion-region}
+Theorem~\ref{th:planeregion-one}(c) follows from (b).
+\end{lemma}
+\noindent(Proved by hand. The program \texttt{checks\_theorem1.py} confirms the identities below at $300$ random fractions.)
+\begin{proof}
+For $e\le4s$ all strengths are $\ge0$ by step~10 of the proof of Theorem~\ref{th:planeregion-one}. For $s\ge\frac12$ this covers all $e\le2$. Let now $s<\frac12$, $e>4s$ and $x=e'\in[\frac{4+4s}3,2)$; the left end is the street.
+
+\emph{The polynomial $p(s,e')$.} We have $p(s,2)=96s^2(3-2s)>0$ and
+\begin{gather*}
+\partial_x^2p=48x^2-(24+180s)x-16+56s+160s^2,\\
+p\big(s,\tfrac{4+4s}3\big)=\tfrac{64}{81}(1+s)\,(-14+87s+45s^2-2s^3),\\
+\partial_xp\big(s,\tfrac{4+4s}3\big)=\tfrac{32}{27}(-4+24s+\tfrac{129}2s^2+23s^3) .
+\end{gather*}
+The second derivative grows in $x$, since $\partial_x^3p=96x-24-180s\ge104-52s>0$. At the left end it is $\frac{112}3-\frac{136}3s+\frac{16}3s^2>0$. So $p$ is convex in $x$. For $s\ge\frac18$ we have $\partial_xp>0$ at the left end. So for $s\ge s_0$ both $p\ge0$ and $\partial_xp>0$ hold there, and $p(s,e')\ge0$. Let $s<s_0$. Then $p<0$ at the left end and $p>0$ at $x=2$, so there is exactly one root. This gives $e_*(s)$, and $e_*(s)>4s$.
+
+\emph{The polynomial $p(s,e)$ for $s\ge\frac18$.} Let $e=4s+d$ with $0<d\le\frac{2-4s}3\le\frac12$. Then $p(s,e)=A-B$ with $A=e^2(4+e)(1+2s+d)$ and $B=(1+e)\,d\,(8s+3d)(4-d)$, and
+\[
+\partial_d\log\frac BA=\frac{16s(2s+d)}{d(8s+3d)(4s+d)}+\frac1{1+4s+d}-\frac1{1+2s+d}-\frac1{4-d}-\frac1{4+4s+d} .
+\]
+The first term falls in $d$. At $d=\frac{2-4s}3$ it is $\frac{12s(1+s)}{(1-4s^2)(1+4s)}\ge1.2$. The other terms together are $\ge-0.68$. So $\frac BA$ is largest on the street, and there $A-B=\frac{32}{81}(5+2s)(8s-1)(5s+2)(s+1)\ge0$. This also shows that on the street $p(s,e)<0$ for $s<\frac18$.
+
+\emph{The polynomial $p(s,e)$ for $s<\frac18$ and $4s<e\le e_*(s)$.} From
+\[
+p(s,2-2s)=-16s\,(6-57s+106s^2-47s^3)<0
+\]
+we get $e_*(s)<6s$. For $e=Ls$ with $4\le L\le6$ we have $p(s,Ls)=s^2q$ with
+\[
+q=8(8L-8-L^2)+s\,(-4L^3+28L^2+16L-64)+s^2\big(L^3(L-2)+L(L-4)^2(3L-4)\big)>0 ,
+\]
+because the three brackets are at least $4$, $176$ and $0$.
+\end{proof}
+
+\subsection*{The equation of order four}
+
+Let $\alpha_j=\frac{h_j-s}2$ and $\beta_\nu=\frac{s+2\nu}6$, and let $\mathsf e_k$ be the elementary symmetric polynomials. We take $Q_1=-2\vartheta^4+q_3\vartheta^3+q_2\vartheta^2+q_1\vartheta+q_0$ with
+\begin{gather*}
+q_3=\mathsf e_1(\alpha)-\mathsf e_1(\beta),\qquad q_2=\tfrac34-\mathsf e_2(\alpha)-\mathsf e_2(\beta),\\
+q_1=\tfrac34-\tfrac34\mathsf e_1(\beta)+\tfrac12\big(q_2+2\mathsf e_2(\beta)\big)+\mathsf e_3(\alpha)-\mathsf e_3(\beta),\qquad Q_1\big(-\tfrac s6\big)=0 .
+\end{gather*}
+The choice of $q_3$ and $q_2$ makes the exponents at $t=1$ equal to $0,\frac12,1,\frac32$. The solutions with the exponents $0,1$ are analytic. The choice of $q_1$ removes the logarithm between the exponents $\frac12$ and $\frac32$, and the last condition removes the logarithm between the exponents $\frac s6$ and $\frac s6+1$ at $t=\infty$. Each condition is linear, so $Q_1$ is unique. Since $1-t$ has double zeros at $z=\frac12,2,-1$, the exponents there are $0,1,2,3$. At $z=e^{\pm i\pi/3}$ the function $t$ has a pole of order three, and the exponents of $H$ are $3\beta_\nu-\frac s2=0,1,2,3$. So all these points are ordinary.
+
+\emph{On the street} the equation factorizes. Let $h_2=\frac{4s+1}3$. Then $h_3+h_4=\frac{5+4s}3$. Put
+\[
+L=(\vartheta-\alpha_1)(\vartheta-\alpha_2)-t\big(\vartheta+\tfrac s6\big)\big(\vartheta+\tfrac s6+\tfrac13\big),\qquad
+L'=(\vartheta-\alpha_3)(\vartheta-\alpha_4)-t\big(\vartheta+\tfrac s6\big)\big(\vartheta+\tfrac s6-\tfrac13\big).
+\]
+$L$ is the operator of the street. The product $L'L$ has the coefficients $Q_0$ and $Q_2$, its coefficient of $t$ vanishes at $\vartheta=-\frac s6$, its exponents at $t=1$ are $0,\frac12,1,\frac32$, and it has a solution with the exponent $\frac12$ without a logarithm, namely one of $L$. So by uniqueness it is the operator of~\eqref{eq:planeregion-four}.
+
+\emph{Irreducibility on $D$.} An invariant subspace is spanned by some of the $H_j$, because the $\beta$'s in $B$ are different. Let $J$ be the set of these $j$ and $m$ their number. On the subspace $\det C=\pm1$, and the eigenvalues of $BC$ are cubic roots of $e^{-i\pi s}$. Comparing $\det B\det C$ with $\det BC$ we get $\sum_{j\in J}h_j=\frac{2ms+k}3$ with a whole number $k$. On $D$ we have $h_1=0$, $h_2\in(0.49,0.534)$, $h_3\in(0.5,0.625)$, $h_4\in(1.175,1.41)$ and $\frac{2s}3\in(0.083,0.1)$. For $m=1$ no $h_j$ has the form $\frac{2s+k}3$. Since $\sum_jh_j=\frac{8s+6}3$, the case $m=3$ is the same for the missing index. For $m=2$ it is enough to look at the pairs with $h_1$. The equation $h_2=\frac{4s+k}3$ forces $k=1$, that is $e=e_{\rm st}$, and $h_3=\frac{4s+k}3$ forces $k=1$, that is $e_3=e_{\rm st}$. The equation $h_4=\frac{4s+k}3$ forces $k=3$, so $h_2+h_3=1+\frac{4s}3>1.166$, but $h_2+h_3<1.159$. So there is no invariant subspace.
+
+\subsection*{What the programs prove}
+
+\begin{lemma}\label{lem:planeregion-computer}
+(a) For every $s$ with $\frac18\le s\le\frac3{20}$ the fourth function of the family~\eqref{eq:planeregion-four} at $e=e_3=\frac{8s+2}3$ has $a^{(4)}_n>0$ for all $n\ge1$ and $C_{41}>0$. (b) At $(s,e,e_3)=(0.14,1,1.2)$ all numbers $C_{1j}/C_{j1}$ are positive.
+\end{lemma}
+\noindent(Proved in ball arithmetic with python-flint~\cite{Arb}: \texttt{prove\_strip.py}, about two minutes, and \texttt{corner.py}.)
+\begin{proof}
+The program treats $250$ intervals of the length $10^{-4}$ that cover $[\frac18,\frac3{20}]$. At the double exponent the third function is replaced by $V=\partial_hF_h$ at $h=\frac{4s+1}3$, where $F_h$ is the series that starts with $y^{h/2}$. All series in $y$ are summed up to $y^{80}$ for $0<y\le\frac12$. The recursion of the coefficients shows $|f_m|\le K(\frac57)^m$ for $m>80$, and the same for the derivatives in $h$ and in $s$ with larger constants; the program checks this for all $m>80$ at once, with $\frac1m$ as a ball. The matrix $C$ follows from the Taylor coefficients of the order $0,1,2,3$ at $z=\frac12$. All numbers have the form (value at the centre of the interval) $+$ (derivative on the whole interval) $\times$ (distance). The function $V$ contributes $S_2V+\pi\sin2\pi(h-s)F_2$ to $\Phi_4$.
+
+On each interval the program proves three things. First, $a^{(4)}_1,a^{(4)}_2,a^{(4)}_3>0$; these are linear functions of the first coefficients of the series. Second, $\Phi_4>0$ for $1-z\le0.002$. Third, with $\Phi^+=\max(\Phi_4,0)$, $z_0=0.998$ and $b=h_4+6=\frac{22}3$,
+\[
+\int_0^{z_0}k_b\,\Phi^+\,\frac{dz}{z^2}<\int_0^1k_b\,\Phi_4\,\frac{dz}{z^2} .
+\]
+The left side is bounded from above on $150$ pieces, the right side is known from $a^{(4)}_3$ by~\eqref{eq:planeregion-inv}. At $s=\frac18$ the two sides are $49.6$ and $110.5$. For $b'>b$ the quotient $r=\frac{k_{b'}}{k_b}$ grows. So
+\[
+\int_0^1k_{b'}\Phi_4\frac{dz}{z^2}\ge r(z_0)\Big(\int_0^1k_b\Phi_4\frac{dz}{z^2}-\int_0^{z_0}k_b\Phi^+\frac{dz}{z^2}\Big)>0 ,
+\]
+and $a^{(4)}_n>0$ for all $n\ge3$. The second statement contains $C_{41}>0$.
+\end{proof}
+
+The program \texttt{prove\_points.py} uses the same argument for all four functions at single pairs $(s,e)$. There all parameters are fractions, and $b=h_i+2n$ with the smallest $n\le14$ for which the inequality of the two integrals can be proved. It also proves $C_{1j}/C_{j1}>0$. The equation $X_iC_{ij}=X_jC_{ji}$ with $X_j=C_{1j}/C_{j1}$ holds on $D$ and stays true outside of $D$ by analytic continuation in the parameters, as long as the exponents are different and $C_{j1}\ne0$.
+
+\emph{Numbers.} At six triples $(s,e,e_3)$ the strengths of the family~\eqref{eq:planeregion-four} agree to $12$ digits with
+\[
+X_j=\mathrm{const}\cdot\Big(\frac{27}{16}\Big)^{h_j}\gamma\big(h_j-\tfrac{2s}3\big)\prod_{k\ne j}\gamma\big(\tfrac{h_k-h_j}2\big)\,\gamma\big(\tfrac{h_j+h_k}2-\tfrac{2s}3+\tfrac16\big),\qquad \gamma(x)=\frac{\Gamma(x)}{\Gamma(1-x)} .
+\]
+We have no proof of this formula, and we do not use it.
+
+\section{Power sums: the longer proofs}\label{app:powers}
+
+\subsection{Strengths of one power product}\label{app:powers-strengths}
+
+For $A\ge\nu$ and real $C$ we write $u^Av^{-C}=\sum_{n,l\ge0}p^A_{n,l}(C)\,G_{2A+2n+l,l}$. Exchanging the points 1 and 2 gives $p^A_{n,l}(C)=p^A_{n,l}(A-C)$ for even $l$. The quadratic Casimir operator has the eigenvalue $\frac12[\Delta(\Delta-d)+l(l+d-2)]$ on $G_{\Delta,l}$, and it maps $u^Av^{-C}$ to
+\[
+u^Av^{-C}\Big(2A(A-\nu-1)+C^2\,\frac{1-u}v+(A-C)^2(v-u)-C^2-(A-C)^2\Big).
+\]
+We compare the coefficients of $G_{2A+2n+l,l}$. With $p=p^A_{n,l}$, $q=p^{A+1}_{n-1,l}$ ($q=0$ for $n=0$) and $\mu^A_{n,l}=l(l+2A-1)+2n(n+l+2A-\nu-1)$ this gives
+\begin{equation}\label{eq:powers-rec}
+C^2\big(p(C+1)-p(C)\big)+(A-C)^2\big(p(C-1)-p(C)\big)-\mu^A_{n,l}\,p(C)=(A-C)^2q(C)+C^2q(C+1) .
+\end{equation}
+Let $g^A_{n,l}=p^A_{n,l}(A)$. This is half of the strength of the generalized free field with $s=A$. For $d=3$~\cite{FitzpatrickKaplan2012}
+\begin{equation}\label{eq:powers-gff}
+\begin{aligned}
+g^A_{n,l}&=\frac{(A-\frac12)_n^2\,(A)_{n+l}^2}{n!\,l!\,(l+\frac32)_n(2A+n-2)_n(2A+2n+l-1)_l(2A+n+l-\frac32)_n},\\
+\frac{g^{A+1}_{n-1,l}}{g^A_{n,l}}&=\frac{n(n+l+\frac12)(n+2A-2)(n+l+2A-\frac32)}{A^2(A-\frac12)^2}.
+\end{aligned}
+\end{equation}
+We need two consequences. Equation~\eqref{eq:powers-rec} at $C=A$ reads
+\begin{equation}\label{eq:powers-step}
+p^A_{n,l}(A+1)-p^A_{n,l}(A)=\frac{\mu^A_{n,l}}{A^2}\,g^A_{n,l}+g^{A+1}_{n-1,l} .
+\end{equation}
+And if each of $C$ and $A-C$ is $0$ or $\ge\nu$, then
+\begin{equation}\label{eq:powers-cs}
+|p^A_{n,l}(C)|\le g^A_{n,l} .
+\end{equation}
+To see this, take independent generalized free fields $\alpha_1,\alpha_2$ of dimension $C$ and $\beta_1,\beta_2$ of dimension $A-C$, and $O_1=\alpha_1\beta_1$, $O_2=\alpha_2\beta_2$, $O_3=\alpha_2\beta_1$, $O_4=\alpha_1\beta_2$. Up to the factor $(x_{12}^2x_{34}^2)^{-A}$ the correlator $\langle O_1O_2O_3O_4\rangle$ is $u^Av^{-C}$, and $\langle O_1O_2O_2O_1\rangle$ and $\langle O_4O_3O_3O_4\rangle$ are $u^Av^{-A}$. So~\eqref{eq:powers-cs} is the Cauchy-Schwarz inequality for the fields that appear in $O_1\times O_2$ and in $O_4\times O_3$.
+
+\subsection{Proof of Theorem~\ref{th:powers-infinite}}\label{app:powers-infinite}
+
+Here $\nu=\frac12$. We first assume $s\ge\frac12$. Fix $\bar z$, put $x=s-a$, and expand $(1-z)^{-c}$ in powers of $z$. Then both sides of $F-1=\sum PG$ have the form $\int z^x\,d\Lambda(x)$ with a signed measure $\Lambda$, absolutely convergent for $0<z<1$. By the uniqueness of the Laplace transform the two measures are equal. On the side of the blocks $\Lambda$ is a sum of point masses. There are none for $x<\frac14$, and for $\frac14\le x<\frac12$ there are only the first terms $P\,k_{2x}(\bar z)$ of scalars with $\Delta=2x$.
+
+\emph{All exponents are $\le s-\frac12$.} Let $x_0$ be the smallest $x$ in the support of $\mu$. For $x<x_0+1$ only the first terms of $(1-z)^{-c}$ contribute. If $x_0<\frac14$, then $\int f(s-a)\,\bar z^{s-a}(1-\bar z)^{-c}\,d\mu=0$ for all $\bar z$ and all bounded functions $f$ that vanish for $x\ge\min(x_0+1,\frac14)$. So $\mu$ has no mass there, a contradiction. Hence $x_0\ge\frac14$. Suppose that a scalar with $\Delta=2x$, $\frac14\le x<\frac12$, has the strength $P>0$. Let $\mu_x$ be the part of $\mu$ on the line $a=s-x$. With $w=1-\bar z$ we get
+\[
+\int w^{-c}\,d\mu_x(c)=P\,\F(x,x;2x;1-w),\qquad0<w<1 .
+\]
+The left side is an entire function of $\log w$. The right side is not: if $w$ goes once around $0$, it changes by a multiple of $\F(x,x;1;w)$, and this function is singular at $w=1$, because $1-2x$ is not a whole number. So there is no such scalar, and $\mu$ has no mass for $a>s-\frac12$. By symmetry it has no mass for $b>s-\frac12$ and for $c>s-\frac12$. (For $s<\frac12$ the same argument, with the points $(0,s,0)$ and $(0,0,s)$ of the free part added to $\mu$, shows that there is no solution of this form.) If $s<\frac34$, one of the three exponents is always larger than $s-\frac12$, since their sum is $s>3(s-\frac12)$. So $\mu=0$.
+
+\emph{The case $s\le1$, $e\ge2s$.} All exponents lie in $[1-s,s-\frac12]\subset[0,\frac12]$, so $\frac12\le x\le1$, and again only the first terms of $(1-z)^{-c}$ contribute to $\Lambda$ for $x<\frac32$. So $a$ takes only countably many values, and~\eqref{eq:powers-h0} holds for each line. For $a>0$ this gives $g_a(v)=\int_{\text{line }a}v^{-c}\,d\mu\ge0$ for $0<v<1$, and $\mu(\text{line }a)=g_a(1)=0$, because there is no scalar with $\Delta=2(s-a)<2s$. From
+\[
+\frac s3\,\mu(\text{plane})=\int a\,d\mu=\sum_aa\,\mu(\text{line }a)=0
+\]
+we get $\mu(\text{plane})=0$ and so $\mu(\text{line }0)=0$. On the line 0 we have $b+c=s$ and $b,c\le s-\frac12$. This is impossible for $s<1$ and leaves the single point $(0,\frac12,\frac12)$ for $s=1$. So $\mu$ has no mass on the line 0. Now we add all lines and use the symmetry of $\mu$:
+\[
+\sum_{a>0}g_a(v)=\int v^{-c}\,d\mu=\sum_cv^{-c}\,\mu(\text{line }c)=0 .
+\]
+All terms on the left are $\ge0$. So all $g_a$ vanish, and $\mu=0$.\qed
+
+\subsection{Proof of Theorem~\ref{th:powers-two}}\label{app:powers-two}
+
+We use the notation of the proof of Theorem~\ref{th:powers-main} with $\nu=\frac12$ and $s=2$. So $m\le\frac32$, and all exponents are $\ge2-2m\ge-1$. Let $F$ be a solution with $e\ge4$ and $H\ne\emptyset$. There is no scalar with $\Delta=2(2-m)<4$, so $\sum_Bc_b=0$ by~\eqref{eq:powers-P}, and some $c_b$ is negative.
+
+\emph{Negative coefficients.} Let $c_b<0$. If $b^*=-1$, then $b=3-m\le m$, so $m=b=\frac32$, and the top line $m$ contains the point $(m,b^*,m)$ with the coefficient $c_{b^*}=c_b<0$. This contradicts~\eqref{eq:powers-h0} for $\bar z\to1$. So $b,b^*>-1$, and step (i) holds. Step (iii) holds because $s<\frac94$.
+
+First case: $b,b^*\ne0$. Then $b,b^*\le m-1$, so $b\ge3-2m$ and $b>0$. In~\eqref{eq:powers-partner} the factor $\frac12(m-b+\frac12)$ is smaller than 1: for $m=\frac32$ it is $\frac12(2-b)$, and for $m<\frac32$ it is at most $\frac12(3m-\frac52)$. So $c_{b-1}+c_b>0$.
+
+Second case: $b=0$ or $b^*=0$, say $b=0$ and $b^*=2-m$. Then (i) gives $2-m\le m-1$, so $m=\frac32$, $b^*=\frac12$, and~\eqref{eq:powers-partner} gives $c_{-1}+c_0\ge0$. By the mirror symmetry $c_b=c_{b^*}$ also $c_{3/2}+c_{1/2}\ge0$.
+
+If $m<\frac32$, only the first case occurs, and $\sum_Bc_b>0$ as before, a contradiction. So $m=\frac32$. The negative $b$ lie in $[0,\frac12]$. We give the partner $b-1$ to $b<\frac12$ and the partner $\frac32$ to $b=\frac12$. All these partners are different and positive. So $\sum_Bc_b$ is a sum of terms $\ge0$, and they are $>0$ except possibly $c_{-1}+c_0$ and $c_{3/2}+c_{1/2}$. Since the sum is 0, we get $B=\{-1,0,\frac12,\frac32\}$ and $c_{-1}=c_{3/2}=t$, $c_0=c_{1/2}=-t$ with $t>0$. Hence $F=F_t+R$, where $R$ is a sum of power products whose exponents are all smaller than $\frac32$.
+
+\emph{The rest vanishes.} Let $D=O\{\frac32,\frac32,-1\}-O\{\frac32,\frac12,0\}$. On the lines $\frac32,\frac12$ it contains
+\[
+u^{1/2}(v^{-3/2}+v-v^{-1/2}-1)-u^{3/2}(1+v^{-3/2}) .
+\]
+By~\eqref{eq:powers-step} with $A=\frac12$, and since $g^{1/2}_{n,l}=0$ for $n\ge1$, the first bracket has the strengths $8\,l^2g^{1/2}_{0,l}$ at twist 1 and $2g^{3/2}_{n-1,l}$ at twist $1+2n$, $n\ge1$. The second term removes the latter. So among the fields of odd twist $D$ has only those of twist 1 with $l\ge2$. Its other lines are $0$ and $-1$.
+
+Suppose that $R\ne0$, and let $m_1<\frac32$ be its largest exponent. We repeat the argument for the coefficients $c_b$ of $R$ on the line $m_1$. The scalar with $\Delta=2(2-m_1)<4$ is absent in $F$, and $F_t$ contains no scalar of this dimension. So $\sum c_b=0$, and there is a $c_b<0$. The exponents of $R$ are $\ge2-2m_1>-1$. If $b^*=1$, the line $1$ is a top line of $R$, and $F_t$ has no field of twist 2, so~\eqref{eq:powers-h0} gives $c_b\ge0$. If $b^*=0$, then $b=2-m_1>\frac12$. For $b=1$ we have just seen a contradiction, and for $b\ne1$ the line $b$ belongs to a class modulo 1 in which $F_t$ has no fields, so (i) gives $2-m_1\le m_1-1$, which is wrong. So $b$ and $b^*$ are not whole numbers. In their classes modulo 1 the function $F_t$ has at most fields of twist 1, and $R$ has only twists larger than 1. So the strengths of $R$ alone are $\ge0$ there, the first case above applies, and $\sum c_b>0$, a contradiction. Hence $R=0$.
+
+\emph{The range of $t$.} The scalar with $\Delta=4$ has the strength $2-2t$ in $F_t$, so $t\le1$. Conversely $F_t=(1-t)F_0+tF_1$. Here $F_0$ is the generalized free field and $F_1$ is a correlator of the free Majorana field: Wick's theorem gives $D$ from the trace of $\hat x_{12}\hat x_{23}\hat x_{34}\hat x_{41}$, and its coefficient is $t=1$, because the square of $\bar\psi\psi$ vanishes for two real components. So all strengths are $\ge0$. In $F_1$ the scalars have even dimension, those at 2 and 4 are absent, and the one with $\Delta=6$ has the strength 2.\qed
+
+\subsection{Proof of Theorem~\ref{th:powers-three}}\label{app:powers-three}
+
+Let $t=\frac{45}{41}$ and $d=3$. We collect the lines $a=2,1,0,-1$ of~\eqref{eq:powers-three} and use~\eqref{eq:powers-step} with $A=1$. For even $l$ the field with twist $2k$ and spin $l$ has the strength
+\begin{equation}\label{eq:powers-S}
+S_{k,l}=2t\,\mu^1_{k-1,l}\,g^1_{k-1,l}+t\,V_{k,l}-(2t-2)\,g^3_{k-3,l}-\tfrac{2t}3\,p^2_{k-2,l}(1),
+\end{equation}
+where terms with a negative index are 0 and $V_{k,l}=2g^3_{k-3,l}-2p^3_{k-3,l}(2)+p^4_{k-4,l}(2)$ is the strength of
+\[
+V=u^3(1+v^{-3}-v^{-1}-v^{-2})+u^4v^{-2} .
+\]
+
+\emph{Twist 2 and 4.} $S_{1,l}=2t\,l(l+1)g^1_{0,l}\ge0$, and $S_{1,0}=0$. For $k=2$ let $y=(l+1)(l+2)$. Then $\mu^1_{1,l}=y+1$, $g^1_{1,l}=g^2_{0,l}/(4y+1)$ by~\eqref{eq:powers-gff}, and $p^2_{0,l}(1)=2g^2_{0,l}/y$ by~\eqref{eq:powers-rec}. So
+\[
+S_{2,l}=2t\,g^2_{0,l}\Big(\frac{y+1}{4y+1}-\frac2{3y}\Big)=2t\,g^2_{0,l}\,\frac{(3y+1)(y-2)}{3y(4y+1)}\ge0,\qquad S_{2,0}=0 .
+\]
+
+\emph{Twist 6.} By~\eqref{eq:powers-rec} and~\eqref{eq:powers-gff}, $p^3_{0,l}(2)=\frac4{4+l(l+5)}g^3_{0,l}$, $p^2_{1,0}(1)=-\frac2{21}$, $\mu^1_{2,0}=10$ and $g^1_{2,0}=\frac1{175}$. So $S_{3,0}=\frac{4t}{35}+\frac{4t}{63}+2-2t=2-\frac{82}{45}t=0$. For $l\ge2$ we use~\eqref{eq:powers-cs} and $g^2_{1,l}=\frac{3}{(l+\frac32)(l+\frac72)}g^3_{0,l}$ and get
+\[
+S_{3,l}\ge g^3_{0,l}\Big(2-\frac{8t}{18}-\frac{2t}3\cdot\frac{3}{\frac72\cdot\frac{11}2}\Big)>1.39\,g^3_{0,l}>0 .
+\]
+
+\emph{Twist $2k\ge8$: a bound for $V$ from four dimensions.} We expand $V$ first in blocks of $d=4$. There $G_{\Delta,l}=\frac{z\bar z}{\bar z-z}\big(k_{\Delta-l-2}(z)k_{\Delta+l}(\bar z)-k_{\Delta+l}(z)k_{\Delta-l-2}(\bar z)\big)$. Let $J_j=j(j-1)$ and $N_j=\Gamma(j)^2/\Gamma(2j-1)$. The coefficient of $k_{2j}$ in $(\frac x{1-x})^p$ is $N_j$, $N_jJ_j$, $\frac14N_jJ_j(J_j-2)$ for $p=1,2,3$, and in $x^p$ it is $(-1)^{j-p}$ times this number. We multiply $V$ by $\frac1z-\frac1{\bar z}$ and write each factor as a combination of these six functions. With $i=k-1$ and $j=k+l$ the result for even $l$ is
+\begin{equation}\label{eq:powers-four}
+V:\ N_iN_jJ_iJ_j\Big(\frac{J_j-J_i}2-2(-1)^i\Big),\qquad u^3(1+v^{-3}):\ N_iN_jJ_iJ_j\,\frac{J_j-J_i}2,\qquad k\ge3 .
+\end{equation}
+Here $J_j-J_i=(l+1)(2k-2+l)$. For even $i$ this is 4 if $(k,l)=(3,0)$, and otherwise at least 8. So $V-\frac12u^3(1+v^{-3})$ has in $d=4$ strengths $\ge0$, with one exception: the scalar with $\Delta=6$ has the strength $-1$. All these fields satisfy the bounds of unitarity in $d=4$. A unitary representation of the conformal group stays unitary if one restricts it to the group of one dimension less. So each of these blocks is a sum of blocks of $d=3$ with coefficients $\ge0$~\cite{Hogervorst2016}. Hence in $d=3$
+\begin{equation}\label{eq:powers-V}
+V_{k,l}\ge g^3_{k-3,l}\quad(l\ge2),\qquad V_{k,0}\ge g^3_{k-3,0}-B_{k-3},
+\end{equation}
+where $B_n$ is the coefficient of the scalar block of $d=3$ with dimension $6+2n$ in the scalar block of $d=4$ with dimension 6.
+
+\emph{The numbers $B_n$.} A scalar block of $d=4$ with dimension $\Delta$ contains only scalar blocks of $d=3$, with dimensions $\Delta+2n$. We claim that its coefficients are
+\[
+B_n(\Delta)=\frac{(\frac12)_n(\frac\Delta2)_n^3(\Delta-\frac32)_n}{4^n\,n!\,(\Delta-1)_n(\frac{\Delta+1}2)_n(\Delta-\frac32)_{2n}} .
+\]
+At $v=1$ the scalar block is $u^{\Delta/2}\sum_m\frac{(\Delta/2)_m^4}{m!\,(\Delta-\nu)_m(\Delta)_{2m}}u^m$. This determines the $B_n$ one after the other, and the claim becomes, with $x=\Delta-\frac32$,
+\[
+\sum_{n=0}^M\frac{(x)_n(1+\frac x2)_n(\frac12)_n(-M)_n}{n!\,(\frac x2)_n(x+\frac12)_n(x+1+M)_n}(-1)^n=\frac{(x+1)_M}{(x+\frac12)_M}\qquad(M=0,1,2,\dots).
+\]
+This is a limit of Dougall's sum for the well-poised ${}_5F_4$. For $\Delta=6$ we compare with~\eqref{eq:powers-gff} and find
+\[
+\frac{B_n}{g^3_{n,0}}=\frac{(\frac12)_n(\frac32)_n(2)_n(3)_n}{(\frac52)_n(\frac72)_n(4)_n(5)_n}\le\frac9{350}\qquad(n\ge1).
+\]
+
+\emph{End of the proof.} Let $k\ge4$. By~\eqref{eq:powers-cs} and~\eqref{eq:powers-gff}, $|p^2_{k-2,l}(1)|\le g^2_{k-2,l}\le\frac1{10}g^3_{k-3,l}$, since for $n=k-2\ge2$ the ratio in~\eqref{eq:powers-gff} with $A=2$ is at least $\frac19\cdot2\cdot\frac52\cdot4\cdot\frac92=10$. With~\eqref{eq:powers-S} and~\eqref{eq:powers-V}
+\[
+S_{k,l}\ge\Big(\frac{45}{41}\Big(1-\frac9{350}\Big)-\frac8{41}-\frac3{41}\Big)g^3_{k-3,l}>0.8\,g^3_{k-3,l}>0 .
+\]
+So all strengths are $\ge0$, the scalars with $\Delta=2,4,6$ are absent, and the scalar with $\Delta=8$ is present. Its strength $S_{4,0}=\frac{2161}{574}$ was computed from~\eqref{eq:powers-rec}.\qed
+
+In $d=4$ equations~\eqref{eq:powers-step} and~\eqref{eq:powers-four} show that $O\{3,0,0\}+O\{2,2,-1\}-O\{2,1,0\}$ is a solution with $s=3$ and $e=8$: its strengths are $2l(l+1)\,l!^2/(2l)!$ at twist 2, zero at twist 4, and those of $V$ from twist 6 on. So the bound $s<3$ of Theorem~\ref{th:powers-main} for $d=4$ cannot be improved.
+
+\section{Estimates for the inverse}\label{app:inverse}
+
+\subsection*{Proof of Lemma~\ref{lem:inverse-limit}}
+Let $M_N(E)<t$ for all $N$. The set $S_N$ of all $(x,y)$ with $|x_i|\le tw_i$ and $|y_i|\le tv_i$ that solve the first $N$ equations is not empty, and $S_{N+1}\subset S_N$. For convergence in every component $S_N$ is compact, because each equation is a series that converges uniformly in $(x,y)$. So all $S_N$ have a common point, and $M_\infty(E)\le t$. For the second statement let $C\subset\R^N$ be the set of all $\sum_iP_i(x_iV_i+y_iV_i')$ with $|x_i|\le w_i$, $|y_i|\le v_i$. It is convex, compact and symmetric, and $M_N(E)$ is the smallest $t$ with $-E\in tC$. The largest value of $\alpha$ on $C$ is the sum in the lemma. A point lies in $tC$ if and only if no $\alpha$ separates it from $tC$. \qed
+
+\subsection*{The matrix on the line}
+Let $p\ge1$, $q_m=m+p-\frac12$, $q_n'=q_{2n+1}=2n+p+\frac12$, $\lambda_n=\Delta_n(\Delta_n-1)=q_n'^2-\frac14$ and $b=(p-1)^2$. We write $g(x)=\Gamma(x)/\Gamma(x+\frac12)$ for $x>0$ and
+\begin{equation}\label{eq:inverse-H}
+H_{mn}=\frac{4q_n'^3}{q_n'^4-q_m^4}=\frac1{q_n'-q_m}+\frac1{q_n'+q_m}+\frac{2q_n'}{q_n'^2+q_m^2},\qquad D_{mn}=q_m^2+q_n'^2+\tfrac12-b .
+\end{equation}
+
+\begin{lemma}\label{lem:inverse-matrix}
+Let $\nu_n$ be the number $\nu$ of~\cite[Theorem~2]{P3} for $\Delta=\Delta_n$. Then $\nu_n\le\frac32+b<\lambda_n$ for all $n$. For $m\ne2n+1$ we have $r_m'(\Delta_n)=(-1)^m(H_{mn}+R_{mn})$ with
+\begin{equation}\label{eq:inverse-R}
+|R_{mn}|\le2q_n'\Big(\frac{|\frac12-b|}{D_{mn}\,(q_m^2+q_n'^2)}+\frac{\nu_n}{(\lambda_n-\nu_n)\,D_{mn}}\Big)\le\frac C{q_n'\,(q_m^2+q_n'^2)} .
+\end{equation}
+For $m=2n+1$ we have $r'_m(\Delta_n)=O(1/q'_n)$.
+\end{lemma}
+\begin{proof}
+By~\cite[Theorem~2]{P3}, $r_m(\Delta)=U_m-\frac{2\Delta-1}{p+m+\Delta-1}\sinc(\Delta-p-m)$, and $|U_m-\frac{(-1)^{m+1}\sigma}{D_m}|\le\frac{|\sigma|\nu}{(\lambda-\nu)D_m}$ with $\sigma=(2\Delta-1)\frac{\sin\pi(\Delta-p)}\pi$. At $\Delta_n$ the number $D_m$ is $D_{mn}$. Since $\sinc'(j)=\frac{(-1)^j}j$ for whole $j\ne0$, the derivative of the second term of $r_m$ is $(-1)^m\frac{2q_n'}{q_n'^2-q_m^2}$. Since $\sigma=0$ and $\sigma'=-2q_n'$ at $\Delta_n$, we divide the bound by $\Delta-\Delta_n$ and get $|U_m'-(-1)^m\frac{2q_n'}{D_{mn}}|\le\frac{2q_n'\nu_n}{(\lambda_n-\nu_n)D_{mn}}$. With $\frac{2q'}{q'^2-q^2}+\frac{2q'}{q'^2+q^2}=\frac{4q'^3}{q'^4-q^4}$ this is~\eqref{eq:inverse-R}. For $m=2n+1$ the second term has the derivative $-\frac1{2q'_n}$.
+
+Let $c=p+\lambda_n-(p-\frac12)^2=q_n'^2+\frac12-b$ and $t=q^2$. Then $c\ge3p-\frac14>1$. The numerator in the definition of $\nu_n$ is at most $(2c+b+\frac12)t+(\frac12+b)(c+1)$. The denominator is $t^2+2(c-1)t+(c+1)^2$, which is at least $4ct$ and at least $(c+1)^2$. So $\nu_n\le\frac12+\frac{b+1/2}{4c}+\frac{b+1/2}{c+1}\le\frac32+b$, and $\frac32+(p-1)^2<p(p+1)\le\lambda_n$ for $p\ge1$. The last bound in~\eqref{eq:inverse-R} holds because $b\le p^2\le\frac12(q_m^2+q_n'^2)$, hence $D_{mn}\ge\frac12(q_m^2+q_n'^2)$.
+\end{proof}
+
+\begin{lemma}\label{lem:inverse-H}
+Let $m$ run over the even numbers. $H$ is bounded on $\ell^2_\alpha$ for $-\frac12<\alpha<\frac72$. For $-\frac12<\alpha<\frac32$ it has the bounded inverse
+\begin{equation}\label{eq:inverse-B}
+B_{nm}=\frac4{\pi^2}\,\frac{h(q_m)}{h(q'_n)}\Big[\frac1{q_n'-q_m}-\frac1{q_n'+q_m}+\frac{2q_m}{q_n'^2+q_m^2}\Big],
+\end{equation}
+with $h(u)=\frac{u^2}4\,g\big(\frac u2+\frac p2-\frac14\big)\,g\big(\frac u2+\frac34-\frac p2\big)\,\big|g\big(\frac p2-\frac14+\frac{iu}2\big)\big|^2$.
+\end{lemma}
+\begin{proof}
+\emph{Bounded.} The matrix $\frac1{q'_n-q_m}$ is a part of Hilbert's matrix $\frac1{2j+1}$. With the weights $(q_m/q_n')^\alpha$ the difference between $H$ and this matrix is a kernel that is homogeneous of degree $-1$ and finite at $q'=q$. As a function of $t=\frac{q'}q$ it is $O(t^{\max(-1,-1-\alpha)})$ for $t\to\infty$ and $O(t^{\min(0,3-\alpha)})$ for $t\to0$. The test of Schur with the vector $q^{-1/2}$ gives the bound for $-\frac12<\alpha<\frac72$; the sums are comparable with the integrals. In the same way the bracket in~\eqref{eq:inverse-B}, which is $\frac{4q'^2q}{q'^4-q^4}$, gives a bounded matrix for $-\frac52<\alpha<\frac32$. The numbers $h(q_m)$ and $h(q_n')$ are positive and tend to $1$.
+
+\emph{Inverse.} Let $a_j=q_{2j}^4$, $b_n=q_n'^4$ and $\Psi(t)=\prod_{j\ge0}\frac{1-t/a_j}{1-t/b_j}$. With $\gamma=\frac p2-\frac14$ and $\prod_j(1-\frac{x^2}{(j+\gamma)^2})=\frac{\Gamma(\gamma)^2}{\Gamma(\gamma-x)\Gamma(\gamma+x)}$ one finds $\Psi(u^4)=C\,\frac{u^2}{4h(u)}\tan\pi(\gamma-\frac u2)$. So on circles between the poles $\Psi(t)=O(|t|^{1/2})$ and $\frac1{\Psi(t)}=O(|t|^{-1/2})$. Hence the sums of all residues of $\frac{\Psi(t)}{(t-a_i)(t-a_j)}$ and of $\frac1{\Psi(t)(t-b_k)(t-b_n)}$ are zero. With $\mu_n=\operatorname{Res}_{b_n}\Psi$ and $\kappa_j=-1/\Psi'(a_j)$ this says
+\[
+\sum_n\frac{\mu_n\kappa_i}{(b_n-a_j)(b_n-a_i)}=\delta_{ij},\qquad\sum_j\frac{\mu_n\kappa_j}{(b_n-a_j)(b_k-a_j)}=\delta_{nk} .
+\]
+So $\frac{\mu_n\kappa_j}{4q_n'^3(b_n-a_j)}$ is a left and a right inverse of $H$ on finite sequences. The residues are $\mu_n=\frac{2C}\pi\frac{q_n'^5}{h(q_n')}$ and $\kappa_j=\frac{32}{\pi C}\,q_{2j}h(q_{2j})$, and this gives~\eqref{eq:inverse-B}. Finite sequences are dense, and both matrices are bounded.
+\end{proof}
+
+\begin{lemma}\label{lem:inverse-fredholm}
+Let $-\frac12<\alpha<\frac32$ and let $K$ be the matrix $r'_m(\Delta_n)$ with even $m$. If $Ky=0$ and $y\in\ell^2_\alpha$, then $y\in\ell^2_\beta$ for all $\beta<\frac32$. If this is true only for $y=0$, then $T$ is a bijection of $\ell^2_\alpha\oplus\ell^2_\alpha$ onto $\ell^2_\alpha$, and $T$ and $T^{-1}$ are bounded.
+\end{lemma}
+\begin{proof}
+$K=H+R$. By~\eqref{eq:inverse-R}, $\sum_{m,n}(\frac{q_m}{q'_n})^{2\alpha}R_{mn}^2\le C\sum_nq_n'^{-2\alpha-2}\sum_mq_m^{2\alpha}(q_m^2+q_n'^2)^{-2}\le C'\sum_nq_n'^{-5}<\infty$. So $R$ is compact on $\ell^2_\alpha$, and $K=H(1+BR)$ is a Fredholm operator of index $0$. Let $Ky=0$. Then $y=-BRy$, and $|(Ry)_m|\le Cq_m^{-2}\sum_n\frac{|y_n|}{q_n'}\le C''q_m^{-2}$, because $\alpha>-\frac12$. So $Ry$ lies in $\ell^2_\beta$ for all $\beta<\frac32$, and so does $y$. The odd rungs of $T(x,y)$ are $-2x_n+2\sum_ky_k\,r'_{2n+1}(\Delta_k)$, and the matrix in the last sum is bounded on $\ell^2_\alpha$ by Lemma~\ref{lem:inverse-matrix} and the argument for $H$. So $T$ has a bounded inverse if and only if $K$ has one, and this is so if and only if $K$ is injective.
+\end{proof}
+
+\begin{lemma}\label{lem:inverse-growth}
+Let $1\le p<\frac74$. For the functions in the proof of Theorem~\ref{th:inverse-line} the integrals of $gk^2$ and $gkk_2$ over the real line converge absolutely and are zero.
+\end{lemma}
+\begin{proof}
+Let $\rho=z(1+\sqrt{1-z})^{-2}$. Then $G_\Delta(z)=(4\rho)^\Delta\F(\frac12,\Delta;\Delta+\frac12;\rho^2)$, and the absolute value of the last factor is at most $(1-|\rho|^2)^{-1/2}$. Moreover $4^\Delta a(\Delta)\le C\Delta^{2p-3/2}$. In the sector $|\arg(1-z)|\le\frac\pi2$ near $z=1$ we have $|\rho|\le1-c\,|1-z|^{1/2}$. So for $y\in\ell^2_\beta$ the inequality of Cauchy and Schwarz gives $|v(z)|\le C|1-z|^{-\kappa}$ with any $\kappa>\max(p-\frac14-\frac\beta2,\frac14)$. The derivative in $\Delta$ brings at most a factor $C(1+\log\Delta+|\log\rho|)$, so the same bound holds for the sum of the absolute values of all terms of $k$. We choose $\beta$ close to $\frac32$; then every $\kappa>\max(p-1,\frac14)$ is allowed.
+
+Let $w$ be in the upper half plane and $\epsilon>0$ small. Near $0$, $k(w)=O(|w|^{1-\epsilon})$, because $\Delta_0-p=1$. By symmetry $k(w)=O(|1-w|^{1-\epsilon})$ near $1$. For $|w|\to\infty$ and $\operatorname{Re}w\le\frac12$ let $w'=\frac w{w-1}$. It tends to $1$ in the sector above, and $|G_\Delta(w)|=|G_\Delta(w')|$. So $k(w)=O(|w|^{-p+\kappa})$, and by symmetry this holds for $\operatorname{Re}w\ge\frac12$, too. For $k_2$ we get $O(|w|^{-p-1+\epsilon})$ at infinity, $O(|1-w|^{-\kappa})$ at $1$ and $O(|w|^{1-\epsilon})$ at $0$. With $|g(w)|=|w(1-w)|^a$ and $a=\frac23(p-1)$ the exponent of $gk^2$ at infinity is $2a-2p+2\kappa$. It is smaller than $-1$ if $\kappa<\frac p3+\frac16$, and such a $\kappa$ exists for $p<\frac74$. The exponent of $gkk_2$ at infinity is smaller, and at $1$ its exponent is $a+1-\epsilon-\kappa>-1$. So both functions are integrable on the real line, and large and small half circles contribute nothing. The claim is Cauchy's theorem.
+\end{proof}
+
+\subsection*{Theorem~\ref{th:inverse-line} for \texorpdfstring{$0.7\le s\le5$}{0.7 <= s <= 5}}
+We take $\alpha=0$ and show $\|B\|\,\|R\|<1$. Then $K=H(1+BR)$ is injective on $\ell^2_0$, and by Lemma~\ref{lem:inverse-fredholm} on every $\ell^2_\alpha$ with $-\frac12<\alpha<\frac32$. Also $\|K^{-1}\|\le\|B\|/(1-\|B\|\|R\|)$ on $\ell^2_0$.
+
+\emph{The norm of $B$.} By Hilbert's inequalities the matrices $\frac1{q_n'-q_m}$ and $\frac1{q'_n+q_m}$ have norms at most $\frac\pi2$. For the third matrix in~\eqref{eq:inverse-B} we use the test of Schur with $q^{-1/2}$. The sum over $q_m$ is at most half the integral plus the largest term, the sum over $q_n'$ at most half the integral, and for $q_0'<2$ we add its first term. Both integrals give $\frac\pi{\sqrt2}$. So
+\[
+\|B\|\le\frac4{\pi^2}\Big(\pi+\frac\pi{\sqrt2}\sqrt{(1+\eta_1)(1+\eta_2)}\Big)\,\sup_mh(q_m)\,\sup_n\frac1{h(q_n')},
+\]
+with $\eta_1=\frac{\sqrt2}\pi\cdot\frac{3^{3/4}}2\cdot\frac1{q_0'}$, and $\eta_2=0$ for $q_0'\ge2$ and $\eta_2=\eta_1$ otherwise. The first 20 values of $h$ are computed in balls. For larger $u$ we use $x-\frac14<g(x)^{-2}<x$ for $x\ge\frac12$ and, from Stirling's formula with its error bound~\cite{DLMF}, $\big|\log(|g(\zeta)|^2|\zeta|)\big|\le\frac7{6|\zeta|}$ for $\operatorname{Re}\zeta>0$, $|\zeta|\ge1$.
+
+\emph{The norm of $R$.} We bound it by the Hilbert--Schmidt norm. For $m=2j$ and $n$ with $j,n<40$ we add the squares of the first bound in~\eqref{eq:inverse-R}, with $\nu_n$ in balls. For $j\ge40$ or $n\ge40$ we use $D_{mn}\ge\frac12(q_m^2+q_n'^2)$ and $\nu_n\le\frac32+b$, and bound the sums by integrals.
+
+\emph{Result.} The program \texttt{allp.py} cuts $1.4\le p\le10$ into 1720 boxes and proves $\|B\|\|R\|\le0.939$ on all of them. Examples are $2.76\cdot0.170$ at $p=1.5$, $2.68\cdot0.107$ at $p=2$ and $3.72\cdot0.146$ at $p=5$. Near $p=1$ this estimate is too weak; there we use the proof by hand. The two ranges overlap for $1.4\le p<1.498$.
+
+\subsection*{Proof of Corollary~\ref{cor:inverse-exact}}
+For $|y_n|\le\frac14$ let
+\[
+N(x,y,g)_m=1-(-1)^m+g\,r_m(\Delta)+\sum_n2(1+x_n)\,r_m(\Delta_n+y_n)
+\]
+be the total cost on the rung $m$. With $q=q_n'+y_n$ the proof of Lemma~\ref{lem:inverse-matrix} gives $r_m(\Delta_n+y_n)=(-1)^m\frac{\sin\pi y_n}\pi\big(\frac{4q^3}{q^4-q_m^4}+R_m(q)\big)$ for $m\ne2n+1$, with the same bound for $R_m(q)$. For $m=2n+1$ it gives $r_m(\Delta_n+y_n)=-1+O(y_n^2)+O(|y_n|/q_n')$. The derivatives of these kernels in $q$ are $O((q-q_m)^{-2})$ near the diagonal and homogeneous of degree $-2$ or smaller far from it. For $R_m(q)$ this follows from the equation of the walker in~\cite[Theorem~2]{P3}: $U_m/\sigma$ solves it with the right side $(-1)^m$, its derivative in $\lambda$ solves it with the right side $U_m/\sigma$, and the comparison with $1/D_m$ in the proof there bounds $U_m/\sigma$ by $C/D_m$, its first derivative by $C/(\lambda D_m)$ and its second derivative by $C/(\lambda^2D_m)$. So the first two derivatives give bounded matrices on $\ell^2_\alpha$, uniformly for $|y_n|\le\frac14$. Since $\alpha\ge0$, small sequences in $\ell^2_\alpha$ are small in the supremum norm. So $N$ is a continuously differentiable map from a neighbourhood of $0$ in $\ell^2_\alpha\oplus\ell^2_\alpha\oplus\R$ to $\ell^2_\alpha$. Here $r(\Delta)\in\ell^2_\alpha$, because $r_m(\Delta)=O(m^{-2})$ by~\cite[Theorem~2]{P3}. We have $N(0,0,0)=0$, and the derivative of $N$ in $(x,y)$ is $T$. By Theorem~\ref{th:inverse-line} and the implicit function theorem there are unique small $x(g),y(g)$ with $N=0$.
+
+It remains to see that $N=0$ is enough. Since $\alpha>\frac12$, $\sum(|x_n|+|y_n|)<\infty$. For $0<z<1$ the sums $\sum_ma_mG_{p+m}(z)$ and $\sum_na(\Delta_n+y_n)G_{\Delta_n+y_n}(z)$ converge. So we may exchange the sums, and by~\cite[Theorem~1]{P3}
+\[
+z^{-p}F(z)=-1+z^{-p}+(1-z)^{-p}+g\,W_\Delta(z)+\sum_n2(1+x_n)\,W_{\Delta_n+y_n}(z).
+\]
+The last sum converges absolutely, because $W_{\Delta_n}=0$. Every term is symmetric under $z\to1-z$. \qed
+
+As a test we computed one such solution with 150 fields: $s=0.6$, $\Delta=1.5$, $g=0.5$. Its first heavy fields are $2.361773$, $4.236267$, $6.215448$, and $y_n\approx0.13/(n+1)^2$. The blocks alone satisfy the crossing equation at $z=0.2,\,0.3,\,0.4$ up to $6\cdot10^{-12}$ (numbers).
+
+\subsection*{The derivative of a block}
+\begin{lemma}\label{lem:inverse-derivative}
+Let $d\ge2$, $\nu=\frac{d-2}2$, and let $G_0$ be the generalized free field of dimension $s>\nu$ with the blocks $G_i$ and the strengths $P_i$. For $0<z,\bar z\le\frac12$
+\[
+\sum_iP_i\,|\partial_\Delta G_i(1-z,1-\bar z)|\le C\Big(1+\log\frac1{\min(z,\bar z)}\Big)\,G_0(1-z,1-\bar z),\qquad C=C(s,d).
+\]
+\end{lemma}
+\begin{proof}
+\emph{One block.} Let $\omega=\Delta-l-2\nu$, the twist above its lowest value, $0<w,\bar w<1$, $\sigma=\sqrt{w\bar w}$ and $\xi=\frac{w+\bar w}{2\sigma}\ge1$. A block is a sum $\sum_{n,j}a_{n,j}\,\sigma^{\Delta+n}\,\hat C_j(\xi)$ with Gegenbauer polynomials $\hat C_j$, which are positive for $\xi\ge1$, and the Casimir equation gives the $a_{n,j}$ one level after the other~\cite[(2.26)]{Hogervorst2016}. In this recursion $a_{n,j}$ is a sum over walks of $n$ steps from $l$ to $j$. Each step goes up or down by one. After $U$ steps up and $D$ steps down the next step up has the factor $b\,(\Delta+l+2U)^2$, the next step down has the factor $c\,(\omega+2D)^2$, with numbers $b>0$ and $c\ge0$ that do not depend on $\Delta$, and the level $m=U+D$ divides by the difference of the two Casimir numbers, which is
+\[
+2U(\Delta+l+U-1)+2D(\omega+D-1)\ge2m\big(\omega+\max(0,\tfrac m2-1)\big).
+\]
+So all $a_{n,j}$ are $\ge0$ for $\omega>0$. The logarithmic derivative in $\Delta$ of every walk has at most the size
+\[
+\sum_{U<n}\frac2{\Delta+l+2U}+\sum_{D<n}\frac2{\omega+2D}+\sum_{m=1}^n\frac1{\omega+\max(0,\frac m2-1)} .
+\]
+For $\omega\ge\omega_0>0$ this is at most $C(\omega_0)(1+\log(n+1))$. Hence $|\partial_\Delta a_{n,j}|\le C(1+\log(n+1))\,a_{n,j}$. The fields of $G_0$ have $\omega\ge2(s-\nu)$. (The recursion, the difference of the Casimir numbers and the bound were tested with fractions for $d=2,3,4$; \texttt{check\_derivative.py}.)
+
+\emph{All fields.} Let $w=1-z$, $\bar w=1-\bar z$ and $\delta=\min(z,\bar z)$. We use $\log(n+1)\le\log\frac1\delta+\delta(n+1)$. The sum over $i$, $n$ and $j$ with the extra factor $n$ is at most $(w\partial_w+\bar w\partial_{\bar w})G_0$. From $G_0(w,\bar w)=1+(w\bar w)^s+\big(\frac{w\bar w}{z\bar z}\big)^s$ this is at most $s\,(2+\frac1z+\frac1{\bar z})\,G_0\le\frac{4s}\delta\,G_0$. The factor $\sigma^\Delta$ adds $|\log\sigma|\le\log2$. This gives the claim.
+\end{proof}
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}\setlength{\parsep}{2pt}
+\bibitem{Chang} C.-H.~Chang, V.~Dommes, R.~S.~Erramilli, P.~Kravchuk, M.~S.~Mitchell, D.~Poland, D.~Simmons-Duffin, Spectra and correlators in the 3d Ising CFT, preprint (17 December 2026). \href{https://arxiv.org/abs/2612.29505}{arXiv:2612.29505}
+\bibitem{P3} Dang Van Viet, Three missing proofs for the numbers of the critical Ising magnet: partial results, manuscript with programs and Lean files (31 December 2026).
+\bibitem{CaronHuot2017} S.~Caron-Huot, Analyticity in spin in conformal theories, \emph{J. High Energy Phys.} \textbf{09} (2017) 078. \href{https://doi.org/10.1007/JHEP09(2017)078}{doi:10.1007/JHEP09(2017)078}
+\bibitem{Arb} F.~Johansson, Arb: Efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017) 1281. \href{https://doi.org/10.1109/TC.2017.2690633}{doi:10.1109/TC.2017.2690633}
+\bibitem{MP1} D.~Maz\'a\v c, M.~F.~Paulos, The analytic functional bootstrap. Part I: 1D CFTs and 2D S-matrices, \emph{J. High Energy Phys.} \textbf{02} (2019) 162. \href{https://doi.org/10.1007/JHEP02(2019)162}{doi:10.1007/JHEP02(2019)162}
+\bibitem{MP2} D.~Maz\'a\v c, M.~F.~Paulos, The analytic functional bootstrap. Part II. Natural bases for the crossing equation, \emph{J. High Energy Phys.} \textbf{02} (2019) 163. \href{https://doi.org/10.1007/JHEP02(2019)163}{doi:10.1007/JHEP02(2019)163}
+\bibitem{GPS} K.~Ghosh, M.~F.~Paulos, N.~Suchel, Solving 1D crossing and QFT$_2$/CFT$_1$, preprint (2025). \href{https://arxiv.org/abs/2503.22798}{arXiv:2503.22798}
+\bibitem{HL} F.~Her\v cek, N.~Levine, Existence of extremal solutions in the 1d conformal bootstrap, preprint (6 November 2026). \href{https://arxiv.org/abs/2611.09867}{arXiv:2611.09867}
+\bibitem{LRR2013} P.~Liendo, L.~Rastelli, B.~C.~van Rees, The bootstrap program for boundary CFT$_d$, \emph{J. High Energy Phys.} \textbf{07} (2013) 113. \href{https://doi.org/10.1007/JHEP07(2013)113}{doi:10.1007/JHEP07(2013)113}
+\bibitem{Behan2018} C.~Behan, Unitary subsector of generalized minimal models, \emph{Phys. Rev. D} \textbf{97} (2018) 094020. \href{https://doi.org/10.1103/PhysRevD.97.094020}{doi:10.1103/PhysRevD.97.094020}
+\bibitem{Katz1996} N.~M.~Katz, \emph{Rigid Local Systems}, Annals of Mathematics Studies \textbf{139}, Princeton University Press (1996). \href{https://doi.org/10.1515/9781400882595}{doi:10.1515/9781400882595}
+\bibitem{Zamolodchikov1986} Al.~B.~Zamolodchikov, Two-dimensional conformal symmetry and critical four-spin correlation functions in the Ashkin--Teller model, \emph{Sov. Phys. JETP} \textbf{63} (1986) 1061.
+\bibitem{MukhiMuralidhara2018} S.~Mukhi, G.~Muralidhara, Universal RCFT correlators from the holomorphic bootstrap, \emph{J. High Energy Phys.} \textbf{02} (2018) 028. \href{https://doi.org/10.1007/JHEP02(2018)028}{doi:10.1007/JHEP02(2018)028}
+\bibitem{EFR2016} I.~Esterlis, A.~L.~Fitzpatrick, D.~M.~Ramirez, Closure of the operator product expansion in the non-unitary bootstrap, \emph{J. High Energy Phys.} \textbf{11} (2016) 030. \href{https://doi.org/10.1007/JHEP11(2016)030}{doi:10.1007/JHEP11(2016)030}
+\bibitem{Souza2021} R.~G.~F.~Souza, Large scalar gaps in 2D CFTs with generalized polynomials, preprint (15 December 2021). \href{https://arxiv.org/abs/2112.08271}{arXiv:2112.08271}
+\bibitem{FitzpatrickKaplan2012} A.~L.~Fitzpatrick, J.~Kaplan, Unitarity and the holographic S-matrix, \emph{J. High Energy Phys.} \textbf{10} (2012) 032. \href{https://doi.org/10.1007/JHEP10(2012)032}{doi:10.1007/JHEP10(2012)032}
+\bibitem{Hogervorst2016} M.~Hogervorst, Dimensional reduction for conformal blocks, \emph{J. High Energy Phys.} \textbf{09} (2016) 017. \href{https://doi.org/10.1007/JHEP09(2016)017}{doi:10.1007/JHEP09(2016)017}
+\bibitem{PQR} S.~Pal, J.~Qiao, S.~Rychkov, Twist accumulation in conformal field theory: a rigorous approach to the lightcone bootstrap, \emph{Commun. Math. Phys.} \textbf{402} (2023) 2169. \href{https://doi.org/10.1007/s00220-023-04767-w}{doi:10.1007/s00220-023-04767-w}
+\bibitem{MRZ2021} D.~Maz\'a\v c, L.~Rastelli, X.~Zhou, A basis of analytic functionals for CFTs in general dimension, \emph{J. High Energy Phys.} \textbf{08} (2021) 140. \href{https://doi.org/10.1007/JHEP08(2021)140}{doi:10.1007/JHEP08(2021)140}
+\bibitem{P2} Dang Van Viet, Convergence of the numerical conformal bootstrap II: islands of several scalars, manuscript with programs and Lean files (31 December 2026).
+\bibitem{SSW2018} D.~Simmons-Duffin, D.~Stanford, E.~Witten, A spacetime derivation of the Lorentzian OPE inversion formula, \emph{J. High Energy Phys.} \textbf{07} (2018) 085. \href{https://doi.org/10.1007/JHEP07(2018)085}{doi:10.1007/JHEP07(2018)085}
+\bibitem{SD} D.~Simmons-Duffin, The lightcone bootstrap and the spectrum of the 3d Ising CFT, \emph{J. High Energy Phys.} \textbf{03} (2017) 086. \href{https://doi.org/10.1007/JHEP03(2017)086}{doi:10.1007/JHEP03(2017)086}
+\bibitem{Atkinson1968} D.~Atkinson, A proof of the existence of functions that satisfy exactly both crossing and unitarity. I, \emph{Nucl. Phys. B} \textbf{7} (1968) 375. \href{https://doi.org/10.1016/0550-3213(68)90091-6}{doi:10.1016/0550-3213(68)90091-6}
+\bibitem{TZ2023} P.~Tourkine, A.~Zhiboedov, Scattering amplitudes from dispersive iterations of unitarity, \emph{J. High Energy Phys.} \textbf{11} (2023) 005. \href{https://doi.org/10.1007/JHEP11(2023)005}{doi:10.1007/JHEP11(2023)005}
+\bibitem{Lean} The mathlib Community, The Lean mathematical library, \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+\bibitem{DLMF} NIST Digital Library of Mathematical Functions, Section~5.11. \href{https://dlmf.nist.gov/5.11}{dlmf.nist.gov/5.11}
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,4 @@
+(i) largest nu/lambda for 1<=p<=1.5: 0.2407
+p=1.00 (ii) largest q'(q^2+q'^2)|R|: 0.9999   (iii) K4 B = 1: largest error 6.6e-09  B/((16/pi^2) q'^2 q/(q'^4-q^4)) far out: 1.00000
+p=1.20 (ii) largest q'(q^2+q'^2)|R|: 0.9199   (iii) K4 B = 1: largest error 6.8e-09  B/((16/pi^2) q'^2 q/(q'^4-q^4)) far out: 1.00000
+p=1.45 (ii) largest q'(q^2+q'^2)|R|: 0.5948   (iii) K4 B = 1: largest error 7.0e-09  B/((16/pi^2) q'^2 q/(q'^4-q^4)) far out: 1.00000

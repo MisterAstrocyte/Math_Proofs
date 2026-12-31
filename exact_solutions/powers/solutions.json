@@ -1,0 +1,50 @@
+{
+ "note": "F = 1 + u^s + (u/v)^s + sum of coefficient * O{a,b,c}, O = sum over distinct permutations of u^(s-a) v^(-c)",
+ "solutions": [
+  {
+   "d": 3,
+   "s": "2",
+   "orbits": {
+    "3/2,3/2,-1": "1",
+    "3/2,1/2,0": "-1"
+   },
+   "first_scalar": "6",
+   "status": "PROVED (free Majorana fermion), the only one at s=2"
+  },
+  {
+   "d": 3,
+   "s": "3",
+   "orbits": {
+    "2,2,-1": "45/41",
+    "2,1,0": "-45/41",
+    "1,1,1": "-30/41"
+   },
+   "first_scalar": "8",
+   "strength_first_scalar": "2161/574",
+   "status": "PROVED (Theorem 4)"
+  },
+  {
+   "d": 4,
+   "s": "3",
+   "orbits": {
+    "2,2,-1": "1",
+    "2,1,0": "-1"
+   },
+   "first_scalar": "8",
+   "status": "PROVED (closed form)"
+  },
+  {
+   "d": 3,
+   "s": "5/2",
+   "orbits": {
+    "2,3/2,-1": "21/38",
+    "2,1/2,0": "-21/38",
+    "3/2,1,0": "-9/19",
+    "3/2,1/2,1/2": "-3/19",
+    "1,1,1/2": "-3/38"
+   },
+   "first_scalar": "6",
+   "status": "COMPUTED (exact, twist<=20, spin<=20), no proof for all"
+  }
+ ]
+}
