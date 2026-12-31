@@ -1,0 +1,256 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,xcolor,booktabs,tabularx,array,microtype,enumitem,verbatim}
+\usepackage[hidelinks]{hyperref}
+\DeclareUnicodeCharacter{2200}{$\forall$}\DeclareUnicodeCharacter{2208}{$\in$}\DeclareUnicodeCharacter{2264}{$\le$}
+\DeclareUnicodeCharacter{2260}{$\ne$}\DeclareUnicodeCharacter{27E8}{$\langle$}\DeclareUnicodeCharacter{27E9}{$\rangle$}
+\DeclareUnicodeCharacter{2192}{$\to$}\DeclareUnicodeCharacter{2194}{$\leftrightarrow$}\DeclareUnicodeCharacter{2227}{$\wedge$}
+\DeclareUnicodeCharacter{22A2}{$\vdash$}\DeclareUnicodeCharacter{207B}{$^{-}$}\DeclareUnicodeCharacter{00D7}{$\times$}\DeclareUnicodeCharacter{00B7}{$\cdot$}\DeclareUnicodeCharacter{00B9}{$^1$}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\sech}{sech}\DeclareMathOperator{\Cov}{Cov}\DeclareMathOperator{\sd}{sd}\DeclareMathOperator{\Rea}{Re}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\um}{\textmu m}
+
+% ---- The | target notation ---------------------------------------------
+% \Goal{..} the target of the operator, \New{..} what an operator made,
+% \Under{target}{result}, \Line{number}{equation}{operator}{way back}{why}
+\definecolor{goalrim}{HTML}{B23A2E}\definecolor{goalbg}{HTML}{FBECE9}\definecolor{newbg}{HTML}{FFE68A}
+\definecolor{opcol}{HTML}{1F4E8C}\definecolor{quiet}{HTML}{595959}
+\makeatletter
+\newcommand{\Goal}[1]{\mathpalette\Goal@{#1}}
+\newcommand{\Goal@}[2]{\begingroup\fboxsep=1.3pt\fboxrule=.7pt\fcolorbox{goalrim}{goalbg}{$\m@th#1#2$}\endgroup}
+\newcommand{\New}[1]{\mathpalette\New@{#1}}
+\newcommand{\New@}[2]{\begingroup\fboxsep=1.3pt\colorbox{newbg}{$\m@th#1#2$}\endgroup}
+\newcommand{\Under}[2]{\underbrace{\Goal{#1}}_{\New{#2}}}
+\newsavebox{\Eq@box}\newsavebox{\Op@box}\newlength{\Eq@room}
+\newcommand{\Line}[5]{\par\addvspace{7pt plus 3pt}\noindent\begin{minipage}{\linewidth}\parindent=0pt
+  \def\Op@{#3}\ifx\Op@\@empty\sbox\Op@box{}\else
+    \sbox\Op@box{\hspace{3mm}\textcolor{opcol}{\rule[-2.2ex]{1pt}{6ex}\hspace{2mm}$\displaystyle#3$}}\fi
+  \sbox\Eq@box{$\displaystyle#2$}\setlength\Eq@room{\dimexpr\linewidth-10mm-\wd\Op@box\relax}%
+  \makebox[10mm][l]{\footnotesize\textcolor{quiet}{(#1)}}%
+  \ifdim\wd\Eq@box>\Eq@room\resizebox{\Eq@room}{!}{\usebox\Eq@box}\else\usebox\Eq@box\fi\usebox\Op@box
+  \par\vspace{3pt}\hangindent=10mm\hangafter=0{\small#5\def\Back@{#4}\ifx\Back@\@empty\else\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\mbox{\footnotesize\textcolor{quiet}{#4}}\parfillskip=0pt \finalhyphendemerits=0 \fi\par}\end{minipage}\par}
+\newcounter{board}
+\newcommand{\Board}[2]{\par\addvspace{16pt plus 6pt}\pagebreak[2]\refstepcounter{board}\label{board:#2}\noindent\begin{minipage}{\linewidth}\textcolor{quiet}{\rule{\linewidth}{.5pt}}\par\smallskip{\bfseries Board \theboard.\ #1}\end{minipage}\par\nobreak\vspace{5pt}}
+\newcommand{\Endboard}{\par\addvspace{6pt}\noindent\textcolor{quiet}{\rule{\linewidth}{.5pt}}\par\addvspace{10pt plus 4pt}}
+\makeatother
+\newcommand{\Bd}[1]{Board~\ref{board:#1}}
+\newcommand{\back}{$\uparrow$ way back: the same, read backwards}
+\newcommand{\oneway}{one way only}
+\raggedbottom\emergencystretch=1.5em
+
+\title[On the origin of pink noise, version of 31 December 2026]{On the origin of pink noise:\\ limits for equilibrium, a temperature law\\ for unequal defects, and shared traps}
+\author[Dang Van Viet]{Dang Van Viet\\ Dresden, Germany\\ \texttt{\lowercase{viet.dang.de@gmail.com}}\\ 31 December 2026}
+\date{}
+\begin{document}
+\begin{abstract}
+Resistors, transistors, glasses and magnets share a noise whose strength falls like $1/f$. This paper does not claim one cause for all of them. It asks what follows from thermal equilibrium alone, and what remains to be known about a material. For systems in equilibrium whose parts jump or creep, the exponent $\alpha$ of $S\sim1/f^{\alpha}$ is one plus an average balance between slow and fast relaxations. It lies between 0 and 2, and its change per $e$-fold of frequency never exceeds $\alpha(2-\alpha)$. Barriers that spread wider than $kT$ bring the balance close to zero, so $\alpha$ is close to 1. We then extend the relation of Dutta, Dimon and Horn between frequency and temperature to defects that each have their own barrier and their own attempt rate. What is left over in a measurement becomes a lower bound on the spread of the attempt rates. Applied to data on silicon on sapphire from 1983, it needs a spread of at least a factor of about 3 to 6. Finally, traps that differ only in depth and compete for the same electrons cannot make the current pink below the frequency $cn/2\pi$, where $cn$ is the rate at which an empty trap is filled. The algebra of these statements is proved in Lean~4; the full proof is printed in the appendix. Why a given material has its particular density of barriers stays open.
+\end{abstract}
+\maketitle
+
+\section{The question}
+A signal is called pink if its power density falls like $1/f$. Bernamont explained such noise in thin films in 1937 by many relaxations with different speeds~\cite{bernamont}, van der Ziel did so for semiconductors in 1950~\cite{vanderziel}. Dutta, Dimon and Horn added thermally activated barriers and a test by temperature~\cite{ddh,dh}. Many mechanisms have been proposed since, among them avalanches~\cite{btw} and the slow release of single electrons~\cite{kk}. Weissman's review concludes that no single fundamental mechanism is to be expected~\cite{weissman88}.
+
+We therefore split the question. \emph{What must every equilibrium noise look like, whatever the material?} And \emph{which one property of the material is left to be known?} Table~\ref{tab:new} says what is old and what, to our knowledge, is new.
+
+\begin{table}[ht]\small
+\caption{What is known and what is added here. ``New'' means: not found in the works we read. It is no proof that nobody wrote it down.}\label{tab:new}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{41mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule Statement & Known & Added here\\\midrule
+Sum of relaxations (\Bd{sum}) & textbook knowledge; monotony of the spectrum~\cite{dechant} & --\\
+Limits of the exponent (\Bd{lens}) & upper edge, for two power laws~\cite{morissette} (abstract read) & both edges, for every equilibrium noise of this kind\\
+Barriers make pink (\Bd{barriers}) & idea and window~\cite{ddh,dh} & closed form of the exponent, prediction from single traps\\
+Temperature test (\Bd{temp}) & one attempt rate, approximate~\cite{ddh}; one barrier, many attempt rates~\cite{weissman88} & exact law for any mix, bound on the spread\\
+Shared traps (\Bd{shared}) & trap depths are not barriers, reported with exceptions in~\cite{lee} & the white limit $cn/2\pi$\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{How to read the boards.} Every derivation is written in the target notation. The red frame marks the \emph{target}, the part that is worked on. Behind the blue bar stands the \emph{operator}. The brace shows the operator applied to the target, and yellow marks what it made. Then follow the reason and, in grey, whether the step can be undone.
+
+\section{Equilibrium: only relaxations}
+Let the parts of a body jump between finitely many states, $W_{ij}$ being the rate from $j$ to $i$ and $\pi_i$ the share of state $i$ in equilibrium. Equilibrium means detailed balance: every step is as frequent as its reverse. Creeping motion is the limit of many small steps. Parts that swing, such as a spring or a coil, are excluded. $x$ is the measured quantity and $\delta x$ its distance from the mean, $\omega=2\pi f$.
+
+\Board{Every such noise is a sum of relaxations}{sum}
+\Line{1}{\Under{W_{ij}\,\pi_j=W_{ji}\,\pi_i}{W_{ij}\sqrt{\pi_j/\pi_i}\;=\;W_{ji}\sqrt{\pi_i/\pi_j}}}{:\sqrt{\pi_i\pi_j}}{$\uparrow$ way back: $\cdot\sqrt{\pi_i\pi_j}$}{Left and right are now mirror images.}
+\Line{2}{H_{ij}=-\New{W_{ij}\sqrt{\pi_j/\pi_i}},\qquad\Under{H=H^{T}}{H=\sum_k\gamma_k\,|k\rangle\langle k|,\;\;\gamma_k\ge0}}{\text{eigenvectors}}{\back}{A symmetric matrix has real eigenvalues. None is negative, because every deviation dies out.}
+\Line{3}{\av{\delta x(0)\,\delta x(t)}=\langle a|\;\Under{e^{-Ht}}{\sum_ke^{-\gamma_kt}\,|k\rangle\langle k|}\;|a\rangle,\quad a_i=\sqrt{\pi_i}\,\delta x_i}{H=\textstyle\sum_k\gamma_k|k\rangle\langle k|}{\back}{The weight in front of each decay becomes $\sigma_k^2=\langle a|k\rangle^2$. It is a square, so no relaxation enters with a minus sign.}
+\Line{4}{\av{\delta x(0)\,\delta x(t)}=\sum_k\New{\sigma_k^2}\;\Under{e^{-\gamma_kt}}{\frac{4\gamma_k}{\gamma_k^2+\omega^2}}}{4\!\int_0^\infty\!\!\ldots\cos\omega t\,dt}{$\uparrow$ way back: transform back}{The state with $\gamma=0$ is equilibrium itself and carries no weight.}
+\Line{5}{S(f)=\New{\sum_k\sigma_k^2\,\frac{4\gamma_k}{\gamma_k^2+\omega^2}}}{}{}{This is the only form that the noise can have.}
+\Endboard
+
+\section{Two limits without a material constant}
+Write $S\sim1/f^{\alpha}$ at one frequency, so $\alpha=-d\ln S/d\ln f$. For each relaxation let $x_k=\ln(\omega/\gamma_k)$. The brackets $\av{\ldots}$ denote the average in which each relaxation counts as much as it adds to the noise at this frequency, that is with the weight $\sigma_k^2\sech x_k$.
+
+\begin{theorem}\label{thm:lens}
+For the noise of \Bd{sum},
+\[\alpha=1+\av{\tanh x}=1+\Big\langle\frac{\omega^2-\gamma^2}{\omega^2+\gamma^2}\Big\rangle,\qquad 0\le\alpha\le2,\qquad\Big|\frac{d\alpha}{d\ln f}\Big|\le\alpha\,(2-\alpha).\]
+The noise is exactly $1/f$ at a frequency if and only if slow and fast relaxations balance there. A single relaxation runs along the upper limit; white noise plus $1/f^2$ noise runs along the lower one.
+\end{theorem}
+
+\Board{The exponent and its limits}{lens}
+\Line{1}{f\,S=\sum_k\sigma_k^2\;\Under{\frac{\omega}{2\pi}\cdot\frac{4\gamma_k}{\gamma_k^2+\omega^2}}{\frac1\pi\cdot\frac2{e^{x_k}+e^{-x_k}}=\frac1\pi\sech x_k}}{x_k=\ln\frac{\omega}{\gamma_k}}{\back}{Only the ratio of the two clocks counts.}
+\Line{2}{\Under{\frac{d\ln(fS)}{d\ln f}}{1-\alpha}=-\frac{\sum_k\sigma_k^2\,\sech x_k\,\New{\tanh x_k}}{\sum_k\sigma_k^2\,\sech x_k}}{f\,S\sim f^{\,1-\alpha}}{\back}{The derivative of $\sech$ is $-\sech\cdot\tanh$. The fraction is the average of $\tanh x$.}
+\Line{3}{\alpha=1+\Big\langle\Under{\tanh x}{\frac{\omega^2-\gamma^2}{\omega^2+\gamma^2}}\Big\rangle}{x=\ln\frac\omega\gamma}{\back}{Slow relaxations count up to $+1$, fast ones down to $-1$. This gives $0\le\alpha\le2$, and $\alpha=1$ is the tie.}
+\Line{4}{\frac{d\alpha}{d\ln f}=\Under{\frac{d}{d\ln f}\av{t}}{\av{1-t^2}-\big(\av{t^2}-\av{t}^2\big)},\qquad t=\tanh x}{\text{product rule}}{\back}{First part: every $t$ moves. Second part: the weights move.}
+\Line{5}{\frac{d\alpha}{d\ln f}=1+\av{t}^2-2\,\Under{\av{t^2}}{\text{between }\av{t}^2\text{ and }1}}{\av{t}^2\le\av{t^2}\le1}{\oneway}{A mean of squares never lies below the square of the mean.}
+\Line{6}{\Big|\frac{d\alpha}{d\ln f}\Big|\le\Under{1-\av{t}^2}{\alpha\,(2-\alpha)}}{\av{t}=\alpha-1}{\back}{Both ends of step (5) give the same number, once with plus and once with minus.}
+\Endboard
+
+Whoever breaks one of the limits is driven, drifts, or has a part that swings. In published spectra of a MoS$_2$ transistor~\cite{mos2} all 44 points lie inside (Figure~\ref{fig:lens}). In published spectra of a silicon transistor~\cite{amari}, 18 of 20 have an exponent clearly above 2. Jumps in equilibrium cannot make that noise.
+
+\begin{figure}[ht]\centering\includegraphics{figures/lens.pdf}
+\caption{Equilibrium noise stays inside the shaded lens. The line follows a made-up material of five relaxations through all frequencies. Circles: exponent and its change in published spectra of a MoS$_2$ transistor (11 spectra, 0.75 to 173~Hz)~\cite{mos2}.}\label{fig:lens}\end{figure}
+
+\section{Why the balance is nearly met}
+The limits allow every exponent from 0 to 2. Solids prefer 1 because a rate depends exponentially on its barrier, $\gamma=\gamma_0e^{-E/kT}$. A plain spread of barriers becomes an even spread over many decades of speed. Let $D(E)\,dE$ be the strength $\sigma^2$ of all defects with barriers between $E$ and $E+dE$.
+
+\Board{From barriers to pink noise}{barriers}
+\Line{1}{f\,S=\frac1\pi\sum_k\sigma_k^2\,\sech\Under{\ln\frac{\omega}{\gamma_k}}{\frac{E_k-E_f}{kT}}}{\gamma_k=\gamma_0e^{-E_k/kT}}{\back}{$E_f=kT\ln(\gamma_0/\omega)$ is the barrier that one hears at the frequency $f$.}
+\Line{2}{f\,S=\Under{\frac1\pi\int D(E)\,\sech\frac{E-E_f}{kT}\,dE}{kT\,\bar D(E_f)}}{\textstyle\int\sech u\,du=\pi}{\back}{The $\sech$ is a window a few $kT$ wide, and $\bar D$ is the mean of $D$ inside it.}
+\Line{3}{\alpha-1=-\Under{\frac{d\ln\bar D(E_f)}{d\ln f}}{-kT\,\bar D'/\bar D}}{dE_f=-kT\,d\ln f}{\back}{Ten times the frequency shifts the window by only $2.3\,kT$.}
+\Line{4}{\alpha=1+\Under{kT\,\frac{\bar D'}{\bar D}}{kT\,\av{D'/D}}}{\text{inside the window}}{\back}{Shifting the window or shifting $D$ is the same.}
+\Endboard
+
+Hence
+\begin{equation}\label{eq:main} f\,S(f)=kT\,\bar D(E_f),\qquad\alpha=1+kT\Big\langle\frac{D'}{D}\Big\rangle .\end{equation}
+If $D$ is flat across the window the noise is pink. At room temperature $kT$ is 0.026~eV. For a bell curve of barriers with a width (standard deviation) of 0.3~eV, $\alpha$ lies between 0.915 and 1.085 within one width of the centre. Equation~\eqref{eq:main} is the sense in which this paper speaks of an origin: \emph{equilibrium noise is pink where the density of barriers is smooth on the scale $kT$.} The density itself is an input.
+
+\textbf{Few defects are enough.} One defect of strength $\sigma^2$ at every factor $e^{\ell}$ in rate gives, by Poisson's sum,
+\begin{equation}\label{eq:ripple} f\,S=\frac{\sigma^2}{\ell}\Big(1+2\sum_{m\ge1}\frac{\cos(2\pi mu/\ell)}{\cosh(\pi^2m/\ell)}\Big),\qquad u=\ln\omega .\end{equation}
+One defect per decade, $\ell=2.30$, already leaves a ripple of only 5.5~\%.
+
+\textbf{A test without a fitted number.} Kirton and Uren~\cite{kirton} counted about four switching traps between 1~ms and 10~s in transistors of 0.4~\um$^2$, that is one per decade. Equation~\eqref{eq:ripple} with $\ell=\ln10$, their step heights and the mean of $p(1-p)=0.19$ for traps near the Fermi level predicts $A\,S_I/I^2=6$ to $14\cdot10^{-9}$~\um$^2$/Hz at 1~Hz for a large transistor. Measured on 350~\um$^2$ are 3 to $6\cdot10^{-9}$. The slope is right, and the strength is right within a factor of about two to four. Two remarks belong to this. Their text gives $-3.0$ for the mean logarithm of the step heights while their figure shows about $-3.5$; we used the figure, because only it agrees with their own simulated spectrum. And at weak currents, where a few giant steps rule, the same count is far too high.
+
+A tunnel junction tells the same story in temperature: below 80~K a few single switches, near 100 to 150~K about ten, above 200~K a $1/f$ spectrum~\cite{rogers}.
+
+\section{Heat as a second ear}\label{sec:temp}
+Raising the temperature shifts the window over the barriers just as lowering the frequency does. Dutta, Dimon and Horn~\cite{ddh} turned this into the standard test
+\begin{equation}\label{eq:ddh}\frac{\partial\ln S}{\partial\ln T}\approx1+(\alpha-1)\ln\frac{\gamma_0}{\omega},\end{equation}
+which assumes one attempt rate $\gamma_0$ for all defects and a slowly changing $D$. Real traps do not share one $\gamma_0$: the prefactors of ten traps in~\cite{kirton} span almost five powers of ten. We now drop both assumptions.
+
+\begin{theorem}\label{thm:temp}
+Let each defect have its own barrier $E$, attempt rate $\gamma_0$ and strength $\sigma^2$, none depending on temperature. Put $\lambda=\ln\gamma_0$ and $x=\ln(\omega/\gamma)$, with the averages of Theorem~\ref{thm:lens}. Then
+\begin{equation}\label{eq:law}\frac{\partial\ln S}{\partial\ln T}=1+c+(\alpha-1)\big(\av{\lambda}-\ln\omega\big)+\Cov(\lambda,\tanh x),\qquad c=\av{x\tanh x}-1,\end{equation}
+and $c$ can be read off the spectrum alone, with $\partial=d/d\ln f$:
+\begin{equation}\label{eq:c}c=\frac{\tfrac\pi2\partial\,\tan\!\big(\tfrac\pi2\partial\big)[f\,S]}{f\,S}.\end{equation}
+\end{theorem}
+
+\Board{The temperature law for unequal defects}{temp}
+\Line{1}{\frac{\partial\ln S}{\partial\ln T}=\Under{\frac{\partial}{\partial\ln T}\ln\sum_k\sigma_k^2\,\sech x_k}{\Big\langle\frac E{kT}\tanh x\Big\rangle}}{\frac{\partial x}{\partial\ln T}=-\frac E{kT}}{\back}{Heat pushes each defect by its own barrier.}
+\Line{2}{\frac{\partial\ln S}{\partial\ln T}=\Big\langle\Under{\frac E{kT}}{x+\lambda-\ln\omega}\,\tanh x\Big\rangle}{x=\ln\omega-\lambda+\frac E{kT}}{\back}{Solve for the barrier.}
+\Line{3}{\frac{\partial\ln S}{\partial\ln T}=\av{x\tanh x}+\Under{\big\langle(\lambda-\ln\omega)\tanh x\big\rangle}{(\alpha-1)(\av{\lambda}-\ln\omega)+\Cov(\lambda,\tanh x)}}{\av{\tanh x}=\alpha-1}{\back}{The mean of a product is the product of the means plus the covariance.}
+\Line{4}{\Under{\av{x\tanh x}}{1+\frac{\tfrac\pi2\partial\tan(\tfrac\pi2\partial)[fS]}{fS}}}{\text{Fourier transform in }\ln f}{\back}{The transform of $\sech x$ is $\pi/\cosh(\pi q/2)$. That of $x\sech x\tanh x-\sech x$ is $-\tfrac{\pi q}2\tanh\tfrac{\pi q}2$ times it, and $q\to-i\partial$ turns this factor into $\tfrac\pi2\partial\tan(\tfrac\pi2\partial)$.}
+\Endboard
+
+If all defects share one $\gamma_0$, the covariance is zero and \eqref{eq:law} is \eqref{eq:ddh} plus the term $c$. For smooth pink noise $c$ is small and is divided by $\ln(\gamma_0/\omega)\approx28$, which explains why \eqref{eq:ddh} works so well. In a made-up material with two humps of barriers, leaving out $c$ shifts the exponent by at most 0.0095. If the two levels of a switch differ by an energy $\Delta$, the term $\av{\frac{\Delta}{kT}\tanh\frac{\Delta}{2kT}}\ge0$ is added.
+
+\begin{corollary}[Least spread of the attempt rates]\label{cor:spread}
+$\displaystyle\sd(\ln\gamma_0)\;\ge\;\frac{|\Cov(\lambda,\tanh x)|}{\sqrt{\alpha\,(2-\alpha)}}$.
+\end{corollary}
+\begin{proof}
+By Cauchy and Schwarz $|\Cov|\le\sd(\lambda)\,\sd(\tanh x)$, and $\sd(\tanh x)^2=\av{\tanh^2x}-(\alpha-1)^2\le1-(\alpha-1)^2=\alpha(2-\alpha)$.
+\end{proof}
+The spread is meant among the defects that are heard at this frequency. The lens of Theorem~\ref{thm:lens} returns as the denominator. So the misfit of the old test is no longer only a failure. It measures how different the defects are.
+
+\textbf{Silicon on sapphire.} Weissman, Black, Restle and Ray~\cite{weissman83} measured noise against frequency and temperature in silicon on sapphire and found that \eqref{eq:ddh} fails systematically. They blamed a wide range of attempt rates. We read both exponents off their Figure~3 at 11 frequencies (Figure~\ref{fig:sos}).
+\begin{itemize}[leftmargin=5mm]
+\item The two exponents differ by 0.056 (root mean square). Adding $c$ for a single $\gamma_0$ leaves 0.056. So the approximation in \eqref{eq:ddh} is not to blame.
+\item With the authors' mean rate, $1.1\cdot10^{11}$ per second, and constant strengths, Corollary~\ref{cor:spread} demands a spread of a factor of 16 (one standard deviation) at 6~Hz and 7 at 12~Hz.
+\item If the mean rate and a power of $T$ in the strength may be chosen freely, a factor of 4.4 remains. A reading error of 0.01 in each exponent moves this number between 3.6 and 6.2 (90~\% of 500 trials). Without the two outermost frequencies, where $c$ is least certain, it is 3.4, between 2.7 and 4.7.
+\end{itemize}
+The authors' own two groups of defects, with $3\cdot10^9$ and $4\cdot10^{12}$ attempts per second, are far enough apart for this. Our bound supports their explanation without assuming two groups.
+
+\begin{figure}[ht]\centering\includegraphics{figures/sapphire.pdf}
+\caption{Silicon on sapphire, read off Figure~3 of~\cite{weissman83}. Squares: exponent from the temperature by \eqref{eq:ddh}. Dashed: what they should show if all defects shared one attempt rate, with the term $c$. Bands: what Corollary~\ref{cor:spread} allows for a given spread when the mean rate is held at $1.1\cdot10^{11}$ per second; then a factor of 16 is needed. If the mean rate and the strength are free, 4.4 is enough.}\label{fig:sos}\end{figure}
+
+\section{Traps that share their electrons}
+Kononovicius and Kaulakys~\cite{kk} recently showed how a single electron that is caught and released by traps of different depth makes $1/f$ noise, and they add up the noise of many electrons. But a trap holds only one electron. Let $n$ free electrons compete for traps with the capture coefficient $c_{\rm t}$ and the release rates $e_i$; $f_i$ is the filling of trap $i$.
+
+\Board{The white limit of shared traps}{shared}
+\Line{1}{\Under{\dot f_i=c_{\rm t}n\,(1-f_i)-e_if_i}{\dot{\delta f_i}=c_{\rm t}(1-f_i)\,\delta n-(e_i+c_{\rm t}n)\,\delta f_i}}{f_i\to f_i+\delta f_i}{\oneway, small fluctuations}{A trap forgets in two ways: its electron leaves, or the next one moves in.}
+\Line{2}{\dot{\delta f_i}=c_{\rm t}(1-f_i)\,\delta n-\Under{(e_i+c_{\rm t}n)}{\ge\,c_{\rm t}n}\,\delta f_i}{e_i\ge0}{\oneway}{No trap relaxes more slowly than $c_{\rm t}n$, however deep it is.}
+\Line{3}{S_n=4n\,\Rea\frac1{i\omega\,(1+K)},\qquad K=\sum_i\frac{c_{\rm t}(1-f_i)}{i\omega+\New{e_i+c_{\rm t}n}}}{}{}{Particle number is conserved, $\delta n=-\sum_i\delta f_i$, and $\av{\delta n^2}$ follows from equilibrium.}
+\Endboard
+
+For $\omega\ll c_{\rm t}n$ every denominator in $K$ can be expanded, $K\approx K_0-i\omega K_1$ with real $K_0,K_1$. Then $\Rea\,1/[i\omega(1+K)]\to K_1/(1+K_0)^2$, which does not depend on $\omega$. The spectrum is therefore flat:
+\begin{equation} S_n\ \text{is white below}\quad f\approx\frac{c_{\rm t}n}{2\pi}.\end{equation}
+In a simulation with 737 traps and 198 free electrons on average, each electron followed by itself stays nearly pink below this limit, while $f\,S$ of the total falls in proportion to $f$ (Figure~\ref{fig:shared}). One electron out means that another finds a place, and their noises cancel. So a spread of trap \emph{depths} alone does not explain pink current noise below this limit. A spread of \emph{barriers} does, because a barrier slows catching and letting go together. The statement needs traps that differ only in depth and compete for the electrons that carry the current. If most traps are empty, or other electrons fill them, the noise can stay pink. Lee and others~\cite{lee} name bent bands and band tails as further ways out.
+
+\begin{figure}[ht]\centering\includegraphics{figures/shared.pdf}
+\caption{Frequency times noise when traps are shared. Lines: exact formulas for 200 free electrons and traps spread evenly in depth. Symbols: simulation. Dotted: the limit $c_{\rm t}n/2\pi$. A level curve is pink.}\label{fig:shared}\end{figure}
+
+\section{What this says about the origin, and what it does not}
+For solids in equilibrium the origin of pink noise splits into two parts. The first is general: relaxations, exponential rates, and a window only a few $kT$ wide. The second is one function of the material, the joint density of barriers and attempt rates. Nothing in this paper predicts that function. A first bridge exists: in gallium nitride transistors the noise shows humps at 0.2, 0.55 and 0.9~eV, and quantum calculations for an oxygen atom with a hydrogen beside it give 0.5 and 1.0~eV for the last two~\cite{fleetwood}.
+
+Not covered are:
+\begin{itemize}[leftmargin=5mm]
+\item \emph{Driven systems}, such as hearts, music or traffic. Their noise need not obey the limits of Theorem~\ref{thm:lens}, and nothing here says why many of them are pink. Avalanches alone do not do it: simulated sandpiles give exponents well above 1~\cite{laurson}, and already the first paper reports 1.58 in two dimensions~\cite{btw}.
+\item \emph{Quantum noise}, when $hf$ is no longer small against $kT$.
+\item \emph{Ageing}, where no steady state exists.
+\end{itemize}
+\textbf{The experiment that would decide.} One film, 100 to 400~K in steps of 10~K, 0.1~Hz to 10~kHz. Compute both sides of \eqref{eq:law} from the same data. If the least spread of the attempt rates comes out absurdly large, barriers or strengths change with temperature, or the noise is not in equilibrium.
+
+\section{What is proved, and how}
+The file \texttt{PinkNoise.lean} (Lean 4.33, no library) contains 16 main theorems, no \texttt{sorry}, and uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A second checker that shares no code with Lean, \texttt{nanoda}, accepted all of them. Table~\ref{tab:lean} links them to this paper.
+
+\begin{table}[ht]\small
+\caption{Lean theorems used here. The other seven concern a single switch, with and without memory, the trapping of one electron and its logarithm; they are not needed in this paper.}\label{tab:lean}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily}l>{\raggedright\arraybackslash}X@{}}
+\toprule \normalfont Name & Statement\\\midrule
+exponent\_range & $0\le\alpha\le2$ (Theorem~\ref{thm:lens})\\
+pink\_iff\_balance & $\alpha=1$ if and only if $\av{\tanh x}=0$\\
+slope\_upper, slope\_lower & $|d\alpha/d\ln f|\le\alpha(2-\alpha)$, from the form in step (5) of \Bd{lens}\\
+single\_on\_edge & a single relaxation lies on the upper limit\\
+extremes\_on\_edge & white plus $1/f^2$ noise lies on the lower limit\\
+temperature\_law & steps (2) and (3) of \Bd{temp}\\
+one\_rate & one attempt rate: the covariance is zero\\
+least\_spread & $\Cov^2\le\operatorname{Var}(\lambda)\,\alpha(2-\alpha)$ (Corollary~\ref{cor:spread})\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{What Lean does not cover.} The theorems hold for every finite list of relaxations or defects. The calculus is not formalised: detailed balance to \Bd{sum}, the derivatives in $\ln f$ and $\ln T$, equation~\eqref{eq:c}, the smooth density in \Bd{barriers} and the white limit in \Bd{shared}. These steps were compared with direct computation. Equation~\eqref{eq:law} agrees with numerical derivatives for 2000 random materials to better than $10^{-9}$ (relative). For 20\,000 random materials the change of $\alpha$ divided by its limit stays between $-0.9997$ and $1.0000$. The formula for shared traps deviates from the simulation by up to 12~\%, with errors of 4 to 7~\% per point ($\chi^2=21$ for 14 points).
+
+\section*{Notes}
+{\small
+\textbf{Review.} No expert has reviewed this paper. The points to attack first are the lens (\Bd{lens}), the temperature law (\Bd{temp}) and the shared window (\Bd{shared}).
+
+\textbf{Use of an AI.} The question and the choice of sources come from the author. Claude (Anthropic, model Claude Opus~5.6) made the derivations, the Lean proof, the programs, the figures, the literature search and the text of this version.
+
+\textbf{Sources.} Read in full: \cite{ddh,weissman83,rogers,lee,btw,kk} (the last in its arXiv version~5). Read in parts: \cite{dh,kirton,fleetwood,weissman88}. Abstract only: \cite{morissette}. The works \cite{bernamont,vanderziel,dechant,laurson} are cited for their main result and were not read in full. The numbers in Section~\ref{sec:temp} and those for the transistors were read off printed figures.
+
+\textbf{Material.} An illustrated version with all derivations, programs and further cases: \url{https://claude.ai/artifact/9Q44x8FBH7oWQG3YeHQcD9} (private until its owner shares it).
+\par}
+
+\begin{thebibliography}{99}\small
+\bibitem{amari} A.~S. Amari Rabah, Flicker noise measurements of a silicon transistor (data, MIT licence). \url{https://github.com/Alisama20/flickernoise}
+\bibitem{btw} P. Bak, C. Tang, K. Wiesenfeld, Self-organized criticality: An explanation of the $1/f$ noise. Phys. Rev. Lett. \textbf{59}, 381 (1987). \href{https://doi.org/10.1103/physrevlett.59.381}{doi:10.1103/physrevlett.59.381}
+\bibitem{bernamont} J. Bernamont, Fluctuations in the resistance of thin films. Proc. Phys. Soc. \textbf{49} (4S), 138 (1937). \href{https://doi.org/10.1088/0959-5309/49/4s/316}{doi:10.1088/0959-5309/49/4s/316}
+\bibitem{dechant} A. Dechant, Thermodynamic constraints on the power spectral density in and out of equilibrium. Preprint (2023). \href{https://arxiv.org/abs/2306.00417}{arXiv:2306.00417}
+\bibitem{ddh} P. Dutta, P. Dimon, P.~M. Horn, Energy scales for noise processes in metals. Phys. Rev. Lett. \textbf{43}, 646 (1979). \href{https://doi.org/10.1103/physrevlett.43.646}{doi:10.1103/physrevlett.43.646}
+\bibitem{dh} P. Dutta, P.~M. Horn, Low-frequency fluctuations in solids: $1/f$ noise. Rev. Mod. Phys. \textbf{53}, 497 (1981). \href{https://doi.org/10.1103/revmodphys.53.497}{doi:10.1103/revmodphys.53.497}
+\bibitem{fleetwood} D.~M. Fleetwood, $1/f$ noise and defects in microelectronic materials and devices. IEEE Trans. Nucl. Sci. \textbf{62}, 1462 (2015). \href{https://doi.org/10.1109/tns.2015.2405852}{doi:10.1109/tns.2015.2405852}
+\bibitem{kirton} M.~J. Kirton, M.~J. Uren, Noise in solid-state microstructures: A new perspective on individual defects, interface states and low-frequency ($1/f$) noise. Adv. Phys. \textbf{38}, 367 (1989). \href{https://doi.org/10.1080/00018738900101122}{doi:10.1080/00018738900101122}
+\bibitem{kk} A. Kononovicius, B. Kaulakys, $1/f$ noise in semiconductors arising from the heterogeneous detrapping process of individual charge carriers. J. Stat. Mech. 2024, 113201. \href{https://doi.org/10.1088/1742-5468/ad890b}{doi:10.1088/1742-5468/ad890b}, \href{https://arxiv.org/abs/2306.07009}{arXiv:2306.07009}
+\bibitem{laurson} L. Laurson, M.~J. Alava, S. Zapperi, Power spectra of self-organized critical sandpiles. J. Stat. Mech. 2005, L11001. \href{https://doi.org/10.1088/1742-5468/2005/11/l11001}{doi:10.1088/1742-5468/2005/11/l11001}
+\bibitem{lee} J.~I. Lee, J. Brini, A. Chovet, C.~A. Dimitriadis, On $1/f^{\gamma}$ noise in semiconductor devices. Solid-State Electron. \textbf{43}, 2181 (1999). \href{https://doi.org/10.1016/s0038-1101(99)00186-0}{doi:10.1016/s0038-1101(99)00186-0}
+\bibitem{morissette} Morissette, A simple observation on the dynamics of logarithmic slopes in two-power scaling laws (2026). \href{https://scispace.com/papers/a-simple-observation-on-the-dynamics-of-logarithmic-slopes-hg3tv3k2cpaa}{Record at SciSpace}
+\bibitem{mos2} L. Pimpolari and others, Data set for ``$1/f$ noise characterization of bilayer MoS$_2$ field-effect transistors on paper with inkjet-printed contacts and hBN dielectrics'' (2021), CC BY 4.0. \href{https://doi.org/10.5281/zenodo.7041255}{doi:10.5281/zenodo.7041255}
+\bibitem{rogers} C.~T. Rogers, R.~A. Buhrman, Composition of $1/f$ noise in metal-insulator-metal tunnel junctions. Phys. Rev. Lett. \textbf{53}, 1272 (1984). \href{https://doi.org/10.1103/physrevlett.53.1272}{doi:10.1103/physrevlett.53.1272}
+\bibitem{vanderziel} A. van der Ziel, On the noise spectra of semi-conductor noise and of flicker effect. Physica \textbf{16}, 359 (1950). \href{https://doi.org/10.1016/0031-8914(50)90078-4}{doi:10.1016/0031-8914(50)90078-4}
+\bibitem{weissman83} M.~B. Weissman, R.~D. Black, P.~J. Restle, T. Ray, Thermally activated features in $1/f$ noise in silicon on sapphire. Phys. Rev. B \textbf{27}, 1428 (1983). \href{https://doi.org/10.1103/physrevb.27.1428}{doi:10.1103/physrevb.27.1428}
+\bibitem{weissman88} M.~B. Weissman, $1/f$ noise and other slow, nonexponential kinetics in condensed matter. Rev. Mod. Phys. \textbf{60}, 537 (1988). \href{https://doi.org/10.1103/revmodphys.60.537}{doi:10.1103/revmodphys.60.537}
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{The Lean proof}
+The complete file, as checked on 31 December 2026 with Lean 4.33.0 and with \texttt{nanoda}. The part on shares, balances and the temperature law comes first; \texttt{Real'} states that shares are never negative and that $\tanh x$ lies between $-1$ and 1.
+\par\medskip
+{\fontsize{6.5}{7.7}\selectfont\verbatiminput{PinkNoise.lean}\par}
+\end{document}
