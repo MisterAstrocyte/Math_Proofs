@@ -1,0 +1,540 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem*{condition}{Condition (Z)}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\Tp}{\Theta_{+}}
+\newcommand{\Tm}{\Theta_{-}}
+\newcommand{\Kc}{K_{\mathrm c}}
+\renewcommand{\Re}{\operatorname{Re}}
+\hypersetup{pdftitle={Limits for the universal amplitude ratios of the Ising magnet},pdfauthor={Viet Dang}}
+\title{Limits for the universal amplitude ratios of the Ising magnet:\\ the solvable magnets stand at the ends}
+\author{Viet Dang\\ \small Dresden, Germany}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+Near its critical temperature a magnet is described by a few ratios of amplitudes that are the same for all magnets of its kind. For the three-dimensional Ising magnet no formula is known for any of them. We prove limits instead, and we show that solvable magnets reach them. (1)~A film that is closed to a ring, once with normal and once with reversed closing bonds, has two critical amplitudes. Their ratio lies between $3/4$ and $4/3$ in three dimensions. Free bosons reach the lower end; every flat network, and with it the plane, reaches the upper end, which belongs to free fermions. The same inequalities bound the tension of a wall at every temperature. (2)~If the zeros of the partition function in the plane of complex temperatures avoid the hot side, the amplitude of the specific heat is at least as large on the cold side as on the hot side, whatever the distribution of the zeros. In the plane both are equal. (3)~On the cold side the amplitudes of specific heat, magnetization, susceptibility and critical isotherm obey two inequalities, and the mean-field magnet reaches both. (4)~The coupling of four spins is at most a number that depends only on the two-point function, and the magnet on a line reaches it. (5)~In a long cold magnet of any dimension $d\ge3$ all ratios of the cumulants are known exactly; they contain the Catalan numbers. In every window the three-dimensional magnet stands between its solvable neighbours. We also test a candidate for a closed form: the price of a wall in the critical film is 98.4(2)\,\% of the value for free particles, $7\zeta(3)/(8\pi)$, so this formula is close but not exact. The proof assistant Lean~4 has checked the inequalities of (1) and~(4), and the last steps of (2) and~(3).
+\end{abstract}
+
+\noindent{\small \emph{How this paper was made.} The question comes from a list of open problems (number 39, ``universal amplitude ratios''). The proofs, the programs and the text were made with Claude, an AI model by Anthropic. The proofs have not yet been read by an expert.}
+
+\section{Introduction}\label{sec:intro}
+
+Close to the critical temperature the specific heat, the magnetization and the susceptibility of a magnet follow power laws. The exponents are universal, and so are certain ratios of the amplitudes~\cite{AharonyHohenberg1976,PV2002}. For the Ising magnet in the plane many of these ratios are known exactly. In three dimensions they are only measured, some of them very precisely~\cite{Hasenbusch2010,CPRV2002}. This paper asks what can be \emph{proved} about them.
+
+A well-known way to inequalities for critical exponents starts from inequalities for the free energy and the correlations: those of Rushbrooke~\cite{Rushbrooke1963} and Griffiths~\cite{Griffiths1965} are the first examples. Today we know that several of these inequalities are equalities, as scaling demands. Then the proof still says something: the powers of the distance from the critical point cancel, and an inequality for the amplitudes is left. We collect what follows in this way, and we add two new sources: inequalities for a wall in a ring~\cite{Walls,XuCovers}, and the position of the zeros of the partition function.
+
+\begin{table}[b!]
+\centering\small
+\caption{Where the Ising magnet stands in each window. Column ``limits'': what is proved here. The numbers for space come from the measurements named in the text. The last column is meant for free particles and for the mean-field magnet; for the lattices with $d\ge4$ only the entry for four spins is proved. A dash: the quantity does not exist or was not considered.}\label{tab:dials}
+\begin{tabular}{@{}>{\raggedright}p{45mm}>{\raggedright}p{42mm}cccc@{}}
+\toprule
+quantity & limits & line & plane & space & free, mean field\tabularnewline
+\midrule
+share of fermions $s_{\mathrm F}$ in the critical film, eq.~\eqref{eq:share} & $0\le s_{\mathrm F}\le1$, Theorem~\ref{th:film} & 1 & 1 & 0.77(3) & 0\tabularnewline\addlinespace[3pt]
+coupling of four spins, $g_4/g_4^{\max}$ & $0\le g_4\le g_4^{\max}$, Theorem~\ref{th:four} & 1 & 0.831 & 0.351 & 0\tabularnewline\addlinespace[3pt]
+specific heat, $A_+/A_-$ & $\le1$ for $0<\alpha<1$ with Condition~(Z), Theorem~\ref{th:hot} & -- & 1 & 0.536(2) & 0\tabularnewline\addlinespace[3pt]
+exponents, $\Delta_\varepsilon-2\Delta_\sigma$ & $0\le\dots\le1$, Section~\ref{sec:measure} & -- & 0.75 & 0.376 & 0\tabularnewline\addlinespace[3pt]
+cold side, $\beta^2B^2/(A_-\Gamma_-)$ & $\le1$, Theorem~\ref{th:cold} & -- & 0 & 0.521(4) & 1\tabularnewline\addlinespace[3pt]
+cold side, $\beta DB^{\delta+1}/A_-$ & $\le1$, Theorem~\ref{th:cold} & -- & 0 & 0.557(5) & 1\tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:dials} and Figure~\ref{fig:windows}(a) are the summary. Every window has a solvable magnet at an end: the line, the plane, free particles or the mean-field magnet. The magnet in space lies inside each window, between the plane and the free or mean-field case. For the two most quoted ratios, those of the susceptibility and of the correlation length above and below $T_{\mathrm c}$, we could prove no limit (Section~\ref{sec:open}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_windows.pdf}
+\caption{(a) Where the Ising magnet stands in the windows of Table~\ref{tab:dials}, scaled so that every window reaches from $0$ to $1$. (b) The price of a wall in the critical film, divided by the price for free particles on the same lattice. If the price were the free one in the limit, the points would have to reach $1$. Error bars: one standard deviation. Shaded: the limit for thick films. (c) Zeros of the partition function in the plane of $v=\tanh K$, measured in units of the critical value $v_{\mathrm c}$: the exact zeros of the cube of 64 atoms and the first zeros of the cubes with 6, 8, 12, 16 and 24 atoms per side from simulations. None of these zeros lies inside the circle through the critical point. Dashed: the circle of zeros of the infinite plane magnet, with its own $v_{\mathrm c}$.}\label{fig:windows}
+\end{figure}
+
+\emph{What is not new.} The lower limit for the film is due to Xu~\cite{XuCovers}, and the upper one was found in~\cite{Walls}. New are the solvable magnets at the ends and the bound for the price of a wall at every temperature. The formula that connects $A_+/A_-$ with the angle of a line of zeros is well known~\cite{IPZ1983,GKR2011}; we replace the line by an arbitrary distribution and draw the conclusion for the sign. That the coupling of four spins has an absolute bound was shown by Glimm and Jaffe~\cite{GlimmJaffe1975}, without a number. The two inequalities of Theorem~\ref{th:cold} are the old ones of Rushbrooke and Griffiths, read as statements about amplitudes. We have not found these statements about amplitudes in the literature, but the step is short and may well have been made before.
+
+\section{The model and its amplitudes}\label{sec:model}
+
+Each atom $x$ of a finite network carries a spin $\sigma_x=\pm1$. The probability of a state is proportional to $\exp(\sum_e K_e\sigma_x\sigma_y+h\sum_x\sigma_x)$ with one term for every bond $e=\{x,y\}$ and strengths $K_e\ge0$. $Z$ is the sum of these weights. On the lattice $\mathbb Z^d$ all $K_e$ are equal to $K$, the reciprocal temperature. Let $p(K,h)$ be the limit of $\ln Z$ per atom, $\Kc$ the critical point and $k=K-\Kc$; the \emph{hot side} is $k<0$, the \emph{cold side} $k>0$. The amplitudes are defined by
+\begin{equation}\label{eq:amps}
+\begin{gathered}
+\frac{\partial^2p}{\partial K^2}\simeq A_\pm|k|^{-\alpha},\qquad \frac{\partial^2p}{\partial h^2}\simeq\Gamma_\pm|k|^{-\gamma}\qquad(h\to0,\ +\text{ hot, }-\text{ cold}),\\
+M=\frac{\partial p}{\partial h}\simeq Bk^\beta\quad(\text{cold},\ h\downarrow0),\qquad h\simeq DM^\delta\quad(k=0),
+\end{gathered}
+\end{equation}
+up to parts that are smooth at $\Kc$. A change of the units of $k$ and $h$ multiplies the amplitudes by factors that cancel in the ratios below, if the exponents obey $\alpha+2\beta+\gamma=2$ and $\beta(\delta+1)=2-\alpha$. We assume these two relations, which hold within the errors of all measurements.
+
+\emph{Films.} Let the network be $M$ layers of the periodic lattice $(\mathbb Z/L)^{d-1}$, closed to a ring. Its partition function is $Z_M$. If the $L^{d-1}$ bonds that close the ring have the strength $-K$, it is $Z_M^-$; then the state must contain a wall between ``up'' and ``down''. For $L\to\infty$ let
+\[
+\begin{gathered}
+F(M)=\lim\frac{\ln Z_M}{L^{d-1}}-M\,p(K,0),\qquad F^-(M)=\lim\frac{\ln Z^-_M}{L^{d-1}}-M\,p(K,0),\\
+W(M)=F(M)-F^-(M).
+\end{gathered}
+\]
+Both limits exist, because a film is a magnet in $d-1$ dimensions with the same forces of finite range everywhere. $W(M)\ge0$ is the price of a wall per unit of area, and $\sigma=\lim_{j\to\infty}W(2^jM)$ is its tension, provided that this limit exists. At $\Kc$ one expects
+\begin{equation}\label{eq:theta}
+F(M)\simeq\frac{\Tp}{M^{d-1}},\qquad F^-(M)\simeq-\frac{\Tm}{M^{d-1}},
+\end{equation}
+with universal numbers: $-\Tp$ and $\Tm$ are the critical Casimir amplitudes for periodic and antiperiodic films.
+
+\section{Films: what a wall costs}\label{sec:film}
+
+\subsection{The window}
+
+The following inequalities for the partition functions hold for every finite network as a layer, every $M\ge1$ and every $K\ge0$~\cite{Walls}:
+\begin{equation}\label{eq:rings}
+Z_{2M}^-\ \le\ Z_M\,Z_M^-\ \le\ Z_{2M}.
+\end{equation}
+The second one is due to Xu~\cite{XuCovers}. They say that $\ln(Z_MZ_M^-)$ lies between the logarithms of the doubled ring with a wall and without one. We call its place between them the \emph{share of fermions}:
+\begin{equation}\label{eq:share}
+s_{\mathrm F}(M)=\frac{\ln Z_{2M}-\ln(Z_MZ_M^-)}{\ln Z_{2M}-\ln Z^-_{2M}}\in[0,1].
+\end{equation}
+The name comes from free particles. Let $u<1$ be the factor by which the weight of a state of one particle decreases on its way through $M$ layers. Bosons that change their sign at the seam have $Z_M=\prod(1-u)^{-1}$ and $Z_M^-=\prod(1+u)^{-1}$, one factor for every state, and $Z_{2M}=\prod(1-u^2)^{-1}=Z_MZ_M^-$. So $s_{\mathrm F}=0$. For fermions $Z_M=\prod(1+u)$, $Z^-_M=\prod(1-u)$, $Z^-_{2M}=\prod(1-u^2)=Z_MZ^-_M$, and $s_{\mathrm F}=1$. If a magnet consisted of bosons and fermions without forces between them, $s_{\mathrm F}$ would be the part of the price $\ln(Z_{2M}/Z_{2M}^-)$ that the fermions pay.
+
+\begin{theorem}\label{th:film}
+Let $d\ge2$ and $K\ge0$.
+\begin{enumerate}
+\item[(a)] For every $M\ge1$
+\[
+2F(M)-F(2M)\ \le\ W(M)\ \le\ 2F(M)-F(2M)+W(2M).
+\]
+If $\sum_jF(2^jM)$ converges and $W(2^jM)\to\sigma$ for $j\to\infty$, then
+\begin{equation}\label{eq:price}
+2F(M)-F(2M)\ \le\ W(M)\ \le\ \sigma+F(M)+\sum_{j=0}^\infty F(2^jM).
+\end{equation}
+\item[(b)] If at $\Kc$ the laws~\eqref{eq:theta} hold with $\Tp>0$, then
+\begin{equation}\label{eq:film}
+1-2^{1-d}\ \le\ \frac{\Tm}{\Tp}\ \le\ \frac1{1-2^{1-d}},
+\end{equation}
+which is the interval from $\frac34$ to $\frac43$ for $d=3$, and $\frac74\Tp\le\lim M^2W(M)\le\frac73\Tp$. The share of fermions tends to
+\begin{equation}\label{eq:sF}
+s_{\mathrm F}=\frac{2^{d-1}(\Tm-\Tp)+\Tp}{\Tp+\Tm}\in[0,1].
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We take the logarithm of~\eqref{eq:rings}, divide by the area and let it grow. The bulk terms $Mp$ cancel, and
+\[
+F^-(2M)\le F(M)+F^-(M)\le F(2M).
+\]
+With $F^-=F-W$ this is the first line of~(a). We apply its second half to $M,2M,\dots,2^{k-1}M$ and add up:
+\[
+W(M)\le F(M)+\sum_{j=0}^{k-1}F(2^jM)-F(2^kM)+W(2^kM).
+\]
+For $k\to\infty$ the term $F(2^kM)$ tends to $0$, because the sum converges. This gives~\eqref{eq:price}. For~(b) we insert~\eqref{eq:theta} into $F^-(2M)\le F(M)+F^-(M)\le F(2M)$ and obtain $-2^{1-d}\Tm\le\Tp-\Tm\le2^{1-d}\Tp$. The rest is arithmetic.
+\end{proof}
+
+Below the critical temperature $\sigma>0$, and~\eqref{eq:price} says that the price of a wall in a film differs from the tension of a wall in the infinite magnet by no more than the finite-size corrections of the closed film. Above it $\sigma=0$. The interval~\eqref{eq:film} was found in~\cite{Walls}; the lower end follows already from~\cite{XuCovers}. The rest of this section shows who stands at the ends.
+
+\subsection{The upper end: flat networks}
+
+Let a network be drawn in the plane without crossings, around a hole. We cut the plane from the hole to infinity, and the bonds that cross the cut get the opposite sign. So the product of the signs along a closed walk $\ell$ is $(-1)^{\operatorname{wind}(\ell)}$ with the number of times that the walk winds around the hole. Rings of flat layers are of this kind. Let $Z$, $Z^-$ be the partition functions without and with these signs, $Z'$ that of the double cover, which is again drawn around a hole, and $Z'^-$ that of the double cover with one cut. For rings these are $Z_M$, $Z^-_M$, $Z_{2M}$ and $Z_{2M}^-$.
+
+\begin{proposition}\label{th:flat}
+For every flat network around a hole and all real strengths $K_e$
+\[
+Z'^-=Z\,Z^- .
+\]
+So $s_{\mathrm F}(M)=1$ for flat rings. In the plane, $F^-(2M)=F(M)+F^-(M)$ for every $M$ and $K$, and $\Tm=2\Tp$.
+\end{proposition}
+
+\begin{proof}
+Let $x_e=\tanh K_e$. The formula of Kac and Ward~\cite{KacWard1952,Cimasoni2010,Lis2016} gives the partition function of a flat network as a sum over closed walks:
+\begin{equation}\label{eq:KW}
+\ln Z=\ln\Big(2^{|V|}\prod_e\cosh K_e\Big)-\frac12\sum_{\ell}\frac{(-1)^{\operatorname{rot}(\ell)}x(\ell)}{|\ell|} .
+\end{equation}
+Here $\ell$ runs over all directed closed walks with a marked starting point that never turn back on the same bond, $|\ell|$ is the number of steps, $x(\ell)$ the product of the $x_e$ along the walk, and $\operatorname{rot}(\ell)$ says how often its direction turns around, including the turning along curved bonds. The sum converges for small $x_e$. The signs of the cut change $x(\ell)$ into $(-1)^{\operatorname{wind}(\ell)}x(\ell)$. Therefore
+\[
+\ln Z+\ln Z^-=2\ln\Big(2^{|V|}\prod_e\cosh K_e\Big)-\frac12\sum_{\ell}\big(1+(-1)^{\operatorname{wind}(\ell)}\big)\frac{(-1)^{\operatorname{rot}(\ell)}x(\ell)}{|\ell|} .
+\]
+We put the hole at $0$ and draw the double cover with the map $z=w^2$. A walk $\ell$ comes from closed walks $\ell'$ of the cover if and only if $\operatorname{wind}(\ell)$ is even, and then from exactly two. They have the same length and the same product $x$, and $\operatorname{wind}(\ell')=\frac12\operatorname{wind}(\ell)$. From $dz=2w\,dw$ we see that the direction of $\ell$ is that of $\ell'$ plus the direction of $w$, and the map keeps the angles at the atoms. So
+\[
+\operatorname{rot}(\ell)=\operatorname{rot}(\ell')+\operatorname{wind}(\ell') .
+\]
+In $Z'^-$ the walk $\ell'$ has the sign $(-1)^{\operatorname{wind}(\ell')}$ of the cut and the sign $(-1)^{\operatorname{rot}(\ell')}$ of the formula. Their product is $(-1)^{\operatorname{rot}(\ell)}$. So the sum in $\ln Z'^-$ is the sum above, and the prefactors agree as well. This proves the identity for small $x_e$. Divided by the prefactors, both sides are polynomials in the $x_e$, so it holds for all strengths.
+
+In the plane, a film of thickness $M$ is a ring of $M$ rows with $L$ atoms each. If the rows are open chains, the network is flat. The ends of the rows do not matter for the limit $L\to\infty$.
+\end{proof}
+
+The identity can be read as follows. A flat ring is a magnet of free fermions. Their momenta along the ring are $\frac{2\pi}M(n+\frac12)$ without a seam and $\frac{2\pi}Mn$ with a seam, as in Onsager's solution~\cite{Onsager1944}. Both sets together are the momenta $\frac{2\pi}{2M}n$, and these belong to the doubled ring with a seam. For bosons it is the other way around: there both sets together belong to the doubled ring without a seam, as we will see in the next proof.
+
+For the plane $\Tp=\frac\pi{12}$ and $\Tm=\frac\pi6$, in agreement with the central charge $\frac12$ and the exponent $\frac18$ of conformal field theory. We tested Proposition~\ref{th:flat} on 18 random flat rings of up to 16 atoms: the logarithms of both sides agree up to rounding errors of a few $10^{-15}$. For networks that cannot be drawn flat there is a real gap.
+
+\subsection{The lower end: layers in which every atom sees all others}
+
+\begin{proposition}\label{th:mean}
+Let the layers have $A$ atoms, and join every atom with all atoms of the two neighbouring layers by bonds of the strength $\kappa/A$, where $0<\kappa<\frac12$. For $M=2$ there are two such bonds for each pair, and for $M=1$ the bonds are inside the layer. Then for every $M\ge1$ the share $s_{\mathrm F}(M)$ of the ring of $M$ layers tends to $0$ for $A\to\infty$.
+\end{proposition}
+
+\begin{proof}
+Let $m_j$ be the sum of the spins of layer $j$ divided by $\sqrt A$. Then $2^{-MA}Z_M$ is the mean of $\exp(\kappa\sum_jm_jm_{j+1})$ over independent spins. For $A\to\infty$ the $m_j$ converge to independent normal variables $g_j$. The mean converges as well, because $\sum_jm_jm_{j+1}\le\sum_jm_j^2$ and the mean of $\exp(\kappa'm_j^2)$ is at most $(1-2\kappa')^{-1/2}$ for every $\kappa'<\frac12$, so the variables are uniformly integrable. The limit is a Gaussian integral:
+\[
+2^{-MA}Z_M\to\prod_{q}(1-2\kappa\cos q)^{-1/2},\qquad q=\tfrac{2\pi}Mn,\quad n=0,\dots,M-1 .
+\]
+With a seam the limit is the same product over $q=\frac{2\pi}M(n+\frac12)$. Both sets of $q$ together are the set that belongs to the closed ring of $2M$ layers. So $Z_MZ_M^-/Z_{2M}\to1$, while $Z_{2M}/Z_{2M}^-$ tends to a number larger than~$1$.
+\end{proof}
+
+This magnet belongs to the mean-field theory, and its hot side consists of free bosons. For the lattices $\mathbb Z^d$ with $d>4$ one expects free massless bosons at the critical point, and $s_{\mathrm F}=0$ again; we do not prove this. On a line, with one atom per layer, $s_{\mathrm F}=1$.
+
+\subsection{The film in space, and a candidate for an exact number}\label{sec:measure}
+
+We simulated films of $M$ layers with $L^2$ atoms each, with $L=10M$ for $M\le6$ and $L=8M$ for $M\ge8$, 512 copies at once. The energies per area with and without a seam are the derivatives of $\ln Z_M$ and $\ln Z_M^-$, so
+\[
+W(M)=\int_0^{\Kc}(E_M-E_M^-)\,dK,\qquad F(M)=M\ln2+\int_0^{\Kc}E_M\,dK-M\,p(\Kc,0).
+\]
+We took $\Kc=0.221654626$~\cite{Ferrenberg2018} and computed the integrals with Gauss's formula in six pieces. The free energy of the infinite magnet, $p(\Kc,0)=0.77785005$, comes from its series up to the order 46~\cite{Arisue2003,FSpaper}. For $M\ge4$ the first pieces are too small to be measured well. There we used the formulas for free particles on the lattice, with a mass that the thinner films determine. These parts are at most about 2\,\% of the result, and we gave them an error of 3\,\%. A film of 4 layers with $64^2$ instead of $40^2$ atoms gave the same energies within the errors.
+
+\begin{table}[t]
+\centering\small
+\caption{Critical films, simulated. The price $W$ of a wall and the excess $F$ of the closed film, also divided by the values for a free massless particle on the same lattice. For this particle $M^2W\to7\zeta(3)/(8\pi)=0.334798$ and $M^2F\to\zeta(3)/(2\pi)=0.191313$. The last column is $4(1-R_F/R_W)$ with the two quotients $R_F$ and $R_W$, the share of fermions without the error of the lattice. In brackets: one standard deviation.}\label{tab:films}
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+$M$ & $M^2W$ & $W/W_{\mathrm{free}}$ & $M^2F$ & $F/F_{\mathrm{free}}$ & share\\
+\midrule
+3 & 0.42013(14) & 0.9918(3) & 0.18937(10) & 0.7995(4) & 0.776(2)\\
+4 & 0.37811(9) & 0.9876(2) & 0.17085(7) & 0.7912(3) & 0.796(1)\\
+5 & 0.35790(13) & 0.9865(4) & 0.16210(8) & 0.7881(4) & 0.805(2)\\
+6 & 0.34765(10) & 0.9853(3) & 0.15769(7) & 0.7861(3) & 0.809(2)\\
+8 & 0.33871(25) & 0.9840(7) & 0.15411(13) & 0.7856(7) & 0.806(4)\\
+10 & 0.33511(35) & 0.9838(10) & 0.15273(25) & 0.7860(13) & 0.804(6)\\
+12 & 0.33314(42) & 0.9833(12) & 0.15202(31) & 0.7861(16) & 0.802(8)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The candidate.} Table~\ref{tab:films} and Figure~\ref{fig:windows}(b) show that the price of a wall in the critical film comes surprisingly close to the one for free massless bosons, $\frac74\cdot\frac{\zeta(3)}{2\pi}=\frac{7\zeta(3)}{8\pi}$, although the closed film alone has only 79\,\% of the free value. One could guess that the price is exactly the free one, and that the forces between the spins change only the closed film. The simulation says no. The quotient does not grow with $M$. It falls from $0.992$ at $M=3$ to $0.984$ at $M=8$, and then it stays there within the errors. A fit with corrections proportional to $M^{-0.83}$ and $M^{-2}$ gives the limit $0.984(2)$, and without the first one $0.9830(3)$. We take $0.984(2)$, so
+\[
+\lim_{M\to\infty}M^2W(M)=\Tp+\Tm=0.3294(7) ,
+\]
+in agreement with the value $0.328(2)$ of Matos~\cite{Matos2026}. Even with the largest of these errors the candidate is eight standard deviations away.
+
+\emph{The place of the magnet.} For the closed film the same fit gives $\Tp=0.151(1)$. More precise values are $0.1520(2)$~\cite{Vasilyev2009} and $0.1531(4)$~\cite{Bulgarelli2025}. With these three numbers $\Tm/\Tp$ is $1.18$, $1.17$ and $1.15$, and the share of fermions is $0.79$, $0.77$ and $0.75$. So the magnet in space stands inside the window, nearer to the fermions than to the bosons.
+
+\emph{A window for exponents.} The inequalities~\eqref{eq:rings} also rank the levels of a long magnet with any cross-section~\cite{Walls}. If $a\le a'$ are the first two gaps to odd states and $b$ is the first gap to an even one, then $2a\le b\le a+a'$. Bosons reach the lower and fermions the upper end. For a cross-section that approximates a sphere, conformal field theory says that the gaps at $\Kc$ are proportional to the scaling dimensions $\Delta_\sigma$, $\Delta_\sigma+1$ and $\Delta_\varepsilon$. If this is true, then
+\[
+2\Delta_\sigma\ \le\ \Delta_\varepsilon\ \le\ 2\Delta_\sigma+1 .
+\]
+The values are $\frac14\le1\le\frac54$ in the plane and $1.0363\le1.4126\le2.0363$ in space~\cite{Chang2025}.
+
+\section{The hot and the cold side of the specific heat}\label{sec:hot}
+
+The specific heat of a magnet with $0<\alpha<1$ is infinite at $\Kc$. Its curve looks like the letter $\lambda$: it falls more steeply on the hot side. For $d=3$ the amplitudes have the ratio $A_+/A_-=0.536(2)$~\cite{Hasenbusch2010}. Is there a reason for $A_+\le A_-$? We show that it is the place of the zeros of the partition function.
+
+For complex $K$ let $Z_V(K)$ be the partition function of a periodic box with $V$ atoms and $h=0$. For real $K$ it is positive, but it has complex zeros~\cite{IPZ1983,LuWu2001}. We need that near $\Kc$ they do not lie on the hot side.
+
+\begin{condition}
+For every $\delta>0$ there are $r>0$ and $V_0$ such that no box with $V\ge V_0$ atoms has a zero $\Kc+k$ with $0<|k|<r$ and $|\arg(-k)|<\frac\pi2-\delta$.
+\end{condition}
+
+So zeros near $\Kc$ may lie on the cold side, on the vertical line through $\Kc$, or even a little to the left of it, if the angle to this line tends to $0$ when they come close to $\Kc$. The condition holds for example if for large boxes the disc $|\tanh K|<\tanh\Kc$ is free of zeros, because its boundary crosses the real axis vertically.
+
+\begin{theorem}\label{th:hot}
+Let $0<\alpha<1$ and
+\begin{equation}\label{eq:sing}
+p(\Kc+k,0)=p_0+ek+c_\pm|k|^{2-\alpha}+o(|k|^{2-\alpha})\qquad(k\to0),
+\end{equation}
+with $c_+$ for $k<0$ and $c_-$ for $k>0$, so $A_\pm=(2-\alpha)(1-\alpha)c_\pm$. If Condition~(Z) holds, then $A_+\le A_-$.
+\end{theorem}
+
+\begin{proof}
+Let $\lambda=2-\alpha\in(1,2)$ and
+\[
+v_V(k)=\frac1V\ln|Z_V(\Kc+k)|-p_0-e\operatorname{Re}k,\qquad v(x)=p(\Kc+x,0)-p_0-ex .
+\]
+$Z_V$ is an entire function. So $v_V$ is harmonic outside of the zeros and subharmonic everywhere. Each zero contributes $\frac{2\pi}V$ to $\Delta v_V$. We use four facts.
+
+(i) \emph{Upper bound.} $|Z_V(K)|\le Z_V(\operatorname{Re}K)$, so $v_V(k)\le v_V(\operatorname{Re}k)$. On the real axis the $v_V$ are, up to linear functions, convex and converge to $v$, uniformly on bounded intervals.
+
+(ii) \emph{Bound in the mean.} There is a $C$ such that for every small $\rho$ and all $V\ge V(\rho)$ the integral of $|v_V|$ over the disc $|k|<2\rho$ is at most $C\rho^{\lambda+2}$. Indeed, by~(i) and~\eqref{eq:sing} $v_V\le C\rho^\lambda$ on the disc $D$ with the centre $\rho$ and the radius $4\rho$, and since $v_V$ is subharmonic, its mean over $D$ is at least $v_V(\rho)\ge-C\rho^\lambda$. A function with an upper bound and a lower bound for its mean has a bounded mean of $|v_V|$.
+
+(iii) \emph{The hot side.} In the sectors of Condition~(Z) $v_V$ is the real part of an analytic function $g_V$, real on the real axis. By~(i) the $g_V$ have a common upper bound for their real parts, so they form a normal family. They converge on the real axis, hence everywhere in the sector, to an analytic $g$ with $g(-x)=c_+x^\lambda+o(x^\lambda)$. The functions $t^{-\lambda}g(tk)$ are again a normal family for $t\to0$, and on the real axis they converge to $c_+(-k)^\lambda$. So they converge to this function everywhere, uniformly on compact sets. In other words
+\[
+\lim_{V\to\infty}v_V(\rho e^{i\theta})=\big(c_+\cos\lambda(\pi-\theta)+o(1)\big)\rho^\lambda\qquad(\rho\to0)
+\]
+for every fixed angle $\theta\in(\frac\pi2,\pi]$, and the limit $V\to\infty$ is uniform for $\rho$ in a compact interval.
+
+(iv) \emph{The real axis.} $Z_V(\bar K)=\overline{Z_V(K)}$, and there are no real zeros. So the derivative of $v_V$ in the direction across the real axis vanishes there.
+
+Now choose $\theta_0$ with $\frac\pi2<\theta_0<\frac\pi\lambda$; this is possible because $\lambda<2$. Take the $r$ and $V_0$ that Condition~(Z) gives for a $\delta<\theta_0-\frac\pi2$. Let $\chi$ be a smooth function on $(0,\infty)$ with $0\le\chi\le1$ that equals $1$ on $[\epsilon,\frac r4]$ and $0$ outside of $[\frac\epsilon2,\frac r2]$, with $\rho|\chi'|+\rho^2|\chi''|\le C$. In the sector $S=\{\rho e^{i\theta}:0<\theta<\theta_0\}$ the function
+\[
+\psi(\rho e^{i\theta})=\chi(\rho)\,\rho^{-\lambda}\sin\lambda(\theta_0-\theta)
+\]
+is not negative, because $\lambda\theta_0<\pi$. It vanishes for $\theta=\theta_0$, and it is harmonic where $\chi$ is constant. Green's formula for $v_V$ and $\psi$ gives with~(iv)
+\begin{equation}\label{eq:green}
+\frac{2\pi}V\sum_{\text{zeros in }S}\psi=\int_Sv_V\,\Delta\psi+\lambda\int_0^\infty\chi(\rho)\rho^{-\lambda-1}\Big(v_V(\rho e^{i\theta_0})-\cos(\lambda\theta_0)\,v_V(\rho)\Big)d\rho .
+\end{equation}
+The left side is not negative. In the integral over $S$ the function $\Delta\psi$ is different from $0$ only for $\frac\epsilon2<\rho<\epsilon$ and for $\frac r4<\rho<\frac r2$, and there $|\Delta\psi|\le C\rho^{-\lambda-2}$. So by~(ii) this integral stays bounded when first $V\to\infty$ and then $\epsilon\to0$. In the last integral we insert (iii) and~\eqref{eq:sing}. For $V\to\infty$ it becomes
+\[
+\lambda\big(c_+\cos\lambda(\pi-\theta_0)-c_-\cos\lambda\theta_0\big)\ln\frac1\epsilon+o\Big(\ln\frac1\epsilon\Big).
+\]
+Hence $c_+\cos\lambda(\pi-\theta_0)\ge c_-\cos\lambda\theta_0$. Let $\theta_0$ tend to $\frac\pi2$. Both cosines tend to $\cos\frac{\lambda\pi}2=-\cos\frac{\pi\alpha}2<0$, and we get $c_+\le c_-$.
+\end{proof}
+
+\emph{What the zeros say exactly.} The proof gives more. Let $\mu_\epsilon$ be the sum over all zeros $\rho e^{i\theta}$ in the upper half plane of the weights $\frac{2\pi}V\chi(\rho)\rho^{-\lambda}/\ln\frac1\epsilon$, placed at their directions $\theta$. If these measures have a limit $\mu$ for $V\to\infty$ and $\epsilon\to0$, the distribution of the directions of the zeros, then~\eqref{eq:green} becomes
+\begin{equation}\label{eq:mu}
+c_--c_+=\frac1{\lambda\cos\frac{\pi\alpha}2}\int_{[0,\pi/2]}\sin\Big(\lambda\big(\tfrac\pi2-\varphi\big)\Big)\,d\mu(\varphi) .
+\end{equation}
+So $A_+=A_-$ if and only if all zeros come in vertically, and each zero with a smaller angle to the cold axis makes the cold side stronger. (We tested~\eqref{eq:mu} on 2000 random sets of directions.) If all zeros lie on one line with the angle $\varphi$ to the cold side, one finds
+\begin{equation}\label{eq:line}
+\frac{A_+}{A_-}=\frac{\cos\big((2-\alpha)\varphi\big)}{\cos\big((2-\alpha)(\pi-\varphi)\big)} ,
+\end{equation}
+which is the known formula of Itzykson, Pearson and Zuber~\cite{IPZ1983} in another form (see also~\cite{JJK2006}). With $\alpha=0.110$ the ratio $0.536$ belongs to $\varphi=58.3^\circ$. Gordillo-Guerrero, Kenna and Ruiz-Lorenzo~\cite{GKR2011} measured $59.2(1.0)^\circ$. Theorem~\ref{th:hot} does not need a line; the zeros may fill an area, as it is known for lattices with different strengths in different directions~\cite{JJK2004}.
+
+\emph{The plane.} There $\alpha=0$, the zeros of the infinite magnet lie on the circles $|\tanh K\pm1|=\sqrt2$~\cite{LuWu2001}, which cross the real axis vertically, and $A_+=A_-$ holds exactly~\cite{Onsager1944}. This is the end of the window. The other end, $A_+=0$, is reached by the mean-field magnet, whose specific heat jumps.
+
+\emph{Is Condition~(Z) true in space?} Nobody has proved it. Three observations support it.
+\begin{enumerate}
+\item[(1)] We counted all $2^{64}$ states of the periodic cube of $4^3$ atoms by their energy, as Pearson did in 1982~\cite{Pearson1982}. In the variable $\tanh K$ the zero that is nearest to the origin has the distance $0.2354$, larger than $\tanh\Kc=0.21809$. The three zeros nearest to $\Kc$ are $K=0.2327\pm0.0561\,i,\ 0.2465\pm0.0986\,i,\ 0.2512\pm0.1366\,i$. All have a larger real part than $\Kc$.
+\item[(2)] For cubes with $L=6,8,12,16,24$ we obtained the first zero from simulated energy histograms. Seen from $\Kc$, its direction makes the angles $75.6^\circ$, $73.9^\circ$, $72.5^\circ$, $71.7^\circ$ and $70.9^\circ$ with the cold axis (Figure~\ref{fig:windows}c). The direction of the first zero is not the direction $\varphi$ of the line of zeros. It only shows that the first zero is on the cold side.
+\item[(3)] The coefficients of the free energy as a power series in $\tanh K$ are known up to the order 46~\cite{Arisue2003}, and all of them are positive. If this is true for all orders, the singularity nearest to the origin is on the positive axis by Pringsheim's theorem, and the disc $|\tanh K|<\tanh\Kc$ contains no singularity of the infinite magnet.
+\end{enumerate}
+
+\emph{Negative $\alpha$.} For magnets whose spins have two, three or four components $\alpha$ is negative, the specific heat has a finite peak, and experiments, simulations and series find $A_+/A_->1$: $1.061$ for two components, $1.56(4)$ for three and $1.84(4)$ for four~\cite{HasenbuschXY2006,CHPRV2002,EK2012}. This fits to the same formula. For $-1<\alpha<0$ the right side of~\eqref{eq:mu} is not negative if no zero comes in with an angle below $\frac{\pi|\alpha|}{2(2-\alpha)}$, and because $A_\pm=(2-\alpha)(1-\alpha)c_\pm$ is negative now, $c_+\le c_-$ means $A_+/A_-\ge1$. This is only a remark, because for $\alpha<0$ our proof of~(ii) fails: the regular part $k^2$ is larger than $|k|^{2-\alpha}$. The rule that $A_+/A_-$ is below or above~$1$ according to the sign of $\alpha$ is an old observation~\cite{Bervillier1986}.
+
+\section{The cold side}\label{sec:cold}
+
+\begin{theorem}\label{th:cold}
+Let $0<\alpha<1$, let the laws~\eqref{eq:amps} hold on the cold side and at $\Kc$, the one for $M$ also after differentiation by $K$, and let $\alpha+2\beta+\gamma=2$ and $\beta(\delta+1)=2-\alpha$.
+\begin{enumerate}
+\item[(a)] $A_-\Gamma_-\ge\beta^2B^2$.
+\item[(b)] $A_-\ge\beta DB^{\delta+1}$.
+\end{enumerate}
+The amplitudes of mean-field theory, where $\alpha=0$ and the specific heat jumps, satisfy both with equality.
+\end{theorem}
+
+\begin{proof}
+$p$ is the limit of logarithms of sums of exponentials of linear functions of $(K,h)$, so it is convex in both variables together.
+
+(a) Fix $K>\Kc$ and look at $p$ along the line $(K+at,bt)$ for small $t\ge0$ and $b>0$. The second derivative at $t\downarrow0$ is $a^2p_{KK}+2ab\,p_{Kh}+b^2p_{hh}\ge0$, with the derivatives for $h\downarrow0$. We choose $a=-b\,p_{Kh}/p_{KK}$ and obtain $p_{KK}\,p_{hh}\ge p_{Kh}^2$. Here $p_{Kh}$ is the derivative $\partial M/\partial K$ of the spontaneous magnetization. For $K\downarrow\Kc$ the powers of $k$ cancel, because $\alpha+\gamma=2-2\beta$, and the amplitudes remain. This is Rushbrooke's argument~\cite{Rushbrooke1963}.
+
+(b) At $\Kc$ the function $p$ lies above its tangent plane at the point $(\Kc+\tau,0^+)$:
+\[
+p(\Kc,h)\ \ge\ p(\Kc+\tau,0)-\tau\,\frac{\partial p}{\partial K}(\Kc+\tau,0)+h\,M(\Kc+\tau)\qquad(h\ge0).
+\]
+From $h\simeq DM^\delta$ we have $p(\Kc,h)-p_0\simeq\frac\delta{\delta+1}D^{-1/\delta}h^{1+1/\delta}$. A convex function with the law~\eqref{eq:sing} has a derivative with the corresponding law, so the first two terms on the right are $p_0-(1-\alpha)c_-\tau^{2-\alpha}$ up to smaller terms. We choose the field $h=D(B\tau^\beta)^\delta$, for which the inequality is strongest. All terms are now proportional to $\tau^{2-\alpha}$, and
+\[
+(1-\alpha)c_-\ \ge\ DB^{\delta+1}\Big(1-\frac\delta{\delta+1}\Big)=\frac{DB^{\delta+1}}{\delta+1}.
+\]
+We multiply by $2-\alpha=\beta(\delta+1)$. This is Griffiths' argument~\cite{Griffiths1965}.
+
+In mean-field theory $h=-kM+M^3$ in suitable units. On the cold side $M=\sqrt k$ for $h=0$, so $\beta=\frac12$, $B=1$, $\delta=3$, $D=1$, $\Gamma_-=\frac12$ and $A_-=\frac12$. Then $A_-\Gamma_-=\frac14=\beta^2B^2$ and $\beta DB^{\delta+1}=\frac12=A_-$.
+\end{proof}
+
+In space the series of Campostrini, Pelissetto, Rossi and Vicari~\cite{CPRV2002} give $\alpha A_-\Gamma_-/B^2=0.02242(12)$ with $\alpha=0.1096(5)$ and $\beta=0.32653(10)$, so
+\[
+\frac{\beta^2B^2}{A_-\Gamma_-}=0.521(4) .
+\]
+With their values $\Gamma_+/\Gamma_-=4.76(2)$ and $\Gamma_+DB^{\delta-1}=1.660(4)$ we get
+\[
+\frac{\beta DB^{\delta+1}}{A_-}=0.557(5) .
+\]
+So the magnet in space uses a little more than half of what convexity allows. In the plane $\alpha=0$, and the specific heat has a logarithm in addition, so both quotients are $0$. Again the magnet in space stands between the plane and the mean-field magnet.
+
+\section{Four spins}\label{sec:four}
+
+For free particles the correlation of four spins would be the sum over the three ways to join them in pairs. The difference
+\[
+-U_4(x,y,z,t)=\avg{\sigma_x\sigma_y}\avg{\sigma_z\sigma_t}+\avg{\sigma_x\sigma_z}\avg{\sigma_y\sigma_t}+\avg{\sigma_x\sigma_t}\avg{\sigma_y\sigma_z}-\avg{\sigma_x\sigma_y\sigma_z\sigma_t}
+\]
+measures the force between them. For the hot magnet on $\mathbb Z^d$ let $G(x)=\avg{\sigma_0\sigma_x}$, $\chi=\sum_xG(x)$, $\xi^2=\sum_x|x|^2G(x)/(2d\chi)$ and
+\[
+g_4=\frac1{\chi^2\xi^d}\sum_{x,y,z}\big(-U_4(0,x,y,z)\big).
+\]
+This is the \emph{renormalized coupling}. Its limit for $K\uparrow\Kc$ is believed to be universal. In the scaling limit let $G$ be normalized by $\int G=1$ and $\int|x|^2G=2d$, and
+\begin{equation}\label{eq:I}
+g_4^{\max}=2\int\!\!\int\!\!\int\min\big\{G(x)G(y-z),\ G(y)G(x-z),\ G(z)G(x-y)\big\}\,dx\,dy\,dz .
+\end{equation}
+
+\begin{theorem}\label{th:four}
+For every finite network with strengths $K_e\ge0$, $h=0$ and all atoms $x,y,z,t$
+\begin{equation}\label{eq:four}
+0\ \le\ -U_4(x,y,z,t)\ \le\ 2\min\big\{\avg{\sigma_x\sigma_y}\avg{\sigma_z\sigma_t},\ \avg{\sigma_x\sigma_z}\avg{\sigma_y\sigma_t},\ \avg{\sigma_x\sigma_t}\avg{\sigma_y\sigma_z}\big\}.
+\end{equation}
+So $0\le g_4\le g_4^{\max}$ for the lattice, with the sum that corresponds to~\eqref{eq:I}. On a line the upper inequality is an equality for all atoms, and $g_4=g_4^{\max}=6$ in the scaling limit.
+\end{theorem}
+
+Both inequalities are classical. The first one is Lebowitz' inequality~\cite{Lebowitz1974}. The second is a case of Ginibre's inequality~\cite{Ginibre1970}, and it follows as well from Aizenman's formula~\cite{Aizenman1982}
+\[
+-U_4(x,y,z,t)=2\,\avg{\sigma_x\sigma_y}\avg{\sigma_z\sigma_t}\,P(x,y;z,t),
+\]
+where $P$ is the probability that two random paths, one from $x$ to $y$ and one from $z$ to $t$, belong to clusters of bonds that meet. That $g_4$ has an absolute bound was noticed by Glimm and Jaffe~\cite{GlimmJaffe1975}. New is, as far as we know, only the use of~\eqref{eq:I} as a scale. We give the short proofs, because they are the ones that Lean has checked.
+
+\begin{proof}
+\emph{Upper end.} We take a second, independent copy $\tau$ of the spins and set $\tau=\alpha\sigma$ with signs $\alpha$. Then
+\[
+\begin{aligned}
+&Z^2\big(\avg{\sigma_x\sigma_y\sigma_z\sigma_t}+\avg{\sigma_x\sigma_y}\avg{\sigma_z\sigma_t}-\avg{\sigma_x\sigma_z}\avg{\sigma_y\sigma_t}-\avg{\sigma_x\sigma_t}\avg{\sigma_y\sigma_z}\big)\\
+&\qquad=\sum_\alpha f(\alpha)\sum_\sigma\sigma_x\sigma_y\sigma_z\sigma_t\,\exp\Big(\sum_eK_e(1+\alpha\alpha')\sigma\sigma'\Big)
+\end{aligned}
+\]
+with $f(\alpha)=1+\alpha_z\alpha_t-\alpha_y\alpha_t-\alpha_y\alpha_z$, where $\sigma\sigma'$ and $\alpha\alpha'$ mean the products at the two ends of the bond $e$. For $\alpha_z=-\alpha_t$ we have $f=0$, otherwise $f=2-2\alpha_y\alpha_z\ge0$. The inner sum is not negative by Griffiths' first inequality~\cite{Griffiths1967}, because all strengths $K_e(1+\alpha\alpha')$ are at least $0$. This is~\eqref{eq:four} for one of the three pairs, and the others follow by renaming.
+
+\emph{Lower end} (Ellis and Monroe~\cite{EllisMonroe1975}). We take four independent copies $\sigma^1,\dots,\sigma^4$ and turn them:
+\[
+\begin{aligned}
+a&=\tfrac12(\sigma^1+\sigma^2+\sigma^3+\sigma^4),& b&=\tfrac12(\sigma^1+\sigma^2-\sigma^3-\sigma^4),\\
+c&=\tfrac12(\sigma^1-\sigma^2+\sigma^3-\sigma^4),& d&=\tfrac12(-\sigma^1+\sigma^2+\sigma^3-\sigma^4).
+\end{aligned}
+\]
+This is a rotation, so $\sum_i\sigma^i\sigma'^i=aa'+bb'+cc'+dd'$ for each bond. For one atom the mean of $a^kb^lc^md^n$ over the 16 states is never negative: either one of the four numbers is $\pm2$ and the others are $0$, or all are $\pm1$ with $abcd=1$. We expand the exponential functions of all bonds in power series. Every term is a product of such means with positive factors. So the mean of $a_xb_yc_zd_t$ is not negative, and multiplying out one finds that it is $-\frac14U_4(x,y,z,t)$.
+
+\emph{The line.} For atoms in the order $x,y,z,t$ on an open chain, $\avg{\sigma_x\sigma_y\sigma_z\sigma_t}=\avg{\sigma_x\sigma_y}\avg{\sigma_z\sigma_t}$, and the other two products are equal. So $-U_4$ is twice the smallest product. In the scaling limit $G(x)=\frac12e^{-|x|}$, and the integral is $6$.
+\end{proof}
+
+By Aizenman's formula the quotient $g_4/g_4^{\max}$ has a simple meaning: it is the probability that two random paths meet, averaged with the weights of~\eqref{eq:I}, if one always takes the pairs with the smallest product. On a line two such paths cannot avoid each other. In four and more dimensions they do not meet in the scaling limit: $g_4\to0$ by the theorems of Aizenman~\cite{Aizenman1982}, Fr\"ohlich~\cite{Froehlich1982}, and Aizenman and Duminil-Copin~\cite{ADC2021}.
+
+The integral~\eqref{eq:I} needs only the correlation of two spins. For the plane it is known exactly through a Painlev\'e function~\cite{WMTB1976}; we computed $g_4^{\max}=17.679(5)$. With $g_4=14.69735(3)$~\cite{Caselle2000} the quotient is $0.8314(3)$. In space we used the formula $G(r)\propto e^{-r}r^{-1}(1+1/r)^{\eta}$, which has the right behaviour at short and long distances, and got $g_4^{\max}=67.08(4)$. The free function $e^{-r}/r$ gives $67.30(3)$, so the choice changes the result by less than one per cent. With $g_4=23.56(2)$~\cite{CPRV2002} the quotient is $0.351(1)$.
+
+\section{Long cold magnets: all ratios are exact}\label{sec:long}
+
+There is one kind of Ising magnet in three and more dimensions for which the amplitude ratios are known exactly. We take the tube $(\mathbb Z/L)^{d-1}\times\mathbb Z$ with $d\ge3$ at a fixed temperature below the critical one. In~\cite{Walls} we proved that for large $L$ it consists of long stretches with the magnetization $\pm m^*$ per atom, and that the walls between them follow Poisson's law with $a/2$ walls per layer, where $1/a$ is the correlation length.
+
+\begin{proposition}\label{th:long}
+Let $\kappa_{2n}$ be the cumulants of the total magnetization per layer in the scaling limit of~\cite{Walls}, that is, for the magnetization $m^*L^{d-1}s(t)$ with a sign $s(t)$ that changes according to Poisson's law with the rate $a/2$. Then
+\[
+\kappa_{2n}=(-1)^{n-1}\,(2n)!\;C_{n-1}\,\frac{(m^*L^{d-1})^{2n}}{a^{2n-1}},\qquad C_n=\frac1{n+1}\binom{2n}n .
+\]
+\end{proposition}
+
+\begin{proof}
+Let $x=hm^*L^{d-1}$. The state of the tube is a sign, and the weights grow with the largest eigenvalue of the matrix with the diagonal $x,-x$ and the entries $a/2$ beside it, minus $a/2$. This is $\frac12(\sqrt{a^2+4x^2}-a)=\sum_{n\ge1}(-1)^{n-1}C_{n-1}x^{2n}/a^{2n-1}$.
+\end{proof}
+
+All constants of the material cancel in the ratios, in every dimension $d\ge3$ and at every temperature below the critical one. For example
+\[
+\frac{\kappa_4^2}{\kappa_2\,\kappa_6}=\frac15,\qquad g_{2n}=\frac{|\kappa_{2n}|}{\kappa_2^{\,n}\,a^{-(n-1)}}=\frac{(2n)!\;C_{n-1}}{2^n}=6,\ 180,\ 12\,600,\dots
+\]
+The first number, $g_4=6$, is the upper end of Theorem~\ref{th:four}: a long cold magnet is a magnet on a line.
+
+\section{What is open}\label{sec:open}
+
+For two well-known ratios we have no limits. The susceptibility has $\Gamma_+/\Gamma_-=37.69$ in the plane~\cite{WMTB1976}, $4.713(7)$ in space~\cite{Hasenbusch2010} and $2$ in mean-field theory. The correlation lengths have $\xi_+/\xi_-=2$, $1.939(5)$ and $\sqrt2$. Again space lies between its neighbours. The numbers suggest that $\Gamma_+/\Gamma_-\ge2$ always, but we found no proof.
+
+Theorem~\ref{th:hot} rests on Condition~(Z), which is not proved for $d=3$. Theorem~\ref{th:cold} and part~(b) of Theorem~\ref{th:film} assume that the amplitudes exist. None of the theorems gives the value of an amplitude ratio for $d=3$. And the measured numbers are not precise enough to recognize a formula: three or four digits carry about ten bits, and there are far more simple formulas than that. We used the only candidate for which there was a reason, the free price of a wall, and it failed.
+
+\section{The machine check}\label{sec:lean}
+
+The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked the statements of Table~\ref{tab:lean}. The file \texttt{Windows.lean} has 636 lines and builds on the files \texttt{Walls.lean} and \texttt{Covering.lean} of~\cite{Walls,FSpaper}. There are no gaps, and only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used.
+
+\begin{table}[t]
+\centering\small
+\caption{What Lean has checked.}\label{tab:lean}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
+\toprule
+name in Lean & statement\\
+\midrule
+\texttt{share\_window}, \texttt{share\_bosons}, \texttt{share\_fermions} & $0\le s_{\mathrm F}(M)\le1$ for rings of any network with the same strength $K\ge0$ of all bonds, and the values $0$ and $1$ for free particles.\\\addlinespace[3pt]
+\texttt{film\_lower}, \texttt{film\_upper}, \texttt{film\_tension} & Theorem~\ref{th:film}(a) for one ring, before the limit of a large area.\\\addlinespace[3pt]
+\texttt{critical\_film} & Theorem~\ref{th:film}(b), formula~\eqref{eq:film}, for any sequence of growing layers for which the four limits exist.\\\addlinespace[3pt]
+\texttt{hot\_cold} & The last step of Theorem~\ref{th:hot}: from formula~\eqref{eq:mu} to $c_+\le c_-$, with equality only if the integral is $0$.\\\addlinespace[3pt]
+\texttt{cold\_curvature}, \texttt{cold\_side} & Theorem~\ref{th:cold}: from the sign of the second derivatives and from the tangent plane, both already written with the amplitudes, to the two inequalities.\\\addlinespace[3pt]
+\texttt{lebowitz}, \texttt{ginibre\_four}, \texttt{four\_spins} & Formula~\eqref{eq:four}, completely, for every finite network.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{What Lean has not checked.} It has not checked Proposition~\ref{th:flat}, which rests on the formula of Kac and Ward, Proposition~\ref{th:mean}, Proposition~\ref{th:long}, and the main part of the proof of Theorem~\ref{th:hot}, that is Green's formula and the limits. Nor has it checked that the partition functions, amplitudes and limits of this paper satisfy the conditions of the checked statements. The numbers come from other programs.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to number~39, ``universal amplitude ratios: test algebraic relationships between independently computed amplitudes''. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 27 December 2026. No human expert has checked them yet. We searched the literature for earlier versions of the theorems, but we may have missed some, above all for Theorems~\ref{th:hot} and~\ref{th:cold}. The papers~\cite{Hasenbusch2010,CPRV2002,GKR2011,Arisue2003,Matos2026,Bulgarelli2025,Chang2025,JJK2006,JJK2004,HasenbuschXY2006,CHPRV2002,EK2012,Caselle2000} we know only from their abstracts or through automatic summaries of their text. The classical results are quoted from our general knowledge of the literature, with checked references.
+
+The paper comes with the folder \texttt{lean}, which has the proof for Lean and a text that explains how to run it, and with the folder \texttt{programs}. There \texttt{film.c} simulates the films, \texttt{hist.c} the cubes, \texttt{dos4.c} counts the states of the cube with 64 atoms, and \texttt{check.py} tests the inequalities on random networks and repeats the numbers of this paper from the stored results.
+\begin{thebibliography}{99}\small
+
+\bibitem{AharonyHohenberg1976} A.~Aharony, P.~C.~Hohenberg, Universal relations among thermodynamic critical amplitudes, \emph{Phys. Rev. B} \textbf{13} (1976) 3081. \href{https://doi.org/10.1103/PhysRevB.13.3081}{doi:10.1103/PhysRevB.13.3081}
+
+\bibitem{PV2002} A.~Pelissetto, E.~Vicari, Critical phenomena and renormalization-group theory, \emph{Phys. Rep.} \textbf{368} (2002) 549. \href{https://doi.org/10.1016/S0370-1573(02)00219-3}{doi:10.1016/S0370-1573(02)00219-3}
+
+\bibitem{Hasenbusch2010} M.~Hasenbusch, Universal amplitude ratios in the three-dimensional Ising universality class, \emph{Phys. Rev. B} \textbf{82} (2010) 174434. \href{https://doi.org/10.1103/PhysRevB.82.174434}{doi:10.1103/PhysRevB.82.174434}
+
+\bibitem{CPRV2002} M.~Campostrini, A.~Pelissetto, P.~Rossi, E.~Vicari, 25th-order high-temperature expansion results for three-dimensional Ising-like systems on the simple-cubic lattice, \emph{Phys. Rev. E} \textbf{65} (2002) 066127. \href{https://doi.org/10.1103/PhysRevE.65.066127}{doi:10.1103/PhysRevE.65.066127}
+
+\bibitem{Rushbrooke1963} G.~S.~Rushbrooke, On the thermodynamics of the critical region for the Ising problem, \emph{J. Chem. Phys.} \textbf{39} (1963) 842. \href{https://doi.org/10.1063/1.1734338}{doi:10.1063/1.1734338}
+
+\bibitem{Griffiths1965} R.~B.~Griffiths, Thermodynamic inequality near the critical point for ferromagnets and fluids, \emph{Phys. Rev. Lett.} \textbf{14} (1965) 623. \href{https://doi.org/10.1103/PhysRevLett.14.623}{doi:10.1103/PhysRevLett.14.623}
+
+\bibitem{Walls} V.~Dang, The law of the walls in a long Ising magnet below the critical temperature, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{XuCovers} S.~Xu, Signed Ising double covers and thickness differences of the critical film pressure, preprint of 24 December 2026. \href{https://doi.org/10.5281/zenodo.25602305}{doi:10.5281/zenodo.25602305}
+
+\bibitem{IPZ1983} C.~Itzykson, R.~B.~Pearson, J.-B.~Zuber, Distribution of zeros in Ising and gauge models, \emph{Nucl. Phys. B} \textbf{220} (1983) 415. \href{https://doi.org/10.1016/0550-3213(83)90499-6}{doi:10.1016/0550-3213(83)90499-6}
+
+\bibitem{GKR2011} A.~Gordillo-Guerrero, R.~Kenna, J.~J.~Ruiz-Lorenzo, Universal amplitude ratios in the Ising model in three dimensions, \emph{J. Stat. Mech.} (2011) P09019. \href{https://doi.org/10.1088/1742-5468/2011/09/P09019}{doi:10.1088/1742-5468/2011/09/P09019}
+
+\bibitem{GlimmJaffe1975} J.~Glimm, A.~Jaffe, Absolute bounds on vertices and couplings, \emph{Ann. Inst. H. Poincar\'e A} \textbf{22} (1975) 97. \href{http://www.numdam.org/item/AIHPA_1975__22_2_97_0/}{numdam:AIHPA\_1975\_\_22\_2\_97\_0}
+
+\bibitem{KacWard1952} M.~Kac, J.~C.~Ward, A combinatorial solution of the two-dimensional Ising model, \emph{Phys. Rev.} \textbf{88} (1952) 1332. \href{https://doi.org/10.1103/PhysRev.88.1332}{doi:10.1103/PhysRev.88.1332}
+
+\bibitem{Cimasoni2010} D.~Cimasoni, A generalized Kac--Ward formula, \emph{J. Stat. Mech.} (2010) P07023. \href{https://doi.org/10.1088/1742-5468/2010/07/P07023}{doi:10.1088/1742-5468/2010/07/P07023}
+
+\bibitem{Lis2016} M.~Lis, A short proof of the Kac--Ward formula, \emph{Ann. Inst. H. Poincar\'e D} \textbf{3} (2016) 45. \href{https://doi.org/10.4171/AIHPD/24}{doi:10.4171/AIHPD/24}
+
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Arisue2003} H.~Arisue, T.~Fujiwara, Algorithm of the finite-lattice method for high-temperature expansion of the Ising model in three dimensions, \emph{Phys. Rev. E} \textbf{67} (2003) 066109. \href{https://doi.org/10.1103/PhysRevE.67.066109}{doi:10.1103/PhysRevE.67.066109}
+
+\bibitem{FSpaper} V.~Dang, The finite-size correction of the Ising model counts its phases, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{Matos2026} J.~Matos, Monte Carlo reconstruction of symmetry-twisted partition function ratios: the critical 3D Ising model, preprint (2026). \href{https://arxiv.org/abs/2607.00106}{arXiv:2607.00106}
+
+\bibitem{Vasilyev2009} O.~Vasilyev, A.~Gambassi, A.~Macio{\l}ek, S.~Dietrich, Universal scaling functions of critical Casimir forces obtained by Monte Carlo simulations, \emph{Phys. Rev. E} \textbf{79} (2009) 041142. \href{https://doi.org/10.1103/PhysRevE.79.041142}{doi:10.1103/PhysRevE.79.041142}
+
+\bibitem{Bulgarelli2025} A.~Bulgarelli, M.~Caselle, A.~Nada, M.~Panero, Casimir effect in critical $\mathrm{O}(N)$ models from nonequilibrium Monte Carlo simulations, \emph{Phys. Rev. E} \textbf{112} (2025) 064126. \href{https://doi.org/10.1103/lcvl-dgv4}{doi:10.1103/lcvl-dgv4, arXiv:2505.20403}
+
+\bibitem{Chang2025} C.-H.~Chang, V.~Dommes, R.~S.~Erramilli, A.~Homrich, P.~Kravchuk, A.~Liu, M.~S.~Mitchell, D.~Poland, D.~Simmons-Duffin, Bootstrapping the 3d Ising stress tensor, \emph{J. High Energy Phys.} (2025) 136. \href{https://doi.org/10.1007/JHEP03(2025)136}{doi:10.1007/JHEP03(2025)136}
+
+\bibitem{LuWu2001} W.~T.~Lu, F.~Y.~Wu, Density of the Fisher zeroes for the Ising model, \emph{J. Stat. Phys.} \textbf{102} (2001) 953. \href{https://doi.org/10.1023/A:1004863322373}{doi:10.1023/A:1004863322373}
+
+\bibitem{JJK2006} W.~Janke, D.~A.~Johnston, R.~Kenna, Properties of higher-order phase transitions, \emph{Nucl. Phys. B} \textbf{736} (2006) 319. \href{https://doi.org/10.1016/j.nuclphysb.2005.12.013}{doi:10.1016/j.nuclphysb.2005.12.013}
+
+\bibitem{JJK2004} W.~Janke, D.~A.~Johnston, R.~Kenna, Phase transition strength through densities of general distributions of zeroes, \emph{Nucl. Phys. B} \textbf{682} (2004) 618. \href{https://doi.org/10.1016/j.nuclphysb.2004.01.028}{doi:10.1016/j.nuclphysb.2004.01.028}
+
+\bibitem{Pearson1982} R.~B.~Pearson, Partition function of the Ising model on the periodic $4\times4\times4$ lattice, \emph{Phys. Rev. B} \textbf{26} (1982) 6285. \href{https://doi.org/10.1103/PhysRevB.26.6285}{doi:10.1103/PhysRevB.26.6285}
+
+\bibitem{HasenbuschXY2006} M.~Hasenbusch, The three-dimensional XY universality class: a high precision Monte Carlo estimate of the universal amplitude ratio $A_+/A_-$, \emph{J. Stat. Mech.} (2006) P08019. \href{https://doi.org/10.1088/1742-5468/2006/08/P08019}{doi:10.1088/1742-5468/2006/08/P08019}
+
+\bibitem{CHPRV2002} M.~Campostrini, M.~Hasenbusch, A.~Pelissetto, P.~Rossi, E.~Vicari, Critical exponents and equation of state of the three-dimensional Heisenberg universality class, \emph{Phys. Rev. B} \textbf{65} (2002) 144520. \href{https://doi.org/10.1103/PhysRevB.65.144520}{doi:10.1103/PhysRevB.65.144520}
+
+\bibitem{EK2012} J.~Engels, F.~Karsch, Scaling functions of the free energy density and its derivatives for the 3d $\mathrm{O}(4)$ model, \emph{Phys. Rev. D} \textbf{85} (2012) 094506. \href{https://doi.org/10.1103/PhysRevD.85.094506}{doi:10.1103/PhysRevD.85.094506}
+
+\bibitem{Bervillier1986} C.~Bervillier, Estimate of a universal critical-amplitude ratio from its $\epsilon$ expansion up to $\epsilon^2$, \emph{Phys. Rev. B} \textbf{34} (1986) 8141. \href{https://doi.org/10.1103/PhysRevB.34.8141}{doi:10.1103/PhysRevB.34.8141}
+
+\bibitem{Lebowitz1974} J.~L.~Lebowitz, GHS and other inequalities, \emph{Commun. Math. Phys.} \textbf{35} (1974) 87. \href{https://doi.org/10.1007/BF01646608}{doi:10.1007/BF01646608}
+
+\bibitem{Ginibre1970} J.~Ginibre, General formulation of Griffiths' inequalities, \emph{Commun. Math. Phys.} \textbf{16} (1970) 310. \href{https://doi.org/10.1007/BF01646537}{doi:10.1007/BF01646537}
+
+\bibitem{Aizenman1982} M.~Aizenman, Geometric analysis of $\phi^4$ fields and Ising models. Parts I and II, \emph{Commun. Math. Phys.} \textbf{86} (1982) 1. \href{https://doi.org/10.1007/BF01205659}{doi:10.1007/BF01205659}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967) 478. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{EllisMonroe1975} R.~S.~Ellis, J.~L.~Monroe, A simple proof of the GHS and further inequalities, \emph{Commun. Math. Phys.} \textbf{41} (1975) 33. \href{https://doi.org/10.1007/BF01608545}{doi:10.1007/BF01608545}
+
+\bibitem{Froehlich1982} J.~Fr\"ohlich, On the triviality of $\lambda\phi^4_d$ theories and the approach to the critical point in $d\ge4$ dimensions, \emph{Nucl. Phys. B} \textbf{200} (1982) 281. \href{https://doi.org/10.1016/0550-3213(82)90088-8}{doi:10.1016/0550-3213(82)90088-8}
+
+\bibitem{ADC2021} M.~Aizenman, H.~Duminil-Copin, Marginal triviality of the scaling limits of critical 4D Ising and $\phi^4_4$ models, \emph{Ann. of Math.} \textbf{194} (2021) 163. \href{https://doi.org/10.4007/annals.2021.194.1.3}{doi:10.4007/annals.2021.194.1.3}
+
+\bibitem{WMTB1976} T.~T.~Wu, B.~M.~McCoy, C.~A.~Tracy, E.~Barouch, Spin-spin correlation functions for the two-dimensional Ising model: exact theory in the scaling region, \emph{Phys. Rev. B} \textbf{13} (1976) 316. \href{https://doi.org/10.1103/PhysRevB.13.316}{doi:10.1103/PhysRevB.13.316}
+
+\bibitem{Caselle2000} M.~Caselle, M.~Hasenbusch, A.~Pelissetto, E.~Vicari, High-precision estimate of $g_4$ in the 2D Ising model, \emph{J. Phys. A} \textbf{33} (2000) 8171. \href{https://doi.org/10.1088/0305-4470/33/46/302}{doi:10.1088/0305-4470/33/46/302}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\end{thebibliography}
+
+\end{document}

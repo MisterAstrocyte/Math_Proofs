@@ -1,0 +1,31 @@
+PAPER 08
+Limits for the universal amplitude ratios of the Ising magnet: the solvable magnets stand at the ends
+Dang Van Viet, Dresden. 27 December 2026, 21:25.
+
+IN ONE SENTENCE
+Some ratios that are the same for all magnets of this kind lie between proved limits, and solvable magnets stand exactly at the ends.
+
+HOW SURE
+Proved on paper, Lean checked the core. Lean has checked the inequalities of parts (1) and (4) and the last steps of (2) and (3).
+
+PLEASE NOTE
+- Part (2), on the specific heat, needs a condition that nobody has proved: that the zeros avoid the hot side.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+windows_paper_2026-12-27_2125.pdf (in this folder)
+Its name in the chat was windows_paper_2026-12-27_2125.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  earlier/finite_size_paper_2026-12-27_1831.pdf  =  ../The-finite-size-correction-of-the-Ising-model-counts-its-phases/finite_size_paper_2026-12-27_1831-1.pdf
+  earlier/walls_paper_2026-12-27_2047.pdf  =  ../The-law-of-the-walls-in-a-long-Ising-magnet-below-the-critical-temperature/walls_paper_2026-12-27_2047.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  figures/
+  lean/
+  programs/
+  windows_paper_2026-12-27_2125.tex
+
+The name of this folder in the chat was amplitude_windows.
