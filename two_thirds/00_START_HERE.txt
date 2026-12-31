@@ -1,0 +1,27 @@
+PAPER 14
+Two thirds: how much the clusters of a magnet and of percolation can fluctuate
+Dang Van Viet, Dresden. 28 December 2026, 15:17.
+
+IN ONE SENTENCE
+The sizes of the clusters can fluctuate only up to a fixed limit: with the sizes n of all clusters, the variance of the sum of n² is at most two thirds of the mean of the sum of n⁴.
+
+HOW SURE
+Lean checked the main inequality. Lean has checked the main inequality for the magnet and for percolation, the case of four atoms, and the tail for the magnet. The rest is on paper.
+
+PLEASE NOTE
+- It does not show that the sizes of the critical clusters have one limit.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+clusters_paper_2026-12-28_1517.pdf (in this folder)
+Its name in the chat was clusters_paper_2026-12-28_1517.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  clusters_paper_2026-12-28_1517.tex
+  figures/
+  lean/
+  programs/
+
+The name of this folder in the chat was two_thirds.

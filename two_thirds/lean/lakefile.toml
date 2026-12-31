@@ -1,0 +1,28 @@
+name = "clusters"
+defaultTargets = ["Clusters"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.33.0"
+
+[[lean_lib]]
+name = "Covering"
+
+[[lean_lib]]
+name = "Walls"
+
+[[lean_lib]]
+name = "Windows"
+
+[[lean_lib]]
+name = "CircleTheorem"
+
+[[lean_lib]]
+name = "Scaling"
+
+[[lean_lib]]
+name = "Flow"
+
+[[lean_lib]]
+name = "Clusters"

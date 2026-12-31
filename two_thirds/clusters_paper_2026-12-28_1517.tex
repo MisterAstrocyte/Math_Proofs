@@ -1,0 +1,392 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\pc}{p_{\mathrm c}}
+\newcommand{\E}{\operatorname{E}}
+\newcommand{\Pb}{\operatorname{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\con}{\leftrightarrow}
+\hypersetup{pdftitle={Two thirds: how much the clusters of a magnet and of percolation can fluctuate},pdfauthor={Viet Dang}}
+\title{Two thirds: how much the clusters of a magnet\\ and of percolation can fluctuate}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+Open every bond of a network with some probability. Atoms that are joined by open bonds form clusters. This is percolation. The magnet of Ising has clusters of the same kind, only with other weights. Let $n_1,n_2,\dots$ be the numbers of atoms in the clusters. We ask how strongly these sizes can fluctuate. (1)~On every finite network and at every temperature the variance of $\sum n_i^2$ is at most two thirds of the mean of $\sum n_i^4$, for the magnet and for percolation. (2)~The reason for percolation is an inequality for four atoms that is known for the magnet as the inequality of Lebowitz. We prove it for percolation, with its extension to $2k$ atoms. (3)~The sum $\sum n_i^2$, and with it the largest cluster, has a tail like a bell curve: the probability that $\sum n_i^2$ exceeds $u^2$ times its mean is at most $2e^{-u^2/2}$. (4)~For the magnet on the cubic lattice, at the critical temperature and above it, a cluster occupies more than $u\,L^{5/2}$ atoms of a cube of side $L$ with a probability of at most $2e^{-u^2/5.74}$, for every $L$. (5)~The constant two thirds is the best possible. The critical magnet in six and more dimensions reaches it for large cubes. In three dimensions simulations stay well below it. With three and with four colours instead of two the inequality fails. (6)~Close to the critical point in three and more dimensions the list of the cluster sizes, divided by a suitable scale, has limits along subsequences that are not trivial. This is a statement about compactness; it does not show that there is only one limit.
+
+The proof assistant Lean~4 has checked (1), the case of four atoms in (2), and (3) for the magnet. We found no earlier statement of (2) for percolation. Its proof is short, so an expert may know it.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:result}
+
+\emph{The question.} Two open questions about the three-dimensional Ising magnet ask to ``determine scaling limits of the associated random-cluster model'' and to ``establish precise relationships between percolation properties and Ising criticality''. We answer neither of them completely. We show that the clusters of the magnet and those of percolation obey the same set of inequalities, with the same constants, and what follows from this near the critical point.
+
+\emph{Setting.} A finite network has atoms and bonds. Every bond is open or closed. A cluster is a set of atoms that are joined by open bonds; an atom without open bonds is a cluster of its own. We write $x\con y$ if the atoms $x$ and $y$ are in the same cluster. There are two models.
+\begin{itemize}
+\item \emph{Percolation.} The bond $e$ is open with the probability $p_e$, independently of the other bonds.
+\item \emph{The magnet.} The probability of a set of open bonds is proportional to the product of $p_e$ over the open bonds, of $1-p_e$ over the closed bonds, and of $2^{\,\text{number of clusters}}$, where $p_e=1-e^{-2K_e}$ and $K_e\ge0$. If every cluster now tosses a coin for its direction, up or down, the atoms are the spins $\sigma_x=\pm1$ of the Ising magnet with the couplings $K_e$ (the coupling is the energy of the bond divided by the temperature). This is the expansion of Fortuin and Kasteleyn~\cite{FK1972}, in the form of Edwards and Sokal~\cite{ES1988}. The simulations of Swendsen and Wang~\cite{SW1987} use it.
+\end{itemize}
+With $q$ in place of $2$ one obtains the random-cluster model with $q$ colours. Percolation is $q=1$, the magnet is $q=2$.
+
+$\E$ is the mean value and $\Pb$ the probability. Let $n_1\ge n_2\ge\dots$ be the numbers of atoms of the clusters. It costs nothing to give the atoms masses $f_x\ge0$ and to let $m_1\ge m_2\ge\dots$ be the masses of the clusters. For $f_x=1$ these are the $n_i$. If $f_x=1$ inside a cube and $f_x=0$ outside, $m_i$ is the number of atoms that the cluster has in the cube. We write
+\begin{equation}\label{eq:XY}
+X=\sum_im_i^2,\qquad Y=\sum_im_i^4,\qquad A=\E X=\sum_{x,y}f_xf_y\,\Pb(x\con y).
+\end{equation}
+For the magnet with $f=1$, $A$ is the mean of the square of the total magnetization, that is, the number of atoms times the susceptibility. So $X$ is what a cluster simulation records to measure the susceptibility.
+
+\emph{Two thirds.} How much does $X$ jump from one configuration to the next?
+
+\begin{theorem}[Two thirds]\label{th:two}
+For percolation and for the magnet, on every finite network and for all masses $f\ge0$,
+\begin{equation}\label{eq:two}
+\Var\Big(\sum_im_i^2\Big)\ \le\ \frac23\,\E\sum_im_i^4 .
+\end{equation}
+For $f=1$ let $\chi_x$ be the mean size of the cluster of the atom $x$. Then
+\begin{equation}\label{eq:sharp}
+\Var\Big(\sum_in_i^2\Big)\ \le\ \frac23\,\Big(\E\sum_in_i^4-\sum_x\chi_x\,(3\chi_x-2)\Big),
+\end{equation}
+with equality for a network of two atoms.
+\end{theorem}
+
+The left side says how much the sum of the squares jumps. The right side is large only if there are large clusters. So the sum of the squares can jump only as much as its largest clusters allow, and the factor is $\frac23$. An example: two atoms with one bond that is open with probability $P$ have $X=4$ or $X=2$, the variance is $4P(1-P)$, and the right side of~\eqref{eq:two} is $\frac23(2+14P)$. Inequality~\eqref{eq:two} has been checked by Lean for both models; \eqref{eq:sharp} is proved in Section~\ref{sec:proofs}.
+
+\emph{Four atoms.} For the magnet formula~\eqref{eq:two} is the inequality of Lebowitz~\cite{Lebowitz1974} for four spins, seen through the clusters. For percolation it comes from the following statement.
+
+\begin{theorem}[Pairs]\label{th:pairs}
+Take $2k$ atoms $x_1,\dots,x_{2k}$ of a finite network; the same atom may occur more than once. For percolation and for the magnet,
+\begin{equation}\label{eq:pairs}
+\Pb\big(\text{every cluster contains an even number of the }x_i\big)\ \le\ \sum_{\text{pairings}}\ \prod_{\text{pairs }\{i,j\}}\Pb(x_i\con x_j),
+\end{equation}
+where the sum runs over the $(2k-1)!!=1\cdot3\cdot5\cdots(2k-1)$ ways to form $k$ pairs.
+\end{theorem}
+
+For four atoms the left side is the probability that $x,y,z,t$ are joined in pairs, in one of three ways, or all four together, and the right side is
+\[
+\Pb(x\con y)\Pb(z\con t)+\Pb(x\con z)\Pb(y\con t)+\Pb(x\con t)\Pb(y\con z).
+\]
+For the magnet the left side of~\eqref{eq:pairs} is the mean of the product of the $2k$ spins, and~\eqref{eq:pairs} is the inequality of Newman~\cite{Newman1975}, for $k=2$ that of Lebowitz. So this half is quoted. For percolation we found no earlier statement. Lean has checked the case $k=2$ for both models.
+
+In other words: colour the clusters of percolation black and white with a fair coin, a model of H\"aggstr\"om~\cite{Haggstrom2001}, and add up black minus white. The sum
+\begin{equation}\label{eq:S}
+S=\sum_i\varepsilon_i\,m_i ,\qquad\varepsilon_i=\pm1\text{ independent fair coins},
+\end{equation}
+obeys the same inequalities as the magnetization of an Ising magnet: none of its even moments is larger than that of a bell curve with the same variance.
+
+\emph{Tails.} The inequality for $2k$ atoms limits how often $X$ is large.
+
+\begin{theorem}[Tails]\label{th:tail}
+For percolation and for the magnet, on every finite network, for all masses $f\ge0$ and all $u\ge0$, $h$ and $k\ge1$,
+\begin{equation}\label{eq:tail}
+\E\prod_i\cosh(hm_i)\le e^{h^2A/2},\qquad
+\Pb\big(X\ge u^2A\big)\le2e^{-u^2/2},\qquad
+\E X^k\le(2k-1)!!\,A^k .
+\end{equation}
+In particular the largest cluster satisfies $\Pb\big(m_1\ge u\sqrt A\,\big)\le2e^{-u^2/2}$.
+\end{theorem}
+
+For the magnet the first two inequalities have been checked by Lean (the second one for $A>0$). The case $k=2$ of the third says $\Var X\le2A^2$. So $M$ independent configurations of a cluster simulation give the susceptibility with a relative standard error of at most $\sqrt{2/M}$, for every network and at every temperature.
+
+\emph{The critical magnet in space.} In the cubic lattice the infrared bound of Fr\"ohlich, Simon and Spencer~\cite{FSS1976} limits $A$ for a cube, up to and including the critical temperature. Together with Theorem~\ref{th:tail} this gives numbers.
+
+\begin{corollary}[Clusters in a cube]\label{co:cube}
+Take the magnet on the infinite cubic lattice at the critical temperature or above it, $K\le\Kc$, and a cube of side $L$. For every $u\ge0$ and every $L$ the probability that some cluster has at least $u\,L^{5/2}$ of its atoms in the cube is at most $2e^{-u^2/5.74}$.
+\end{corollary}
+
+For $u=6$ this is less than $0.0038$ and for $u=8$ less than $0.00003$. The true largest cluster is expected to grow like $L^{2.482}$, where the exponent is $3-\Delta_\sigma$ with $\Delta_\sigma=0.51815$ from the conformal bootstrap~\cite{KPSV2016}. So the power $\frac52$ is close to the expected one. For percolation in three dimensions we know of no such bound on $A$, so the corollary has no counterpart there.
+
+\emph{Where the limit is reached and where it fails.} Let
+\begin{equation}\label{eq:R}
+R=\frac{3\,\Var X}{2\,\E Y},\qquad\text{so that Theorem~\ref{th:two} says }R\le1 .
+\end{equation}
+The number $1-R$ has a meaning. With the coins of~\eqref{eq:S} one has $\E S^2=\E X$ and $\E S^4=\E(3X^2-2Y)$, so the fourth cumulant of $S$, which is zero for a bell curve, is
+\begin{equation}\label{eq:kappa}
+\kappa_4=\E S^4-3(\E S^2)^2=3\Var X-2\,\E Y=-2\,(1-R)\,\E Y .
+\end{equation}
+So $R=1$ means that to this order the coins produce a bell curve.
+
+\begin{proposition}[The best constant]\label{pr:best}
+\begin{enumerate}[label=(\alph*)]
+\item On the complete graph with $n$ atoms, where all pairs of atoms have the coupling $\beta/n$ with $\beta<1$, the magnet has $\liminf_{n\to\infty}R\ge1-\dfrac{1-\beta}{1+2\beta}$. This tends to $1$ for $\beta\to1$. So $\frac23$ cannot be replaced by a smaller number.
+\item For the magnet on the lattice $\mathbb Z^d$ at its critical temperature, with $f=1$ on the cube $\{-n,\dots,n\}^d$, there is a constant $C$ with $0\le1-R\le C/n^2$ for $d>6$ and $0\le1-R\le C(\ln n)^2/n^2$ for $d=6$.
+\end{enumerate}
+\end{proposition}
+
+Part~(b) rests on theorems of van Engelenburg, Garban, Panis and Severo~\cite{EGPS2025}, a preprint, and on classical ones. In three dimensions we have only measurements: $R=0.52(1)$ for the magnet and $R=0.422(5)$ for percolation on critical cubes of side $64$ (Section~\ref{sec:limit}, Figure~\ref{fig:R}). With more than two colours the inequality is not true in general. On the complete graph we find $R=1.0072$ for $q=3$ with $400$ atoms and $R=1.0132$ for $q=4$ with $120$ atoms. This was computed with an exact recursion in floating-point numbers.
+
+\emph{Limits of the list of clusters.} Divide all sizes by one number $s$ and let the cube grow. Does the list of the sizes have a limit?
+
+\begin{theorem}[Limits along subsequences]\label{th:limits}
+Let $d\ge3$, let $0<\rho<1$, and take cubes of side $L$ in $\mathbb Z^d$ with free walls and $f=1$. For the magnet there are couplings $K_L\to\Kc$, and for percolation there are probabilities $p_L\to\pc$, such that $\E Y/(\E X)^2=\rho$ for all large $L$. Put $s_L=\sqrt{\E X}$ at these points. Then there is a sequence of sides along which the list $(n_1,n_2,\dots)/s_L$ converges in distribution to a random list $M_1\ge M_2\ge\dots\ge0$ with
+\[
+\E\sum_iM_i^2\le1,\qquad\E\sum_iM_i^4=\rho,\qquad\Pb\Big(\sum_iM_i^2\ge u^2\Big)\le2e^{-u^2/2},\qquad\Pb(M_1>0)>0 .
+\]
+The scale grows faster than for independent atoms, $s_L/L^{d/2}\to\infty$, and for the magnet more slowly than the cube, $s_L/L^d\to0$.
+\end{theorem}
+
+This is a result about compactness, and no more. It says that near the critical point there is a scale on which large clusters remain. It does not say that all subsequences have the same limit, it says nothing about shapes or symmetries of the clusters, and it does not treat the critical point itself.
+
+\section{Proofs of the inequalities}\label{sec:proofs}
+
+\emph{Proof of Theorem~\ref{th:pairs} for percolation.} Let $G$ be the event on the left of~\eqref{eq:pairs}, and suppose that it happens. Choose in every cluster a tree of open bonds that joins all its atoms. If an atom occurs twice in the list $x_1,\dots,x_{2k}$, pair these two with each other; they are joined by a path without bonds. Repeat this until a set $T$ of different atoms is left. Every tree contains an even number of them. Let $F$ be the set of those bonds of the trees that separate the atoms of $T$ in their tree into two odd parts.
+
+At an atom of $T$ the number of bonds of $F$ is odd, and at every other atom it is even. Indeed, take an atom $v$ out of its tree. The tree falls into branches, one for each bond at $v$, and the bond belongs to $F$ if its branch contains an odd number of atoms of $T$. Together the branches contain all atoms of $T$ in the tree except possibly $v$, and this number is odd exactly if $v$ is in $T$.
+
+$F$ contains no closed path. If $F$ is not empty, it has a path between two atoms with only one bond of $F$. These two atoms belong to $T$. Take the bonds of this path out of $F$ and the two atoms out of $T$. What remains has the same property, because in the inside of the path every atom loses two bonds. So in the end $F$ has been divided into paths without a common bond that join the atoms of $T$ in pairs.
+
+Hence, if $G$ happens, there is a way to form $k$ pairs such that all pairs are joined by open paths and no bond is used by two of them. By the inequality of van den Berg and Kesten~\cite{BK1985} the probability of this event, for given pairs, is at most the product of the probabilities $\Pb(x_i\con x_j)$. Add over all ways to form the pairs. \qed
+
+The magnet does not have the inequality of van den Berg and Kesten in general, so this proof does not work for it. We do not know a proof that treats both cases together.
+
+\emph{Proof of Theorem~\ref{th:tail}.} By~\eqref{eq:S}, for a fixed configuration of the bonds, the mean over the coins of $\prod_j\varepsilon(x_j)$ is $1$ if every cluster contains an even number of the $x_j$ and $0$ otherwise. So
+\[
+\E S^{2k}=\sum_{x_1,\dots,x_{2k}}f_{x_1}\cdots f_{x_{2k}}\,\Pb(G)\ \le\ (2k-1)!!\,A^k
+\]
+by Theorem~\ref{th:pairs}. Multiply by $h^{2k}/(2k)!$ and add: $\E e^{hS}\le e^{h^2A/2}$. The mean over the coins of $e^{hS}$ is $\prod_i\cosh(hm_i)$, which gives the first inequality of~\eqref{eq:tail}.
+
+The mean over the coins of $S^2$ is $X$. Both $t\mapsto t^k$ and $t\mapsto\cosh(h\sqrt t)$ are convex for $t\ge0$ (the second is a power series in $t$ with positive coefficients). So by Jensen's inequality the mean over the coins of $S^{2k}=(S^2)^k$ is at least $X^k$, and
+\begin{equation}\label{eq:jensen}
+\prod_i\cosh(hm_i)\ge\cosh(h\sqrt X).
+\end{equation}
+The first of these gives $\E X^k\le\E S^{2k}\le(2k-1)!!\,A^k$. From~\eqref{eq:jensen} we get $\Pb(X\ge u^2A)\,\cosh(hu\sqrt A)\le e^{h^2A/2}$. Take $h=u/\sqrt A$ and use $\cosh(u^2)\ge\frac12e^{u^2}$. The last statement follows from $m_1^2\le X$. \qed
+
+\emph{Proof of Theorem~\ref{th:two}.} For $k=2$ we have $\E S^4\le3A^2$, that is, $3\E X^2-2\,\E Y\le3(\E X)^2$ by~\eqref{eq:kappa}. This is~\eqref{eq:two}.
+
+Now let $f=1$ and let $N$ be the number of atoms. Put $P_{xy}=\Pb(x\con y)$, and let $D(x,y,z,t)$ be the right side of~\eqref{eq:pairs} minus the left side for four atoms. Then $2\,\E Y-3\Var X$ is the sum of $D$ over all quadruples, and $D\ge0$. If some of the four atoms are equal, $D$ is known exactly:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+pattern & number of patterns & $D$ & sum over the atoms\\
+\midrule
+all four equal & $1$ & $2$ & $2N$\\
+three equal, one different & $4$ & $2P_{xy}$ & $8\sum_{x\ne y}P_{xy}$\\
+two equal pairs & $3$ & $2P_{xy}^2$ & $6\sum_{x\ne y}P_{xy}^2$\\
+$x$ twice, and $y\ne z$ & $6$ & $2P_{xy}P_{xz}$ & $12\sum P_{xy}P_{xz}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the last line, $D=P_{yz}+2P_{xy}P_{xz}-\Pb(y\con z)$. Let $t_x=\sum_{y\ne x}P_{xy}$ and $b_x=\sum_{y\ne x}P_{xy}^2$. Together the four lines give
+\begin{equation}\label{eq:full}
+2\,\E Y-3\Var X\ \ge\ \sum_x\big(2+8t_x+12t_x^2-6b_x\big),
+\end{equation}
+with equality if $N\le3$, because then no four atoms are different. Since $b_x\le t_x^2$ and $\chi_x=1+t_x$, the bracket is at least $2+8t_x+6t_x^2=2\chi_x(3\chi_x-2)$. This is~\eqref{eq:sharp}. For two atoms $b_x=t_x^2$, so there is equality. \qed
+
+On an infinite lattice below $\pc$ or $\Kc$, where the mean values of the powers of the cluster sizes are finite, \eqref{eq:sharp} holds per atom. With $C(z)$ for the cluster of the atom $z$ and $\chi=\E|C(0)|$ it reads $\sum_z\mathrm{Cov}\big(|C(0)|,|C(z)|\big)\le\frac23\big(\E|C(0)|^3-\chi(3\chi-2)\big)$.
+
+\emph{Many atoms in one cluster.} If $S$ is far from a bell curve, then clusters with a fixed share of the scale $\sqrt A$ must exist.
+
+\begin{proposition}\label{pr:forced}
+Let $\rho=\E Y/A^2$ and $Q=\E S^4/(\E S^2)^2$. For percolation and for the magnet
+\[
+\frac{3-Q}2\ \le\ \rho\ \le\ Q,\qquad\text{and}\qquad\Pb\big(m_1\ge\sqrt{\varepsilon A}\,\big)\ \ge\ \frac{(\rho-\varepsilon)^2}{105}\quad\text{for }0<\varepsilon<\rho .
+\]
+\end{proposition}
+\begin{proof}
+$QA^2=3\,\E X^2-2\,\E Y$. Since $\E X^2\ge A^2$, the first inequality follows. Since $Y\le X^2$, $QA^2\ge\E X^2\ge\E Y$. Next, $Y\le m_1^2X$. Put $X'=X/A$ and $M=m_1^2/A\le X'$. Then
+\[
+\rho\le\E(MX')\le\varepsilon\,\E X'+\E\big(X'^2;\,M\ge\varepsilon\big)\le\varepsilon+\big(\E X'^4\;\Pb(M\ge\varepsilon)\big)^{1/2},
+\]
+and $\E X'^4\le7!!=105$ by Theorem~\ref{th:tail}.
+\end{proof}
+The critical cube with periodic walls has $Q=1.6036(1)$~\cite{Hasenbusch2010}, so there $0.698\le\rho\le1.604$. We measure $\rho=1.46(1)$ at $L=64$.
+
+\emph{The cluster of the wall.} There is a version for a magnet in a field $h_x\ge0$ that may differ from atom to atom. A wall of spins that point up is the limit $h_x\to\infty$ there. Tie every atom with a field to one additional atom by a bond that is open with the probability $1-e^{-2h_x}$. Let $n_{\mathrm w}$ be the number of atoms that are joined to the additional atom, and let $X_{\mathrm o}$ be the sum of the squares over the other clusters.
+
+\begin{proposition}\label{pr:wall}
+For the magnet with fields $h_x\ge0$ and $u\ge0$
+\[
+\Pb\big(n_{\mathrm w}\ge\E n_{\mathrm w}+u\sqrt{\Var S}\,\big)\le e^{-u^2/2},\qquad\Var S=\Var\,n_{\mathrm w}+\E X_{\mathrm o},
+\]
+where $S$ is the total magnetization.
+\end{proposition}
+\begin{proof}
+Now $S=n_{\mathrm w}+\sum\varepsilon_in_i$ with the sum over the other clusters, so $\E S=\E n_{\mathrm w}$ and $\Var S$ is as stated. Let $\varphi(t)=\ln\E e^{tS}$ for $t\ge0$. Its second derivative is the variance of $S$ in the fields $h_x+t$. By the inequality of Griffiths, Hurst and Sherman~\cite{GHS1970} it does not grow with $t$. So $\varphi(t)\le t\,\E n_{\mathrm w}+\frac12t^2\Var S$. On the other hand $\E e^{tS}=\E\big(e^{tn_{\mathrm w}}\prod\cosh(tn_i)\big)\ge\E e^{tn_{\mathrm w}}$. The claim follows with $t=u/\sqrt{\Var S}$.
+\end{proof}
+To a third question of the list, the classification of the equilibrium states with given walls, we can add only this: the cluster of a wall of spins up has at most the upward fluctuations of a bell curve.
+
+\section{The critical magnet in space}\label{sec:cube}
+
+\emph{Proof of Corollary~\ref{co:cube}.} Let $Q$ be the cube, $f=1$ on $Q$ and $f=0$ elsewhere. In~\cite[proof of Theorem~2(a)]{Algorithm} it is shown that
+\begin{equation}\label{eq:ir}
+A=\sum_{x,y\in Q}\avg{\sigma_x\sigma_y}\ \le\ 2.87\,L^5\qquad\text{for }\tfrac15\le K\le\Kc
+\end{equation}
+in every box with free walls that contains $Q$. The proof combines the infrared bound with the integral over a cube; the constant is $\frac{3\pi}{16}\big(\frac1t-t\big)=2.868\dots$ with $t=\tanh\frac15$, and $\frac15<\Kc$ is also proved there. For $K<\frac15$ the sum is smaller, since correlations grow with $K$ (Griffiths). Theorem~\ref{th:tail} gives for every such box
+\[
+\Pb(m_1\ge v)\le\Pb(X\ge v^2)\le2e^{-v^2/2A}\le2e^{-v^2/(5.74\,L^5)} .
+\]
+Put $v=uL^{5/2}$ and let the box grow. Since the probabilities for connections grow with the box, the statement carries over to the infinite lattice. For $K\le\Kc$ there is only one state, because the magnet has no spontaneous magnetization at $\Kc$~\cite{ADCS2015}; so it does not matter which walls we chose. \qed
+
+\section{Where two thirds is reached and where it fails}\label{sec:limit}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_two_thirds.pdf}
+\caption{The ratio $R=3\Var(\sum n_i^2)/(2\,\E\sum n_i^4)$ may not exceed $1$ (dashed line) for percolation and for the magnet. (a)~Critical cubes with periodic walls in three dimensions, simulation. The error bars are one standard error. (b)~The complete graph with $n$ atoms, computed: for every $n$ and every number $q$ of colours the largest value of $R$ over all temperatures. With $q=3$ and $q=4$ colours the line is crossed.}\label{fig:R}
+\end{figure}
+
+\emph{Proof of Proposition~\ref{pr:best}.} By~\eqref{eq:kappa}, $1-R=|\kappa_4|/(2\,\E Y)$.
+
+(a) The sum over the states of the complete graph is an integral over one variable. For $\beta<1$ the method of steepest descent gives $\frac1n\ln\E e^{hS}\to g(h)$, uniformly for complex $h$ near $0$, where $m=g'(h)$ solves $h=\operatorname{artanh}m-\beta m=(1-\beta)m+\frac13m^3+\dots$. So all derivatives at $h=0$ converge as well, and $\kappa_4/n\to g''''(0)=-2/(1-\beta)^4$. For $\E Y$, choose the spins first. The clusters are then those of percolation inside the set of the spins up and inside the set of the spins down. Each set has $\frac n2+o(n)$ atoms with a probability that tends to $1$, and the bonds are open with the probability $1-e^{-2\beta/n}$. So the size of the cluster of an atom converges in distribution to the total number of members of a family tree in which everybody has a Poisson number of children with mean $\beta$. The third moment of this number is $(1+2\beta)/(1-\beta)^5$. By Fatou's lemma $\liminf\E Y/n\ge(1+2\beta)/(1-\beta)^5$. Divide.
+
+(b) Let $\Lambda=\{-n,\dots,n\}^d$. We use three quoted facts for the critical magnet. (i)~$c|x|^{2-d}\le\avg{\sigma_0\sigma_x}\le C|x|^{2-d}$ for $d>4$; the upper bound is the infrared bound, and the lower one is quoted in~\cite[(2.26)]{EGPS2025}. (ii)~The probability that the cluster of the atom $0$ reaches the distance $n$ is at most $C/n^2$ for $d>6$ and at most $C\ln n/n^2$ for $d=6$~\cite[Theorems 1.7 and 1.8]{EGPS2025}. (iii)~The tree diagram bound of Aizenman~\cite{Aizenman1982}: the number $D$ of Section~\ref{sec:proofs} is at most $2\sum_u\avg{\sigma_x\sigma_u}\avg{\sigma_y\sigma_u}\avg{\sigma_z\sigma_u}\avg{\sigma_t\sigma_u}$ (in this form in~\cite[(1.22)]{ADC2021}).
+
+For $x\in\Lambda$ let $a_x$ be the number of atoms of $\Lambda$ in the cluster of $x$ at a distance of at least $n/4$ from $x$. By~(i) $\E a_x\ge cn^2$. By~(ii) the probability $\pi$ of $a_x>0$ is at most $C/n^2$, for $d=6$ with the factor $\ln n$. H\"older's inequality gives $\E a_x\le(\E a_x^3)^{1/3}\pi^{2/3}$, so $\E a_x^3\ge(cn^2)^3/\pi^2\ge c'n^{10}$, for $d=6$ divided by $(\ln n)^2$. Adding over $x$,
+\[
+\E Y=\sum_{x\in\Lambda}\E|C(x)\cap\Lambda|^3\ \ge\ c''\,n^{d+10}\qquad\big(d=6:\ c''\,n^{16}/(\ln n)^2\big).
+\]
+By~(iii) $|\kappa_4|\le2\sum_u\big(\sum_{x\in\Lambda}\avg{\sigma_x\sigma_u}\big)^4$. For $|u|\le2n$ the inner sum is at most $Cn^2$, which contributes at most $Cn^{d+8}$. For $|u|>2n$ it is at most $Cn^d|u|^{2-d}$, and the sum of the fourth powers is again at most $Cn^{d+8}$. Divide. \qed
+
+For percolation on the complete graph $R$ grows with $n$ in much the same way in our computations (Figure~\ref{fig:R}(b)). In high dimensions we have no proof of~(b) for percolation, because we know of no counterpart to~(iii).
+
+\emph{Three dimensions.} Table~\ref{tab:R} and Figure~\ref{fig:R}(a) show $R$ for critical cubes with periodic walls, from our own simulations at $\Kc=0.221654626$~\cite{Ferrenberg2018} and $\pc=0.248812$~\cite{WZZGD2013}. For percolation the values hardly change with the side, and for the magnet they grow slowly. As a test, the magnet gives $Q=1.585(6)$ at $L=32$. An earlier paper~\cite{Paths} gave $1.585(3)$ for the same cube with another program; the limit for large cubes is $1.6036(1)$~\cite{Hasenbusch2010}. In space $R$ stays clearly below $1$ in these measurements. By~\eqref{eq:kappa} this is the well-known fact that the magnetization of the critical cube has no bell curve. New is the comparison: percolation is further away from the limit than the magnet.
+
+\begin{table}[t]
+\centering\small
+\caption{Critical cubes with periodic walls: $R$ of~\eqref{eq:R}, the ratio $\rho=\E Y/(\E X)^2$, and the share $\E n_1^2/\E X$ of the largest cluster in the sum of the squares. In brackets: one standard error in units of the last digit.}\label{tab:R}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+ & \multicolumn{3}{c}{magnet} & \multicolumn{3}{c}{percolation}\\
+$L$ & $R$ & $\rho$ & share & $R$ & $\rho$ & share\\
+\midrule
+$4$ & $0.402(2)$ & $1.239(1)$ & $0.9178(5)$ & $0.3883(7)$ & $1.1660(8)$ & $0.8864(2)$\\
+$8$ & $0.460(2)$ & $1.336(2)$ & $0.9347(5)$ & $0.418(1)$ & $1.210(1)$ & $0.8959(4)$\\
+$16$ & $0.500(4)$ & $1.408(5)$ & $0.9442(9)$ & $0.423(2)$ & $1.224(2)$ & $0.9008(4)$\\
+$32$ & $0.505(3)$ & $1.429(4)$ & $0.9511(6)$ & $0.424(1)$ & $1.231(2)$ & $0.9039(5)$\\
+$64$ & $0.52(1)$ & $1.46(1)$ & $0.953(2)$ & $0.422(5)$ & $1.227(5)$ & $0.903(1)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{More colours.} For $q$ colours on the complete graph there is a recursion for the sums over all configurations, in which one takes out the cluster of the first atom. It adds only positive terms, so rounding errors stay small. Figure~\ref{fig:R}(b) shows the largest $R$ over all bond probabilities. For $q=3$ it is $0.9943$ with $360$ atoms and $1.0072$ with $400$ atoms; for $q=4$ it is $0.9780$ with $100$ and $1.0132$ with $120$ atoms. With $600$ atoms percolation has $0.858$ and the magnet $0.891$. The reason is the jump of the order parameter that this model has for $q>2$~\cite{BGJ1996}: near the jump $X$ is either small or of the order $n^2$, and if the probability of the large value is small, $R$ comes close to $\frac32$. On random networks with up to six atoms we found no violation for $q=3$.
+
+\emph{A remark on the thresholds.} By the comparison of Fortuin and Kasteleyn the clusters of the magnet contain those of percolation with $p=\tanh K$. So $\tanh\Kc\le\pc$. With the proved bound $\Kc>0.21717$~\cite{Bounds} this gives $\pc>0.21381$ for bond percolation on the cubic lattice. Wierman~\cite{Wierman2015} lists $0.213490$ as the proved lower bound, from the counting of paths. The gain is small.
+
+\section{Limits near the critical point}\label{sec:limits}
+
+\emph{Proof of Theorem~\ref{th:limits}.} We write the proof for the magnet. For percolation replace $K$ by $p$ and use the theorems named at the end. Let $\rho_L(K)=\E Y/(\E X)^2$ in the cube of side $L$. For fixed $L$ it is a continuous function of $K$.
+
+\emph{Below the critical coupling $\rho_L$ tends to $0$.} Let $K<\Kc$. The probability that $0,y,z,t$ are in one cluster is at most each of $P_{0y}$, $P_{0z}$, $P_{0t}$, so it is at most $(P_{0y}P_{0z}P_{0t})^{1/3}$. Hence $\E|C(0)|^3\le\big(\sum_y\avg{\sigma_0\sigma_y}^{1/3}\big)^3$, which is finite because the correlations fall exponentially~\cite{ABF1987}. In the cube $\E Y=\sum_x\E|C(x)|^3\le CL^d$ and $\E X\ge L^d$, so $\rho_L\le C/L^d$.
+
+\emph{Above it $\rho_L$ tends to $1$.} Let $K>\Kc$, outside of an at most countable set that Pisztora's theorem excludes. By this theorem~\cite{Pisztora1996}, which holds down to $\Kc$ by the result of Bodineau~\cite{Bodineau2005}, the following has a probability that tends to $1$: one cluster has $(\theta+o(1))L^d$ atoms, where $\theta>0$ is the density of the infinite cluster, and all other clusters have $o(L^d)$ atoms each. The others then contribute $o(L^{2d})$ to $X$. Since $X\le L^{2d}$ and $Y\le L^{4d}$ always, $\E X/L^{2d}\to\theta^2$ and $\E Y/L^{4d}\to\theta^4$. So $\rho_L\to1$.
+
+\emph{The sequence $K_L$.} For every small $\delta>0$ and all large $L$ we have $\rho_L<\rho$ at $K=\Kc-\delta$ and $\rho_L>\rho$ at some $K$ between $\Kc$ and $\Kc+\delta$. So $\rho_L=\rho$ at some point between them. Let $\delta\to0$ slowly.
+
+\emph{The scale.} $\E X$ grows with $K$. So for large $L$ the ratio $\E X/L^d$ at $K_L$ is at least its value at $\Kc-\delta$. That value tends to the susceptibility at $\Kc-\delta$, which is as large as we like if $\delta$ is small~\cite{ABF1987}. In the same way $\E X/L^{2d}$ at $K_L$ is at most about $\theta^2$ at $\Kc+\delta$. For the magnet $\theta$ is the spontaneous magnetization, which tends to $0$ for $\delta\to0$~\cite{ADCS2015}. For percolation this last step is not known in dimensions $3$ to $10$; for $d>10$ it is proved~\cite{FvdH2017}.
+
+\emph{The limit.} Let $M_i=n_i/s_L$ and $X'=X/\E X$. Since $M_i^2\le X'$ and $\E X'=1$, every single entry of the list stays bounded in probability. So there is a sequence of sides along which the list converges in distribution, entry by entry. The entries fall, so $iM_i^2\le X'$ and
+\[
+\sum_{i>k}M_i^4\le\frac{X'}k\sum_{i>k}M_i^2\le\frac{X'^2}k,\qquad\E X'^2\le3 .
+\]
+So the tail of the sum of the fourth powers is small uniformly in $L$. The first $k$ terms are bounded by $X'^2$, whose square has a mean of at most $105$. Therefore the mean of $\sum M_i^4$ converges, and its limit is $\rho$. In particular $M_1$ cannot be zero with probability $1$. The other two statements follow from Fatou's lemma and Theorem~\ref{th:tail}.
+
+\emph{Percolation.} The mean of the third power of the cluster size is finite below $\pc$~\cite{AB1987}. Above $\pc$ the theorem of Pisztora holds down to $\pc$ by the result of Grimmett and Marstrand~\cite{GM1990}. The mean cluster size grows without limit for $p\to\pc$ from below~\cite{AN1984}. \qed
+
+\section{What Lean has checked}\label{sec:lean}
+
+The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked the statements of Table~\ref{tab:lean} for every finite network. The file \texttt{Clusters.lean} has 963 lines. It builds on the files of earlier papers of the author~\cite{Scaling,Windows}, which contain the inequality of Lebowitz and the bound $\avg{e^{hS}}\le e^{h^2\avg{S^2}/2}$. There are no gaps, and only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used.
+
+\begin{table}[t]
+\centering\small
+\caption{What Lean has checked. $m$ are the masses of the clusters for arbitrary masses $f\ge0$ of the atoms.}\label{tab:lean}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{103mm}@{}}
+\toprule
+name in Lean & statement\\
+\midrule
+\texttt{fk\_expansion} & the expansion of Fortuin and Kasteleyn for a finite network\\
+\texttt{second\_moment}, \texttt{fourth\_moment} & $\avg{S^2}=\E X$ and $\avg{S^4}=\E(3X^2-2Y)$ for the magnet\\
+\texttt{field\_clusters} & $\avg{e^{hS}}=\E\prod\cosh(hm)$ for the magnet\\
+\texttt{cluster\_variance} & formula~\eqref{eq:two} for the magnet\\
+\texttt{cluster\_variance\_count} & for the magnet with $f=1$ and at least two atoms: $\Var\sum n^2\le\frac23(\E\sum n^4-\E\sum n^2)$, a weaker form of~\eqref{eq:sharp}\\
+\texttt{cluster\_gauss}, \texttt{cluster\_tail} & the first two inequalities of~\eqref{eq:tail} for the magnet, the second one for $A>0$\\
+\texttt{van\_den\_berg\_kesten} & the inequality of van den Berg and Kesten for two events of the form ``there is an open set of bonds that belongs to a given family''\\
+\texttt{percolation\_four} & formula~\eqref{eq:pairs} for percolation and four atoms\\
+\texttt{percolation\_variance} & formula~\eqref{eq:two} for percolation\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The proof for percolation in Lean does not choose trees. It works with sets of bonds and their boundary, the atoms with an odd number of bonds in the set. If four atoms are joined in pairs or all together, they are the boundary of a set of open bonds. One chain inside this set joins two of them, and what remains of the set joins the other two.
+
+\emph{What Lean has not checked.} Formula~\eqref{eq:sharp}, Theorem~\ref{th:pairs} for more than four atoms, Theorem~\ref{th:tail} for percolation, Corollary~\ref{co:cube}, the propositions, Theorem~\ref{th:limits}, and all numbers. The program \texttt{check.py} tests~\eqref{eq:two}, \eqref{eq:sharp}, \eqref{eq:full}, \eqref{eq:pairs} for four and six atoms, \eqref{eq:tail} and Proposition~\ref{pr:wall} on several thousand random networks with up to six atoms and with exact fractions on the cube with eight atoms. It found no violation.
+
+\section{What was known, what is new, what is open}\label{sec:open}
+
+\emph{Known.} The expansion into clusters~\cite{FK1972,ES1988} and the formula $\E S^4=\E(3X^2-2Y)$, which cluster simulations use every day. For the magnet, the inequalities of Lebowitz~\cite{Lebowitz1974} and Newman~\cite{Newman1975} for the spins, and through them the content of Theorem~\ref{th:two} and Theorem~\ref{th:pairs} in another language. For percolation, the inequality of van den Berg and Kesten~\cite{BK1985}, which alone gives $\Var X\le\E Y$, with the constant $1$ instead of $\frac23$. The tree-graph inequalities of Aizenman and Newman~\cite{AN1984} bound the probability that many atoms are in one cluster by sums over trees; inequality~\eqref{eq:pairs} is of a different kind, since it contains no sum over further atoms. For the coloured clusters of H\"aggstr\"om~\cite{Haggstrom2001}, Garet~\cite{Garet2001} proved central limit theorems for the sum~\eqref{eq:S} in large boxes away from $\pc$; Steif and Tykesson~\cite{ST2019} study such colourings in general. The step from $\E\prod\cosh$ to a tail for the largest cluster was used by Camia, Jiang and Newman~\cite{CJN2019} for the magnet in the plane, with constants that are not explicit. For percolation Hutchcroft~\cite{Hutchcroft2021} proved $\Pb(n_1\ge\alpha M)\le e^{-\alpha/9}$ for $\alpha\ge1$, where $M$ is the typical size of the largest cluster. His scale $M$ is never much larger than $\sqrt A$ and can be much smaller; our tail falls faster.
+
+\emph{New, as far as we know.} Theorem~\ref{th:pairs} for percolation; the constant $\frac23$ of Theorem~\ref{th:two} for percolation and the form~\eqref{eq:sharp} for both models; Theorem~\ref{th:tail} for percolation, and its form with explicit constants on every network for the magnet; Corollary~\ref{co:cube}; Proposition~\ref{pr:best}(b); Propositions~\ref{pr:forced} and~\ref{pr:wall}; the failure for three and four colours; and Theorem~\ref{th:limits}. We searched for earlier statements in databases and on the web, not exhaustively; an expert may know the short proof of Theorem~\ref{th:pairs}.
+
+\emph{Open.}
+\begin{itemize}
+\item \emph{The limit itself.} It is not proved in three dimensions that the list of cluster sizes at the critical point has one limit. For the spins, a preprint of Huang~\cite{Huang2026} from this month claims that at the critical temperature of the cubic lattice the spin field has a limit that is not a bell curve. The text was written largely by AI, we know of no independent review, and we have not checked it. Its abstract does not mention the sizes of clusters. We use nothing from it.
+\item \emph{Between one and two colours.} Do Theorems~\ref{th:two} to~\ref{th:tail} hold for $1<q<2$? For $q=0.5$ and $q=1.5$ we found no violation of~\eqref{eq:two} and of the inequality for four atoms on random networks with up to six atoms, but for $q=3$ they show none either.
+\item \emph{The circle property.} For the magnet all zeros of $\E\prod\cosh(hm_i)$ as a function of $h$ are purely imaginary; this is the circle theorem of Lee and Yang~\cite{LeeYang1952}. Is this true for percolation as well? We measured: on 2000 random networks with four to six atoms and on complete graphs with $20$ to $150$ atoms (14 cases) all zeros are where the property wants them. On the complete graph with $60$ atoms and $q=4$, two of the $30$ pairs of zeros are missing. If percolation has the property, further inequalities follow, for example for the sixth moment.
+\item \emph{The number $R$ in three dimensions.} Does it have a limit below $1$ at the critical point? For the magnet this is close to the question whether it differs from a bell curve.
+\end{itemize}
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to number~33, ``percolation connection'', and to number~32, ``random-cluster scaling limit''. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 28 December 2026. No human expert has checked them yet.
+
+Of~\cite{CJN2019,Hutchcroft2021,EGPS2025,ADC2021,ST2019,Wierman2015} we read parts, through machine summaries that quote the statements used here. Of~\cite{BK1985,Garet2001,GHS1970,GM1990,Huang2026} we read the abstracts. The other papers, among them~\cite{Newman1975,Lebowitz1974,Pisztora1996,Bodineau2005,ABF1987,AB1987,AN1984,Aizenman1982}, we know from the literature that quotes them; we looked up only their records. Proposition~\ref{pr:best}(b) and Theorem~\ref{th:limits} depend on such quoted theorems.
+
+The paper comes with the folder \texttt{lean}, which has the proof for Lean with instructions, and with the folder \texttt{programs}: \texttt{check.py} repeats the numbers, \texttt{zeros.py} counts zeros, \texttt{sim.c} simulates cubes, and \texttt{cubes\_*.txt} are its results.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{FK1972} C.~M.~Fortuin, P.~W.~Kasteleyn, On the random-cluster model~I. Introduction and relation to other models, \emph{Physica} \textbf{57} (1972) 536. \href{https://doi.org/10.1016/0031-8914(72)90045-6}{doi:10.1016/0031-8914(72)90045-6}
+\bibitem{ES1988} R.~G.~Edwards, A.~D.~Sokal, Generalization of the Fortuin--Kasteleyn--Swendsen--Wang representation and Monte Carlo algorithm, \emph{Phys. Rev. D} \textbf{38} (1988) 2009. \href{https://doi.org/10.1103/PhysRevD.38.2009}{doi:10.1103/PhysRevD.38.2009}
+\bibitem{SW1987} R.~H.~Swendsen, J.-S.~Wang, Nonuniversal critical dynamics in Monte Carlo simulations, \emph{Phys. Rev. Lett.} \textbf{58} (1987) 86. \href{https://doi.org/10.1103/PhysRevLett.58.86}{doi:10.1103/PhysRevLett.58.86}
+\bibitem{Lebowitz1974} J.~L.~Lebowitz, GHS and other inequalities, \emph{Commun. Math. Phys.} \textbf{35} (1974) 87. \href{https://doi.org/10.1007/BF01646608}{doi:10.1007/BF01646608}
+\bibitem{Newman1975} C.~M.~Newman, Gaussian correlation inequalities for ferromagnets, \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{33} (1975) 75. \href{https://doi.org/10.1007/BF00538350}{doi:10.1007/BF00538350}
+\bibitem{Haggstrom2001} O.~H\"aggstr\"om, Coloring percolation clusters at random, \emph{Stochastic Process. Appl.} \textbf{96} (2001) 213. \href{https://doi.org/10.1016/S0304-4149(01)00115-6}{doi:10.1016/S0304-4149(01)00115-6}
+\bibitem{FSS1976} J.~Fr\"ohlich, B.~Simon, T.~Spencer, Infrared bounds, phase transitions and continuous symmetry breaking, \emph{Commun. Math. Phys.} \textbf{50} (1976) 79. \href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}
+\bibitem{KPSV2016} F.~Kos, D.~Poland, D.~Simmons-Duffin, A.~Vichi, Precision islands in the Ising and $O(N)$ models, \emph{J. High Energy Phys.} \textbf{08} (2016) 036. \href{https://doi.org/10.1007/JHEP08(2016)036}{doi:10.1007/JHEP08(2016)036}
+\bibitem{EGPS2025} D.~van~Engelenburg, C.~Garban, R.~Panis, F.~Severo, One-arm exponents of the high-dimensional Ising model, preprint (2025). \href{https://arxiv.org/abs/2510.23423}{arXiv:2510.23423}
+\bibitem{BK1985} J.~van~den~Berg, H.~Kesten, Inequalities with applications to percolation and reliability, \emph{J. Appl. Probab.} \textbf{22} (1985) 556. \href{https://doi.org/10.2307/3213860}{doi:10.2307/3213860}
+\bibitem{Hasenbusch2010} M.~Hasenbusch, Finite size scaling study of lattice models in the three-dimensional Ising universality class, \emph{Phys. Rev. B} \textbf{82} (2010) 174433. \href{https://doi.org/10.1103/PhysRevB.82.174433}{doi:10.1103/PhysRevB.82.174433}
+\bibitem{GHS1970} R.~B.~Griffiths, C.~A.~Hurst, S.~Sherman, Concavity of magnetization of an Ising ferromagnet in a positive external field, \emph{J. Math. Phys.} \textbf{11} (1970) 790. \href{https://doi.org/10.1063/1.1665211}{doi:10.1063/1.1665211}
+\bibitem{Algorithm} V.~Dang, A polynomial-time algorithm for the critical temperature of the three-dimensional Ising model, 27 December 2026, not published.
+\bibitem{ADCS2015} M.~Aizenman, H.~Duminil-Copin, V.~Sidoravicius, Random currents and continuity of Ising model's spontaneous magnetization, \emph{Commun. Math. Phys.} \textbf{334} (2015) 719. \href{https://doi.org/10.1007/s00220-014-2093-y}{doi:10.1007/s00220-014-2093-y}
+\bibitem{Aizenman1982} M.~Aizenman, Geometric analysis of $\varphi^4$ fields and Ising models. Parts I and II, \emph{Commun. Math. Phys.} \textbf{86} (1982) 1. \href{https://doi.org/10.1007/BF01205659}{doi:10.1007/BF01205659}
+\bibitem{ADC2021} M.~Aizenman, H.~Duminil-Copin, Marginal triviality of the scaling limits of critical 4D Ising and $\lambda\phi^4_4$ models, \emph{Ann. of Math.} \textbf{194} (2021) 163. \href{https://doi.org/10.4007/annals.2021.194.1.3}{doi:10.4007/annals.2021.194.1.3}
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+\bibitem{WZZGD2013} J.~Wang, Z.~Zhou, W.~Zhang, T.~M.~Garoni, Y.~Deng, Bond and site percolation in three dimensions, \emph{Phys. Rev. E} \textbf{87} (2013) 052107. \href{https://doi.org/10.1103/PhysRevE.87.052107}{doi:10.1103/PhysRevE.87.052107}
+\bibitem{Paths} V.~Dang, The paths of the Ising magnet under zooming out: a plane with a fence, two exact paths and a measured one, 28 December 2026, not published.
+\bibitem{BGJ1996} B.~Bollob\'as, G.~Grimmett, S.~Janson, The random-cluster model on the complete graph, \emph{Probab. Theory Relat. Fields} \textbf{104} (1996) 283. \href{https://doi.org/10.1007/BF01213683}{doi:10.1007/BF01213683}
+\bibitem{Bounds} V.~Dang, Certified bounds on the critical exponents and the critical coupling of the three-dimensional Ising model, and the cubic lattice as a sum over spin structures, 25 December 2026, not published.
+\bibitem{Wierman2015} J.~C.~Wierman, An improved upper bound for the bond percolation threshold of the cubic lattice, \emph{Proceedings of the Joint Statistical Meetings} (2015). \href{https://ww2.amstat.org/meetings/proceedings/2015/data/assets/pdf/234195.pdf}{ww2.amstat.org, file 234195.pdf}
+\bibitem{ABF1987} M.~Aizenman, D.~J.~Barsky, R.~Fern\'andez, The phase transition in a general class of Ising-type models is sharp, \emph{J. Stat. Phys.} \textbf{47} (1987) 343. \href{https://doi.org/10.1007/BF01007515}{doi:10.1007/BF01007515}
+\bibitem{Pisztora1996} \'A.~Pisztora, Surface order large deviations for Ising, Potts and percolation models, \emph{Probab. Theory Relat. Fields} \textbf{104} (1996) 427. \href{https://doi.org/10.1007/BF01198161}{doi:10.1007/BF01198161}
+\bibitem{Bodineau2005} T.~Bodineau, Slab percolation for the Ising model, \emph{Probab. Theory Relat. Fields} \textbf{132} (2005) 83. \href{https://doi.org/10.1007/s00440-004-0391-6}{doi:10.1007/s00440-004-0391-6}
+\bibitem{FvdH2017} R.~Fitzner, R.~van~der~Hofstad, Mean-field behavior for nearest-neighbor percolation in $d>10$, \emph{Electron. J. Probab.} \textbf{22} (2017). \href{https://doi.org/10.1214/17-EJP56}{doi:10.1214/17-EJP56}
+\bibitem{AB1987} M.~Aizenman, D.~J.~Barsky, Sharpness of the phase transition in percolation models, \emph{Commun. Math. Phys.} \textbf{108} (1987) 489. \href{https://doi.org/10.1007/BF01212322}{doi:10.1007/BF01212322}
+\bibitem{GM1990} G.~R.~Grimmett, J.~M.~Marstrand, The supercritical phase of percolation is well behaved, \emph{Proc. R. Soc. Lond. A} \textbf{430} (1990) 439. \href{https://doi.org/10.1098/rspa.1990.0100}{doi:10.1098/rspa.1990.0100}
+\bibitem{AN1984} M.~Aizenman, C.~M.~Newman, Tree graph inequalities and critical behavior in percolation models, \emph{J. Stat. Phys.} \textbf{36} (1984) 107. \href{https://doi.org/10.1007/BF01015729}{doi:10.1007/BF01015729}
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+\bibitem{Scaling} V.~Dang, The scaling functions of the Ising magnet: one family at every temperature except the critical one, and a window at the critical one, 27 December 2026, not published.
+\bibitem{Windows} V.~Dang, Limits for the universal amplitude ratios of the Ising magnet, 27 December 2026, not published.
+\bibitem{Garet2001} O.~Garet, Limit theorems for the painting of graphs by clusters, \emph{ESAIM: Probab. Stat.} \textbf{5} (2001) 105. \href{https://doi.org/10.1051/ps:2001104}{doi:10.1051/ps:2001104}
+\bibitem{ST2019} J.~E.~Steif, J.~Tykesson, Generalized divide and color models, preprint version of a paper of 2019. \href{https://arxiv.org/abs/1702.04296}{arXiv:1702.04296}
+\bibitem{CJN2019} F.~Camia, J.~Jiang, C.~M.~Newman, FK--Ising coupling applied to near-critical planar models, \emph{Stochastic Process. Appl.} \textbf{130} (2020) 560. \href{https://doi.org/10.1016/j.spa.2019.02.003}{doi:10.1016/j.spa.2019.02.003}
+\bibitem{Hutchcroft2021} T.~Hutchcroft, Power-law bounds for critical long-range percolation below the upper-critical dimension, \emph{Probab. Theory Relat. Fields} \textbf{181} (2021) 533. \href{https://doi.org/10.1007/s00440-021-01043-7}{doi:10.1007/s00440-021-01043-7}
+\bibitem{Huang2026} T.~C.~Huang, Construction of the three-dimensional Ising conformal field theory, preprint, version~2, 16 December 2026. \href{https://hexagonmath.org/2612.02399}{hexagonmath.org/2612.02399}
+\bibitem{LeeYang1952} T.~D.~Lee, C.~N.~Yang, Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model, \emph{Phys. Rev.} \textbf{87} (1952) 410. \href{https://doi.org/10.1103/PhysRev.87.410}{doi:10.1103/PhysRev.87.410}
+\end{thebibliography}
+\end{document}

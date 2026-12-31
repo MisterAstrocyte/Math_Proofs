@@ -1,0 +1,55 @@
+1. exact fractions, q = 1 and q = 2, p = 1/3 on every bond
+   two atoms   q=1: Var = 0.888889  limit (3) = 0.888889  weaker limit = 2.666667  equal: True  holds: True
+   two atoms   q=2: Var = 0.640000  limit (3) = 0.640000  weaker limit = 1.600000  equal: True  holds: True
+   triangle    q=1: Var = 5.135802  limit (3) = 7.127572  weaker limit = 16.000000  equal: False  holds: True
+   triangle    q=2: Var = 3.482993  limit (3) = 4.163265  weaker limit = 8.380952  equal: False  holds: True
+   cube 2x2x2  q=1: Var = 175.328759  limit (3) = 300.021863  weaker limit = 408.376892  equal: False  holds: True
+   cube 2x2x2  q=2: Var = 57.890294  limit (3) = 76.835941  weaker limit = 107.477901  equal: False  holds: True
+2. random networks (400 for each graph and q): smallest relative slack; every number has to be >= 0 up to rounding
+   two atoms     q=1: variance with all pairs  -1.3e-15, inequality (3)  -1.1e-15, bell curve   5.2e-07, tail   2.2e-02, four atoms   0.0e+00
+   two atoms     q=2: variance with all pairs  -1.3e-15, inequality (3)  -1.1e-15, bell curve   5.2e-07, tail   2.2e-02, four atoms   0.0e+00
+   triangle      q=1: variance with all pairs  -3.5e-15, inequality (3)   4.2e-05, bell curve   5.4e-07, tail   2.2e-02, four atoms   0.0e+00
+   triangle      q=2: variance with all pairs  -2.9e-15, inequality (3)   1.9e-09, bell curve   5.2e-07, tail   2.2e-02, four atoms   0.0e+00
+   K4            q=1: variance with all pairs   7.7e-05, inequality (3)   1.2e-02, bell curve   7.6e-07, tail   2.2e-02, four atoms   7.9e-05
+   K4            q=2: variance with all pairs   1.6e-06, inequality (3)   1.3e-03, bell curve   5.7e-07, tail   2.2e-02, four atoms   1.5e-06
+   K5            q=1: variance with all pairs   1.0e-03, inequality (3)   3.9e-02, bell curve   9.6e-07, tail   2.2e-02, four atoms   8.1e-06
+   K5            q=2: variance with all pairs   1.4e-03, inequality (3)   2.9e-02, bell curve   8.1e-07, tail   2.2e-02, four atoms   3.6e-05
+   K23           q=1: variance with all pairs   7.0e-07, inequality (3)   9.7e-04, bell curve   6.1e-07, tail   2.2e-02, four atoms   4.0e-09
+   K23           q=2: variance with all pairs   4.0e-07, inequality (3)   6.6e-04, bell curve   5.5e-07, tail   2.2e-02, four atoms   8.2e-12
+   ring of 5     q=1: variance with all pairs   1.9e-10, inequality (3)   9.5e-05, bell curve   5.4e-07, tail   2.2e-02, four atoms   4.2e-15
+   ring of 5     q=2: variance with all pairs   5.2e-10, inequality (3)   4.7e-05, bell curve   5.4e-07, tail   2.2e-02, four atoms   5.6e-15
+   octahedron-2  q=1: variance with all pairs   2.4e-03, inequality (3)   4.8e-02, bell curve   9.3e-07, tail   2.2e-02, four atoms   4.2e-07
+   octahedron-2  q=2: variance with all pairs   9.8e-05, inequality (3)   1.1e-02, bell curve   7.9e-07, tail   2.2e-02, four atoms   2.6e-09
+2b. other numbers of colours, the same graphs, 200 random networks each: smallest 1 - R and smallest slack of the four-atom inequality
+   q=0.5: 0.6202  1.2e-12
+   q=1.5: 0.6081  1.2e-13
+   q=3.0: 0.5809  7.1e-15
+2c. circle property: 400 random networks for each of five graphs; largest distance | |z| - 1 | of a zero z = exp(2h) of E prod cosh(h n_i)
+   q=1: 4.7e-12
+   q=1.5: 3.5e-12
+3. six atoms in percolation: largest P(even) / (sum over the 15 pairings)
+   0.998225
+4. the magnet with walls + (atom 0 is the wall): largest P(n_wall >= v) / exp(-(v-E)^2/(2 Var S)), smallest value of minus the third cumulant
+   0.999393 8.26e-07
+5. complete graph with n atoms, q colours, p = lambda/n: 3 Var(X) / (2 E Y), largest value over lambda; only positive terms are added
+   test of the recursion, n = 5, q = 3: 8.8715391719296 8.871539171929598
+   q=1: n=30: 0.6649 at 0.680, n=100: 0.7650 at 0.720, n=300: 0.8277 at 0.760, n=600: 0.8577 at 0.800
+   q=2: n=30: 0.6921 at 1.350, n=100: 0.7976 at 1.525, n=300: 0.8614 at 1.625, n=600: 0.8906 at 1.700
+   q=3: n=300: 0.9730 at 2.590, n=360: 0.9943 at 2.620, n=400: 1.0072 at 2.630, n=500: 1.0365 at 2.660
+   q=4: n=80: 0.9375 at 2.960, n=100: 0.9780 at 3.020, n=120: 1.0132 at 3.060, n=200: 1.1233 at 3.140
+   limit n -> infinity for q = 2, coupling beta/n: 1-(1-b)/(1+2b) = {0.5: 0.75, 0.8: 0.9231, 0.9: 0.9643, 0.95: 0.9828}  at n=600, beta=.8: 0.8859
+6. periodic cubes at the critical point (simulation, sim.c; errors from 40 blocks)
+   percolation L= 4: 3Var/2EY = 0.3883(0.0007)  EY/(EX)^2 = 1.1660(0.0008)  <S^4>/<S^2>^2 = 1.5734(0.0011)  E n1^2/EX = 0.8864(0.0002)
+   percolation L= 8: 3Var/2EY = 0.4178(0.0012)  EY/(EX)^2 = 1.2097(0.0013)  <S^4>/<S^2>^2 = 1.5915(0.0018)  E n1^2/EX = 0.8959(0.0004)
+   percolation L=16: 3Var/2EY = 0.4226(0.0015)  EY/(EX)^2 = 1.2239(0.0017)  <S^4>/<S^2>^2 = 1.5867(0.0022)  E n1^2/EX = 0.9008(0.0004)
+   percolation L=32: 3Var/2EY = 0.4235(0.0015)  EY/(EX)^2 = 1.2310(0.0018)  <S^4>/<S^2>^2 = 1.5808(0.0021)  E n1^2/EX = 0.9039(0.0005)
+   percolation L=64: 3Var/2EY = 0.4221(0.0045)  EY/(EX)^2 = 1.2268(0.0051)  <S^4>/<S^2>^2 = 1.5821(0.0060)  E n1^2/EX = 0.9028(0.0011)
+   magnet      L= 4: 3Var/2EY = 0.4020(0.0015)  EY/(EX)^2 = 1.2393(0.0013)  <S^4>/<S^2>^2 = 1.5177(0.0024)  E n1^2/EX = 0.9178(0.0005)
+   magnet      L= 8: 3Var/2EY = 0.4598(0.0020)  EY/(EX)^2 = 1.3357(0.0023)  <S^4>/<S^2>^2 = 1.5570(0.0032)  E n1^2/EX = 0.9347(0.0005)
+   magnet      L=16: 3Var/2EY = 0.4996(0.0043)  EY/(EX)^2 = 1.4081(0.0052)  <S^4>/<S^2>^2 = 1.5907(0.0072)  E n1^2/EX = 0.9442(0.0009)
+   magnet      L=32: 3Var/2EY = 0.5050(0.0034)  EY/(EX)^2 = 1.4292(0.0042)  <S^4>/<S^2>^2 = 1.5851(0.0055)  E n1^2/EX = 0.9511(0.0006)
+   magnet      L=64: 3Var/2EY = 0.5225(0.0104)  EY/(EX)^2 = 1.4607(0.0136)  <S^4>/<S^2>^2 = 1.6050(0.0177)  E n1^2/EX = 0.9534(0.0018)
+7. numbers
+   tanh(0.21717) = 0.21381908551205317   1-exp(-2*0.2293910295) = 0.36794701985158174   2 sin(pi/18) = 0.34729635533386066
+   (1/t - t)*3 pi/16 at K = 1/5: 2.868145037994809
+   limit 2 exp(-u^2/5.74) for u = 4, 6, 8: ['1.23e-01', '3.78e-03', '2.88e-05']

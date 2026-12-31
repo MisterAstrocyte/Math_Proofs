@@ -1,0 +1,20 @@
+n = 20, q = 1, lambda = 0.5: 10 of 10 pairs of zeros found on the circle
+n = 20, q = 1, lambda =   1: 10 of 10 pairs of zeros found on the circle
+n = 20, q = 1, lambda = 1.5: 10 of 10 pairs of zeros found on the circle
+n = 20, q = 1, lambda = 2.5: 10 of 10 pairs of zeros found on the circle
+n = 40, q = 1, lambda = 0.7: 20 of 20 pairs of zeros found on the circle
+n = 40, q = 1, lambda =   1: 20 of 20 pairs of zeros found on the circle
+n = 40, q = 1, lambda = 1.4: 20 of 20 pairs of zeros found on the circle
+n = 60, q = 1, lambda = 0.8: 30 of 30 pairs of zeros found on the circle
+n = 60, q = 1, lambda = 1.1: 30 of 30 pairs of zeros found on the circle
+n = 100, q = 1, lambda = 0.85: 50 of 50 pairs of zeros found on the circle
+n = 100, q = 1, lambda =   1: 50 of 50 pairs of zeros found on the circle
+n = 100, q = 1, lambda = 1.2: 50 of 50 pairs of zeros found on the circle
+n = 150, q = 1, lambda = 0.9: 75 of 75 pairs of zeros found on the circle
+n = 150, q = 1, lambda = 1.05: 75 of 75 pairs of zeros found on the circle
+n = 20, q = 3, lambda = 1.5: 10 of 10 pairs of zeros found on the circle
+n = 20, q = 3, lambda = 2.3: 10 of 10 pairs of zeros found on the circle
+n = 20, q = 3, lambda = 2.7: 10 of 10 pairs of zeros found on the circle
+n = 60, q = 4, lambda = 2.8: 28 of 30 pairs of zeros found on the circle
+n = 60, q = 4, lambda = 3.0: 28 of 30 pairs of zeros found on the circle
+n = 60, q = 4, lambda = 3.0, finer grid: 28 of 30
