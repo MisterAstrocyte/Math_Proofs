@@ -1,0 +1,87 @@
+# Techniques of the library github.com/anthropics/formal-math, judged against the 44 problems
+
+Source: read-only copy at commit 6bb031d7 (2 December 2026). I read the top README, the six project READMEs, `vp-vnp/Statement.lean`,
+`vp-vnp/Challenge.lean`, and with pdftotext Sections 1 to 3 and Appendices E, L, M, N of `vp-vnp/paper.pdf`, the first pages of
+`eth/paper.pdf`, `isp-hilbert-spaces/paper.pdf` and the four `lattices/papers/*.pdf`. I ran none of its code. The vp-vnp, eth, isp and lattices results were found by an internal Claude model and written by AI models; the vp-vnp README says that
+no human mathematician has checked the proof; the eth and isp READMEs say that Anthropic researchers worked on the presentation (isp: they
+"read and confirmed the paper's argument"). zeta23 and 3sum-apsp formalize papers of human authors (Alpöge–Furman; Alman–Vassilevska Williams).
+Everything below is QUOTED with that status.
+
+"Already in the chat" refers to the 72 techniques of `/home/claude/magnet/js/pairs.js` (steps 24, 34, 37 of the magnet page).
+Marks: **NEW** = not among the 72; **related** = a neighbour of one of the 72 (number given); **no** = does not help.
+
+## A. The list (one sentence each, with its place)
+
+### vp-vnp ("VP ≠ VNP over every field", paper.pdf, Statement.lean)
+| # | technique | place |
+|---|---|---|
+| V1 | A clause sum (sum over bit vectors of products of clause weights) with q literals is the permanent of an M×M matrix, M ≥ 3q, whose entries are affine in one variable each (char ≠ 2); the same for the Hamiltonian cycle polynomial over every field. | Prop. E.1, Cor. E.2 (`prop_grid`, `cor_clauses`, `cor_clauses_hc`) |
+| V2 | A circuit with L gates writes the set-multilinear part of its output as a sum over balanced block sets S of at most L products (rank ≤ L across S), as in depth reduction. | Lemma E.4 (`lem_balanced`) |
+| V3 | Strassen's asymptotic spectrum: "spectral points" (monotone, multiplicative, sub-additive functionals on tensors) evaluate a product of wires exactly as a length in a pseudometric. | Def. 2.1, `lem_exponents`, `lem_hubs` |
+| V4 | An integer identity for two crossing wires gives the Bruhat–Tits (CAT(0)) inequality for these metrics: "prices have nonpositive curvature". | `prop_identity`, `prop_crossing`, `thm_cn` |
+| V5 | Dichotomy: either a flat case (Euclidean configurations are prices) or a contracting case (a uniform gap below the Euclidean rectangle) holds; neither is decided. | Def. 2.1, Thm 2.2 (`thm_alt`) |
+| V6 | Flat case: the complete network polynomial f_{k,ℓ} (wires of ℓ bits on all edges of K_k) is compared with balanced cuts in a Euclidean placement: log L ≥ ℓ k^{3/2}/16. | §2.3, `prop_flat_rate` |
+| V7 | Contracting case: a Poincaré inequality for prices on unitriangular groups over F₂, Strassen duality turning length inequalities into tensor identities ("rerouting laws"), tree networks, and the cutting of weighted nondeterministic computations into short pieces. | `thm_poincare`, `thm_duality`, `thm_laws`, `thm_tree`, `thm_cut` |
+| V8 | Evaluation of the low-degree part of a circuit's output at 0/1 points by a nondeterministic program whose runs are parse trees and only name constants. | `lem_lowdeg` |
+| V9 | Accelerators, postponing named constants, reduction of identities to a finite field, and a self-referential diagonal program with value V = 1 + V. | `lem_postpone`, `prop_next`, `thm_noacc` |
+| V10 | Border complexity over Laurent series k((ε)): the same bound for circuits that only approximate. | Def. 1.3, App. N (`thm_approx`) |
+| V11 | The headline theorem as a black box: every circuit for PERM_m (char ≠ 2) or HC_m (all fields) has more than m^{c (log₂ m)^{1/3}} gates for m ≥ m₀(p), c absolute but not given, m₀ not effective. | Thm 1.1, `Statement.MainTheorem` |
+
+### eth ("A 2^{o(n)} time algorithm for 3-SAT")
+| # | technique | place |
+|---|---|---|
+| E1 | Contracting a tensor network on the complete graph K_K with λ bits per edge costs 2^{e(K)K²λ}; a recursion e(9K^16) ≤ 0.9 e(K) + O(1/K) drives e(K) to 0. | README "key idea", §2–5 |
+| E2 | Nodes on a grid: the two diagonals of a rectangle form a SWAP; per bit SWAP = I − 2·singlet, and grouping by the number of singlets gives λ+1 operators with (row rank)(column rank) ≤ 12^λ (an eight-square identity). | Lemma 2, App. F, H |
+| E3 | Count-preserving sparsification (Dell et al.) to pass from clauses to variables. | App. C, D |
+
+### zeta23 (Alpöge–Furman, arXiv:2608.13637, formalized)
+| # | technique | place |
+|---|---|---|
+| Z1 | Weil's explicit formula for ζ and primitive L-functions (sums over zeros = sums over primes), Riemann–von Mangoldt counting, Stirling for Γ′/Γ. | README "What is proved" |
+| Z2 | A rank–trace inequality ("Lemma R", tight): for atoms of multiplicity ≤ c, 2c·tr(P+Q) − ‖P+Q‖²_F bounds the count of zeros from below; with c = 2 it counts simple zeros, with c = 3 distinct zeros. | `Zeta23/ZeroSide/Mult.lean`, `TightMult.lean` |
+| Z3 | Montgomery's pair correlation with the optimal Montgomery–Taylor window, and the Montgomery–Vaughan generalized Hilbert inequality. | Thm D, README |
+| Z4 | A "ceiling" for a whole class of certificates, proved from 256 integer enclosures obtained by interval arithmetic and checked in the kernel by `decide`. | `Zeta23/PairCeiling/` |
+
+### isp-hilbert-spaces
+| # | technique | place |
+|---|---|---|
+| I1 | A tower of nilpotent operators with cyclic vectors on K₀ ⊂ K₁ ⊂ ⋯, K_{n+1} an orthogonal sum of copies of K_n, T_{n+1} a small perturbation of T_n in every copy; the norm limit has no invariant subspace (Fibers, Splitting, Limit). | paper §2–5 |
+
+### lattices (four papers)
+| # | technique | place |
+|---|---|---|
+| L1 | Quantum sampling of discrete Gaussians on the dual of any integral lattice down to width O(√m), below the smoothing parameter. | paper 1 abstract |
+| L2 | Worst-case to average-case reductions (Ajtai, Regev) extended below the smoothing parameter; a converse of the dual attack. | papers 2, 3 |
+| L3 | Running times stated for programs of a quantum word RAM defined in Lean. | `CryptoDefs/` |
+
+### 3sum-apsp (Alman–Vassilevska Williams, arXiv:2610.06783, formalized)
+| # | technique | place |
+|---|---|---|
+| A1 | Truly subcubic (min,+)-product and APSP for integers of polynomial size via Exact Triangle in sparse lopsided graphs. | README, `EndStatement.lean` |
+| A2 | A word RAM written in Lean core with no Mathlib, so that the five claims are read in one 139-line file. | `EndStatement.lean` |
+
+### The whole repository
+| # | technique | place |
+|---|---|---|
+| R1 | Statement file that imports Mathlib only, a separate Solution file, and Comparator re-checking every proof with a second, independently written kernel (nanoda) in a sandbox. | top README, `.github/scripts/comparator-check.sh` |
+
+## B. Judgement, ranked (best first)
+
+| rank | technique | problem(s) | how it could help | what stands in the way | vs. the 72 |
+|---|---|---|---|---|---|
+| 1 | V11 + V1 (+ Valiant's completeness) | **1, 38** (part), 25/8 marginally | The partition function of a box with free bond strengths is VNP-complete; with V11 it needs super-polynomial circuits, so no Pfaffian, determinant or sum of polynomially many Pfaffians of polynomial size represents it. **Carried out in RESULT.md.** | Rests on a theorem that no human has checked; c and m₀ are not effective, so no concrete box is covered; says nothing about equal bonds or the free energy per site. | **NEW**; related to 24 (Pfaffian), 23 (Arf signs), 27 (easy points), 65 (rings) |
+| 2 | V10 (border) | 1, 38 | Same statement for limits of small circuits: the box polynomial is not even a limit of small Pfaffians. Included in RESULT.md, Theorem 2(b). | Same as rank 1. | **NEW** |
+| 3 | V1 alone (clause sums as permanents) | 38 (formal), 36 | Z of an N-site box with free bonds is, in the low-temperature variables, the permanent of an explicit matrix of size 36N with entries affine in the bond variables (2 clauses, 4 literals per bond). A closed "formula", but a permanent, so useless for computing; with rank 1 the permanent form is optimal up to polynomial size. | Not checked numerically here (QUOTED construction of the library); no information on coefficients. | **NEW** |
+| 4 | R1 (Comparator, second kernel) | all problems with Lean files (2, 5, 8, 14, 36, ...) | A trusted statement file plus a re-check by an independent kernel would make the Lean claims of this chat stronger. | Needs `lake`/comparator, which the brief forbids here; a process step, not mathematics. | **NEW** (process) |
+| 5 | Z2 (rank–trace) | 9, 14, 37 | Count simple or distinct zeros from a trace and a Frobenius norm. With the sums of the path paper, Cauchy–Schwarz gives (Σw_j)²/Σw_j² = 6κ₂²/(4κ₂ − κ₄) as a lower bound for the number of zero pairs. | The number of Lee–Yang zeros of a finite box is known anyway (the degree), and the device says something about multiplicities only with information that we do not have. **Does not help.** | related to 60 (lengths count the zeros) |
+| 6 | Z3 (pair correlation) | 10, 11, 37 | A Montgomery-type pair correlation of Lee–Yang zeros at T_c could be computed from two-point cumulants. | No explicit formula analogous to Weil's for the two-point function; speculative. | NEW but no result |
+| 7 | E1/E2 (tensor networks on K_K) | 2, 42, exact small boxes | Faster exact contraction of dense tensor networks. | The box has treewidth ≈ L², and transfer matrices already give 2^{O(L²)} = 2^{O(N^{2/3})}; E1 gains only for dense (complete-graph) networks, and its gains start beyond n ≈ 10^7. **Does not help.** | no |
+| 8 | Z4 (certified ceilings with `decide`) | 2, 3, 6 | Certified enclosures checked in the kernel. | Already in the chat (44 balls, 58 two levels, 68 whole-number proof). | related to 44, 58, 68 |
+| 9 | L1/L2 (discrete Gaussians, smoothing) | 30, 34 | Discrete Gaussian / integer-valued free fields appear in the rough interface phase. | Quantitative smoothing bounds do not touch the roughening question; **does not help**. | no |
+| 10 | A1 ((min,+) subcubic) | 28 (ground states) | Zero-temperature transfer matrices are (min,+) products. | Box energies are small integers, where (min,+) via fast matrix multiplication was already known; ground states of the ferromagnet are trivial and of ±J glasses NP-hard. **Does not help.** | no |
+| 11 | V2–V9 (spectral points, curvature, Poincaré, duality, diagonalization) | 22, 26 (flows), 25 | Tools for lower bounds on circuits; none speaks about a physical quantity of the magnet. | **Does not help.** | no |
+| 12 | I1 (towers of nilpotent operators) | 22 (fixed point as a limit) | — | Nothing to transfer. **Does not help.** | no |
+| 13 | E3, L3, A2 | — | — | **Does not help.** | no |
+
+Second candidate of the task (eth or zeta23 on Lee–Yang zeros or small magnets): ranks 5–7. I did not find a statement that is both new and
+provable in the time; rank 7 is a clear "no" (the box is not a dense network), ranks 5–6 are ideas only.

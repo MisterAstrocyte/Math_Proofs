@@ -1,0 +1,54 @@
+=== 1. triangle gadget (corners v1, v2, v3; legs c_in at v1, a at v2, c_out at v3) ===
+  f000 = 15/16
+  f001 = 0
+  f010 = 0
+  f011 = 3/8
+  f100 = 0
+  f101 = 3/8
+  f110 = 0
+  f111 = 0
+  general: beta = -a1*a2 kills f110 (20 random rational pairs): OK
+  p = 15/16, q = 3/8, r = 3/8, carry weight gamma = p/r = 5/2, join weight zeta = p^2/q^2 = 25/4
+
+=== 2. chain graph Gamma_m:  EG(Gamma_m) = p^(2m^2) perm(I + Lambda Y) ===
+  m=1: 6 vertices, 8 edges, max degree 3, tuned constants: OK  (0.0s, 2 monomials)
+  m=2: 24 vertices, 34 edges, max degree 3, tuned constants: OK  (0.0s, 5 monomials)
+  m=3: 54 vertices, 78 edges, max degree 3, tuned constants: OK  (0.0s, 16 monomials)
+  m=2, untuned gamma=zeta=1: EG = p^(2m^2) perm(I + Lambda Y), Lambda = ['16/625', '4/25']: OK
+  m=3, untuned gamma=zeta=1: EG = p^(2m^2) perm(I + Lambda Y), Lambda = ['64/15625', '16/625', '4/25']: OK
+  general lemma: arbitrary nonzero constants per triangle/carry/join -> EG = (prod U) perm(I + C o Y)
+    m=2: 3 random choices of all constants: OK
+    m=3: 3 random choices of all constants: OK
+
+=== 3. PERM_m(X) as an exact projection of EG(Gamma_2m + corrector cycle) ===
+  m=1: graph Gamma_2 + cycle: 28 vertices, 38 edges; corrector constant 1+c = (16/15)^8; EG == PERM_1 exactly: OK (0.0s)
+  m=2: graph Gamma_4 + cycle: 100 vertices, 138 edges; corrector constant 1+c = (16/15)^32; EG == PERM_2 exactly: OK (0.0s)
+  m=3: graph Gamma_6 + cycle: 220 vertices, 304 edges; corrector constant 1+c = (16/15)^72; EG == PERM_3 exactly: OK (2.7s)
+  constants used (m=2): 1, -1, 1/2, 5/2, -1/4, 25/4, 29713837...(the corrector)
+
+=== 4. topological embedding into the two-layer box L x L x 2 ===
+  Gamma_1: L = 24, box L x L x 2 has 1152 sites; 196 sites and 198 bonds used; disjoint paths, series reduction returns Gamma_1: OK
+    EG(box subgraph, 196 sites) == EG(Gamma_1) as polynomials: OK
+  Gamma_2: L = 96, box L x L x 2 has 18432 sites; 1896 sites and 1906 bonds used; disjoint paths, series reduction returns Gamma_2: OK
+    EG(box subgraph, 1896 sites) == EG(Gamma_2) as polynomials: OK
+  PERM_1 from the box L x L x 2, L = 112 (2246 sites used, all other bonds 0): EG(box, projected) == PERM_1: OK
+  PERM_2 from the box L x L x 2, L = 400 (23738 sites used, all other bonds 0): EG(box, projected) == PERM_2: OK
+
+=== 4b. physical version on the box: all constant bonds in (-1,1), arcs affine in x ===
+  m=1, L=24 (196 sites): EG(box; v(x)) = const * PERM_1(x): OK;  max |v| at x = I: 0.5 (< 1: True)
+  m=2, L=96 (1896 sites): EG(box; v(x)) = const * PERM_2(x): OK;  max |v| at x = I: 0.5 (< 1: True)
+
+=== 5. sanity: Z = 2^N prod cosh(K) EG(tanh K) on the 2x2x2 box, random rational tanh K ===
+  sum_s prod(1 + v s s') = 141662064/390625 = 2^8 * EG: OK
+
+=== 6. box sizes ===
+  Gamma_m has 6m^2 vertices and 9m^2 - m edges; the layout needs L = 24 m^2 (two layers).
+  projection version (Gamma_2m + cycle) needs L = 4*(6(2m)^2 + 4) = 96 m^2 + 16.
+    m =    1:  affine version L =       24,  projection version L =      112,  spins 2L^2 = 1152
+    m =    2:  affine version L =       96,  projection version L =      400,  spins 2L^2 = 18432
+    m =    3:  affine version L =      216,  projection version L =      880,  spins 2L^2 = 93312
+    m =   10:  affine version L =     2400,  projection version L =     9616,  spins 2L^2 = 11520000
+    m =  100:  affine version L =   240000,  projection version L =   960016,  spins 2L^2 = 115200000000
+  (layout sizes for m = 3 and for the projection graph with m = 1 confirmed by construction)
+
+all checks passed in 30.7 s

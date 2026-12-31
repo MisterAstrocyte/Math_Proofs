@@ -1,0 +1,29 @@
+PAPER 15
+With free bonds, the Ising magnet in space is as hard as the permanent
+Dang Van Viet, Dresden. 28 December 2026, 15:26.
+
+IN ONE SENTENCE
+If every bond may have its own strength, the exact sum of the magnet in space is as hard to calculate as the permanent of a matrix.
+
+HOW SURE
+Proved on paper, Lean checked the local part. The theorem needs no assumption. It was tested by exact calculation for small cases, and Lean has checked the local part.
+
+PLEASE NOTE
+- That there is no short formula follows only if a famous conjecture (VP is not VNP) is true.
+- It says nothing about the ordinary magnet with equal bonds.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+permanent_paper_2026-12-28_1526.pdf (in this folder)
+Its name in the chat was permanent_paper_2026-12-28_1526.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  figures/
+  lean/
+  permanent_paper_2026-12-28_1526.tex
+  programs/
+  techniques.txt
+
+The name of this folder in the chat was as_hard_as_the_permanent.

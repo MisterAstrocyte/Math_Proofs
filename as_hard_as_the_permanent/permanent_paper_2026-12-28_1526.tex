@@ -1,0 +1,284 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\EG}{\mathrm{EG}}
+\newcommand{\perm}{\operatorname{perm}}
+\newcommand{\PERM}{\mathrm{PERM}}
+\newcommand{\Pf}{\operatorname{Pf}}
+\hypersetup{pdftitle={With free bonds, the Ising magnet in space is as hard as the permanent},pdfauthor={Viet Dang}}
+\title{With free bonds, the Ising magnet in space\\ is as hard as the permanent}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+In the plane the Ising magnet has an exact solution because its partition function is the Pfaffian of a matrix of moderate size, even when every bond has its own strength. Is there such a formula in space? We look at the polynomial $\EG$ that the high-temperature expansion gives when every bond $e$ has its own variable $v_e=\tanh K_e$. We prove, with no unproved assumption, that the permanent of every $m\times m$ matrix is obtained from $\EG$ of the slab of two layers $L\times L\times2$, and so of the cube $L\times L\times L$, with $L=96m^2+16$, by putting variables or one of eight rational constants into the bonds. A triangle of three bonds with the strengths $\frac12,\frac12,-\frac14$ does the work. So these lattice polynomials are complete for Valiant's class VNP. The proof is checked by exact computation for small $m$, and its local part (the triangle and its chains, for every length) by the proof assistant Lean. The consequence needs Valiant's conjecture VP$\,\ne\,$VNP: if it holds, no arithmetic circuit, determinant, Pfaffian or sum of polynomially many Pfaffians of polynomial size computes the partition function of the slab or of the cube with free bonds, and if a stronger form holds, not even as a limit; one layer has such a Pfaffian. A claimed proof of VP$\,\ne\,$VNP, with a lower bound $m^{c(\log m)^{1/3}}$ for the permanent, was posted in November 2026 by an AI model and checked by machine; as far as we found, no human mathematician has checked it. If it is right, the bound for the cube becomes $2^{(c'+o(1))(\log L)^{4/3}}$. Nothing follows for the ordinary magnet with equal bonds, for its critical temperature or for its exponents. Whether the plane in a magnetic field is as hard stays open.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:intro}
+
+\emph{The question.} Two of the open problems about the three-dimensional Ising magnet ask for an exact solution (number~1 of the author's list of 44 problems) and for an analytic representation of the free energy (number~38). In the plane both have an answer since Onsager~\cite{Onsager1944}. Behind it is a piece of linear algebra: on a planar network the sum over all states is the Pfaffian of a matrix whose size grows only like the number of bonds (Kasteleyn~\cite{Kasteleyn1963}, Fisher~\cite{Fisher1966}). A Pfaffian is the square root of a determinant, and a determinant can be computed with a number of additions and multiplications that grows like a power of its size. This holds even when every bond has its own strength. In space the same method needs a sum of $2^{2g}$ Pfaffians, where $g$ grows with the number of atoms~\cite{ReggeZecchina2000}, and an earlier paper of the author showed that no free-fermion model of the usual kind becomes critical where the cubic magnet does~\cite{FreeFermions}. Is there another small formula?
+
+\emph{What we compute.} Let every bond $e$ have its own coupling $K_e$, divided by the temperature, and put $v_e=\tanh K_e$. The partition function is then, up to an elementary factor, a polynomial in the $v_e$: the sum over all sets of bonds in which every atom touches an even number of chosen bonds (Section~\ref{sec:defs}). We call it $\EG$, for ``even graphs''. The question becomes: does $\EG$ of a box in space have a small formula built from additions and multiplications, as $\EG$ of the plane has?
+
+\emph{The answer, in two parts that we keep apart.}
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Proved here, with no assumption.} The polynomial $\EG$ of the slab $L\times L\times 2$ already contains every permanent. If one puts the right numbers into most bonds and the matrix entries $x_{ij}$ into a few others, $\EG$ becomes exactly the permanent $\perm(x)$ of an $m\times m$ matrix, for $L=96m^2+16$ (Theorem~\ref{th:main}). The permanent looks like the determinant but has all signs positive; it is the standard hard polynomial of algebraic complexity~\cite{Valiant1979a,Valiant1979b}. So $\EG$ of the slab and of the cube belongs to the hardest class of Valiant's theory, VNP: it is \emph{VNP-complete}.
+\item \emph{A consequence that needs Valiant's conjecture.} If VP$\,\ne\,$VNP, then no formula of polynomial size built from additions and multiplications, and so no determinant, Pfaffian or sum of polynomially many Pfaffians of polynomial size, gives the partition function of the slab or the cube with free bonds; if the stronger form of the conjecture holds, not even as a limit (Theorem~\ref{th:cons}). So, under the conjecture, one layer has such a Pfaffian and two layers have none. The conjecture is a famous problem from 1979; a proof claimed in November 2026 is discussed in Section~\ref{sec:state}.
+\end{enumerate}
+
+\emph{What it does not say.} The theorem is about magnets in which every bond may have its own strength, positive or negative. For the ordinary magnet with one strength for all bonds nothing follows (Section~\ref{sec:remarks}): its partition function is a polynomial in one variable, which a short formula computes once its coefficients are known, and the hard part is to know them. The theorem says nothing about the critical temperature, the exponents or the free energy per atom of the large magnet.
+
+\emph{The tool.} Everything rests on one gadget (Figure~\ref{fig:gadget}a): a triangle of bonds with the strengths $v=\frac12,\frac12,-\frac14$. Seen from its three corners it allows exactly the patterns $000$, $011$ and $101$ and forbids $110$. A row of such triangles counts to one and refuses two, and that is all the permanent needs.
+
+\section{Definitions and results}\label{sec:defs}
+
+A network $G=(V,E)$ has atoms $V$ and bonds $E$. A set $A\subseteq E$ is \emph{even} if every atom lies on an even number of bonds of $A$. With a variable or a number $w_e$ for every bond,
+\begin{equation}\label{eq:EG}
+\EG(G;w)=\sum_{A\ \mathrm{even}}\ \prod_{e\in A}w_e .
+\end{equation}
+Since $e^{K\sigma\sigma'}=\cosh K\,(1+\tanh K\,\sigma\sigma')$ for $\sigma,\sigma'=\pm1$, multiplying out gives the high-temperature expansion
+\begin{equation}\label{eq:Z}
+Z=\sum_{\sigma}\prod_{e=xy}e^{K_e\sigma_x\sigma_y}=2^{|V|}\prod_e\cosh K_e\cdot\EG(G;v),\qquad v_e=\tanh K_e .
+\end{equation}
+\emph{Free bonds} means that every $v_e$ is its own variable. $B_L$ is the cube of $L\times L\times L$ atoms of the simple cubic lattice with nearest-neighbour bonds and open boundary, and $S_L$ the slab of $L\times L\times 2$ atoms. A periodic box contains the open one: put $v_e=0$ on the extra bonds.
+
+\emph{Circuits and classes.} An arithmetic circuit over a field $F$ is a list of polynomials, each a variable, a constant of $F$, or the sum or the product of two earlier ones; its size is the length of the list. A family of polynomials is in VP if the number of variables, the degree and the circuit size grow at most polynomially; it is in VNP if it is a sum over polynomially many bits of a family in VP~\cite{Valiant1979b,Buergisser2000}. A \emph{projection} replaces each variable by a variable or a constant. A family is VNP-complete if it is in VNP and every VNP family is a projection of its members of polynomially larger index. For $\PERM_m=\sum_{\pi}\prod_i x_{i\pi(i)}$ this holds over every field with $2\neq0$~\cite{Valiant1979b}. The closure of VP allows circuits whose constants depend on a parameter $\varepsilon$ and which compute the polynomial only in the limit $\varepsilon\to0$.
+
+\begin{theorem}[proved]\label{th:main}
+Let $F$ be a field of characteristic $0$ or at least $7$. For all $m\ge1$ and $L\ge 96m^2+16$ there is a projection that turns $\EG(S_L)$ into $\PERM_m(x)$. It puts into every bond of the slab either one of the $m^2$ variables $x_{ij}$ or one of the eight constants
+\[
+0,\quad 1,\quad -1,\quad \tfrac12,\quad -\tfrac14,\quad \tfrac52,\quad \tfrac{25}4,\quad (\tfrac{16}{15})^{8m^2}-1 .
+\]
+The same holds for the cube $B_L$ and for periodic boxes. The families $(\EG(S_L))_L$ and $(\EG(B_L))_L$ are VNP-complete over $F$.
+\end{theorem}
+
+\begin{theorem}[conditional]\label{th:cons}
+Let $F$ be as in Theorem~\ref{th:main}.
+\begin{enumerate}[label=(\alph*)]
+\item If VP$\,\ne\,$VNP over $F$, then $\EG(S_L)$ and $\EG(B_L)$ have no circuits of size polynomial in $L$.
+\item If VNP is not contained in the closure of VP over $F$, they have no such circuits even in the limit sense.
+\item If every circuit for $\PERM_m$ over $F$ has more than $m^{c(\log_2m)^{1/3}}$ gates for $m\ge m_0$, as claimed in~\cite{FormalMath}, then every circuit for $\EG(S_L)$ or $\EG(B_L)$ has more than $m^{c(\log_2m)^{1/3}}$ gates, where $m=\lfloor\sqrt{(L-16)/96}\rfloor\ge m_0$. For large $L$ this is $2^{(c\,2^{-4/3}+o(1))(\log_2L)^{4/3}}$, more than any power of $L$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[conditional]\label{cor:pf}
+Assume the hypothesis of Theorem~\ref{th:cons}(a), with $F$ of characteristic $0$. Then there are no skew-symmetric or square matrices $A_L$ of size polynomial in $L$, with entries affine in the bond variables, such that $\EG(B_L)=\Pf A_L$ or $\det A_L$ for all large $L$, and no sums of polynomially many such Pfaffians. Under the hypothesis of (b) this holds for limits too. For planar networks such a Pfaffian exists~\cite{Kasteleyn1963,Fisher1966}.
+\end{corollary}
+
+\section{The state of \texorpdfstring{VP $\ne$ VNP}{VP != VNP}}\label{sec:state}
+
+Valiant's conjecture VP$\,\ne\,$VNP~\cite{Valiant1979b} had been open since 1979. On 23 November 2026 Anthropic published a paper titled ``VP $\neq$ VNP over every field'' and a formalization in the proof assistant Lean~4 in the repository \texttt{github.com/anthropics/formal-math} (folder \texttt{vp-vnp}; we read the copy at commit \texttt{6bb031d7} of 2 December 2026)~\cite{FormalMath}. It claims that every circuit for $\PERM_m$, outside characteristic two, and for the Hamiltonian cycle polynomial over every field, has more than $m^{c(\log_2m)^{1/3}}$ gates for $m\ge m_0$, also for approximating circuits; $c>0$ is not given and $m_0$ is not effective. According to its README the result was found by an internal Claude research model, paper and Lean proof were written by AI models, the proof uses only Lean's three standard axioms, it is checked again by a second, independently written kernel, and ``no human mathematician has checked the proof''. A few hours later OpenAI posted another claimed proof~\cite{Quanta2026}. In the reports we found, up to the beginning of December 2026, no human had checked either proof. We did not run the Lean proof. This paper was made with an AI model of the same company (Section~\ref{sec:made}). Theorem~\ref{th:main} does not depend on any of this; Theorem~\ref{th:cons}(c) depends on it entirely.
+
+\section{Proof of Theorem~\ref{th:main}}\label{sec:proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_gadget.pdf}
+\caption{The construction. (a)~The triangle with inner bonds $\alpha_1,\alpha_2,\beta$ and one outer bond at each corner; the table gives the sum over the inner bonds for each pattern of the outer bits (Lemma~\ref{le:tri}). (b)~A chain of $m=4$ triangles with its arc at the place $k=2$: the carry bits between the triangles are $0,1,1$, and the last bit goes to the join (Lemma~\ref{le:chain}). (c)~One vertex $i$ of the graph $\Gamma_m$: the chains OUT$_i$ and IN$_i$, the join of weight $\zeta$, and the arcs to the other vertices (Lemma~\ref{le:gamma}). (d)~The wiring of Lemma~\ref{le:wiring} for three branch points $u,w,v$ (squares) and two paths: rows in layer~0, columns in layer~1, joined by bonds between the layers (circles); the path from $w$ crosses the path into $v$ in the other layer.}
+\label{fig:gadget}
+\end{figure}
+
+\begin{lemma}[zero bonds and paths]\label{le:paths}
+(a) A bond with $w_e=0$ can be deleted. (b) If an atom $u$ lies on exactly two bonds $e,f$, then $\EG$ does not change when the path $e,f$ is replaced by one bond of weight $w_ew_f$. (c) Hence, if the network $H$ has a subdivision inside a box (every bond $h$ of $H$ a path $P_h$ of the box, the paths disjoint except at their ends), then the weights $w_h$ on the first bond of $P_h$, $1$ on its other bonds and $0$ on all other bonds of the box give $\EG(\text{box})=\EG(H;w)$.
+\end{lemma}
+\begin{proof}
+(a) An even set with nonzero weight does not contain $e$. (b) An even set contains $e$ exactly when it contains $f$. (c) follows from (a) and (b); an atom on no chosen bond has degree $0$, which is even.
+\end{proof}
+
+Split the atoms of a network into groups and call the bonds between different groups outer bonds. Then $\EG$ is the sum, over the bits of the outer bonds, of the product of the outer weights that are present and of one \emph{inner sum} for each group: the sum over its sets of inner bonds whose degree at each atom has the parity of the outer bits there.
+
+\begin{lemma}[the triangle]\label{le:tri}
+Let the triangle have the corners $1,2,3$, the inner bonds $13$, $23$, $12$ with the weights $\alpha_1$, $\alpha_2$, $\beta=-\alpha_1\alpha_2$, and one outer bond at each corner with the bits $(c_{\rm in},a,c_{\rm out})$. Its inner sum $f$ is
+\[
+f(000)=1-\alpha_1^2\alpha_2^2=:p,\quad f(011)=\alpha_2(1-\alpha_1^2)=:q,\quad f(101)=\alpha_1(1-\alpha_2^2)=:r,\quad f(110)=0,
+\]
+and $f=0$ at the four patterns with an odd number of ones. For $\alpha_1=\alpha_2=\frac12$: $p=\frac{15}{16}$, $q=r=\frac38$.
+\end{lemma}
+\begin{proof}
+At an odd pattern the degrees of the three corners would add up to an odd number, which is impossible. At an even pattern exactly two sets of inner bonds qualify: for $000$ none and all three, $1+\alpha_1\alpha_2\beta$; for $011$ the bond $23$ and the bonds $12,13$, $\alpha_2+\beta\alpha_1$; for $101$ the bond $13$ and the bonds $12,23$, $\alpha_1+\beta\alpha_2$; for $110$ the bond $12$ and the bonds $13,23$, $\beta+\alpha_1\alpha_2=0$.
+\end{proof}
+
+So the triangle lets the bit go through ($c_{\rm out}=c_{\rm in}$ with $a=0$) or adds one ($c_{\rm in}=0$, $a=1$, $c_{\rm out}=1$), and it refuses to add one to one. A \emph{chain} of length $m$ is a row of triangles $T_1,\dots,T_m$ in which corner~3 of $T_{k-1}$ and corner~1 of $T_k$ are joined by a carry bond of weight $\gamma$, corner~1 of $T_1$ has no outer bond, and corner~2 of each $T_k$ has an outer bond, its \emph{arc}, with the bit $a_k$ (Figure~\ref{fig:gadget}b).
+
+\begin{lemma}[the chain]\label{le:chain}
+The inner sum of a chain, as a function of its arc bits and of the bit $c$ of the outer bond at corner~3 of $T_m$, is
+\begin{itemize}
+\item $p^m$ if no arc bit is $1$ and $c=0$;
+\item $q\,p^{k-1}(r\gamma)^{m-k}$ if $a_k=1$ is the only arc bit $1$ and $c=1$;
+\item $0$ in all other cases, in particular whenever two arc bits are $1$.
+\end{itemize}
+With $\gamma=p/r$ the second value is $q\,p^{m-1}$ for every place $k$.
+\end{lemma}
+\begin{proof}
+Let $c_0=0$, let $c_k$ be the bit of the bond after $T_k$, and $c_m=c$. By Lemma~\ref{le:tri} the triangle $T_k$ contributes $f(c_{k-1},a_k,c_k)$, which vanishes unless $c_k=c_{k-1}+a_k\le1$. So $c_1\le\dots\le c_m$, at most one $a_k$ is $1$, and $c_m=1$ exactly when one is. With $a_k=1$ the triangles before $T_k$ contribute $p$ each, $T_k$ contributes $q$, the $m-k$ triangles after it $r$ each, and the $m-k$ carry bonds after $T_k$ are present.
+\end{proof}
+
+\emph{The graph $\Gamma_m$.} For every $i\in\{1,\dots,m\}$ take two chains of length $m$, OUT$_i$ and IN$_i$. For all $i,j$ an arc bond of weight $y_{ij}$ joins the arc of $T_j$ in OUT$_i$ with the arc of $T_i$ in IN$_j$. A join bond of weight $\zeta$ joins corner~3 of the last triangles of IN$_i$ and OUT$_i$ (Figure~\ref{fig:gadget}c). $\Gamma_m$ has $6m^2$ atoms and $9m^2-m$ bonds, and every atom lies on at most three bonds.
+
+\begin{lemma}[one vertex]\label{le:vertex}
+Let $\gamma=p/r$ and $\zeta=p^2/q^2$. The inner sum of the two chains of a vertex together with its join bond is $p^{2m}$ if neither chain has an arc bit $1$, and $p^{2m}$ if each has exactly one, wherever they sit; otherwise it is $0$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{le:chain} both chains must end with the same bit $c$, the bit of the join. If $c=0$, neither has an arc: $p^m\cdot p^m$. If $c=1$, each has exactly one: $(q\,p^{m-1})^2\zeta=p^{2m}$. Mixed cases give $0$.
+\end{proof}
+
+\begin{lemma}[the graph]\label{le:gamma}
+With these constants, $\EG(\Gamma_m)=p^{2m^2}\,\perm(I+Y)$, where $Y=(y_{ij})$ and $I$ is the unit matrix.
+\end{lemma}
+\begin{proof}
+Group the atoms by vertices. An arc bond $y_{ij}$ is an outer bond with one bit for both vertices that it touches. By Lemma~\ref{le:vertex} a set of arc bonds has nonzero weight exactly when every vertex has either no arc or exactly one arc out and one arc in. Such sets are the permutations $\pi$ of subsets $S\subseteq\{1,\dots,m\}$, with $y_{ii}$ for a fixed point, and each has the weight $\prod_{i}p^{2m}\cdot\prod_{i\in S}y_{i\pi(i)}$. The sum over all $(S,\pi)$ is $\sum_S\perm(Y_S)=\perm(I+Y)$.
+\end{proof}
+
+\begin{lemma}[exact projection]\label{le:proj}
+Let $B=\begin{pmatrix}0&x\\ I_m&0\end{pmatrix}$ of size $2m$. In $\Gamma_{2m}$ put $y_{ii}=-1$ and $y_{ij}=B_{ij}$ for $i\ne j$, and add a separate cycle of four bonds with the weights $(16/15)^{8m^2}-1$, $1$, $1$, $1$. The resulting network has $\EG=\PERM_m(x)$.
+\end{lemma}
+\begin{proof}
+$B$ has a zero diagonal, so $I+Y=B$. A permutation of $\{1,\dots,2m\}$ with a nonzero product in $B$ maps the first half into the second and the second into the first, and on the second half it must be the identity; so $\perm B=\perm x$. Lemma~\ref{le:gamma} gives $\EG(\Gamma_{2m})=p^{8m^2}\perm x$. The cycle has $\EG=1+\big((16/15)^{8m^2}-1\big)=p^{-8m^2}$, and $\EG$ of two separate networks is the product.
+\end{proof}
+
+\begin{lemma}[wiring in two layers]\label{le:wiring}
+A network $H$ with $n$ atoms on at most three bonds each and $s$ bonds has a subdivision inside the slab $[0,4n)\times[0,s+3)\times\{0,1\}$.
+\end{lemma}
+\begin{proof}
+Atom $t$ sits at $(4t+1,0,0)$. Its three ports start at $(4t,0,0)$, $(4t+1,1,0)$ and $(4t+2,0,0)$, and each port owns the column of its first coordinate. Bond number $k$ of $H$ leaves its port, climbs its column in layer~1 up to row $k+3$, steps down to layer~0, runs along row $k+3$ to the column of its other port, steps up, goes down that column in layer~1 and back to layer~0 (Figure~\ref{fig:gadget}d). Layer~1 holds only columns, one for each port, and each port serves one bond. Layer~0 holds the atoms and port points in rows $0$ and $1$ and one row $k+3$ for each bond. So two paths meet only at a common end.
+\end{proof}
+
+\begin{lemma}[membership]\label{le:vnp}
+If $2\ne0$ in $F$, then
+\[
+\EG(G;w)=\sum_{a\in\{0,1\}^E}\ \prod_e\big(1+(w_e-1)a_e\big)\prod_{u\in V}\tfrac12\Big(1+\prod_{e\ni u}(1-2a_e)\Big).
+\]
+So $(\EG(S_L))_L$ and $(\EG(B_L))_L$ are in VNP.
+\end{lemma}
+\begin{proof}
+The last product is $1$ if every atom has even degree in $\{e:a_e=1\}$ and $0$ otherwise; the summand has a circuit of size $O(|E|)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+$\Gamma_{2m}$ together with the cycle has $24m^2+4$ atoms, so by Lemma~\ref{le:wiring} it fits into $S_L$ for $L\ge4(24m^2+4)=96m^2+16$; Lemma~\ref{le:paths}(c) and Lemma~\ref{le:proj} give the projection. The constants are those of Lemmas~\ref{le:tri}, \ref{le:chain}, \ref{le:vertex} and~\ref{le:proj}: $\frac12$, $-\frac14$, $\gamma=\frac52$, $\zeta=\frac{25}4$, $-1$, the cycle constant, $1$ on paths and $0$ elsewhere. They lie in $\mathbb Z[\frac1{30}]$, so the identity holds wherever $2,3,5$ are invertible; $p,q,r\neq0$ there as well. The slab is part of the cube. Lemma~\ref{le:vnp} and the completeness of the permanent~\cite{Valiant1979b} give VNP-completeness. No interpolation and no extraction of homogeneous parts is used: a projection does not change the size of a circuit.
+\end{proof}
+
+\section{Consequences and remarks}\label{sec:remarks}
+
+\begin{proof}[Proof of Theorem~\ref{th:cons} and Corollary~\ref{cor:pf}]
+(a) If $\EG(S_L)$ had circuits of polynomial size, every VNP family would be a projection of it, hence in VP. (b) The same, since a projection with constants of $F$ keeps a circuit that computes $f+\varepsilon g$ of that form. (c) $\EG(S_{L'})$ with $L'=96m^2+16\le L$ is a projection of $\EG(S_L)$ (zero bonds), and $\PERM_m$ of $\EG(S_{L'})$; replacing variable gates by the substituted variables or constants keeps the number of gates. With $\log_2m=\frac12\log_2L-O(1)$ the bound becomes $2^{(c2^{-4/3}+o(1))(\log_2L)^{4/3}}$. For the corollary: a determinant of size $n$ has a circuit without division of size polynomial in $n$~\cite{Berkowitz1984}, a Pfaffian too~\cite{MSV2004}, and sums add sizes.
+\end{proof}
+
+For $N=L^3$ atoms the bound of (c) is $2^{(c\,6^{-4/3}+o(1))(\log_2N)^{4/3}}$: more than any power of $N$, but far below the $2^{O(L^2)}$ steps of the transfer matrix. It does not even decide whether the $2^{2g}$ Pfaffians of~\cite{ReggeZecchina2000} could be replaced by $2^{O(L)}$ of them.
+
+\begin{remark}[physical bonds]
+Real couplings give $|v_e|<1$, while Theorem~\ref{th:main} also uses $1$, $\frac52$ and other values outside. This does not matter for circuits: a circuit that gives the right $Z$ for all bonds in some open set of real couplings computes the polynomial $\EG$ itself, because two polynomials that agree on an open set are equal. The reduction can also stay inside the physical range. Give every bond on a path the value $\frac12$, every triangle the weights $(\delta,\delta,-\delta^2)$ with a small power $\delta$ of $\frac12$, and carries and joins any value in $(0,1)$. By the general form of Lemma~\ref{le:chain} the weight of a chain then depends on the place of its arc only through a constant, which can be moved into the arc bond. With the first bond of the arc path $i\to j$ equal to $C_{ij}(x_{ij}-[i=j])$ for explicit constants $C_{ij}\ne0$, the slab gives a nonzero constant times $\PERM_m(x)$, and at $x=I$ every bond has $|v_e|\le\frac12$. Only the $m^2$ arc bonds, about $L/24$ of them, carry variables; all other bonds are fixed numbers in a designed, disordered pattern.
+\end{remark}
+
+\begin{remark}[equal bonds]
+With $v_e=v$ for all bonds, $\EG(B_L)=\sum_ka_kv^k$, where $a_k$ counts the even sets with $k$ bonds and $k<3L^3$. Horner's rule computes it with about $9L^3$ gates once the integers $a_k$ are constants of the circuit. So algebraic circuits with free constants say nothing about the ordinary magnet; the difficulty lies in obtaining the $a_k$, which is a question of counting, not of VP against VNP. The same holds for three strengths, one for each direction. The theorem needs about $L/24$ independent bonds.
+\end{remark}
+
+\begin{remark}[the plane in a field]
+A field $h_x$ on every atom acts like a bond from $x$ to one extra atom. So the plane in a field is the plane plus one atom joined to all others, and the question is whether this is already enough for a crossing. Known are NP-hardness of ground states of the planar spin glass in a field~\cite{Barahona1982} and $\#$P-hardness of the partition function with equal bonds and equal field on planar bipartite networks at almost all values~\cite{Kotek2012}. We did not find, and did not prove, a statement in Valiant's sense for the square lattice with free fields. If it holds, the solved case (plane without a field) and the unsolved ones (plane in a field, space) would be separated exactly at the line where physics has found no solution.
+\end{remark}
+
+\section{Checks by computer and by Lean}\label{sec:checks}
+
+The program \texttt{check.py} (standard Python only, exact rational arithmetic, about one minute) computes $\EG$ by going through the bonds one by one and keeping, for every set of atoms with odd degree so far, a polynomial in the variables. It confirms: the values of Lemma~\ref{le:tri} for $\alpha_1=\alpha_2=\frac12$ and the vanishing of $f(110)$ for 20 random rational pairs; Lemma~\ref{le:gamma} as an identity of polynomials for $m=1,2,3$, also with untuned constants and with three random choices of all constants per triangle, carry and join for $m=2,3$; Lemma~\ref{le:proj} for $m=1,2,3$ (for $m=3$ a network of 220 atoms and 304 bonds whose $\EG$ is $\PERM_3$ with its six terms); the wiring of Lemma~\ref{le:wiring} for $\Gamma_1$, $\Gamma_2$ and the networks of Lemma~\ref{le:proj} with $m=1,2$, including the exact $\EG$ of the slab itself, which equals $\PERM_2(x)$ for $L=400$ with 23\,738 atoms in use; the physical version of the remark for $m=1,2$; and formula~\eqref{eq:Z} on the $2\times2\times2$ box with random bonds.
+
+The file \texttt{Gadget.lean} (221 lines, Lean~4 with Mathlib~\cite{Lean2021,Mathlib2020}) checks the local part for every length, over any commutative ring and, where division is needed, any field. Each theorem uses only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{>{\ttfamily}l >{\raggedright\arraybackslash}p{0.6\textwidth}}
+\toprule
+\normalfont Lean theorem & content \\
+\midrule
+tri\_values & Lemma~\ref{le:tri}: all eight values of the triangle with $\beta=-\alpha_1\alpha_2$\\
+chain\_none, chain\_closed & Lemma~\ref{le:chain}: no arc gives $p^m$ and $0$; one arc with $i$ triangles after it and $k$ before it gives $(\gamma r)^iqp^k$ and $0$\\
+chain\_false\_of\_mem, chain\_two & Lemma~\ref{le:chain}: an arc with last bit $0$ gives $0$; two arcs give $0$\\
+chain\_tuned, join\_tuned & with $\gamma=p/r$ the place of the arc does not matter; $(qp^{m-1})^2\,p^2/q^2=p^{2m}$\\
+vertex\_none, vertex\_one & Lemma~\ref{le:vertex}: both weights are $p^{2m}$\\
+vertex\_mismatch, vertex\_two & Lemma~\ref{le:vertex}: all other cases give $0$\\
+half\_values & $p=\frac{15}{16}$, $q=r=\frac38$, $\gamma=\frac52$, $\zeta=\frac{25}4$ for $\alpha_1=\alpha_2=\frac12$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{What Lean has not checked:} that $\EG$ of a network factors into the inner sums of its groups (the paragraph before Lemma~\ref{le:tri}), Lemmas~\ref{le:paths}, \ref{le:gamma}, \ref{le:proj}, \ref{le:wiring} and~\ref{le:vnp}, and the theorems. For these we have the proofs above and the computations.
+
+\section{What was known, what is new, what is open}\label{sec:open}
+
+\emph{Known.} The permanent is VNP-complete~\cite{Valiant1979b}, and many generating functions of graphs on complete graphs are VNP-complete~\cite{Buergisser2000}. For a polynomial very close to ours, Briquel and Koiran~\cite{BriquelKoiran2009} ask every row and column of a $0/1$ matrix to have an odd number of ones; each entry then lies in two parity conditions, like a bond between two atoms, and the permanent is the part of degree $n$, which gives VNP-hardness under reductions that may use the polynomial several times. De Rugy-Altherre~\cite{deRugy2012} proved VNP-completeness of the cut enumerator of the complete graph with non-symmetric variables, also under such reductions. Coloured Tutte polynomials are VNP-complete~\cite{LotzMakowsky2004}. On the physics side, ground states of spin glasses are NP-hard in space and in the plane with a field~\cite{Barahona1982}, also on every non-planar crystal lattice~\cite{Istrail2000}, whose argument embeds subdivisions of networks into the lattice, as Lemma~\ref{le:wiring} does; exact partition functions are $\#$P-hard~\cite{JVW1990,JerrumSinclair1993,Kotek2012}. These are statements about Boolean computation and rest on assumptions such as P$\,\ne\,$NP for their meaning.
+
+\emph{New, as far as we know.} An explicit projection, with no repeated use of the polynomial and no homogeneous parts, from the permanent to the even-graph polynomial of fixed lattice boxes, the slab of two layers and the cube, with $L=96m^2+16$ and eight rational constants, and a version with physical bonds; the VNP-completeness of these lattice families that follows; and the consequences for circuits, Pfaffians and limits of the magnet with free bonds under Valiant's conjecture. The triangle is elementary, and the statement for arbitrary networks may be known to specialists in a form that we did not find.
+
+\emph{Open.} Whether the plane in a field is VNP-complete. Anything for equal bonds: the ordinary magnet, its free energy per atom, its critical temperature $K_{\rm c}$ and its exponents are not touched by this paper. A lower bound with explicit constants: the claimed bound of~\cite{FormalMath} has no value for $c$ and an ineffective $m_0$, so it covers no concrete box. Characteristics $2$, $3$ and $5$, where our constants fail. Boolean statements: whether an exact algorithm for $Z$ of a box with integer couplings needs more than polynomial time is a question about P and $\#$P, which algebraic results do not decide.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked, among other things, for techniques from Anthropic's repository \texttt{formal-math} on GitHub~\cite{FormalMath}. This paper belongs to numbers~1 (exact solution) and~38 (analytic representation of the free energy). The statements, proofs, programs, the Lean file and the text were made by Claude in a conversation with the author on 28 December 2026. No human expert has checked them. The paper~\cite{FormalMath} is by an AI model of the same company; we read its statement file and parts of its paper, but did not run its Lean proof. Of~\cite{BriquelKoiran2009,deRugy2012,Istrail2000} we read parts, of~\cite{Barahona1982,Kotek2012,ReggeZecchina2000} the abstracts, and of~\cite{Valiant1979a,Valiant1979b,Buergisser2000,LotzMakowsky2004,JVW1990,JerrumSinclair1993,Kasteleyn1963,Fisher1966,Berkowitz1984,MSV2004,Onsager1944} only the bibliographic records; what we say about them comes from these and from our general knowledge of the literature. The report~\cite{Quanta2026} was read in full.
+
+The folder \texttt{programs} holds \texttt{check.py} and its output \texttt{check\_out.txt}; the folder \texttt{lean} holds \texttt{Gadget.lean} with a text on how to run it; \texttt{techniques.txt} lists 28 techniques of the repository~\cite{FormalMath} and what each could do for the 44 problems.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+
+\bibitem{Kasteleyn1963} P.~W.~Kasteleyn, Dimer statistics and phase transitions, \emph{J. Math. Phys.} \textbf{4} (1963) 287. \href{https://doi.org/10.1063/1.1703953}{doi:10.1063/1.1703953}
+
+\bibitem{Fisher1966} M.~E.~Fisher, On the dimer solution of planar Ising models, \emph{J. Math. Phys.} \textbf{7} (1966) 1776. \href{https://doi.org/10.1063/1.1704825}{doi:10.1063/1.1704825}
+
+\bibitem{ReggeZecchina2000} T.~Regge, R.~Zecchina, Combinatorial and topological approach to the 3D Ising model, \emph{J. Phys. A} \textbf{33} (2000) 741. \href{https://doi.org/10.1088/0305-4470/33/4/308}{doi:10.1088/0305-4470/33/4/308}
+
+\bibitem{FreeFermions} V.~Dang, How close can free fermions come to the three-dimensional Ising model?, 27 December 2026, not published.
+
+\bibitem{Valiant1979a} L.~G.~Valiant, The complexity of computing the permanent, \emph{Theoret. Comput. Sci.} \textbf{8} (1979) 189. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{doi:10.1016/0304-3975(79)90044-6}
+
+\bibitem{Valiant1979b} L.~G.~Valiant, Completeness classes in algebra, in \emph{Proc. 11th ACM Symposium on Theory of Computing} (1979) 249. \href{https://doi.org/10.1145/800135.804419}{doi:10.1145/800135.804419}
+
+\bibitem{Buergisser2000} P.~B\"urgisser, \emph{Completeness and Reduction in Algebraic Complexity Theory}, Springer (2000). \href{https://doi.org/10.1007/978-3-662-04179-6}{doi:10.1007/978-3-662-04179-6}
+
+\bibitem{FormalMath} Claude (Anthropic), VP $\neq$ VNP over every field, paper and Lean~4 formalization, preprint without review, \href{https://github.com/anthropics/formal-math/tree/main/vp-vnp}{github.com/anthropics/formal-math}, folder \texttt{vp-vnp}, posted 23 November 2026; we used commit \texttt{6bb031d7} of 2 December 2026.
+
+\bibitem{Quanta2026} K.~Kakaes, Dual proofs of the longstanding `VP versus VNP' conjecture, Quanta Magazine, Transformation newsletter, 3 December 2026. \href{https://www.quantamagazine.org/updates/transformation/dual-proofs-of-the-longstanding-vp-versus-vnp-conjecture/}{quantamagazine.org}
+
+\bibitem{Berkowitz1984} S.~J.~Berkowitz, On computing the determinant in small parallel time using a small number of processors, \emph{Inform. Process. Lett.} \textbf{18} (1984) 147. \href{https://doi.org/10.1016/0020-0190(84)90018-8}{doi:10.1016/0020-0190(84)90018-8}
+
+\bibitem{MSV2004} M.~Mahajan, P.~R.~Subramanya, V.~Vinay, The combinatorial approach yields an NC algorithm for computing Pfaffians, \emph{Discrete Appl. Math.} \textbf{143} (2004) 1. \href{https://doi.org/10.1016/j.dam.2003.12.001}{doi:10.1016/j.dam.2003.12.001}
+
+\bibitem{BriquelKoiran2009} I.~Briquel, P.~Koiran, A dichotomy theorem for polynomial evaluation, in \emph{MFCS 2009}, Lecture Notes in Computer Science \textbf{5734} (2009) 187. \href{https://doi.org/10.1007/978-3-642-03816-7_17}{doi:10.1007/978-3-642-03816-7\_17}, \href{https://arxiv.org/abs/0902.2300}{arXiv:0902.2300}
+
+\bibitem{deRugy2012} N.~de~Rugy-Altherre, A dichotomy theorem for homomorphism polynomials, in \emph{MFCS 2012}, Lecture Notes in Computer Science \textbf{7464} (2012). \href{https://doi.org/10.1007/978-3-642-32589-2_29}{doi:10.1007/978-3-642-32589-2\_29}, \href{https://arxiv.org/abs/1210.7641}{arXiv:1210.7641}
+
+\bibitem{LotzMakowsky2004} M.~Lotz, J.~A.~Makowsky, On the algebraic complexity of some families of coloured Tutte polynomials, \emph{Adv. Appl. Math.} \textbf{32} (2004) 327. \href{https://doi.org/10.1016/s0196-8858(03)00087-3}{doi:10.1016/s0196-8858(03)00087-3}
+
+\bibitem{Barahona1982} F.~Barahona, On the computational complexity of Ising spin glass models, \emph{J. Phys. A} \textbf{15} (1982) 3241. \href{https://doi.org/10.1088/0305-4470/15/10/028}{doi:10.1088/0305-4470/15/10/028}
+
+\bibitem{Istrail2000} S.~Istrail, Statistical mechanics, three-dimensionality and NP-completeness. I. Universality of intractability for the partition function of the Ising model across non-planar surfaces, in \emph{Proc. 32nd ACM Symposium on Theory of Computing} (2000) 87. \href{https://doi.org/10.1145/335305.335316}{doi:10.1145/335305.335316}
+
+\bibitem{JVW1990} F.~Jaeger, D.~L.~Vertigan, D.~J.~A.~Welsh, On the computational complexity of the Jones and Tutte polynomials, \emph{Math. Proc. Cambridge Philos. Soc.} \textbf{108} (1990) 35. \href{https://doi.org/10.1017/S0305004100068936}{doi:10.1017/S0305004100068936}
+
+\bibitem{JerrumSinclair1993} M.~Jerrum, A.~Sinclair, Polynomial-time approximation algorithms for the Ising model, \emph{SIAM J. Comput.} \textbf{22} (1993) 1087. \href{https://doi.org/10.1137/0222066}{doi:10.1137/0222066}
+
+\bibitem{Kotek2012} T.~Kotek, Complexity of Ising polynomials, \emph{Combin. Probab. Comput.} \textbf{21} (2012) 743. \href{https://doi.org/10.1017/S0963548312000259}{doi:10.1017/S0963548312000259}, \href{https://arxiv.org/abs/1110.3639}{arXiv:1110.3639}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\end{thebibliography}
+
+\end{document}
