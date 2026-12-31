@@ -1,0 +1,6 @@
+'Droplets.cube_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Droplets.shadows_le_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Droplets.loomis_whitney' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Droplets.volume_surface' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Droplets.volume_le_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Droplets.several_droplets' depends on axioms: [propext, Classical.choice, Quot.sound]

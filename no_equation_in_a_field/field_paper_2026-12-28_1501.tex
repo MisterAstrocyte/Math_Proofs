@@ -1,0 +1,436 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=23mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sd}{\mathbin{\triangle}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\hypersetup{pdftitle={In a field, the Ising magnet in space obeys no algebraic differential equation in the temperature},pdfauthor={Viet Dang}}
+\title{In a field, the Ising magnet in space obeys no algebraic\\ differential equation in the temperature}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+Onsager's formula for the Ising magnet in the plane without a field solves a differential equation. Can there be a formula of this kind for the magnet in space? We look at the magnet on the cubic lattice with equal bonds in a fixed field $H$, measured in units of the temperature, and ask for its free energy as a function of the coupling $K$. Luo and Tian showed in two preprints of this autumn that no algebraic differential equation holds, for all fields outside a countable set. They left open the fields for which $e^{-2|H|}$ is an algebraic integer without a real conjugate above~$1$, for example the golden ratio $0.618\ldots$ We prove the remaining cases. So at every fixed field $H\ne0$ neither the free energy nor the magnetization of the magnet in space satisfies an algebraic differential equation in $K$, and the coefficients of its low-temperature series obey no linear recurrence with polynomial coefficients. The proof counts droplets of turned spins that are nearly cubes. We find the exact number: for every $m$ and every $j\le m-1$ the coefficient of the droplets with the surface of a cube of side $m$ and $j$ cells less is the coefficient of $t^j$ in $\prod_{n\ge1}(1-t^n)^{-8n}$, that is $1,8,52,272,1266,\dots$ We also bound the number of droplets for all $j$ at once; this bound was the missing step. The case without a field is not touched and stays open.
+
+The proof uses one quoted theorem about sets that are nearly boxes, and for the statement about functions a quoted theorem on analyticity. The proof assistant Lean~4 has checked the inequalities between volume and surface, not the whole proof.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:result}
+
+\emph{The question.} In the Ising magnet every atom of a lattice carries a spin that points up or down. Neighbours prefer to agree, with the strength $K$, and a field $H$ prefers ``up''. Both are measured in units of the temperature, so small $K$ means hot and large $K$ cold. Let $Z$ be the sum of $e^{K\sum\sigma_x\sigma_y+H\sum\sigma_x}$ over all states of a large box, and let $p(K,H)$ be the limit of $\ln Z$ divided by the number of atoms. This is the free energy per atom, up to a factor. For the square lattice without a field Onsager found $p$ in 1944~\cite{Onsager1944}. For the cubic lattice no formula is known.
+
+One can ask what kind of formula is possible. Almost all functions that appear in exact solutions have one property in common: they satisfy an \emph{algebraic differential equation}. A function $f$ of $K$ does so if there are a number $r$ and a polynomial $P\ne0$ with
+\begin{equation}\label{eq:ade}
+P\big(K,f(K),f'(K),\dots,f^{(r)}(K)\big)=0 .
+\end{equation}
+Algebraic functions, exponentials, logarithms, elliptic and hypergeometric functions and their combinations do, and so does Onsager's $p(K,0)$. Linear differential equations with polynomial coefficients are a special case. A function without any equation~\eqref{eq:ade}, such as Euler's Gamma function, is called \emph{differentially transcendental}. For the magnet in space in a field, the answer is this.
+
+\begin{theorem}[Every field]\label{th:main}
+Let $H\ne0$ be a fixed real number and $p(K,H)$ the free energy per atom of the Ising magnet on the cubic lattice with equal bonds. On no interval of $K>0$ does the function $K\mapsto p(K,H)$ satisfy an algebraic differential equation. The same holds for the magnetization $\partial p/\partial H$, the susceptibility $\partial^2p/\partial H^2$ and all higher derivatives in the field.
+\end{theorem}
+
+A large part of this is known. Table~\ref{tab:fields} shows which fields were done by whom; the idea to use droplets comes from Luo and Tian~\cite{LuoTian2026a,LuoTian2026b}. What was left in space is a countable set of fields. Our proof treats all fields in one way and does not use the two earlier preprints.
+
+\begin{table}[t]
+\centering\small
+\caption{Which fields are settled. A number is an algebraic integer if it is a zero of a polynomial with whole coefficients and leading coefficient $1$; its conjugates are the other zeros of the polynomial of least degree. ``No equation'' means: no algebraic differential equation in $K$.}\label{tab:fields}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{50mm}>{\raggedright\arraybackslash}p{34mm}>{\raggedright\arraybackslash}p{32mm}>{\raggedright\arraybackslash}p{32mm}@{}}
+\toprule
+$y=e^{-2|H|}$ & example & plane & space\\
+\midrule
+not an algebraic integer & $y=\frac12$; every rational $H\ne0$ & no equation~\cite{LuoTian2026a} & no equation~\cite{LuoTian2026a}\\[2pt]
+algebraic integer with a real conjugate above $1$ & $y=\frac{3-\sqrt5}2=0.382$, conjugate $2.618$ & no equation~\cite{LuoTian2026b} & no equation~\cite{LuoTian2026b}\\[2pt]
+all other algebraic integers in $(0,1)$ & $y=\frac{\sqrt5-1}2=0.618$, conjugate $-1.618$ & no equation~\cite{LuoTian2026b} & no equation, Theorem~\ref{th:main}\\[2pt]
+$y=1$, no field & & Onsager's formula & open\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The low-temperature series.} We work with the series of $p$ in powers of $u=e^{-4K}$, which is small in the cold. Put $y=e^{-2H}$ with $H\ge0$. Then for large $K$
+\begin{equation}\label{eq:series}
+p(K,H)=3K+H+L(u,y),\qquad L(u,y)=\sum_{k\ge3}L_k(y)\,u^k=u^3y+3u^5y^2-\tfrac72u^6y^2+15u^7y^3+\dots
+\end{equation}
+Each $L_k$ is a polynomial in $y$. The power $k$ of $u$ is half the surface of a droplet of turned spins, and the power of $y$ is its volume (Section~\ref{sec:series}). A power series $F(u)$ is called \emph{differentially algebraic} if it satisfies an equation~\eqref{eq:ade}, with $u$ in place of $K$ and complex coefficients.
+
+\begin{theorem}[Every point of the field variable]\label{th:formal}
+Let $y_0$ be a complex number that is neither $0$ nor a root of unity. Then the power series $L(u,y_0)$ is not differentially algebraic. The same holds for $e^{L(u,y_0)}$ and for the series $(y\,\partial_y)^sL$ at $y=y_0$, $s=1,2,\dots$ Consequently the numbers $a_k=L_k(y_0)$ obey no linear recurrence $c_0(k)a_k+c_1(k)a_{k+1}+\dots+c_r(k)a_{k+r}=0$ (for all large $k$) with polynomials $c_i$ that are not all zero.
+\end{theorem}
+
+The roots of unity contain $y=1$, which means no field, and $y=-1$. In the plane exactly these two cases have been solved~\cite{Onsager1944,LeeYang1952}. In space our theorem says nothing about them.
+
+\emph{A pattern in the coefficients.} Let
+\begin{equation}\label{eq:M}
+M(t)=\prod_{n\ge1}\frac1{(1-t^n)^n}=1+t+3t^2+6t^3+13t^4+24t^5+\dots
+\end{equation}
+MacMahon showed that the coefficient of $t^j$ is the number of plane partitions of $j$~\cite{MacMahon1912}, that is, of piles of $j$ unit cubes in the corner of a room without gaps towards the three walls.
+
+\begin{theorem}[Droplets that are nearly cubes]\label{th:pattern}
+For every $m\ge1$ and $0\le j\le m-1$ the coefficient of $u^{3m^2}y^{m^3-j}$ in $L$ is the coefficient of $t^j$ in $M(t)^8$:
+\[
+1,\ 8,\ 52,\ 272,\ 1266,\ 5344,\ 20992,\ \dots
+\]
+There is no term $u^{3m^2}y^n$ with $n>m^3$. For $m\to\infty$, uniformly for $|y|\ge R$ with any $R>1$,
+\begin{equation}\label{eq:limit}
+L_{3m^2}(y)=y^{m^3}\big(M(1/y)^8+o(1)\big).
+\end{equation}
+\end{theorem}
+
+A cube of side $m$ has half the surface $3m^2$ and the largest volume for this surface. If one takes a small pile of cubes out of a corner, the surface does not change. There are eight corners, hence the eighth power. The range $j\le m-1$ cannot be extended in general: for $m=2$ and $m=3$ the formula fails at $j=m$ (Table~\ref{tab:counts}). For fixed $j$ and large $m$ the count is also in a preprint of Ma~\cite{Ma2026}.
+
+\emph{Why this gives Theorem~\ref{th:formal}.} For a number $y_0$ with $|y_0|>1$ formula~\eqref{eq:limit} says that $L_k(y_0)$ grows like $|y_0|^{m^3}$ with $k=3m^2$, so like $e^{ck^{3/2}}$. The coefficients of a differentially algebraic series grow at most like a power of $k!$, which is smaller. If $y_0$ is algebraic and $|y_0|<1$, one passes to a conjugate of $y_0$ outside the unit disc, or to a $p$-adic absolute value. Only $0$ and the roots of unity escape. This way of reasoning is the one of Luo and Tian. If a conjugate is a real number above $1$, an argument with positive terms is enough~\cite{LuoTian2026b}. For other conjugates the terms could cancel, and one needs~\eqref{eq:limit} together with the fact that $M$ has no zeros. The hard part is a bound for \emph{all} droplets with this surface, not only those near the cube: Lemma~\ref{lem:all}.
+
+\section{The series and its droplets}\label{sec:series}
+
+A \emph{cell} is a point of $\Z^3$ with the unit cube around it. For a finite set $A$ of cells let $|A|$ be its volume and
+\[
+k(A)=\tfrac12\,(\text{number of its boundary faces})=3|A|-(\text{number of pairs of neighbouring cells in }A).
+\]
+We call $k(A)$ the \emph{half-surface}; it is a whole number. Take a box $V$ with all spins up outside and $H\ge0$. If the spins of $A\subset V$ are down and all others up, $2k(A)$ bonds are broken. Relative to the state ``all up'' the weight is $e^{-4Kk(A)-2H|A|}=u^{k(A)}y^{|A|}$. Let $Z_V(u,y)$ be the sum of these weights over all $A\subset V$.
+A \emph{polycube} is a finite, nonempty, connected set of cells; connected means through common faces. Every $A$ is a union of polycubes that neither meet nor touch along a face, and $k$ and $|\cdot|$ add up. The logarithm of such a sum is a sum over clusters~\cite{FriedliVelenik2017}: per atom, in the limit of large boxes,
+\begin{equation}\label{eq:cluster}
+L(u,y)=\sum_{q\ge1}\frac1{q!}\sum_{(A_1,\dots,A_q)}\phi(A_1,\dots,A_q)\prod_{i=1}^qu^{k(A_i)}y^{|A_i|},
+\end{equation}
+where the inner sum runs over $q$-tuples of polycubes up to a common shift. Join $A_a$ and $A_b$ by an edge if they meet or touch. If the graph that arises is not connected, then $\phi=0$. For $q=1$ we have $\phi=1$, and in general $|\phi|$ is at most the number of spanning trees of the graph~\cite{FernandezProcacci2007}, so $|\phi|\le q^{q-2}$. For a fixed power of $u$ the sum is finite, so~\eqref{eq:cluster} makes sense as a power series in $u$ whose coefficients $L_k(y)$ are polynomials in $y$.
+
+Let $\Lambda=e^L$. \emph{All coefficients of $\Lambda$ are whole numbers.} Indeed, a cluster of the size $b_1\times b_2\times b_3$ has $\prod(\ell_i-b_i+1)$ places in a box with the sides $\ell_i$. So up to any given power of $u$, $\Lambda$ is the product of the eight numbers $Z_V^{\pm1}$ for boxes with the sides $\ell_i-\eps_i$, $\eps_i\in\{0,1\}$ and the sign $(-1)^{\eps_1+\eps_2+\eps_3}$, if the box is large. Each $Z_V$ is a polynomial with whole coefficients that begins with $1$.
+
+\emph{Convergence.} Let $0<y_0<1$. Choose $a>0$ with $P=e^ay_0<1$, and let $|u|\le\sigma(1-P)^2$ with $\sigma\le1$. If the cells of $\Z^3$ are open independently with probability $P$, a polycube $A$ that contains the cell $0$ is the cluster of $0$ with probability at least $P^{|A|}(1-P)^{2k(A)}$, because at most $2k(A)$ cells touch it. These probabilities add up to at most $1$, and $k(A)\ge3$, so
+\[
+\sum_{A\ni0}|u|^{k(A)}\,(e^ay_0)^{|A|}\le\sigma^3 .
+\]
+For small $\sigma$ this is the condition of Koteck\'y and Preiss~\cite{KoteckyPreiss1986}. So $L(u,y_0)$ converges for small $|u|$, and~\eqref{eq:series} holds for large $K$.
+
+\emph{Volume and surface.} For a direction $i$ let $p_i(A)$ be the number of lines in this direction that meet $A$; it is the size of the shadow of $A$. On such a line $A$ consists of $\iota\ge1$ intervals, and each interval has two boundary faces. So
+\begin{equation}\label{eq:iso}
+k(A)=\sum_{\text{lines that meet }A}\iota\ \ge\ p_1+p_2+p_3\ \ge\ 3\,(p_1p_2p_3)^{1/3}\ \ge\ 3\,|A|^{2/3} .
+\end{equation}
+The last step is the inequality of Loomis and Whitney~\cite{LoomisWhitney1949}, $|A|^2\le p_1p_2p_3$. Lean has checked~\eqref{eq:iso} for all finite sets (Section~\ref{sec:lean}). In particular $k(A)\le3m^2$ implies $|A|\le m^3$.
+
+\section{The exact count near the cube}\label{sec:exact}
+
+\begin{lemma}[Layers]\label{lem:layers}
+Let $m\ge2$, and let $A$ be a finite set of cells with $k(A)\le3m^2$ that has cells in at least $m+1$ different layers of some direction. Then $|A|\le m^3-m$.
+\end{lemma}
+
+The box with the sides $m-1$, $m$, $m+1$ has the half-surface $3m^2-1$ and the volume $m^3-m$. So the bound is sharp.
+
+\begin{proof}
+Let direction 3 be the one with $c\ge m+1$ nonempty layers. Layer $t$ has $a_t\ge1$ cells and $h_t$ intervals on its lines of the directions 1 and 2. Let $P=p_3(A)$ be the shadow. A plane set with $r$ rows and $s$ columns has at most $rs$ cells. So with $g(h)=\lfloor h^2/4\rfloor$
+\begin{equation}\label{eq:layers}
+h_t\ge2,\qquad a_t\le\min\{P,g(h_t)\},\qquad P+\sum_th_t\le k(A)\le3m^2 .
+\end{equation}
+We show that~\eqref{eq:layers} implies $n:=\sum a_t\le m^3-m$. The differences $g(h+1)-g(h)=\lfloor\frac{h+1}2\rfloor$ do not decrease. So a sum of values $g(h_t)$ with given $\sum h_t$ becomes larger if the $h_t$ are made more unequal, and $\sum g(h_t)\le g(\sum h_t)$.
+
+\emph{Case A: $P\ge m^2$.} Let $s=\sqrt P\ge m$ and $w_t=h_t/2\ge1$. Then $a_t\le\min(s^2,w_t^2)\le sw_t-\sigma_t$, where $\sigma_t=w_t(s-w_t)$ if $w_t\le s$ and $\sigma_t=0$ otherwise. Hence
+\[
+n\le\tfrac12s(3m^2-s^2)-\sum\sigma_t\le m^3-\sum\sigma_t,
+\]
+because $2m^3-3m^2s+s^3=(m-s)^2(2m+s)\ge0$. For the layers with $w_t\le s$ put $d_t=s-w_t\in[0,s-1]$. Then $\sum d_t\ge cs-\sum w_t\ge(m+1)s-\frac12(3m^2-s^2)\ge s$. We have $\sigma_t=d_t(s-d_t)$, which is at least $s-1$ if $d_t\ge1$, and at least $(s-1)d_t$ if $d_t\le1$. If two of the $d_t$ are at least $1$, then $\sum\sigma_t\ge2(s-1)$. If exactly one is, the others sum up to at least $1$, and again $\sum\sigma_t\ge2(s-1)$. If none is, $\sum\sigma_t\ge(s-1)s\ge2(s-1)$. So $n\le m^3-2(m-1)\le m^3-m$.
+
+\emph{Case B: $P=m^2-x$ with $1\le x\le m-1$.} Call a layer full if $h_t\ge2m$. Let $f$ be the number of full layers. Since $\sum h_t\le2m^2+x<2m(m+1)$, we have $f\le m$. The other layers have $h_t\le2m-1$, and there $g(h)\le\rho h$ with $\rho=\frac{m(m-1)}{2m-1}$.
+If $f=m$, there is another layer, because $c\ge m+1$. The other layers have together $\sum h_t\le x$, so $x\ge2$ and $n\le mP+\frac{x^2}4=m^3-x(m-\frac x4)\le m^3-m$.
+If $f=m-1$, the others have together $\sum h_t\le2m+x<2(2m-1)$, so their cells number at most $g(2m-1)+g(x+1)$, and
+\[
+n\le(m-1)(m^2-x)+m(m-1)+\tfrac14(x+1)^2=m^3-m-\big[(m-1)x-\tfrac14(x+1)^2\big]\le m^3-m .
+\]
+If $f\le m-2$, then $n\le fP+\rho\,(2m^2+x-2mf)$. This is linear in $f$, so it is enough to look at the two ends. At $f=0$ it is $\rho(2m^2+x)\le\rho(2m^2+m-1)=\rho(2m-1)(m+1)=m^3-m$. At $f=m-2$ it is at most $m^3-m$ if $\rho(4m+x)\le2m^2-m+(m-2)x$, and after multiplication by $2m-1$ this is $0\le m+(m^2-4m+2)x$. For $m\ge4$ the bracket is positive, for $m=3$ the right side is $3-x\ge1$, and for $m=2$ it is $2-2x=0$.
+
+\emph{Case C: $P=m(m-1)-z$ with $0\le z\le m-2$.} Now a layer is full if $h_t\ge2m-1$; the others have $g(h)\le\frac{m-1}2h$. We have $\sum h_t\le2m^2+m+z<(m+2)(2m-1)$, so $f\le m+1$. If $f=m+1$, the others have together $\sum h_t\le z+1$, and $n\le(m+1)P+\lfloor\frac{(z+1)^2}4\rfloor=m^3-m-(m+1)z+\lfloor\frac{(z+1)^2}4\rfloor\le m^3-m$. If $f\le m$, then $n\le fP+\frac{m-1}2\,(2m^2+m+z-(2m-1)f)$, again linear in $f$. At $f=m$ this is $m^3-m-\frac{m+1}2z$. At $f=0$ it is at most $\frac{m-1}2(2m^2+2m-2)=m^3-2m+1$.
+
+\emph{Case D: $P\le(m-1)^2$.} Then $a_t\le\frac12\sqrt P\,h_t$ and $n\le\frac12\sqrt P(3m^2-P)$. This grows with $P$ and is $m^3-\frac32m+\frac12\le m^3-m$ at $P=(m-1)^2$.
+\end{proof}
+
+\begin{proposition}[Corners]\label{pr:corners}
+Let $m\ge1$, $0\le j\le m-1$, and let $A$ be a polycube with $k(A)\le3m^2$ and $|A|=m^3-j$. Then $k(A)=3m^2$, and $A$ is a cube of side $m$ from which eight plane partitions, one at each corner, with together $j$ cells are taken out. Every such choice gives a polycube of this kind. So up to shifts their number is the coefficient of $t^j$ in $M(t)^8$.
+\end{proposition}
+
+\begin{proof}
+For $m=1$ the set $A$ is one cell. Let $m\ge2$. By Lemma~\ref{lem:layers} $A$ has at most $m$ nonempty layers in each direction, and they are consecutive because $A$ is connected. With fewer than $m$ layers in one direction $A$ would have at most $m^2(m-1)$ cells. So $A$ lies in exactly one cube $Q$ of side $m$, and $j$ cells of $Q$ are missing. A line of $Q$ that does not meet $A$ would have $m>j$ missing cells. So all $3m^2$ lines of $Q$ meet $A$, and by~\eqref{eq:iso} $k(A)=3m^2$ and $A$ is an interval on each line.
+
+Let $c$ be a missing cell. On the line through $c$ in direction $i$ the interval $A$ lies on one side of $c$. Let $\eps_i(c)=\pm$ be the other side; on it all cells are missing. If $c$ and $c'$ are neighbours and both missing, then $\eps(c)=\eps(c')$. This is clear for the direction in which they are neighbours. For another direction $i$ both have the same $i$-th coordinate. If $\eps_i$ were different, the two lines together would have at least $m+1$ missing cells. So $\eps$ is constant on every connected piece of the set of missing cells. Let $I_\eps$ be the set of missing cells with the signs $\eps$. If $c\in I_\eps$, the next cell of $Q$ in the direction $\eps_i$ is missing too, so it belongs to $I_\eps$. Hence $I_\eps$ is a plane partition in the corner $\eps$ of $Q$, and the eight sets $I_\eps$ determine $A$.
+
+Conversely, put plane partitions $I_\eps$ with together $j\le m-1$ cells into the corners. Two of them have no common cell: at a common cell $c$, with signs that differ in direction $i$, the line through $c$ in direction $i$ would be full, and with $c$ counted twice this makes $m+1$ cells. Each $I_\eps$ meets each line in an interval at one end, so on every line the rest is one interval, not empty. So $k(A)=3m^2$. Two neighbouring parallel lines have a common position that is missing on neither, because at most $m-1$ positions are lost. So $A$ is connected.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:pattern}, first part]
+In~\eqref{eq:cluster} let $q\ge2$ and $\sum k(A_i)=3m^2$; this needs $m\ge2$. By~\eqref{eq:iso} the volume $n=\sum|A_i|$ is at most $\sum(k(A_i)/3)^{3/2}$ with $k(A_i)\ge3$. The function $x^{3/2}$ is convex and superadditive, so this is at most $(m^2-1)^{3/2}+1$. Since $(m^2-1)^3<m^2(m^2-1)^2$, we get $n<m(m^2-1)+1$, that is $n\le m^3-m$. So for $j\le m-1$ only the terms with $q=1$ and $\phi=1$ contribute, and Proposition~\ref{pr:corners} counts them. By the same estimate and~\eqref{eq:iso} no term has $n>m^3$.
+\end{proof}
+
+\section{A bound for all droplets at once}\label{sec:bound}
+
+\begin{lemma}[Many droplets cost volume]\label{lem:split}
+Let $A_1,\dots,A_q$ be finite nonempty sets with $\sum k(A_i)=3m^2$, where $k(A_1)$ is the largest of the $k(A_i)$, and let $\kappa=\sum_{i\ge2}k(A_i)$ and $j=m^3-\sum|A_i|$. Then
+\[
+j\ge\tfrac16m\kappa,\qquad m^3-|A_1|\le3j .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $x_i=k(A_i)/3m^2$. By~\eqref{eq:iso} $\sum|A_i|\le m^3\sum x_i^{3/2}\le m^3\sqrt{x_1}\le m^3\,(1-\frac{1-x_1}2)$, and $1-x_1=\kappa/3m^2$. For the second part, $|A_i|\le(k(A_i)/3)^{3/2}\le\frac13mk(A_i)$, so $\sum_{i\ge2}|A_i|\le\frac13m\kappa\le2j$.
+\end{proof}
+
+\begin{lemma}[Main lemma]\label{lem:all}
+Let $N(m,j)$ be the number of polycubes $A$, up to shifts, with $k(A)\le3m^2$ and $|A|=m^3-j$. For every $\eps>0$ there is a number $C_\eps$ such that $N(m,j)\le C_\eps e^{\eps j}$ for all $m\ge1$ and $j\ge0$.
+\end{lemma}
+
+We use one theorem from the literature. A \emph{product set} is a set $R=B_1\times B_2\times B_3$ with finite $B_i\subset\Z$, and $\sd$ is the symmetric difference.
+
+\medskip\noindent\textbf{Theorem (Ellis, Friedgut, Kindler, Yehudayoff~\cite{EFKY2016}).} \emph{There is a number $c$ such that for every finite $S\subset\Z^3$ with $|S|\ge(1-\delta)\,(p_1p_2p_3)^{1/2}$ there is a product set $R$ with $|S\sd R|\le c\,\delta\,|S|$.}
+
+\begin{proof}[Proof of Lemma~\ref{lem:all}]
+Fix $\eps$. We write $C$ for numbers that depend on nothing and $C(\eps)$ for numbers that depend only on $\eps$; they may change from line to line. For each $m$ there are only finitely many polycubes with $k(A)\le3m^2$. So it is enough to treat $m\ge m(\eps)$. For $j\le m-1$ Proposition~\ref{pr:corners} gives the claim, because the series $M(t)^8$ converges for $|t|<1$. Let $j\ge m$. Shift $A$ so that its smallest coordinate in each direction is $1$. The shadow of the connected set $A$ in a coordinate plane is connected and has at most $3m^2$ cells. So $A\subset[1,3m^2]^3$.
+
+\emph{Step 1: very many missing cells.} Let $j\ge\eta m^3$, where $\eta>0$ is a fixed number that we choose in Step~2. $A$ is determined by its boundary faces. These are at most $6m^2$ out of $Cm^6$ faces, so $N(m,j)\le(Cm^6)^{6m^2+1}\le e^{\eps\eta m^3}\le e^{\eps j}$ for $m\ge m(\eps)$.
+
+\emph{Step 2: a box and its bad lines.} Let $m\le j\le\eta m^3$. By~\eqref{eq:iso} $(p_1p_2p_3)^{1/2}\le m^3$, so the quoted theorem with $\delta=j/m^3$ gives a product set $R$ with $|A\sd R|\le cj$. If an element of $B_i$ is not the $i$-th coordinate of any cell of $A$, we remove it from $B_i$. This makes $|A\sd R|$ smaller. So $B_i\subset[1,3m^2]$. Let $b_i=|B_i|$, and let $N_i=|R|/b_i$ be the number of lines of $R$ in direction $i$. We take $\eta\le\frac14$ and $c\eta\le\frac14$. Then $\frac12m^3\le|R|\le2m^3$.
+
+First, \emph{all three $b_i$ are at least $m/12$}: a line of $R$ in direction $i$ that does not meet $A$ has $b_i$ missing cells, and at most $p_i\le3m^2$ lines meet $A$. So $N_i\le3m^2+cj/b_i$, that is $|R|\le3m^2b_i+cj$, and $3m^2b_i\ge\frac12m^3-\frac14m^3$. Second, $N_i$ is the product of the other two $b$'s, so \emph{$N_i\ge m^2/144$}. Third, \emph{$b_i=|R|/N_i\le288\,m$}.
+
+Call a line \emph{bad} if (i)~it meets $A$ but not $R$, or (ii)~$A$ has two or more intervals on it, or (iii)~it is a line of $R$ in some direction $i$, and at least $b_i/2$ of its cells in $R$ are missing in $A$. All other lines that meet $A$ or $R$ are \emph{good}. A good line meets both $A$ and $R$. Let $q$ be the number of lines of $R$ that do not meet $A$, $o$ the number of lines of type~(i), and $s$ the sum of $\iota-1$ over all lines that meet $A$. By~\eqref{eq:iso}
+\[
+3m^2\ \ge\ k(A)=N_1+N_2+N_3-q+o+s .
+\]
+Here $q\le\sum_icj/b_i\le36cj/m$, and by the inequality of the means $N_1+N_2+N_3\ge3|R|^{2/3}\ge3(m^3-(1+c)j)^{2/3}\ge3m^2-3(1+c)j/m$. So $o+s\le Cj/m$. There are at most $\sum_i2cj/b_i\le72cj/m$ lines of type~(iii). Together: there is a number $C_3$ such that the number $\beta$ of bad lines, and also the number of all intervals of $A$ on bad lines, is at most $C_3\,j/m$. Moreover, \emph{every cell of $A$ outside $R$ lies on a bad line}: if its $i$-th coordinate is not in $B_i$, then a line through it in another direction does not meet $R$.
+
+\emph{The data $D$.} Let $D$ consist of the sets $B_i$, the bad lines, and the intervals of $A$ on the bad lines. We count the possible $D$. We take $\eta$ so small that $C_3\eta\le\frac1{288}$. Then at least half of the $N_i$ lines of $R$ in direction $i$ are good, and one of these has at most $2cj/N_i\le288cj/m^2$ cells of $A\sd R$. On it $A$ is one interval. So $B_i$ differs from an interval in $[1,3m^2]$ in at most $288cj/m^2$ places. A bad line and an interval on it have at most $Cm^4$ positions each. So
+\begin{equation}\label{eq:data}
+\text{the number of possible }D\text{ is at most }\exp\big(C\,(1+\tfrac jm)\ln m\big)\le e^{\eps j},
+\end{equation}
+the last for $m\ge m(\eps)$, since $j\ge m$.
+
+\emph{The rest.} Number the elements of $B_i$ in their order from $1$ to $b_i$, and let $\mu_i=\lceil b_i/2\rceil$. On a good line in direction $i$ the set $A$ is one interval that contains more than half of the $b_i$ cells of $R$. So it contains the one with the number $\mu_i$, and
+\begin{equation}\label{eq:out}
+\begin{minipage}{0.85\textwidth}
+if a cell of $R$ on a good line is missing in $A$, then all cells of $R$ on this line that lie farther away from $\mu_i$ on the same side are missing too.
+\end{minipage}
+\end{equation}
+So a missing cell of $R$ that lies on no bad line has no coordinate with the number $\mu_i$. It lies in one of eight open octants. In an octant count the coordinates from the outer faces, $c_i=1,2,\dots$ Let $G$ be the set of missing cells in the octant and $X$ the set of its cells that lie on bad lines. By~\eqref{eq:out},
+\begin{equation}\label{eq:down}
+\text{if }c\in G,\ c\notin X\text{ and }c_i>1,\text{ then }c-e_i\in G .
+\end{equation}
+$A$ is determined by $D$ and the eight sets $G$, and $G\cap X$ is known from $D$. All sets $G$ together have at most $cj$ cells. It remains to count the possible $G$ for given $D$.
+
+\emph{Step 3: $C(\eps)\,m\le j\le\eta m^3$, with a large $C(\eps)$.} Let $\tau(c_1,c_2)$ be the number of cells of $G$ in the column over $(c_1,c_2)$. On a good column these are the cells $c_3=1,\dots,\tau$, by~\eqref{eq:out}. Fix $c_2$, and let the columns over $(c_1-1,c_2)$ and $(c_1,c_2)$ be good with $\tau(c_1,c_2)>\tau(c_1-1,c_2)$. At the height $c_3=\tau(c_1,c_2)$ the cell at $c_1$ is missing and the one at $c_1-1$ is not. By~\eqref{eq:out} the line through both in direction 1 is bad, and $A$ changes on it between these two places. All such places are known from $D$. There are at most two for each interval on a bad line, so at most $Cj/m$ in all. Cut the row $c_2$ at these places and at the bad columns. On each piece $\tau$ does not increase, so it is a partition of a whole number $\nu$. The number $w$ of pieces in the octant is at most $288m+Cj/m$, and $\sum\nu\le cj$. There are at most $e^{3\sqrt\nu}$ partitions of $\nu$. With the inequality of Cauchy and Schwarz the number of possible $G$ is at most
+\[
+\binom{\lfloor cj\rfloor+w}w\,e^{3\sqrt{wcj}}\le\exp\Big(w\ln\frac{e(cj+w)}w+3\sqrt{wcj}\Big).
+\]
+Here $w/j\le288/C(\eps)+C/m$ is as small as we like. So this is at most $e^{\eps j}$ for $m\ge m(\eps)$. With~\eqref{eq:data} and eight octants, $N(m,j)\le e^{9\eps j}$.
+
+\emph{Step 4: $m\le j\le C(\eps)\,m$.} Now $\beta\le C_3C(\eps)$ is bounded. Mark on each axis of the octant all coordinates that are fixed coordinates of a bad line. They cut the axis into at most $\beta$ marked points and at most $\beta+1$ intervals without marked points. Products of three such parts cut the octant into at most $(2\beta+1)^3$ pieces. If a piece contains a cell of a bad line in direction $l$, then its other two factors are marked points, so it lies on this line. So every piece lies in $X$ or does not meet $X$. In a piece that does not meet $X$ the set $G$ is, by~\eqref{eq:down}, closed under steps towards the outer faces inside the piece. So it is a plane partition. There are at most $e^{3\nu^{2/3}}$ plane partitions of $\nu$: for $s>0$
+\[
+\ln M(e^{-s})=\sum_{a\ge1}\frac1{4a\sinh^2(as/2)}\le\frac1{s^2}\sum_{a\ge1}\frac1{a^3}\le\frac{1.21}{s^2},
+\]
+so their number is at most $e^{s\nu}M(e^{-s})$; take $s=\nu^{-1/3}$. (The bound for partitions follows in the same way from $\ln\prod(1-e^{-ns})^{-1}\le\pi^2/6s$.) So there are at most $(cj+1)^{(2\beta+1)^3}\exp\big(3(2\beta+1)^3(cj)^{2/3}\big)\le C(\eps)\,e^{\eps j}$ sets $G$, and with~\eqref{eq:data} $N(m,j)\le C(\eps)\,e^{9\eps j}$. As $\eps$ was arbitrary, the lemma is proved.
+\end{proof}
+
+\begin{proposition}\label{pr:uniform}
+For $0<r<1$ let $S_m(r)$ be the sum of $\frac{|\phi|}{q!}\,r^{\,m^3-\sum|A_i|}$ over all terms of~\eqref{eq:cluster} with $\sum k(A_i)=3m^2$. Then $S_m(r)$ is bounded in $m$.
+\end{proposition}
+
+\begin{proof}
+By symmetry we may let $A_1$ have the largest $k(A_i)$, at the cost of a factor $q$. Let $\kappa$ and $j$ be as in Lemma~\ref{lem:split}. If $A_1$ is given, all other $A_i$ lie within the distance $4m^2$, and the tuple $(A_2,\dots,A_q)$ is determined by the boundary faces. So there are at most $2^\kappa(Cm^6)^{2\kappa}$ tuples. The combinatorial factor is $q\cdot q^{q-2}/q!\le e^q$ with $q-1\le\kappa/3$. With $\rho=\sqrt r$ Lemma~\ref{lem:split} gives $r^j=\rho^j\rho^j\le\rho^{m\kappa/6}\,\rho^{(m^3-|A_1|)/3}$. So
+\[
+S_m(r)\le C\sum_{\kappa\ge0}\big(C\,m^{C}\rho^{m/6}\big)^\kappa\ \sum_{i\ge0}N(m,i)\,\rho^{i/3} .
+\]
+The bracket tends to $0$ for $m\to\infty$, and by Lemma~\ref{lem:all} with $\eps<\frac13|\ln\rho|$ the last sum is bounded.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:pattern}, second part]
+Let $F_m(t)=t^{m^3}L_{3m^2}(1/t)$. This is a polynomial in $t$. By Proposition~\ref{pr:uniform} the sum of the absolute values of its terms for $|t|\le r'<1$ is bounded in $m$. By the first part its coefficients of $t^0,\dots,t^{m-1}$ are those of $M^8$. So for $r<r'$ the difference $|F_m(t)-M(t)^8|$ on $|t|\le r$ is at most a constant times $(r/r')^m$. Put $t=1/y$.
+\end{proof}
+
+\section{Differential equations and the proof of the main theorems}\label{sec:ade}
+
+Let $k_0$ be a field that contains $\Q$, with an absolute value $|\cdot|$. We say that $(k_0,|\cdot|)$ has the property~(L) if for every nonzero polynomial $Q$ over $k_0$ there are numbers $C,D$ with
+\[
+|Q(i)|^{-1}\le C\,i^{D}\qquad\text{for all whole }i\ge1\text{ with }Q(i)\ne0 .
+\]
+Two kinds of fields have it.
+\begin{enumerate}[label=(\alph*),itemsep=0pt,topsep=2pt]
+\item A number field with any of its absolute values, ordinary or $p$-adic. We may assume that the coefficients of $Q$ are algebraic integers. The norm of $Q(i)$ is a nonzero whole number of size at most $Ci^D$. An ordinary $|Q(i)|$ is this number divided by the absolute values of the other conjugates, and each of them is at most $Ci^D$. In the $p$-adic case $Q(i)$ divides its norm $\mathcal N$, so $|Q(i)|_p\ge|\mathcal N|_p\ge1/|\mathcal N|$.
+\item $k_0=\Q(y_0)$ with a transcendental $y_0$ and $|g|=e^{\deg g}$, where $\deg$ is the degree in $y_0$. There $|Q(i)|$ is the same number for all large $i$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:ade}
+Let $F=\sum a_ku^k$ have coefficients in $k_0$ and be differentially algebraic. If {\rm(L)} holds, there are numbers $B,E$ with $|a_k|\le B^k(k!)^E$ for all $k\ge1$.
+\end{lemma}
+
+This is a weak form of theorems of Maillet, Popken and Mahler~\cite{Mahler1976} and of Sibuya and Sperber~\cite{SibuyaSperber1981}. We give a proof that covers all cases at once.
+
+\begin{proof}
+Equation~\eqref{eq:ade} says that finitely many products $u^a\prod_i(F^{(i)})^{e_i}$, which are power series over $k_0$, are linearly dependent over $\C$. Then they are dependent over $k_0$. So $P$ may be taken over $k_0$. We write it with $\theta=u\,\frac{d}{du}$ in place of $\frac d{du}$. Among all equations $P(u,F,\theta F,\dots,\theta^rF)=0$ with $P\ne0$ take one with the least $r$, and then of the least degree in the last variable. Let $P_i$ be the derivative of $P$ in the variable that stands for $\theta^iF$, evaluated at $F$. Then $P_r\ne0$. Let $e$ be the least order of a series $P_i$ in $u$, and $c_i$ the coefficient of $u^e$ in $P_i$. Not all $c_i$ are zero.
+
+Choose $N>e$ and write $F=T+u^NG$ with a polynomial $T$ and $G=\sum_{i\ge1}g_iu^i$. Expand around $T$:
+\[
+0=P(T)+\sum_iP_i(T)\,u^N(\theta+N)^iG+(\text{terms with at least two factors }u^NG).
+\]
+$P_i(T)$ and $P_i(F)$ agree up to the order $N$, so $P_i(T)=c_iu^e+\dots$ All terms after $P(T)$ have an order of at least $N+e+1$, so $P(T)$ has it too. Dividing by $u^{N+e}$ we get
+\[
+Q(\theta)\,G=u\,h(u,G,\theta G,\dots,\theta^rG),\qquad Q(X)=\sum_ic_i(X+N)^i\ne0,
+\]
+with a polynomial $h$ over $k_0$; the terms with two or more factors carry at least the power $u^{N-e}$. Compare the coefficients of $u^i$. $Q(i)\,g_i$ is a sum of at most $Ci^C$ terms, each a constant times $\prod_l i_l^{e_l}g_{i_l}$ with $i_l\ge1$, a bounded number of factors, and $\sum_li_l\le i-1$. With~(L), if $Q(i)\ne0$,
+\[
+|g_i|\le C\,i^E\max\prod_l|g_{i_l}| .
+\]
+Suppose that $|g_l|\le B^l(l!)^E$ for $l<i$. As $\prod i_l!\le(\sum i_l)!$, the product is at most $B^{i-1}((i-1)!)^E$, and $|g_i|\le B^i(i!)^E$ if $B\ge C$. Choose $B$ so large that the finitely many $i$ with $Q(i)=0$ are covered as well.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:formal}]
+Let $k_0=\Q(y_0)$. \emph{There is an absolute value on $k_0$ with $|y_0|>1$ and property~{\rm(L)}.} If $y_0$ is transcendental, take~(b). If $y_0$ is algebraic and $|y_0|\le1$ for all absolute values of the number field $k_0$, then $y_0$ is an algebraic integer with all conjugates in the unit disc, and by Kronecker's theorem it is $0$ or a root of unity.
+
+The number $(3m^2)!$ is $e^{O(m^2\ln m)}$. So by Lemma~\ref{lem:ade} it is enough to show that, for infinitely many $m$, the coefficient of $u^{3m^2}$ in the series is of the size $|y_0|^{m^3}$ up to factors $e^{O(m^2\ln m)}$.
+
+\emph{$y_0$ transcendental.} By Theorem~\ref{th:pattern} $L_{3m^2}$ has the degree $m^3$ in $y$, so $|L_{3m^2}(y_0)|=e^{m^3}$. \emph{A $p$-adic absolute value.} We first treat $\Lambda=e^L$. If $L$ is differentially algebraic, so is $\Lambda$, and conversely, because $\theta\Lambda=\Lambda\,\theta L$. The coefficient $\Lambda_{3m^2}(y)$ of $u^{3m^2}$ in $\Lambda$ is a polynomial with whole coefficients. Its degree is $m^3$ and its leading coefficient is $1$: a product of two or more terms of $L$ with the total order $3m^2$ has a smaller degree, by~\eqref{eq:iso} and $a^{3/2}+b^{3/2}<(a+b)^{3/2}$. So $|\Lambda_{3m^2}(y_0)|=|y_0|^{m^3}$ by the strong triangle inequality.
+
+\emph{An ordinary absolute value.} It is $|g|=|\sigma(g)|$ for an embedding $\sigma$ of $k_0$ in $\C$. Let $b=\sigma(y_0)$, $|b|>1$. Since $L_k$ has rational coefficients, $\sigma(L_k(y_0))=L_k(b)$. By~\eqref{eq:limit}
+\[
+|L_{3m^2}(b)|=|b|^{m^3}\big(|M(1/b)|^8+o(1)\big),
+\]
+and $M(1/b)\ne0$, because~\eqref{eq:M} is a convergent product of factors that are not zero.
+
+\emph{Derivatives in the field.} For $s\ge1$ the coefficient of $u^{3m^2}$ in $(y\partial_y)^sL$ is $\sum_nn^sL_{3m^2,n}y^n$, where $L_{k,n}$ is the coefficient of $y^n$ in $L_k$. In the ordinary case divide by $m^{3s}b^{m^3}$. The factors $(n/m^3)^s$ lie in $[0,1]$ and tend to $1$ for each fixed $m^3-n$, so with Proposition~\ref{pr:uniform} the limit is again $M(1/b)^8$. In the $p$-adic case $y\,\partial_yL=y\,\partial_y\Lambda/\Lambda$ has whole coefficients, the leading coefficient is $m^{3s}$, and we take $m$ not divisible by $p$. The transcendental case is as before, also for $\Lambda$.
+
+\emph{Recurrences.} If the $a_k$ satisfied such a recurrence, $L(u,y_0)$ would satisfy a linear differential equation with polynomial coefficients, which is a special case of~\eqref{eq:ade}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Since $p(K,-H)=p(K,H)$ we may take $H>0$. For $H\ne0$ the function $p$ is analytic in $(K,H)$ for all $K>0$~\cite{Ott2019}; for ferromagnets of this kind see also~\cite{LebowitzPenrose1968}. So an equation~\eqref{eq:ade} that holds on one interval holds for all $K>0$. For large $K$ we have~\eqref{eq:series}, and $f(K)=L(e^{-4K},y_0)$ with $y_0=e^{-2H}$ satisfies an equation~\eqref{eq:ade} as well. The variable $K$ satisfies one with constant coefficients, so we can eliminate it: $f$ satisfies one with constant coefficients. As $\frac d{dK}=-4\theta$, the power series $L(u,y_0)$ is differentially algebraic. But $0<y_0<1$ is neither $0$ nor a root of unity. This contradicts Theorem~\ref{th:formal}. The derivatives in the field go in the same way, for example $\partial p/\partial H=1-2\,y\partial_yL$.
+\end{proof}
+
+\section{Exact checks}\label{sec:checks}
+
+The programs compute $Z_V(u,y)$ exactly for small boxes and combine them to the series $L$ with the finite-lattice method, up to $u^{24}$ and with all powers of $y$. At $y=1$ all 25 coefficients of $\Lambda$ agree with the known series without a field~\cite{A002891}. All coefficients of $\Lambda$ are whole numbers, and the degrees respect~\eqref{eq:iso}. For $m=2$ this gives $12\,L_{12}(y)=12y^8+96y^7+5952y^6-33648y^5-1953y^4$.
+
+Table~\ref{tab:counts} compares Theorem~\ref{th:pattern} with direct counts. For $j\le m-1$ all numbers agree. At $j=m$ the numbers are smaller than those of $M^8$ by $12(m+1)$. There two piles at the ends of an edge can swallow the whole edge, in $m+1$ ways for each of the $12$ edges, and the half-surface drops by one.
+
+\begin{table}[t]
+\centering\small
+\caption{Number of ways to take $j$ cells out of the cube of side $m$ without changing its half-surface $3m^2$, found by trying all choices (COMPUTED, exact). For $j\le m-1$ this is the coefficient of $u^{3m^2}y^{m^3-j}$ in $L$. For $m=3$ all sets with $k=27$ were counted, not only those inside the cube, with the same result. The numbers in brackets are at $j=m$, outside the range of Theorem~\ref{th:pattern}; for $m=2$ the coefficient in $L$ there is $496$.}\label{tab:counts}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$m$ & $j=0$ & $1$ & $2$ & $3$ & $4$ & $5$\\
+\midrule
+2 & 1 & 8 & [16] & & & \\
+3 & 1 & 8 & 52 & [224] & & \\
+4 & 1 & 8 & 52 & 272 & [1206] & \\
+5 & 1 & 8 & 52 & 272 & 1266 & [5272]\\
+6 & 1 & 8 & 52 & 272 & 1266 & not computed\\
+\midrule
+$M(t)^8$ & 1 & 8 & 52 & 272 & 1266 & 5344\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $2\le m\le10$ the program finds the largest $\sum a_t$ under the conditions~\eqref{eq:layers} by exact optimization. It is $m^3-m$ each time, as Lemma~\ref{lem:layers} says. Inequality~\eqref{eq:iso} and Lemma~\ref{lem:split} were tested on random sets and random splittings. The statements~\eqref{eq:out} and~\eqref{eq:down}, the pieces in Step~4 and the places of the jumps in Step~3 were tested on 400 random damaged boxes, also for sets $B_i$ with gaps. No violation was found.
+
+The limit~\eqref{eq:limit} itself cannot be seen at orders that we can compute: at $b=-1.618$ one has $L_{12}(b)/b^8=823.7$, far from $M(1/b)^8=7.69$.
+
+\section{What Lean has checked}\label{sec:lean}
+
+The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked the inequalities between volume and surface (Table~\ref{tab:lean}). The file \texttt{Droplets.lean} has 204 lines, no gaps, and uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. \emph{Lean has not checked} Lemma~\ref{lem:layers}, Proposition~\ref{pr:corners}, Lemmas~\ref{lem:all} and~\ref{lem:ade} and the theorems themselves. For these there are only the proofs on paper; a reader should look first at Lemma~\ref{lem:all}.
+
+\begin{table}[t]
+\centering\small
+\caption{What Lean has checked, for finite sets of cells of $\Z^3$.}\label{tab:lean}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{112mm}@{}}
+\toprule
+name in Lean & statement\\
+\midrule
+\texttt{shadows\_le\_k} & $p_1+p_2+p_3\le k(A)$\\
+\texttt{loomis\_whitney} & $|A|^2\le p_1p_2p_3$\\
+\texttt{volume\_surface} & $27\,|A|^2\le k(A)^3$, which is~\eqref{eq:iso}\\
+\texttt{volume\_le\_cube} & if $k(A)\le3m^2$, then $|A|\le m^3$\\
+\texttt{cube\_sharp} & the cube of side $m\ge1$ has $m^3$ cells and $k=3m^2$\\
+\texttt{several\_droplets} & the first inequality of Lemma~\ref{lem:split}: if $\sum k(A_i)=3m^2$ and $k(A_c)$ is the largest, then $m\,(3m^2-k(A_c))\le6\,(m^3-\sum|A_i|)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{What was known, what is new, what is open}\label{sec:open}
+
+\emph{Known.} All works of 2026 that we cite here are preprints that nobody has refereed, as far as we know. Luo and Tian~\cite{LuoTian2026a} proved in October 2026, in every dimension $d\ge2$, that the free energy in a fixed field obeys no algebraic differential equation in $K$ unless $e^{-2|H|}$ is an algebraic integer. In November~\cite{LuoTian2026b} they proved it for every $H\ne0$ in the plane, and for $d\ge3$ if $e^{-2|H|}$ has a real conjugate above $1$. They name the rest for $d\ge3$ as open, for lack of a count of the nearly cubic droplets and of a bound for all others, and announce a further paper on it. We searched for that paper on 28 December 2026 and did not find it. It may contain Theorem~\ref{th:main}. Ma~\cite{Ma2026} states that the series of the droplets with a fixed number of missing cells counts independent corner partitions, in every dimension $d\ge2$; we could read only the description of this preprint.
+
+Three other preprints ask related questions. Li, Li, Qi and Sun~\cite{LiEtAl2026a} prove that without a field and with equal bonds the partition function per atom of the cubic lattice satisfies no linear differential equation in $\tanh K$; the free energy they leave open. The same authors~\cite{LiEtAl2026b} fix the temperature and vary the field, the other direction: for all but countably many temperatures the free energy obeys no algebraic differential equation in the field. They also claim a solution as a convergent series; we did not check it, and our theorem does not exclude such formulas. The preprint~\cite{Allverse2026} treats the case without a field, by its abstract: the mixed derivatives of the free energy in two or three independent couplings are algebraically independent as power series.
+
+\emph{New, as far as we know.} The exact range $j\le m-1$ in Theorem~\ref{th:pattern}, with Lemma~\ref{lem:layers} and Proposition~\ref{pr:corners}; the bound for all droplets at once, Lemma~\ref{lem:all} and Proposition~\ref{pr:uniform}; the limit~\eqref{eq:limit}; and with them Theorem~\ref{th:main} for the fields that were open in space. The coefficients $1,8,52,\dots$ for a fixed $j$ and large $m$ are not new.
+
+\emph{Open.}
+\begin{itemize}[itemsep=0pt,topsep=2pt]
+\item The magnet in space \emph{without} a field and with equal bonds. Theorem~\ref{th:formal} leaves out $y=1$, and nothing here decides whether the free energy, the magnetization or the susceptibility satisfies a differential equation.
+\item A path on which the field $h$ in ordinary units is fixed and the temperature changes. On it $y$ is a power of $u$, and Theorem~\ref{th:main} does not apply. We fix $H=h/T$.
+\item Dimension $d\ge4$. The missing cells then form partitions of higher dimension. No product formula is known for them, so we do not know whether their series has zeros in the unit disc, and Step~3 would have to be improved.
+\end{itemize}
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to number~36 (patterns in the coefficients of the series), number~43 (recurrence relations) and number~44 (differential equations for the generating functions). Claude made the statements, the proofs, the programs and the text in a conversation with the author on 28 December 2026. A first version of the proofs, without Lemma~\ref{lem:layers} and Proposition~\ref{pr:corners}, was read a second time line by line, again by Claude. No human expert has checked the paper yet.
+
+We read the works~\cite{LuoTian2026a,LuoTian2026b,LiEtAl2026a,LiEtAl2026b,EFKY2016} in part, through automatic summaries of their text. Of~\cite{Ott2019,Allverse2026} we read the abstract, and of~\cite{Ma2026} the description. The other works are quoted from general knowledge, with references whose bibliographic records we looked up.
+
+The folder \texttt{lean} contains the Lean file and a text on how to run it. The folder \texttt{programs} contains \texttt{check.py}, which repeats all numbers of this paper, its output, and the C programs \texttt{boxes.c} and \texttt{remove.c} with their results.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
+
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+
+\bibitem{LuoTian2026a} R.~Luo, J.~Tian, Droplets obstruct Onsager-type solutions of the Ising model in a magnetic field, preprint (2026). \href{https://arxiv.org/abs/2610.20569}{arXiv:2610.20569}
+
+\bibitem{LuoTian2026b} R.~Luo, J.~Tian, Galois conjugation, droplet growth, and the differential transcendence of the Ising model in nonzero field, preprint (2026). \href{https://arxiv.org/abs/2611.08033}{arXiv:2611.08033}
+
+\bibitem{LeeYang1952} T.~D.~Lee, C.~N.~Yang, Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model, \emph{Phys. Rev.} \textbf{87} (1952) 410. \href{https://doi.org/10.1103/PhysRev.87.410}{doi:10.1103/PhysRev.87.410}
+
+\bibitem{MacMahon1912} P.~A.~MacMahon, Memoir on the theory of partitions of numbers, part VI, \emph{Philos. Trans. R. Soc.} \textbf{211} (1912) 345; quoted from OEIS, sequence \href{https://oeis.org/A000219}{A000219}
+
+\bibitem{Ma2026} Q.~Ma, Near-cubic droplets and algebraic partial differential equations for the Ising pressure, preprint, Zenodo (2026). \href{https://doi.org/10.5281/zenodo.25516262}{doi:10.5281/zenodo.25516262}
+
+\bibitem{FriedliVelenik2017} S.~Friedli, Y.~Velenik, \emph{Statistical Mechanics of Lattice Systems: A Concrete Mathematical Introduction}, Cambridge University Press (2017). \href{https://doi.org/10.1017/9781316882603}{doi:10.1017/9781316882603}
+
+\bibitem{FernandezProcacci2007} R.~Fern\'andez, A.~Procacci, Cluster expansion for abstract polymer models. New bounds from an old approach, \emph{Commun. Math. Phys.} (2007). \href{https://doi.org/10.1007/s00220-007-0279-2}{doi:10.1007/s00220-007-0279-2}
+
+\bibitem{KoteckyPreiss1986} R.~Koteck\'y, D.~Preiss, Cluster expansion for abstract polymer models, \emph{Commun. Math. Phys.} (1986). \href{https://doi.org/10.1007/BF01211762}{doi:10.1007/BF01211762}
+
+\bibitem{LoomisWhitney1949} L.~H.~Loomis, H.~Whitney, An inequality related to the isoperimetric inequality, \emph{Bull. Amer. Math. Soc.} \textbf{55} (1949). \href{https://doi.org/10.1090/S0002-9904-1949-09320-5}{doi:10.1090/S0002-9904-1949-09320-5}
+
+\bibitem{EFKY2016} D.~Ellis, E.~Friedgut, G.~Kindler, A.~Yehudayoff, Geometric stability via information theory, \emph{Discrete Anal.} 2016:10, Corollary~3. \href{https://doi.org/10.19086/da.784}{doi:10.19086/da.784}
+
+\bibitem{Mahler1976} K.~Mahler, \emph{Lectures on Transcendental Numbers}, Lecture Notes in Mathematics \textbf{546}, Springer (1976). \href{https://doi.org/10.1007/BFb0081107}{doi:10.1007/BFb0081107}
+
+\bibitem{SibuyaSperber1981} Y.~Sibuya, S.~Sperber, Arithmetic properties of power series solutions of algebraic differential equations, \emph{Ann. of Math.} \textbf{113} (1981). \href{https://doi.org/10.2307/1971135}{doi:10.2307/1971135}
+
+\bibitem{Ott2019} S.~Ott, Weak mixing and analyticity of the pressure in the Ising model, \emph{Commun. Math. Phys.} (2019). \href{https://doi.org/10.1007/s00220-019-03606-1}{doi:10.1007/s00220-019-03606-1}
+
+\bibitem{LebowitzPenrose1968} J.~L.~Lebowitz, O.~Penrose, Analytic and clustering properties of thermodynamic functions and distribution functions for classical lattice and continuum systems, \emph{Commun. Math. Phys.} \textbf{11} (1968). \href{https://doi.org/10.1007/BF01645899}{doi:10.1007/BF01645899}
+
+\bibitem{A002891} OEIS Foundation Inc., Sequence A002891, low temperature series for the Ising partition function on the simple cubic lattice, \emph{The On-Line Encyclopedia of Integer Sequences}. \href{https://oeis.org/A002891}{oeis.org/A002891}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{LiEtAl2026a} J.~Li, Y.~Li, Y.~Qi, H.-Y.~Sun, Differential transcendence and non-holonomicity of the three-dimensional Ising model, preprint (2026). \href{https://arxiv.org/abs/2612.02396}{arXiv:2612.02396}
+
+\bibitem{LiEtAl2026b} J.~Li, Y.~Li, Y.~Qi, H.-Y.~Sun, An exact solution to the three-dimensional Ising model: the arithmetic construction, preprint (2026). \href{https://arxiv.org/abs/2612.31314}{arXiv:2612.31314}
+
+\bibitem{Allverse2026} ALLVERSE Team, Mixed derivatives of the low-temperature pressure of the three-dimensional Ising model, preprint (2026). \href{https://arxiv.org/abs/2612.38610}{arXiv:2612.38610}
+
+\end{thebibliography}
+
+\end{document}

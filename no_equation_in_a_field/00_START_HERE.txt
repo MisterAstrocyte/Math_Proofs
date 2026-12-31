@@ -1,0 +1,27 @@
+PAPER 10
+In a field, the Ising magnet in space obeys no algebraic differential equation in the temperature
+Dang Van Viet, Dresden. 28 December 2026, 15:01.
+
+IN ONE SENTENCE
+As soon as a magnetic field is switched on, the free energy of the magnet in space obeys no algebraic differential equation in the temperature, so it has no formula of that kind.
+
+HOW SURE
+Proved on paper, Lean checked little. Lean has checked only the inequalities between volume and surface. The proof uses two quoted theorems.
+
+PLEASE NOTE
+- Luo and Tian did most fields before (preprints). This paper adds the remaining ones.
+- The magnet without a field stays open.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+field_paper_2026-12-28_1501.pdf (in this folder)
+Its name in the chat was field_paper_2026-12-28_1501.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  field_paper_2026-12-28_1501.tex
+  lean/
+  programs/
+
+The name of this folder in the chat was no_equation_in_a_field.

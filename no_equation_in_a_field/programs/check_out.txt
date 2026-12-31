@@ -1,0 +1,57 @@
+1. Low-temperature series with field, cubic lattice, orders u^1..u^24, exact (finite lattice method)
+   k L_k, k= 3: {1: 3}
+   k L_k, k= 5: {2: 15}
+   k L_k, k= 6: {2: -21}
+   k L_k, k= 7: {3: 105}
+   k L_k, k= 8: {3: -288, 4: 24}
+   k L_k, k= 9: {3: 192, 4: 747}
+   k L_k, k=10: {4: -3285, 5: 480}
+   k L_k, k=11: {4: 4455, 5: 4686, 6: 198}
+   k L_k, k=12: {4: -1953, 5: -33648, 6: 5952, 7: 96, 8: 12}
+   Lambda(u,1) agrees with OEIS A002891 up to u^24: True
+   Lambda(u,y) has whole coefficients up to u^24: True;  Lambda_12(y) = {4: -137, 5: -2676, 6: 496, 7: 8, 8: 1}
+   degree of L_k in y, k=1..24: [0, 0, 1, 0, 2, 2, 3, 4, 4, 5, 6, 8, 7, 9, 10, 12, 11, 13, 14, 16, 18, 17, 19, 20]
+   degree <= (k/3)^(3/2) for all k: True
+2. MacMahon numbers
+   plane partitions M: [1, 1, 3, 6, 13, 24, 48, 86, 160, 282, 500, 859, 1479]
+   M^8: [1, 8, 52, 272, 1266, 5344, 20992, 77584, 272727, 917936, 2975492, 9328736, 28391410]
+   cube of side 2: coefficients of y^8, y^7 in L_12: [Fraction(1, 1), Fraction(8, 1)]  expected 1, 8
+3. Cube of side 3 (order 27): all sets, not only sets inside the cube
+   least k with 5, 6, 7 layers and n cells: {24: [28, 28, 30], 25: [28, 30, 30], 26: [29, 30, 31], 27: [30, 31, 32]}
+   number of sets (up to shifts) with 27 = k and n = 27,26,25,24,23 cells: [1, 8, 52, 224, 2802] (n=23 only for boxes up to 4)
+   M^8 begins                                                     : [1, 8, 52, 272, 1266]
+4. Remove j cells from the cube of side m, half-surface unchanged (Proposition 5; data from remove.c)
+   m=2: [1, 8, 16]   M^8: [1, 8, 52]
+   m=3: [1, 8, 52, 224]   M^8: [1, 8, 52, 272]
+   m=4: [1, 8, 52, 272, 1206]   M^8: [1, 8, 52, 272, 1266]
+   m=5: [1, 8, 52, 272, 1266, 5272]   M^8: [1, 8, 52, 272, 1266, 5344]
+   m=6: [1, 8, 52, 272, 1266]   M^8: [1, 8, 52, 272, 1266, 5344, 20992]
+   equal to M^8 for all j <= m-1; at j = m the number is M^8 - 12(m+1): two corners swallow an edge.  True
+   all sets for m=3, j=0..3: [1, 8, 52, 224]   coefficients of L_12 at y^8, y^7, y^6: [1, 8, 496]
+4b. Lemma 4 (layers): most cells with at least m+1 nonempty layers and k <= 3 m^2, exact optimum of the bound in the proof
+   m= 2:    6 = m^3-m, reached with the shadow 2 = m(m-1)
+   m= 3:   24 = m^3-m, reached with the shadow 6 = m(m-1)
+   m= 4:   60 = m^3-m, reached with the shadow 12 = m(m-1)
+   m= 5:  120 = m^3-m, reached with the shadow 20 = m(m-1)
+   m= 6:  210 = m^3-m, reached with the shadow 30 = m(m-1)
+   m= 7:  336 = m^3-m, reached with the shadow 42 = m(m-1)
+   m= 8:  504 = m^3-m, reached with the shadow 56 = m(m-1)
+   m= 9:  720 = m^3-m, reached with the shadow 72 = m(m-1)
+   m=10:  990 = m^3-m, reached with the shadow 90 = m(m-1)
+5. Inequalities of the proof on random sets and random clusters
+   k = number of intervals on all lines, k >= p1+p2+p3 >= 3 n^(2/3), Loomis-Whitney: violations 0 of 3000
+   j >= m K2/6, sum_{i>=2} |A_i| <= 2j, m^3-|A_1| <= 3j: violations 0 of 200000
+6. The field with e^{-2H} = 1/phi (golden ratio), H = 0.240606; the other root of y^2+y-1 is -phi
+   k= 3  L_k(1/phi) =       0.618034   L_k(-phi) =       -1.61803   degree 1
+   k= 6  L_k(1/phi) =       -1.33688   L_k(-phi) =       -9.16312   degree 2
+   k= 9  L_k(1/phi) =        17.1457   L_k(-phi) =        478.521   degree 4
+   k=12  L_k(1/phi) =       -248.643   L_k(-phi) =        38696.4   degree 8
+   k=15  L_k(1/phi) =        3778.79   L_k(-phi) =    1.39306e+06   degree 10
+   k=18  L_k(1/phi) =       -62981.8   L_k(-phi) =   -5.48895e+06   degree 13
+   k=21  L_k(1/phi) =    1.10828e+06   L_k(-phi) =   -4.52433e+09   degree 18
+   k=24  L_k(1/phi) =   -2.02751e+07   L_k(-phi) =   -3.24891e+11   degree 20
+   ratio L_12(-phi)/phi^8 = 823.70;  M(-1/phi)^8 = 7.688704
+   root sqrt(2)-1: H = 0.440687, other root -2.414214
+   second example y^3+y^2+y-1: roots 0.543689 and -0.771845 +- 1.115143 i, |.| = 1.356203; H = 0.304689  residual 5.0e-16
+7. The structure used in Lemma 7, tested on 400 random damaged boxes
+   all statements hold; number of bad lines between 2 and 226
