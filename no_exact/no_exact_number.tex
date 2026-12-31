@@ -1,0 +1,428 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\emergencystretch=1.5em
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\F}{{}_2F_1}
+\newcommand{\FF}{{}_3F_2}
+\hypersetup{pdftitle={Is there no exact number of the critical Ising magnet?},pdfauthor={Dang Van Viet}}
+\title{Is there no exact number\\ of the critical Ising magnet?\\[4pt] \large What can be proved, and what stays open}
+\author{Dang Van Viet\\[2pt] \normalsize Dresden, Germany\\ \normalsize \href{mailto:viet.dang.de@gmail.com}{viet.dang.de@gmail.com}}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The question is the author's. The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{ssec:nn-made}).
+\end{center}
+\begin{abstract}\noindent
+Nobody knows a formula for the critical coupling $K_c=0.2216546\ldots$ of the Ising magnet in space, or for the size $s=0.5181488\ldots$ of its spin. Can one prove that there is no exact number? This sentence can mean several things. We sort them.
+
+(1)~\emph{The numbers are definite.} A program from an earlier paper prints all digits of $\tanh K_c$. We show that one program prints, to any accuracy and with proof, the correlation of any finite set of atoms at the critical point. An upper and a lower size of the spin always exist. Whether they agree is open.
+
+(2)~\emph{Digits decide nothing.} No number of digits can show that $K_c$ or $s$ has a formula, or that it has none. And no program can decide this question for all computable numbers.
+
+(3)~\emph{There is no equation like Onsager's for all magnets.} In the plane the short equation $\sinh2K_1\sinh2K_2=1$ gives the critical points for all pairs of couplings. In 1995 M.~E.~Fisher doubted, by scaling arguments, that space has a critical polynomial of this kind. We prove what lies behind this doubt. Let $u$ be the coupling between the planes, $K_c(u)$ the critical coupling inside of the planes, and $K_*=\frac12\ln(1+\sqrt2)$ the critical coupling of a single plane. We prove
+\[
+\tfrac1{200}\,u^{2/3}\le K_*-K_c(u)\le5\,u^{4/7}\qquad(0<u\le1).
+\]
+So the critical surface has a sharp edge where the magnet falls apart into planes. It follows that every analytic equation between the three couplings that holds for all critical magnets is singular along this whole edge: there it contains the equation of the plane at least three times. If it is a polynomial equation between $\tanh K_c(u)$ and $\tanh u$ with whole coefficients, its degree in $\tanh K_c(u)$ is at least $6$. With a quoted theorem on clusters in a nearly critical plane we show that the power $\frac47$ is exact and that this degree is at least $14$. This is also an independent argument against a formula that was proposed in 2007 and has been criticized since.
+
+An argument of physics, not a proof, goes further: the expansion of $K_c(u)$ for small $u$ should contain a logarithm, and we compute its relative size. Then no analytic equation at all can hold for all critical magnets.
+
+(4)~\emph{Open} is the strongest version: whether the single numbers $K_c$ and $s$ have a closed formula. We know no method for it. We cannot even prove that $\tanh K_c$ is not a fraction. All theorems against formulas that we know, our earlier ones included, are about whole families of magnets.
+
+No expert has checked this text. The proof assistant Lean has checked the steps that lead from one plane to the edge and from the edge to the powers in an equation, not the whole proof.
+\end{abstract}
+
+\section{The question and the answer in short}\label{sec:nn}
+
+In a ferromagnet made of atoms on a cubic lattice every spin points up or down, $\sigma_x=\pm1$, and neighbours like to agree. Below a certain temperature the magnet orders. The critical coupling is $K_c=0.221654626(5)$~\cite{Ferrenberg2018}, and at this point the correlation of two spins falls like $|x|^{-2s}$ with the size $s=0.5181488023(33)$~\cite{Chang}. These digits are measured or computed by others. There is no formula for them. Can we conclude, and prove, that there is no exact number of the magnet?
+
+The short answer is no, not in this form. Some versions of the sentence are false, and we prove the opposite. One version is a theorem: there is no regular equation, like Onsager's in the plane, for the critical temperatures of \emph{all} magnets with unequal bonds. The strongest version, ``$K_c$ and $s$ have no closed formula'', is open, and no number of digits can settle it. Table~\ref{tab:nn} lists the versions.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}p{0.52\textwidth}p{0.15\textwidth}p{0.26\textwidth}@{}}\toprule
+version of the statement & answer & established by\\\midrule
+$K_c$ is not a definite number, or its digits have no finite exact description & false & a program prints all digits \cite{Short}\\[2pt]
+The correlations at the critical point are not definite & false & Theorem~\ref{th:nn-definite}(b), proved\\[2pt]
+The spin has no upper and no lower size $s_+,s_-$ & false & Theorem~\ref{th:nn-definite}(c), proved\\[2pt]
+There is no \emph{common} size, $s_-<s_+$ & open & false in the plane, $s=\frac18$; false in space if \cite{Huang2} is right\\[2pt]
+$s$ cannot be computed & open & false under each of the conditions in Prop.~\ref{pr:nn-rate} and Theorem~\ref{th:nn-boot}\\[2pt]
+The digits show that there is no formula & false, for any number of digits & Proposition~\ref{pr:nn-digits}, proved\\\midrule
+There is no regular analytic equation, like Onsager's in the plane, for the critical temperatures of all magnets with unequal bonds & \textbf{true} & Theorem~\ref{th:nn-edge}, Corollary~\ref{co:nn-noeq}, proved\\[2pt]
+There is no analytic equation at all for the critical temperatures of all magnets & expected & an argument of the renormalization group, Section~\ref{ssec:nn-log}, no proof\\[2pt]
+In a fixed magnetic field the free energy of the magnet in space obeys no algebraic differential equation in $K$ & true & \cite{Field}, after Luo and Tian~\cite{LuoTian2026a,LuoTian2026b}, with quoted theorems; without a field open\\[2pt]
+If every bond has its own strength, no determinant or Pfaffian of moderate size gives the partition functions of the magnets in space & true if $\mathrm{VP}\ne\mathrm{VNP}$ & \cite{Permanent}; the condition is Valiant's conjecture~\cite{Valiant1979b}\\[2pt]
+There is no formula of the usual kinds for $s$ as a function of the dimension & true & \cite{ClosedForm}, partly under conjectures on zeta values\\[2pt]
+There is no program for all magnets with finitely many states & true & Berger \cite{Berger}, Section~\ref{ssec:nn-open}\\\midrule
+$K_c$ or $s$ is not a closed-form number & open & no method is known\\\bottomrule
+\end{tabular}
+\caption{What ``there is no exact number of the magnet'' can mean.}\label{tab:nn}
+\end{table}
+
+(\emph{Regular} means that the derivatives of the equation in the two couplings of the planes are not both zero, as for Onsager's equation.)
+
+There is a simple pattern. All theorems against formulas in this table are about families: all couplings, all fields, all bonds, all dimensions. A family can have an edge or a series at which a formula breaks. A single number has nothing of this kind. This is why the last line of the table is so much harder than the others. (Numerical evidence against formulas also uses families of functions, for example that of Guttmann and Enting~\cite{GuttmannEnting1996} for the susceptibility of the magnet in the plane.)
+
+
+\emph{Notation.} The spins $\sigma_x=\pm1$ sit on the points $x$ of $\mathbb Z^3$, a state has the weight $\exp(K\sum\sigma_x\sigma_y)$ with the sum over neighbours, and $t=\tanh K$. $\langle\cdot\rangle_c$ is the state at the critical point, $\sigma_A=\prod_{x\in A}\sigma_x$, and $G_c(x)=\langle\sigma_0\sigma_x\rangle_c$. $|x|_\infty$ and $|x|_1$ are the largest and the sum of the $|x_i|$. A real number is \emph{computable} if some program prints for every $n$ a fraction that differs from it by at most $2^{-n}$~\cite{Turing}. All programs below end after finitely many steps, but the number of steps can be absurdly large.
+
+\section{What is definite}
+
+\begin{theorem}\label{th:nn-definite}
+\textup{(a)} $t_c=\tanh K_c$ is computable.
+\textup{(b)} There is one program that prints, for every finite set $A$ of atoms and every $m$, a fraction that differs from $\langle\sigma_A\rangle_c$ by less than $2^{-m}$.
+\textup{(c)} Let $s_n=-\ln G_c(ne_1)/(2\ln n)$ for $n\ge2$. The numbers $s_-=\liminf s_n$ and $s_+=\limsup s_n$ exist, and $\frac12<s_-\le s_+<1$.
+\textup{(d)} $s_+$ is the limit of a falling sequence $b_1\ge b_2\ge\dots$ in which every $b_N$ is the limit of a growing computable sequence of fractions; $s_-$ is the limit of a growing sequence of limits of falling ones. If $s_-=s_+$, this number is the limit of a computable sequence of fractions.
+\end{theorem}
+((a) is proved in~\cite{Short}; a program with 637 signs is printed there. Another exact description is in a preprint of Li, Li, Qi and Sun~\cite{LLQS}, of which we know the abstract and a part of the text: a convergent series for the free energy whose whole coefficients can be computed one after the other, and from it an expression for the critical temperature. Both descriptions need infinitely many steps and are no closed formulas. (b) and (d) are proved here with~\cite{ADCS}. The strict limits in (c) are from~\cite{P8}, which no expert has checked; $\frac12\le s_-\le s_+\le1$ is classical.)
+\begin{proof}
+(b) The program of~\cite{Short} prints fractions $a_n<t_c<b_n$ that converge to $t_c$. Let $\langle\cdot\rangle^0_{n,t}$ and $\langle\cdot\rangle^+_{n,t}$ be the states of the box $|x|_\infty\le n$ with free walls and with all outer spins fixed to $+1$. For a fraction $t$ the weights are products of factors $1+t\sigma_x\sigma_y$, so both mean values of $\sigma_A$ are fractions that a program finds exactly. By Griffiths' inequalities~\cite{Griffiths1967} both grow with $t$; the first grows with $n$, the second falls with $n$. So
+\begin{equation}\label{eq:nn-squeeze}
+\langle\sigma_A\rangle^0_{n,a_n}\le\langle\sigma_A\rangle_c\le\langle\sigma_A\rangle^+_{n,b_n}.
+\end{equation}
+For $n\to\infty$ the left side tends to the value of the free state at $t_c$: for fixed $n_0$ the function $t\mapsto\langle\sigma_A\rangle^0_{n_0,t}$ is continuous, and for $n\ge n_0$ the left side is at least $\langle\sigma_A\rangle^0_{n_0,a_n}$. In the same way the right side tends to the value of the plus state at $t_c$. The magnetization vanishes at $t_c$~\cite{ADCS}, so there is only one state~\cite{LML}, and both limits agree. The program computes both sides for $n=1,2,\dots$ until they differ by less than $2^{-m}$.
+
+(c), (d) By (b) the $s_n$ are computable, by one program for all $n$. From~\cite{P8} we have $c\,n^{-2+\gamma}\le G_c(ne_1)\le C\,n^{-1-\kappa/2}$ with constants $\gamma,\kappa,c>0$. This gives (c). For (d) let $u_{N,M}$ be the largest of $s_N,\dots,s_M$. It grows with $M$, and $b_N=\sup_Mu_{N,M}$ falls with $N$ to $s_+$. If all $s_n$ converge to $s$, so do fractions $r_n$ with $|r_n-s_n|\le2^{-n}$.
+\end{proof}
+
+So ``there is no exact number'' is false for $K_c$, for every correlation at the critical point, and for $s_+$ and $s_-$. The same holds for the energy field $\varepsilon_x=\sigma_x\sigma_{x+e_1}$: the numbers $\langle\varepsilon_0\varepsilon_x\rangle_c-\langle\varepsilon_0\rangle_c\langle\varepsilon_x\rangle_c\ge0$ are computable by (b), and their upper and lower exponents are definite (perhaps $+\infty$). In the language of logic $s_+$ is a $\Pi_2$ number, $s_-$ is a $\Sigma_2$ number and a common value is a $\Delta_2$ number~\cite{ZhengWeihrauch}: it can be found in the limit, but part (d) alone does not say how many steps give how many digits.
+
+\begin{proposition}\label{pr:nn-rate}
+Suppose that $s_-=s_+=s$. If there is a computable function $r(n)\to0$ with $|s_n-s|\le r(n)$, then $s$ is computable. This is the case if $n^{2s}G_c(ne_1)$ stays between two positive constants.
+\end{proposition}
+\begin{proof}
+For given $m$ search the first $n$ with $r(n)<2^{-m-1}$ and compute $s_n$ up to $2^{-m-1}$. If $c\le n^{2s}G_c(ne_1)\le C$, let $B$ be a whole number above $|\ln c|$ and $|\ln C|$. Then $|s_n-s|\le B/\ln n\le2B/\lfloor\log_2n\rfloor$.
+\end{proof}
+We need not know $B$. There is a program for every $B$, and one of them is right, although we could not say which one. So if $s$ exists and is not computable, the approach to the limit is slower than every computable rate. In particular there is no pure power law up to constant factors, against all that is measured.
+
+\begin{theorem}[conditional]\label{th:nn-boot}
+Let $I$ be the set of the points $(s,e)$ in $[0.51,0.73]\times[0.74,1.54]$ at which the crossing equations of spin and energy have a solution with the fields that are generally assumed for the magnet (the lists of~\cite[Theorem~5]{P2}). Suppose that \textup{(E)} there is such a point, and \textup{(U)} there is only one. Then its coordinates are computable, by a program without any measured input. If moreover \textup{(A)} the critical magnet is this solution, then the magnet has the sizes $s$ of the spin and $e$ of the energy, they are computable, and ``the only solution'' is an exact definition of them.
+\end{theorem}
+(This is~\cite[Theorems~4 and~5]{P2}. (E), (U) and (A) are open~\cite{P3}. In short: every point outside of $I$ is excluded by finitely many fractions, together with a neighbourhood. So the program covers more and more of the rectangle, and by compactness what is left shrinks to the point.)
+
+\section{What digits can show}\label{ssec:nn-digits}
+
+Let $\mathcal F$ be a countable set of real numbers that contains all fractions. Examples are the algebraic numbers, the closed-form numbers of Chow~\cite{Chow}, which are made in finitely many steps from $0$ with $+,-,\times,\div,\exp$ and $\log$, and the periods of Kontsevich and Zagier~\cite{KZ}.
+
+\begin{proposition}\label{pr:nn-digits}
+\textup{(a)} Every interval contains infinitely many numbers of $\mathcal F$ and uncountably many numbers outside of $\mathcal F$. So the knowledge $a<x<b$ never decides whether $x\in\mathcal F$.
+\textup{(b)} Let $v$ be a computable number. If $t_c\ne v$, a finite calculation proves it. If $t_c=v$, no number of digits proves it.
+\textup{(c)} Suppose that at least one computable number $y$ is not in $\mathcal F$. Then no program can decide for every program that prints a real number $x$ whether $x\in\mathcal F$.
+\end{proposition}
+\begin{proof}
+(a) The fractions are dense, $\mathcal F$ is countable, and an interval is not. (b) Compute $t_c$ and $v$ with growing accuracy. If they differ, their windows separate after finitely many steps. If they are equal, this never happens, and every window around $t_c$ also contains numbers different from $v$. (c) For a program $M$ let $X_M$ be the following program. On input $n$ it lets $M$ run for $n$ steps. If $M$ has not stopped by then, it prints a fraction $y_{n+1}$ with $|y_{n+1}-y|\le2^{-n-1}$. If $M$ has stopped after $h\le n$ steps, it prints the fraction $y_h$. This describes a real number $x_M$ with an error of at most $2^{-n}$: if $M$ stops after $h>n$ steps, then $|y_{n+1}-y_h|\le2^{-n-1}+2^{-h}\le2^{-n}$. If $M$ never stops, $x_M=y\notin\mathcal F$. If it stops, $x_M=y_h$ is a fraction and lies in $\mathcal F$. So a program that decides about $\mathcal F$ would decide which programs stop, and there is no such program~\cite{Turing}.
+\end{proof}
+
+For the fractions take $y=\sqrt2$, for the algebraic numbers $y=\pi$~\cite{Lindemann}. Part (b) shows the logical form of the open question. For a list $v_1,v_2,\dots$ of formulas the sentence ``$t_c$ is none of them'' says: for every $j$ there is a step of the program at which $v_j$ lies outside of the window. For one $j$ this is a finite calculation, for all $j$ it is not. An example is Rosengren's guess $(\sqrt5-2)\cos\frac\pi8=0.2180984\ldots$~\cite{Rosengren1986}. It differs from the measured $0.2180946$ in the sixth digit. The program of~\cite{Short} would prove this after finitely many steps, but far too many for any computer; the windows that are proved today contain both numbers. How long a formula must be before a fit means nothing is the rule of luck in~\cite{Short}.
+
+\emph{What a proof would need.} Proofs that a number is not of a given kind exist for numbers that satisfy an equation. An example is $\pi$ with $e^{i\pi}=-1$. Even then little is known. For the solution of $x=\cos x$ it is open whether it is a closed-form number in Chow's sense; he shows that Schanuel's conjecture, which nobody can prove, would settle questions of this kind~\cite{Chow}. For $t_c$ and $s$ we have no finite equation at all, only windows and infinitely many inequalities. We know of no method that starts from there. We do not even know a proof that $t_c$ is not a fraction. The best proved window that we know, $0.218901<K_c<0.224148$ in a preprint of H\"ubner~\cite{HubnerWindow} (earlier ones: \cite{QiuBounds,Kc}), means $0.21547<t_c<0.22047$. It still contains $\frac5{23}=0.21739\ldots$, far away from the measured $0.21809455$. For the magnet of atoms the proved window for $s$ is only $\frac12<s<1$, so we cannot even prove $s\ne\frac23$. For one magnet with few atoms there is a theorem of the wanted kind: the zeros of its partition function for $3\times3\times3$ atoms have no formula with roots~\cite{NoRoots}. It says nothing about $K_c$.
+
+\section{No simple equation for all magnets}\label{ssec:nn-edge}
+
+In the plane the magnets with the couplings $K_1,K_2$ in the two directions are critical exactly if $\sinh2K_1\sinh2K_2=1$~\cite{KramersWannier,Onsager1944}. With $a=\tanh K_1$, $b=\tanh K_2$ this reads
+\begin{equation}\label{eq:nn-plane}
+a+b+ab=1 .
+\end{equation}
+One equation, of the first degree in $a$ and in $b$, holds for all magnets. Is there such an equation in space for three couplings $K_1,K_2,K_3$? Fisher asked this question in 1995~\cite{Fisher1995}, after Rosengren had guessed that $\tanh K_c$ is $(\sqrt5-2)\cos\frac\pi8$~\cite{Rosengren1986}. He looked at the place where one coupling goes to zero, and scaling arguments made him doubt that a critical polynomial exists. (We know only the abstract of his paper.) We look at the same place and prove what it implies. We call a magnet \emph{critical} if it lies on the boundary of the region of couplings where the sum of all correlations with one atom is finite. We look at the edge where the magnet in space falls apart into planes. Let $K_1=K_2=K$ and $K_3=u$ with small $u$. Let $\chi(K,u)$ be the sum of all correlations with one atom and
+\[
+K_c(u)=\sup\{K:\chi(K,u)<\infty\},\qquad K_*=\tfrac12\ln(1+\sqrt2)=0.44068\dots
+\]
+$K_*$ is the critical value of a single plane. By the theorem on sharpness~\cite{ABF,DCT} $K_c(u)$ is the critical point in the usual sense (see the end of Section~\ref{ssec:nn-proof}).
+
+\begin{theorem}[The edge]\label{th:nn-edge}
+For all $0<u\le1$
+\begin{equation}\label{eq:nn-edge}
+\tfrac1{200}\,u^{2/3}\ \le\ K_*-K_c(u)\ \le\ 5\,u^{4/7} .
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[No regular equation]\label{co:nn-noeq}
+\begin{enumerate}[label=(\alph*)]
+\item $(K_*-K_c(u))/u\to\infty$ for $u\to0$. So $K_c(u)$ has no derivative at $u=0$, and no expansion $K_*+c_1u+c_2u^2+\dots$ And there is no function $g$, analytic at $0$, with $K_c(u)=g(\sqrt u)$.
+\item Let $F(K,u)$ be analytic near $(K_*,0)$, not identically zero, with $F(K_c(u_j),u_j)=0$ for some sequence $u_j\to0$, $u_j>0$. Take out the highest power of $u$, so $F=u^hG$ and $G(\cdot,0)$ is not identically zero. Then $G$, $\partial G/\partial K$ and $\partial^2G/\partial K^2$ vanish at $(K_*,0)$.
+\item Let $P\ne0$ be a polynomial with $P(\tanh K_c(u),\tanh u)=0$ for all small $u>0$. Then $P$ has at least the degree $3$ in $\tanh K_c$, and at least the degree $6$ if its coefficients are fractions. The same holds with $e^{2K_c}$, $e^{2u}$ in place of $\tanh K_c$, $\tanh u$.
+\item Let $P=(K_1^0,K_2^0,0)$ be any point of the edge, $\sinh2K_1^0\sinh2K_2^0=1$, and let $F(K_1,K_2,K_3)$ be analytic near $P$ and zero at all critical magnets with $K_3>0$ near $P$. Then $F(K_1,K_2,0)$ is divisible by $(\sinh2K_1\sinh2K_2-1)^3$ near $P$. So all first and second derivatives of $F$ in the directions of $K_1$ and $K_2$ vanish at $P$.
+\end{enumerate}
+\end{corollary}
+(Proved in Section~\ref{ssec:nn-proof}. The proof uses the exact solution of the plane and nothing measured.)
+
+So the critical surface of the magnet in space is not smooth where it meets the plane, and an equation like Onsager's cannot describe it. A polynomial equation between $a=\tanh K_1$, $b=\tanh K_2$ and $c=\tanh K_3$ without the factor $c$, if there is one, contains the equation of the plane at least three times: by (d) it has for $c=0$ the factor $(a+b+ab-1)^3$. Three examples. (1)~Zhang~\cite{Zhang2007} proposed $\sinh2K\,\sinh2(K'+K''+K'K''/K)=1$. This has been criticized before~\cite{WMFC2008,Perk2009}. Here is an independent argument: the left side is analytic at the edge, with a derivative that is not zero, against (d). For $K=K'$, $K''=u$ it gives $K_*-K=u+\dots$, which is less than $\frac1{200}u^{2/3}$ for $u<10^{-7}$. (2)~The equation $\sinh2K_1\sinh2K_2+\sinh2K_2\sinh2K_3+\sinh2K_3\sinh2K_1=1$ is right for the triangular lattice in the plane~\cite{Houtappel}. For the cubic lattice nothing of this form can be right. (3)~Every formula with square roots only of the kind $K_c=g(\sqrt u)$ is excluded by (a).
+
+Between the line and the plane there is no such obstacle. For $b\to0$ the solution of~\eqref{eq:nn-plane} is $a=1-2b+\dots$, a regular function. This is one way to see why Onsager's formula has no copy one dimension higher.
+
+\emph{Why the edge is not smooth.} Let a plane be a little too warm, $K=K_*-\delta$. Its spins agree in regions with a diameter of about $1/\delta$. Such a region acts on the region above it with all its $\delta^{-2}$ bonds together, and the mean agreement inside of a region is about $\delta^{1/4}$. So the bonds between two regions count like one bond of the strength $u\,\delta^{-2}\delta^{1/4}=u\,\delta^{-7/4}$. Order in space begins when this is about $1$, that is, at $\delta\approx u^{4/7}$.
+
+The two powers in~\eqref{eq:nn-edge} are proved with explicit constants, which are far from the truth. The true power should be $\frac47$, by this picture and by old scaling arguments~\cite{Abe1970,LiuStanley}. The simulations of~\cite{Layers} agree: $u/(K_*-K_c(u))^{7/4}$ is $2.99$, $2.93$ and $2.92$ for $u=0.0966$, $0.0440$ and $0.0108$, while $u/(K_*-K_c(u))^{3/2}$ falls from $1.83$ to $1.31$. Figure~\ref{fig:edge} shows the window, the points and two regular formulas. For the power itself we have this theorem.
+
+\begin{figure}[t]\centering
+\includegraphics{figures/edge.pdf}
+\caption{The edge. Across: the coupling $u$ between the planes. Up: the distance $K_*-K_c(u)$ of the critical coupling from its value in a single plane. Both scales are logarithmic, so a power is a straight line. Shaded: the window of Theorem~\ref{th:nn-edge}. Circles: simulated critical points of~\cite{Layers}. Square: equal bonds, $u=K_c=0.221654626$~\cite{Ferrenberg2018}. Full line: the power $\frac47$ of Theorem~\ref{th:nn-power}, drawn through the leftmost circle; its factor $0.542$ is fitted, not proved. Dashed and dotted: the formula of~\cite{Zhang2007} and the formula of the triangular lattice, taken for the cubic lattice. Every formula that is regular at the edge has the slope $1$ or more there and leaves the window. These two leave it at $u=1.2\cdot10^{-7}$ and $u=3.5\cdot10^{-7}$.}\label{fig:edge}
+\end{figure}
+
+\begin{theorem}[The exact power]\label{th:nn-power}
+There are $c>0$ and $u_0>0$ with $c\,u^{4/7}\le K_*-K_c(u)\le5\,u^{4/7}$ for $0<u\le u_0$. So in Corollary~\ref{co:nn-noeq}\textup{(b)} all derivatives $\partial^jG/\partial K^j$ with $j\le6$ vanish at $(K_*,0)$, and in \textup{(c)} the degree is at least $7$, and at least $14$ if the coefficients are fractions.
+\end{theorem}
+(Proved in Section~\ref{ssec:nn-power} with a quoted theorem of Duminil-Copin, Garban and Pete~\cite{DCGP} on crossings in one nearly critical plane. Theorem~\ref{th:nn-edge} and Corollary~\ref{co:nn-noeq} do not need it. The power $\frac47$ is claimed in a preprint of Shmalo~\cite{ShmaloLayers}, of which we know only the abstract. The inequality $K_*-K_c(u)\le Cu^{4/7}$ up to $o(1)$ in the exponent is due to Borel, Procacci, Sanchis and Silva~\cite{BPSS}.)
+
+So if the critical magnets satisfy an analytic equation at all, its solution near the edge contains a seventh root of $u$. In the plane the degree of~\eqref{eq:nn-plane} for $a=b$ is $2$; in space it is at least $6$, by the last theorem at least $14$. The theorems do not exclude an algebraic equation of such a high degree; Section~\ref{ssec:nn-log} gives an argument of physics against every analytic equation. And they say nothing about the single number $K_c$ for three equal bonds.
+
+\section{One plane}
+
+\begin{lemma}\label{lem:nn-plane}
+Let $0<K<K_*$ and $k=\sinh^22K$, so $0<k<1$. Let $G_K$ be the correlation in one plane with the coupling $K$ and $D_N=G_K(N,N)$.
+\begin{enumerate}[label=(\alph*)]
+\item $D_{|x|_\infty}\le G_K(x)\le D_{\lfloor|x|_1/2\rfloor}$ for all $x\in\mathbb Z^2$.
+\item $D_N=\int\lambda^N\,d\rho(\lambda)$ for all $N\ge0$ with a probability measure $\rho$ on $[0,k]$. On $(k^3,k]$ it has the density $(1-k^2)^{1/4}\big/\big(\pi\sqrt{\lambda(1-k\lambda)(k-\lambda)}\big)$.
+\item $D_N\ge\frac{\sqrt2}\pi(1-k^2)^{1/4}k^{3N}$ for all $N\ge0$.
+\item $D_N\le\frac2\pi\big(\frac2{N+1}\big)^{1/4}$ for all $N\ge1$.
+\item $\chi(K)=\sum_xG_K(x)\le7\,(K_*-K)^{-7/4}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $R$ be the mirror image in a line that is a symmetry of the lattice, and let $x,y$ lie on the same side. Then $\langle\sigma_x\sigma_y\rangle\ge\langle\sigma_x\sigma_{Ry}\rangle$~\cite{MMS}. The reason is short. In a finite symmetric box the difference is $\frac12\langle(\sigma_x-\sigma_{Rx})(\sigma_y-\sigma_{Ry})\rangle$. Fix the set $B$ of the atoms $z$ with $\sigma_{Rz}=-\sigma_z$, and all spins outside of $B$. The couplings between $B$ and the other atoms cancel in pairs, and the spins of $B$ on one side are a magnet with couplings $2K\ge0$. So the mean value is $\ge0$ by Griffiths' inequality. Mirror lines in the directions of the axes show that $G_K(a,b)$ falls in $|a|$ and in $|b|$; this is the lower bound. Mirror lines $x_1-x_2=j$ show $G_K(a,b)\le G_K(a-1,b+1)$ for $a-b\ge2$, so for given $|x|_1$ the correlation is largest next to the diagonal; this is the upper bound.
+
+(b) \emph{A measure.} The lines $x_1+x_2=0$ and $x_1+x_2=1$ contain atoms, and no bond crosses them. Given the spins on such a line, the two sides are independent, and they are mirror images. So $\sum c_ic_jD_{i+j}\ge0$ and $\sum c_ic_jD_{i+j+1}\ge0$ for all real $c_0,c_1,\dots$, finitely many not zero. By Stieltjes' theorem on moments, and since $D_N\le1$, there is a measure $\rho$ on $[0,1]$ with $D_N=\int\lambda^Nd\rho$.
+
+\emph{The exact solution.} $D_N$ is a determinant of Toeplitz form~\cite{Stephenson1964,McCoyWu}. With the coefficients of
+\[
+a(z)=\sum_ma_mz^m=a_+(z)\,a_-(z),\qquad a_+=(1-kz)^{1/2},\quad a_-=(1-k/z)^{-1/2}
+\]
+it is $D_N=(-1)^N\det(a_{i-j+1})_{0\le i,j<N}$.
+Let $A_n=(a_{i-j})_{0\le i,j<n}$. By Cramer's rule $D_N=\det A_{N+1}\cdot y_N$, where $(y_0,\dots,y_N)$ is the first column of $A_{N+1}^{-1}$. Let $b=a_-/a_+=\sum b_mz^m$. We claim that for fixed $k<r<1$ and $N\to\infty$
+\begin{equation}\label{eq:nn-asym}
+D_N=(1-k^2)^{1/4}\,b_N+O(r^{3N}) .
+\end{equation}
+Put $n=N+1$. We look for a polynomial $Y=\sum_{i<n}y_iz^i$ with $aY=1+U+z^nV$, where $U$ has only negative powers of $z$ and $V$ none. Let $P_+$ and $P_-$ take the part with the powers $\ge0$ and $<0$, and put $v=V/a_+$. We divide the equation by $a_-$, and by $z^na_+$, and take the parts:
+\begin{align*}
+(1+U)/a_-&=1-P_-(z^nv/b),&a_+Y&=1+P_+(z^nv/b),\\
+v&=-P_+\big(z^{-n}(1+U)/a_+\big),&z^{-n}a_-Y&=P_-\big(z^{-n}(1+U)/a_+\big).
+\end{align*}
+The first equation says $(1+U)/a_+=b\,(1-P_-(z^nv/b))$. So $v=-P_+(z^{-n}b)+P_+\big(z^{-n}b\,P_-(z^nv/b)\big)$. The coefficients of $b$ and of $1/b$ with the index $m$ are $O(r^{|m|})$. So the last operator has the norm $O(r^{2n})$ on absolutely summable sequences, and for large $n$ there is exactly one solution, $v=O(r^n)$. The coefficient of $z^{-1}$ in the fourth equation is $y_N=b_N+O(r^{3n})$, and the coefficient of $z^0$ in the second one is $y_0=1+O(r^{2n})$. Now $y_0=\det A_{n-1}/\det A_n$. So $\det A_n$ converges with an error $O(r^{2n})$, and the limit is $(1-k^2)^{1/4}$ by Szeg\H{o}'s theorem~\cite{MPW1963,Yang1952,McCoyWu}. With $b_N=O(r^N)$ this gives~\eqref{eq:nn-asym}. (See also~\cite{FisherHartwig}.)
+
+\emph{The density.} If one pulls the path in Cauchy's formula for $b_N=b_{-N}$ together to the cut $[0,k]$, one gets $b_N=\frac1\pi\int_0^k\lambda^N\,d\lambda\big/\sqrt{\lambda(1-k\lambda)(k-\lambda)}$. Let $\nu$ be the difference between $\rho$ and the measure on $(0,k)$ with the density in (b). By~\eqref{eq:nn-asym} its moments are $\nu_N=O(r^{3N})$. So $\int\frac{d\nu(\lambda)}{\zeta-\lambda}=\sum_N\nu_N\zeta^{-N-1}$ continues to an analytic function for $|\zeta|>r^3$. Hence $\nu$ has no mass in $(r^3,1]$. Let $r\to k$.
+
+(c) We keep only the part of the integral in (b) over $(k^3,k]$ and put $\lambda=k(1-w)$, $0<w<1-k^2$. Then $k-\lambda=kw$, $1-k\lambda\le2(1-k^2)$ and $1-w\ge k^2$, so the integral of $\lambda^{N-1/2}\big/\sqrt{(1-k\lambda)(k-\lambda)}$ is at least $k^{3N}\int_0^{1-k^2}\frac{dw}{\sqrt{2(1-k^2)\,w}}=\sqrt2\,k^{3N}$.
+
+(d) By Griffiths' inequality $D_N$ is at most its value at $K_*$. This is $\big(\frac2\pi\big)^N\prod_{l=1}^{N-1}\big(1-\frac1{4l^2}\big)^{l-N}$~\cite{McCoyWu}. By Wallis' product the quotient of the values for $N+1$ and $N$ is $\prod_{l>N}\big(1-\frac1{4l^2}\big)\le e^{-1/(4N+4)}$. The value for $N=1$ is $\frac2\pi$, and $\sum_{i=2}^N\frac1i\ge\ln\frac{N+1}2$.
+
+(e) There are $4n$ points with $|x|_1=n\ge1$. So (a) gives $\chi(K)\le5+\sum_{N\ge1}(16N+4)D_N$. Let $q=\sqrt k=\sinh2K$. By (b) and (d) $D_N\le k^{\lfloor N/2\rfloor}D_{\lceil N/2\rceil}\le\frac{2\sqrt2}\pi(N+2)^{-1/4}q^{N-1}$. Since $(16N+4)(N+2)^{-1/4}\le16(N+1)^{3/4}$ and $(n+2)^{3/4}\le2^{3/4}c_n$ with the coefficients $c_n$ of $(1-q)^{-7/4}=\sum c_nq^n$ (the quotient of the two sides falls with $n$), we get $\chi(K)\le5+24.3\,(1-q)^{-7/4}\le29.3\,(1-q)^{-7/4}$. The function $\sinh$ is convex, so $1-\sinh2K\ge(K_*-K)/K_*$, and $29.3\,K_*^{7/4}<7$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{th:nn-edge} and Corollary~\ref{co:nn-noeq}}\label{ssec:nn-proof}
+
+\begin{lemma}[Leaving a piece~\cite{Simon1980,Lieb1980}]\label{lem:nn-leave}
+Let $E$ be the set of the bonds of a finite magnet, $F\subset E$, and let $b,z$ be atoms. Then
+\[
+\langle\sigma_b\sigma_z\rangle_E\le\langle\sigma_b\sigma_z\rangle_F+\sum_{(x,y)}\tanh(K_{xy})\,\langle\sigma_b\sigma_x\rangle_F\,\langle\sigma_y\sigma_z\rangle_E ,
+\]
+where $(x,y)$ runs over the ordered pairs with $\{x,y\}$ in $E$ but not in $F$.
+\end{lemma}
+(This form is proved in~\cite[Lemma~1]{Layers} and checked there by Lean.)
+
+\begin{proof}[Proof of Theorem~\ref{th:nn-edge}, upper side]
+Let $K<K_*$ and $2\chi(K)\tanh u<1$. Take a finite box, all its bonds as $E$, and the bonds inside the planes as $F$. Then $\langle\sigma_b\sigma_x\rangle_F=0$ unless $x$ lies in the plane of $b$, and every $x$ has at most two bonds to other planes. Let $X$ be the largest value of $\sum_z\langle\sigma_b\sigma_z\rangle_E$ over $b$. Lemma~\ref{lem:nn-leave}, summed over $z$, gives $X\le\chi(K)+2\chi(K)\tanh(u)\,X$. So $X\le\chi(K)/(1-2\chi(K)\tanh u)$ for every box. Hence $\chi(K,u)<\infty$ and $K\le K_c(u)$. Therefore $2\chi(K)\tanh u\ge1$ for $K_c(u)<K<K_*$, and with Lemma~\ref{lem:nn-plane}(e) $(K_*-K)^{7/4}\le14\,u$. Let $K$ fall to $K_c(u)$ and use $14^{4/7}<5$.
+\end{proof}
+
+\begin{proof}[Lower side]
+Suppose that $\chi(K,u)<\infty$ with $K<K_*$. Let $T$ be the torus with $N^3$ atoms, $N$ even, and the couplings $K,K,u$, and let $\widehat G_T(p)=\sum_x\langle\sigma_0\sigma_x\rangle_Te^{ip\cdot x}$.
+
+\emph{Step 1.} $\widehat G_T(0)\le2\chi(K,u)$ for large $N$. In Lemma~\ref{lem:nn-leave} for $T$ let $F$ be the bonds inside of the box $|x|_\infty\le n$. This gives $\widehat G_T(0)\le\chi(K,u)+\varphi_n\widehat G_T(0)$ with $\varphi_n\le3\sum_{|x|_\infty=n}\langle\sigma_0\sigma_x\rangle$, where the last mean value belongs to the infinite lattice. The sum of all $\varphi_n$ is finite, so $\varphi_n\le\frac12$ for some $n$.
+
+\emph{Step 2.} The infrared bound~\cite{FSS1976,FILS1978} for these couplings is
+\[
+\widehat G_T(p)\le\Big[K\,E(p)+4u\sin^2\tfrac{p_3}2\Big]^{-1}\quad(p\ne0),\qquad E(p)=4\sin^2\tfrac{p_1}2+4\sin^2\tfrac{p_2}2 .
+\]
+
+\emph{Step 3.} Let $Q$ be a square with $L^2$ atoms in one plane and $\widehat Q(p)=\sum_{x\in Q}e^{ip\cdot x}$. Then $\sum_{x,y\in Q}\langle\sigma_x\sigma_y\rangle_T=N^{-3}\sum_p|\widehat Q(p)|^2\widehat G_T(p)$. For $N\to\infty$ the term with $p=0$ vanishes by Step~1. By Griffiths' inequality the left side is in the limit at least the sum for a single plane. So
+\begin{equation}\label{eq:nn-ir}
+\sum_{x,y\in Q}G_K(x-y)\le\int\frac{|\widehat Q|^2}{KE+4u\sin^2\frac{p_3}2}\,\frac{dp}{(2\pi)^3}\le\frac1{2\sqrt{uK}}\int\frac{|\widehat Q|^2}{\sqrt E}\,\frac{dp_1dp_2}{(2\pi)^2}\le\frac{L^3}{2\sqrt{uK}} .
+\end{equation}
+The first integral converges, because the singularity $1/|p|^2$ is harmless in three dimensions. For the second step use $\frac1{2\pi}\int_{-\pi}^\pi\frac{dp_3}{KE+4u\sin^2(p_3/2)}=\big(KE(KE+4u)\big)^{-1/2}$. For the third let $p_r(n)=\frac1{2\pi}\int_{-\pi}^\pi e^{-4r\sin^2(w/2)}\cos nw\,dw$. This is the law of a random walk, so $p_r\ge0$ and $\sum_np_r(n)=1$; and $p_r(n)\le p_r(0)\le\frac{\sqrt\pi}{4\sqrt r}$, since $4\sin^2\frac w2\ge\frac{4w^2}{\pi^2}$. With $E^{-1/2}=\pi^{-1/2}\int_0^\infty r^{-1/2}e^{-rE}dr$ the last integral is $\pi^{-1/2}\int_0^\infty r^{-1/2}\big(\sum_{i,j=1}^Lp_r(i-j)\big)^2dr$. The double sum is at most $L$ and at most $L^2\frac{\sqrt\pi}{4\sqrt r}$. Use the first bound for $r\le\pi L^2/16$ and the second one above. Both parts are at most $\frac{\sqrt\pi}2L^3$.
+
+\emph{Step 4.} By Lemma~\ref{lem:nn-plane}(a) the left side of~\eqref{eq:nn-ir} is at least $L^4D_L$. So $\chi(K,u)<\infty$ implies
+\begin{equation}\label{eq:nn-crit}
+u\le\frac1{4K\,L^2D_L^2}\qquad\text{for every }L\ge1 .
+\end{equation}
+Let $\vartheta=\ln\frac1k$ and let $L$ be the smallest integer with $L\ge\frac1{3\vartheta}$. By Lemma~\ref{lem:nn-plane}(c), $k^{-6L}\le e^{2+6\vartheta}$ and $1-k^2\ge2\vartheta e^{-\vartheta}$ the right side of~\eqref{eq:nn-crit} is at most $\frac{9\pi^2e^2}{8\sqrt2\,K}\,\vartheta^{3/2}e^{13\vartheta/2}$. Let $K=K_*-\delta$ with $\delta\le\frac1{100}$. Then $\vartheta=-2\ln\sinh(2K_*-2\delta)\le5.70\,\delta$, because this function of $\delta$ is convex and vanishes at $\delta=0$. So the right side is at most $2700\,\delta^{3/2}$. This means: if $u>2700\,\delta^{3/2}$, then $\chi(K_*-\delta,u)=\infty$ and $K_c(u)\le K_*-\delta$. For $0<u\le1$ we can take every $\delta<(u/2700)^{2/3}<\frac1{100}$. Since $2700^{2/3}<200$, the lower side of~\eqref{eq:nn-edge} follows.
+\end{proof}
+
+\emph{The usual critical point.} If $K_*-K<\frac1{200}u^{2/3}$, the same holds for $(rK,ru)$ with some $r<1$, so $\chi(rK,ru)=\infty$. By sharpness~\cite{ABF,DCT} the magnet with the couplings $(K,K,u)$ is ordered. If $K_*-K>5u^{4/7}$, then $\chi(K,u)<\infty$, and it is not ordered. So~\eqref{eq:nn-edge} holds for the usual critical point as well.
+
+\begin{proof}[Proof of Corollary~\ref{co:nn-noeq}]
+(b) Let $m$ be the order of the zero of $G(\cdot,0)$ at $K_*$. Since $K_c(u_j)\to K_*$ and $G(K_c(u_j),u_j)=0$, we have $m\ge1$. By the preparation theorem of Weierstrass and the theorem of Puiseux~\cite{BrieskornKnorrer} the solutions of $G(K,u)=0$ near $K_*$ for small $u>0$ are $K_*-x_1(u),\dots,K_*-x_m(u)$, where every $x_i$ is a convergent power series in $u^{1/q_i}$ with $q_i\le m$ and $x_i(0)=0$. One of them equals $K_*-K_c(u_j)$ for infinitely many $j$. It is not zero, so it is $c\,u^{p/q}(1+o(1))$ with $c\ne0$ and a fraction $\frac pq$ in lowest terms, $q\le m$. Theorem~\ref{th:nn-edge} gives $\frac47\le\frac pq\le\frac23$. There is no such fraction with $q=1$ or $q=2$. So $m\ge q\ge3$.
+
+(a) The quotient is at least $\frac1{200}u^{-1/3}$. If $K_c(u)=g(\sqrt u)$, then $K_*-K_c(u)=c\,u^{j/2}(1+o(1))$ with an integer $j\ge1$, and $\frac j2$ is not between $\frac47$ and $\frac23$. (c) Apply (b) to $F(K,u)=P(\tanh K,\tanh u)$. Write $P(X,Y)=Y^hQ(X,Y)$ with $Q(X,0)\ne0$. The polynomial $Q(X,0)$ has a zero of the order $m\ge3$ at $X=\tanh K_*=\sqrt2-1$. If its coefficients are fractions, it is divisible by $(X^2+2X-1)^m$. With $e^{2K}$ and $e^{2u}$ the zero is at $1+\sqrt2$, one takes out powers of $Y-1$, and the divisor is a power of $X^2-2X-1$.
+
+(d) \emph{Two limits at every point of the edge.} Fix $K_2$, and let $K_1^0$ be the critical value of $K_1$ in one plane. For small $u>0$ let $\kappa(u)$ be the critical value of $K_1$ in space with $K_3=u$, and $\xi(u)=K_1^0-\kappa(u)$. We claim that
+\begin{equation}\label{eq:nn-two}
+\xi(u)\ge c\,u^{2/3}\quad\text{for small }u,\qquad \xi(u)/\sqrt u\to0\quad\text{for }u\to0 .
+\end{equation}
+Let $K_1=K_1^0-\xi<K_1^0$ and $k=\sinh2K_1\sinh2K_2<1$. For the first claim: the correlation $D_N$ of $(0,0)$ and $(N,N)$ in one plane is the same function of $k$ as before~\cite{McCoyWu}, so Lemma~\ref{lem:nn-plane}(c) holds, and the mirror lines in the directions of the axes still give $G(x)\ge D_{|x|_\infty}$. The infrared bound holds with $4K_1\sin^2\frac{p_1}2+4K_2\sin^2\frac{p_2}2\ge K_0E(p)$ in place of $KE(p)$, where $K_0$ is the smaller one of $K_1,K_2$. So the proof of the lower side gives: if the sum of all correlations in space is finite, then $u\le C(1-k)^{3/2}\le C'\xi^{3/2}$.
+
+For the second claim, note first that $\xi(u)\to0$: for every $K_1<K_1^0$ the sum is finite in the plane, and by the proof of the upper side it is finite in space for small $u$. The mirror lines give $G(a,b)\le G(a,0)$ and $G(a,b)\le G(0,b)$. As in Lemma~\ref{lem:nn-plane}(b), with mirror lines through atoms and through the middles of bonds, $G(ne_i)=\int\lambda^nd\rho_i$ with a measure on $[0,e^{-m_i}]$, where $1/m_i$ is the correlation length in the direction $i$. It is known exactly~\cite{Onsager1944,McCoyWu}: $m_1=\ln\coth K_1-2K_2$ and $m_2=\ln\coth K_2-2K_1$. So $m_i\ge c\,\xi$, and $G(ne_i)\le e^{-c\xi\lfloor n/2\rfloor}g(\lceil n/2\rceil)$, where $g(n)$ is the larger one of the two correlations for $K_1^0$, by Griffiths' inequality. A plane has no magnetization at its critical point~\cite{Yang1952,McCoyWu}, so $g(n)\to0$. Hence the sum of the correlations in the plane, which is at most $1+\sum_n8n\,e^{-c\xi\lfloor n/2\rfloor}g(\lceil n/2\rceil)$, is $o(\xi^{-2})$ for $\xi\to0$. By the proof of the upper side it is at least $1/(2\tanh u)$ for $\kappa(u)<K_1<K_1^0$. So $\xi(u)^2/u\to0$.
+
+\emph{The factor.} If $F(K_1,K_2,0)$ is identically zero, there is nothing to show. Otherwise it is $S^jA$ with $S=\sinh2K_1\sinh2K_2-1$, where $A$ is analytic and not divisible by $S$. The gradient of $S$ is not zero, so $A\ne0$ at some points $(K_1^0,K_2)$ with $S=0$ near $P$. Fix such a $K_2$. The function $F(K_1,K_2,u)$ of $K_1$ and $u$ is zero at $K_1=\kappa(u)$, and for $u=0$ its zero at $K_1^0$ has the order $j$. As in (b), $\xi(u)=c'u^{p/q}(1+o(1))$ with $c'\ne0$, a fraction $\frac pq$ in lowest terms and $q\le j$. By~\eqref{eq:nn-two} $\frac12<\frac pq\le\frac23$. So $j\ge q\ge3$.
+\end{proof}
+
+\section{The exact power: proof of Theorem~\ref{th:nn-power}}\label{ssec:nn-power}
+
+The upper side is in Theorem~\ref{th:nn-edge}. For the lower side we show: there is a constant $C_*$ such that $\chi(K_*-\delta,u)=\infty$ for all small $\delta$ and all $u$ with $\tanh u\ge C_*\delta^{7/4}$. With this, fractions $\frac pq$ in the proof of Corollary~\ref{co:nn-noeq}(b) must be equal to $\frac47$, so $m\ge7$, and in (c) the polynomial $(X^2+2X-1)^7$ appears.
+
+\emph{Clusters.} Let $K=K_*-\delta$ and let $\varphi$ be the random-cluster measure with $q=2$ of one plane, so $G_K(x)=\varphi(0\leftrightarrow x)$~\cite{FK1972,Grimmett}. In the random-cluster measure of the magnet in space a vertical bond is open with a probability of at least $\tanh u$, and a bond in a plane with at least the probability that it has in its plane alone, whatever the other bonds do. So this measure is stochastically larger than the following model: \emph{independent planes with the measure $\varphi$, and independent vertical bonds that are open with the probability $t'=\tanh u$.} If an atom has an infinite cluster in this model with positive probability, then $\chi(K,u)=\infty$. We use one quoted theorem.
+\begin{itemize}
+\item[(R)] For all $\lambda>0$ and $n\ge1$ there is a $c_n>0$ such that for all $r\ge1$ and $0\le\delta\le\lambda/r$ every rectangle with sides between $r$ and $nr$ is crossed by an open path in the long direction with a probability of at least $c_n$, for every boundary condition on the rectangle.
+\end{itemize}
+This is Theorem~1.3 of Duminil-Copin, Garban and Pete~\cite{DCGP}; for $\delta=0$ see~\cite{DCHN}. (They write $p=1-e^{-2K}$ and allow $|p-p_c|\le\lambda/r$, so our $\lambda$ differs from theirs by a constant factor.) Increasing events help each other (FKG). So by (R) circuits in rings and connections between them exist with positive probability on all these scales. The letters $c,C$ are positive constants that do not depend on $\delta$ and on the scales. All scales are at most a small constant times $1/\delta$. $\Lambda_r(x)$ is the square $|y-x|_\infty\le r$.
+
+\emph{Step 1: arms.} By Lemma~\ref{lem:nn-plane} $\frac15N^{-1/4}\le D_N\le N^{-1/4}$ for $1\le N\le\frac1{100\delta}$. (For the lower bound use that $D_N$ grows with $k$, and take (c) for the $k$ with $1-k^2=(1+6N)^{-1}$.) So $G_K(x)$ is $|x|^{-1/4}$ up to constant factors. If $\mathcal E$ is an increasing event inside $\Lambda_r$, its probability changes at most by a constant factor when the boundary condition outside of $\Lambda_{4r}$ is changed: it is at most $\varphi^1_{\Lambda_{2r}}(\mathcal E)$, with all outer atoms joined, and at least $c\,\varphi^1_{\Lambda_{2r}}(\mathcal E)$, because with probability $c$ there is an open circuit in $\Lambda_{2r}\setminus\Lambda_r$, and inside of the outermost one the measure is larger than $\varphi^1_{\Lambda_{2r}}$. Let $\beta(r)=\varphi(0\leftrightarrow\partial\Lambda_r)$. For $|x|_\infty=9r$ this gives $c\,\beta(r)^2\le G_K(x)\le C\beta(r)^2$, so $\beta(r)$ is $r^{-1/8}$ up to constants. In the same way, with circuits as connections, we get for $1\le r\le R$
+\begin{equation}\label{eq:nn-arms}
+\begin{gathered}
+c\,(r/R)^{1/8}\le\Pr\big(\Lambda_r(x)\leftrightarrow\partial\Lambda_R(x)\big)\le C\,(r/R)^{1/8},\\
+\Pr\big(\Lambda_r(x)\leftrightarrow\partial\Lambda_R(x),\ \Lambda_r(y)\leftrightarrow\partial\Lambda_R(y)\big)\le C\,(r/R)^{1/8}\,(r/|x-y|)^{1/8}
+\end{gathered}
+\end{equation}
+for every condition on the plane outside of $\Lambda_{4R}(x)$. Here and below $|x-y|$ is replaced by $r$ if it is smaller. In the first line compare $\beta(R)$ with $\beta(r)\Pr(\Lambda_r\leftrightarrow\partial\Lambda_R)$. For the second line use arms from $\Lambda_r(x)$ and from $\Lambda_r(y)$ to the distance $|x-y|/8$ and one arm from the distance $2|x-y|$ to $R$; this gives $C(r/|x-y|)^{1/4}(|x-y|/R)^{1/8}$.
+
+\emph{Step 2: fat sets.} For $\Lambda_\ell(z)$ we call a set $A$ \emph{fat} in this square if there is a subset $A_0\subset A\cap\Lambda_\ell(z)$ with $|A_0|\ge\kappa\,\ell^{15/8}$ and $\sum_{x,y\in A_0}(\ell/|x-y|)^{1/8}\le M|A_0|^2$. We choose $\kappa$ and $M$ as follows. Let $\gamma$ be a circuit in the ring $\Lambda_{2\ell}(z)\setminus\Lambda_\ell(z)$, all its atoms joined, and look at the measure inside. Let $N$ be the number of the $x\in\Lambda_{\ell/2}(z)$ with $x\leftrightarrow\gamma$ and $H$ the sum of $(\ell/|x-y|)^{1/8}$ over pairs of them. By~\eqref{eq:nn-arms} with $r=1$, $\mathbb EN\ge c\,\ell^{15/8}$ and $\mathbb EN^2\le\mathbb EH\le C\sum_{x,y}|x-y|^{-1/4}\le C\ell^{15/4}$. So $N\ge\frac12\mathbb EN$ with a probability $c_1>0$, and $H\le C'\ell^{15/4}$ with a probability above $1-\frac{c_1}2$ if $C'$ is large. Hence $\kappa$, $M$ can be fixed such that \emph{$\{x:x\leftrightarrow\gamma\}$ is fat in $\Lambda_\ell(z)$ with probability at least $\frac{c_1}2$.}
+
+\emph{Step 3: the small step.} Let $A$ be a set of atoms of one plane, and let $A'$ be the set of the atoms of the next plane that are joined there to the upper end of an open vertical bond that starts in $A$. Let $z'=z\pm8\ell e_1$. \emph{If $A$ is fat in $\Lambda_\ell(z)$ and $t'\ge C_0\ell^{-7/4}$, then $A'$ is fat in $\Lambda_\ell(z')$ with a probability of at least $c_2>0$, for every condition on the next plane outside of $\Lambda_{16\ell}(z)$.} Let $W$ be the number of the $x\in A_0$ that are joined to $\partial\Lambda_{2\ell}(z)$ in the next plane. By~\eqref{eq:nn-arms} $\mathbb EW\ge c\,\ell^{-1/8}|A_0|$ and $\mathbb EW^2\le C\ell^{-1/4}\sum(\ell/|x-y|)^{1/8}\le CM\ell^{-1/4}|A_0|^2$. So $W\ge c\,\ell^{7/4}$ with positive probability, and then one of the $W$ vertical bonds is open with a probability of at least $1-e^{-cC_0}$. By FKG we may add open circuits in the rings $\Lambda_{2\ell}\setminus\Lambda_\ell$ around $z$ and around $z'$ and a path between them. All these events are increasing. Now take the outermost open circuit $\gamma$ in the ring around $z'$. What we know concerns only $\gamma$ and the bonds outside of it. So Step~2 applies inside.
+
+\emph{Step 4: the big step.} Let $L=R\ell$ with a large integer $R$. A \emph{cell} is a point $z\in50\ell\,\mathbb Z^2$ with its two squares $\Lambda_\ell(z)$ and $\Lambda_\ell(z+8\ell e_1)$; $A$ is fat in the cell if it is fat in one of them. Let $w_j=8Lj\,e_1$. We say that $A$ \emph{charges} the place $j$ with $(n,m)$ if $A$ is fat in all cells of some set $\mathcal S$ of cells in $\Lambda_{L/2}(w_j)$ with $|\mathcal S|\ge n$ and $H(\mathcal S)=\sum_{z,z'\in\mathcal S}(L/|z-z'|)^{1/8}\le m|\mathcal S|^2$, where $|z-z|$ stands for $\ell$. \emph{There are constants $\kappa',M',c_3>0$ such that, if $A$ charges $j$ with $(1,m)$, $m\ge1$, and $t'\ge C_0\ell^{-7/4}$, then $A'$ charges both $j-1$ and $j+1$ with $(\kappa'R^{15/8},M')$ with a probability of at least $c_3/m$, for every condition on the next plane outside of $\Lambda_{20L}(w_j)$.} For $z\in\mathcal S$ consider the event that the fat square of $z$ is hit as in Step~3 (a circuit around it, joined to $A$ by an open vertical bond) and that the circuit is joined to $\partial\Lambda_{2L}(w_j)$. By~\eqref{eq:nn-arms} its probability is at least $cR^{-1/8}$, and for two cells it is at most $CR^{-1/4}(L/|z-z'|)^{1/8}$. So by the inequality of Cauchy and Schwarz one of these events happens with a probability of at least $c/m$. By FKG we add open circuits in the rings $\Lambda_{2L}\setminus\Lambda_L$ around $w_{j-1},w_j,w_{j+1}$ and paths between them. Inside of the outermost circuits $\Gamma$ around $w_{j\pm1}$ let $\mathcal S'$ be the set of the cells $z\in\Lambda_{L/2}(w_{j\pm1})$ such that the atoms joined to $\Gamma$ are fat in $\Lambda_\ell(z)$. As before $\Pr(z\in\mathcal S')\ge cR^{-1/8}$, by a circuit around $\Lambda_\ell(z)$ that is joined to $\Gamma$ and Step~2. So $\mathbb E|\mathcal S'|\ge cR^{15/8}$ and $\mathbb E|\mathcal S'|^2\le\mathbb EH(\mathcal S')\le CR^{-1/4}\sum_{z,z'}(L/|z-z'|)^{1/4}\le CR^{15/4}$, and we conclude as in Step~2.
+
+\emph{Step 5: many layers.} Let $J\ge1$ and $n_1=\frac14c_2^J\kappa'R^{15/8}$. \emph{If $A$ charges $j$ with $(n_1,16M')$, then after $J$ layers both $j-1$ and $j+1$ are charged with $(n_1,16M')$ with a probability of at least $1-\varepsilon$, for every condition on these layers outside of $\Lambda_{20L}(w_j)$. Here $\varepsilon$ is as small as we like if first $J$ and then $R$ is large enough.} In every cell of $\mathcal S$ we repeat small steps, to and fro between its two squares. The cells are far from each other, so after $i$ layers the set of the cells that are still fat contains a random subset $\mathcal S_i$ of $\mathcal S$ in which every cell is kept independently with the probability $\theta=c_2^i$. Put $n=|\mathcal S|$ and $m=16M'$. The variance of $|\mathcal S_i|$ is at most $\theta n$. The variance of the part of $H(\mathcal S_i)$ with $z\ne z'$ is at most $6\theta^2nB^2$ with $B=\max_z\sum_{z'}(L/|z-z'|)^{1/8}\le CR^2$, and its mean is at most $\theta^2mn^2$; the part with $z=z'$ is $|\mathcal S_i|R^{1/8}$. Since $R^4/n_1^3\to0$ for $R\to\infty$, Chebyshev's inequality gives with a probability that tends to $1$, for all $i\le J$ at once,
+\[
+|\mathcal S_i|\ge\tfrac12\theta n,\qquad H(\mathcal S_i)\le3\theta^2mn^2\le12\,m\,|\mathcal S_i|^2 .
+\]
+So by Step~4 each new layer gives a big step with a probability of at least $c_4=c_3/(192M')$, whatever happened before. The probability that no big step happens in $J-1$ layers is at most $(1-c_4)^{J-1}$ plus a term that vanishes for $R\to\infty$. After the first big step, say in layer $i$, small steps keep both new places charged until layer $J$: there remain at least $\frac12c_2^{J-i}\kappa'R^{15/8}\ge n_1$ cells, with $H\le12M'|\cdot|^2$.
+
+\emph{Step 6: an infinite cluster.} Fix $J$ and $R$ such that $\varepsilon$ is small, and put $L=c\lambda/\delta$, $\ell=L/R$. The condition on $t'$ in Steps~3 and~4 is $t'\ge C_*\delta^{7/4}$. Call $(j,i)$ alive if $j+i$ is even and the place $j$ is charged with $(n_1,16M')$ in layer $iJ$. By Step~5 an alive $(j,i)$ makes $(j\pm1,i+1)$ alive with a probability of at least $1-\varepsilon$, whatever happens far from $w_j$ and in the layers before. By the theorem of Liggett, Schonmann and Stacey~\cite{LSS1997}, used layer after layer, the alive points contain an oriented percolation with a parameter close to $1$, and it has an infinite path with positive probability~\cite{Durrett}. The start has positive probability by the second half of Step~4: the atoms of layer $0$ that are joined to one open circuit charge the place $0$. All sets $A$ on the way are joined to this circuit. So some atom has an infinite cluster with positive probability.\qed
+
+\section{An argument for more: a logarithm at the edge}\label{ssec:nn-log}
+
+\emph{This section is an argument of physics, not a proof.} Corollary~\ref{co:nn-noeq} and Theorem~\ref{th:nn-power} exclude equations of low degree. The renormalization group~\cite{CardyBook} leads to a stronger statement: there is no analytic equation at all, of any degree.
+
+\emph{The prediction.} For $u\to0$
+\begin{equation}\label{eq:nn-log}
+K_*-K_c(u)=A\,u^{4/7}\big(1+\dots+b\,u^2\ln u+\dots\big),\qquad b=0.16798\ldots
+\end{equation}
+The dots stand for powers of $u$. The factor is $b=\frac{52\,a}{49\,\pi}$ with a number $a=0.497283146\ldots$ that follows from the exact solution of the plane. $A$ is about $0.54$ (Figure~\ref{fig:edge}).
+
+\emph{What it would mean.} Near the edge the solutions of an analytic equation are series of powers of $u$ (see the proof of Corollary~\ref{co:nn-noeq}(b)). They contain no logarithm. So no analytic function $F(K,u)$ other than $0$ would vanish at $K=K_c(u)$ for all small $u$. If $K_1$ and $K_2$ are slightly different, $b$ should change only slightly. So no analytic function $F(K_1,K_2,K_3)$ other than $0$ would vanish at all critical magnets near the edge.
+
+\emph{Where the logarithm comes from.} (1)~\emph{The weight of the energy.} In one plane at the critical point let $G(r)$ be the correlation of two spins, and let $e$ be the energy of a bond, that is $\sigma\sigma'$ for two neighbours minus its mean. For atoms that are far away the product of two spins looks like $\sigma_0\sigma_r=G(r)+w(r)\,e+\dots$ The weight $w(r)$ can be read off from the exact solution: it is the factor of $(K-K_*)\ln|K-K_*|$ in the correlation $G_K(r)$, divided by the same factor for two neighbours. We find
+\[
+w(0,1)=1,\qquad w(n,n)=\frac\pi{\sqrt2}\,n\,G(n,n),\qquad w(1,2)=2 ,
+\]
+and all other values from the quadratic relations between the correlations~\cite{Perk1980,MPW}. (On the diagonal this is Cauchy's determinant: close to the critical point all coefficients $a_m$ in the proof of Lemma~\ref{lem:nn-plane}(b) get the same extra part $-\frac1\pi\delta\ln\delta$ with $\delta=1-k$.) Far away $w(r)$ comes close to $\frac\pi2|r|\,G(r)$. So it grows like $|r|^{3/4}$.
+
+(2)~\emph{A direct coupling of the energies.} In the second order in $u$, two bonds that join the same two planes at the distance $r$ give $\frac12u^2\,w(r)^2$ times the product of the energies of the two planes. The sum over all $r$ grows like a power of the size. This part belongs to the crossover from the planes to space. If one takes the growing powers away, the finite part $a=\sum'_{r\ne0}w(r)^2=0.497283146\ldots$ is left. So besides $u$ there is a direct coupling $g=\frac12a\,u^2$ of the energies of neighbouring planes.
+
+\emph{A test of this step.} We rolled up two critical planes to cylinders with $L$ atoms around and joined them with a small $u$. In the second order in $u$ the energies of the two planes mix. From the transfer matrix of one plane we computed this mixing exactly for $L\le14$. It consists of the powers $L^{7/2},L^{3/2},\dots$ that belong to $u$, and of a constant that only a direct coupling can give. The factor of $L^{7/2}$ is known from the conformal theory of the plane, and the calculation agrees with it to five digits. For the constant $g$ predicts $-a/\pi=-0.158$, and fits with five to seven terms give values between $-0.155$ and $-0.161$ (\texttt{cylinder.py}).
+
+(3)~\emph{The exponents.} The product of the energies of two planes has the scaling dimension $2$. Such a coupling neither grows nor fades under zooming, to the first order, but it changes the exponents~\cite{KadanoffWegner}. The exponent of the temperature goes from $1$ to $1+\frac{4g}\pi$, the exponent of $u$ from $\frac74$ to $\frac74+\frac g{2\pi}$. (For two planes with a coupling of four spins the exactly known exponent of the model of Ashkin and Teller~\cite{AshkinTeller,Kohmoto} has the slope that this rule gives.)
+
+(4)~\emph{The power.} So $K_*-K_c(u)$ behaves like $u$ to the power $\big(1+\frac{4g}\pi\big)\big/\big(\frac74+\frac g{2\pi}\big)=\frac47+\frac{104}{49\pi}\,g+\dots$ With $g=\frac12a\,u^2$ this is $u^{4/7}\big(1+b\,u^2\ln u+\dots\big)$. No other term can cancel this logarithm: in the relative order $u^2$ a logarithm needs a coupling that neither grows nor fades, and in the second order in $u$ there is only this one. Logarithms of a lower order would not change the conclusion.
+
+\emph{What is missing for a proof.} One would have to control $K_c(u)$ up to the relative order $u^2$. Theorem~\ref{th:nn-power} controls only the order of the first term. Simulations will hardly help: for $u=0.1$ the logarithmic term is $-0.004$, compared with $1$, and it hides behind much larger powers of $u$. The program \texttt{logarithm.py} computes the weights with $120$ digits, tests them with determinants close to the critical point, and computes $a$ with two different smooth cuts.
+
+\section{What stays open}\label{ssec:nn-open}
+
+(1)~Whether $s_-=s_+$, that is, whether the magnet has one size. (2)~Whether $s$ is computable, without the conditions in Proposition~\ref{pr:nn-rate} and Theorem~\ref{th:nn-boot}. (3)~Whether $t_c$ or $s$ is a closed-form number, an algebraic number, or even a fraction. (4)~Whether the critical surface satisfies some analytic equation of high order at the edge. The logarithm of Section~\ref{ssec:nn-log}, if it is there, excludes all of them. (5)~Whether the surface is analytic away from its edges. For the point of equal bonds a preprint of Xu~\cite{Xu2026} has a conditional result; we know only its abstract.
+
+\emph{All magnets together.} For a much larger class the answer is known. Take as the states of an atom the tiles of a finite set, and as the energy the number of neighbouring pairs that do not fit together. Then a state of energy $0$ in the infinite plane exists exactly if the set tiles the plane, and no program decides this for all sets~\cite{Berger}. So no program can answer even this simplest question for all magnets with finitely many states. For the Ising magnet this means nothing: its critical point can be computed.
+
+\section{How this was made}\label{ssec:nn-made}
+
+The question is the author's. Statements, proofs, programs and text were made with Claude, an AI model by Anthropic, on 31 December 2026. No expert has checked them. The idea that the edge speaks against a critical polynomial is Fisher's~\cite{Fisher1995}. We found no earlier proof of Theorem~\ref{th:nn-definite}(b), of Corollary~\ref{co:nn-noeq} or of its sharper form in Theorem~\ref{th:nn-power}, and no earlier mention of the logarithm of Section~\ref{ssec:nn-log}, but our search was very short. The theorem (R) was looked up in the text of~\cite{DCGP}. Most of the other quoted theorems are classical and were quoted from knowledge.
+
+\emph{Numbers.} The inequalities of Lemma~\ref{lem:nn-plane} were tested with the exact determinants for $k$ between $0.05$ and $0.997$ and $N\le144$; the steps of Section~\ref{ssec:nn-proof} were tested, too (\texttt{check.py}, \texttt{check2.py}). This is ordinary floating point and no part of the proof. The numbers of Section~\ref{ssec:nn-log} come from \texttt{logarithm.py} and \texttt{cylinder.py}.
+
+\emph{Lean.} The proof assistant Lean~4 with Mathlib has checked these steps (\texttt{lean/Edge.lean}): the sum over all atoms in the upper side of Theorem~\ref{th:nn-edge}, and the way from part~(e) of Lemma~\ref{lem:nn-plane} to $5u^{4/7}$; the way from~\eqref{eq:nn-ir} to~\eqref{eq:nn-crit} and from the last inequality of its proof to $\frac1{200}u^{2/3}$; Corollary~\ref{co:nn-noeq}(a); and in the proof of~(b) the statement that a power $u^{p/q}$ which fits between the two sides along any sequence $u_j\to0$ has $q\ge3$, and that $7$ divides $q$ if both sides are $u^{4/7}$; and the error bound of the program $X_M$ in Proposition~\ref{pr:nn-digits}(c). Lean has not checked Lemma~\ref{lem:nn-plane}, the inequalities of statistical mechanics, the theorem of Puiseux and the proof of Theorem~\ref{th:nn-power}.
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}\setlength{\parsep}{2pt}
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+\bibitem{Chang} C.-H.~Chang, V.~Dommes, R.~S.~Erramilli, P.~Kravchuk, M.~S.~Mitchell, D.~Poland, D.~Simmons-Duffin, Spectra and correlators in the 3d Ising CFT, preprint (17 December 2026). \href{https://arxiv.org/abs/2612.29505}{arXiv:2612.29505}
+\bibitem{Short} Dang Van Viet, How short can the critical magnet be written? Compression and the three-dimensional Ising model, manuscript (28 December 2026). Text, programs and Lean files: package \texttt{how\_short}.
+\bibitem{Huang2} T.~C.~Huang (listed contributor), Construction of the three-dimensional Ising conformal field theory, preprint, 338 pages, Hexagon 2612.02399v2 (15 December 2026). \href{https://hexagonmath.org/pdf/2612.02399v2}{hexagonmath.org/pdf/2612.02399v2}
+\bibitem{Field} Dang Van Viet, In a field, the Ising magnet in space obeys no algebraic differential equation in the temperature, manuscript (28 December 2026). Text, programs and Lean files: package \texttt{no\_equation\_in\_a\_field}.
+\bibitem{LuoTian2026a} R.~Luo, J.~Tian, Droplets obstruct Onsager-type solutions of the Ising model in a magnetic field, preprint (2026). \href{https://arxiv.org/abs/2610.20569}{arXiv:2610.20569}
+\bibitem{LuoTian2026b} R.~Luo, J.~Tian, Galois conjugation, droplet growth, and the differential transcendence of the Ising model in nonzero field, preprint (2026). \href{https://arxiv.org/abs/2611.08033}{arXiv:2611.08033}
+\bibitem{Permanent} Dang Van Viet, With free bonds, the Ising magnet in space is as hard as the permanent, manuscript (28 December 2026). Text, programs and Lean files: package \texttt{as\_hard\_as\_the\_permanent}.
+\bibitem{Valiant1979b} L.~G.~Valiant, Completeness classes in algebra, in \emph{Proc. 11th ACM Symposium on Theory of Computing} (1979) 249. \href{https://doi.org/10.1145/800135.804419}{doi:10.1145/800135.804419}
+\bibitem{ClosedForm} Dang Van Viet, Can the numbers of the critical Ising magnet have a closed form?, manuscript (31 December 2026). Text and programs: package \texttt{closed\_form}.
+\bibitem{Berger} R.~Berger, The undecidability of the domino problem, \emph{Mem. Amer. Math. Soc.} \textbf{66} (1966). \href{https://doi.org/10.1090/memo/0066}{doi:10.1090/memo/0066}
+\bibitem{GuttmannEnting1996} A.~J.~Guttmann, I.~G.~Enting, Solvability of some statistical mechanical systems, \emph{Phys. Rev. Lett.} \textbf{76} (1996) 344. \href{https://doi.org/10.1103/PhysRevLett.76.344}{doi:10.1103/PhysRevLett.76.344}
+\bibitem{Turing} A.~M.~Turing, On computable numbers, with an application to the Entscheidungsproblem, \emph{Proc. Lond. Math. Soc.} \textbf{s2-42} (1937) 230. \href{https://doi.org/10.1112/plms/s2-42.1.230}{doi:10.1112/plms/s2-42.1.230}
+\bibitem{LLQS} J.~Li, Y.~Li, Y.~Qi, H.-Y.~Sun, An exact solution to the three-dimensional Ising model: the arithmetic construction, preprint (18 December 2026). \href{https://arxiv.org/abs/2612.31314}{arXiv:2612.31314}
+\bibitem{ADCS} M.~Aizenman, H.~Duminil-Copin, V.~Sidoravicius, Random currents and continuity of Ising model's spontaneous magnetization, \emph{Commun. Math. Phys.} \textbf{334} (2015) 719. \href{https://doi.org/10.1007/s00220-014-2093-y}{doi:10.1007/s00220-014-2093-y}
+\bibitem{P8} Dang Van Viet, The critical Ising magnet in space is never the free field: a checked and shortened proof, and what follows, manuscript (31 December 2026). Text, programs and Lean files: package \texttt{never\_free.zip}.
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets I and II, \emph{J. Math. Phys.} \textbf{8} (1967) 478 and 484. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+\bibitem{LML} J.~L.~Lebowitz, A.~Martin-L\"of, On the uniqueness of the equilibrium state for Ising spin systems, \emph{Commun. Math. Phys.} \textbf{25} (1972) 276. \href{https://doi.org/10.1007/BF01877686}{doi:10.1007/BF01877686}
+\bibitem{ZhengWeihrauch} X.~Zheng, K.~Weihrauch, The arithmetical hierarchy of real numbers, \emph{Math. Log. Q.} \textbf{47} (2001) 51. \href{https://doi.org/10.1002/1521-3870(200101)47:1<51::AID-MALQ51>3.0.CO;2-W}{doi:10.1002/1521-3870(200101)47:1$<$51::AID-MALQ51$>$3.0.CO;2-W}
+\bibitem{P2} Dang Van Viet, Convergence of the numerical conformal bootstrap II: islands of several scalars, manuscript (31 December 2026). Text, programs and Lean files: package \texttt{bootstrap\_islands.zip}.
+\bibitem{P3} Dang Van Viet, Three missing proofs for the numbers of the critical Ising magnet: partial results, version 2, manuscript (31 December 2026). Text, programs, data and Lean files: package \texttt{three\_proofs.zip}.
+\bibitem{Chow} T.~Y.~Chow, What is a closed-form number?, \emph{Amer. Math. Monthly} \textbf{106} (1999) 440. \href{https://doi.org/10.2307/2589148}{doi:10.2307/2589148}, \href{https://arxiv.org/abs/math/9805045}{arXiv:math/9805045}
+\bibitem{KZ} M.~Kontsevich, D.~Zagier, Periods, in \emph{Mathematics Unlimited -- 2001 and Beyond}, Springer (2001) 771. \href{https://doi.org/10.1007/978-3-642-56478-9_39}{doi:10.1007/978-3-642-56478-9\_39}
+\bibitem{Lindemann} F.~Lindemann, Ueber die Zahl $\pi$, \emph{Math. Ann.} \textbf{20} (1882) 213. \href{https://doi.org/10.1007/BF01446522}{doi:10.1007/BF01446522}
+\bibitem{Rosengren1986} A.~Rosengren, On the combinatorial solution of the Ising model, \emph{J. Phys. A: Math. Gen.} \textbf{19} (1986) 1709. \href{https://doi.org/10.1088/0305-4470/19/9/041}{doi:10.1088/0305-4470/19/9/041}
+\bibitem{HubnerWindow} K.~H\"ubner, Two finite certificates for the critical coupling of the simple-cubic Ising model, preprint, Hexagon 2612.04854 (20 December 2026). \href{https://hexagonmath.org/2612.04854}{hexagonmath.org/2612.04854}. We know only the abstract.
+\bibitem{QiuBounds} Z.~Qiu, Upper and lower bounds for the critical point of the three-dimensional Ising model, preprint (2026). \href{https://arxiv.org/abs/2611.31872}{arXiv:2611.31872}
+\bibitem{Kc} Dang Van Viet, A polynomial-time algorithm for the critical temperature of the three-dimensional Ising model, manuscript (27 December 2026).
+\bibitem{NoRoots} Dang Van Viet, The Lee--Yang zeros of the Curie--Weiss magnet: an offset of one third, and no formula with radicals, manuscript with Lean files (27 December 2026).
+\bibitem{KramersWannier} H.~A.~Kramers, G.~H.~Wannier, Statistics of the two-dimensional ferromagnet. Part I, \emph{Phys. Rev.} \textbf{60} (1941) 252. \href{https://doi.org/10.1103/PhysRev.60.252}{doi:10.1103/PhysRev.60.252}
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+\bibitem{Fisher1995} M.~E.~Fisher, On the critical polynomial of the simple cubic Ising model, \emph{J. Phys. A: Math. Gen.} \textbf{28} (1995) 6323. \href{https://doi.org/10.1088/0305-4470/28/22/009}{doi:10.1088/0305-4470/28/22/009}
+\bibitem{ABF} M.~Aizenman, D.~J.~Barsky, R.~Fern\'andez, The phase transition in a general class of Ising-type models is sharp, \emph{J. Stat. Phys.} \textbf{47} (1987) 343. \href{https://doi.org/10.1007/BF01007515}{doi:10.1007/BF01007515}
+\bibitem{DCT} H.~Duminil-Copin, V.~Tassion, A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model, \emph{Commun. Math. Phys.} \textbf{343} (2016) 725. \href{https://doi.org/10.1007/s00220-015-2480-z}{doi:10.1007/s00220-015-2480-z}
+\bibitem{Zhang2007} Z.~D.~Zhang, Conjectures on the exact solution of three-dimensional (3D) simple orthorhombic Ising lattices, \emph{Philos. Mag.} \textbf{87} (2007) 5309. \href{https://doi.org/10.1080/14786430701646325}{doi:10.1080/14786430701646325}, \href{https://arxiv.org/abs/0705.1045}{arXiv:0705.1045}
+\bibitem{WMFC2008} F.~Y.~Wu, B.~M.~McCoy, M.~E.~Fisher, L.~Chayes, Comment on a recent conjectured solution of the three-dimensional Ising model, \emph{Philos. Mag.} \textbf{88} (2008) 3093. \href{https://doi.org/10.1080/14786430802537738}{doi:10.1080/14786430802537738}
+\bibitem{Perk2009} J.~H.~H.~Perk, Comment on ``Conjectures on exact solution of three-dimensional (3D) simple orthorhombic Ising lattices'', \emph{Philos. Mag.} \textbf{89} (2009) 761. \href{https://doi.org/10.1080/14786430902776970}{doi:10.1080/14786430902776970}
+\bibitem{Houtappel} R.~M.~F.~Houtappel, Order-disorder in hexagonal lattices, \emph{Physica} \textbf{16} (1950) 425. \href{https://doi.org/10.1016/0031-8914(50)90130-3}{doi:10.1016/0031-8914(50)90130-3}
+\bibitem{Abe1970} R.~Abe, Some remarks on perturbation theory and phase transition with an application to anisotropic Ising model, \emph{Prog. Theor. Phys.} \textbf{44} (1970) 339. \href{https://doi.org/10.1143/PTP.44.339}{doi:10.1143/PTP.44.339}
+\bibitem{LiuStanley} L.~L.~Liu, H.~E.~Stanley, Some results concerning the crossover behavior of quasi-two-dimensional and quasi-one-dimensional systems, \emph{Phys. Rev. Lett.} \textbf{29} (1972) 927. \href{https://doi.org/10.1103/PhysRevLett.29.927}{doi:10.1103/PhysRevLett.29.927}
+\bibitem{Layers} Dang Van Viet, From $d$ to $d+1$ dimensions: when weakly joined Ising layers order, manuscript (28 December 2026). Text, programs and Lean files: package \texttt{layers\_and\_dimensions}.
+\bibitem{DCGP} H.~Duminil-Copin, C.~Garban, G.~Pete, The near-critical planar FK-Ising model, \emph{Commun. Math. Phys.} \textbf{326} (2014) 1. \href{https://doi.org/10.1007/s00220-013-1857-0}{doi:10.1007/s00220-013-1857-0}, \href{https://arxiv.org/abs/1111.0144}{arXiv:1111.0144}
+\bibitem{ShmaloLayers} Y.~Shmalo, Dimensional crossover in layered Ising models and fluctuations of a two-component plasma, preprint, Zenodo (24 December 2026). \href{https://doi.org/10.5281/zenodo.25600084}{doi:10.5281/zenodo.25600084}. We know only the abstract.
+\bibitem{BPSS} E.~F.~Borel, A.~Procacci, R.~Sanchis, R.~W.~C.~Silva, Anisotropic Ising model in $d+s$ dimensions, \emph{Ann. Henri Poincar\'e} (2024). \href{https://doi.org/10.1007/s00023-024-01475-6}{doi:10.1007/s00023-024-01475-6}, \href{https://arxiv.org/abs/2404.07079}{arXiv:2404.07079}
+\bibitem{MMS} A.~Messager, S.~Miracle-Sol\'e, Correlation functions and boundary conditions in the Ising ferromagnet, \emph{J. Stat. Phys.} \textbf{17} (1977) 245. \href{https://doi.org/10.1007/BF01040105}{doi:10.1007/BF01040105}
+\bibitem{Stephenson1964} J.~Stephenson, Ising-model spin correlations on the triangular lattice, \emph{J. Math. Phys.} \textbf{5} (1964) 1009. \href{https://doi.org/10.1063/1.1704202}{doi:10.1063/1.1704202}
+\bibitem{McCoyWu} B.~M.~McCoy, T.~T.~Wu, \emph{The Two-Dimensional Ising Model}, Harvard University Press (1973). \href{https://doi.org/10.4159/harvard.9780674180758}{doi:10.4159/harvard.9780674180758}
+\bibitem{MPW1963} E.~W.~Montroll, R.~B.~Potts, J.~C.~Ward, Correlations and spontaneous magnetization of the two-dimensional Ising model, \emph{J. Math. Phys.} \textbf{4} (1963) 308. \href{https://doi.org/10.1063/1.1703955}{doi:10.1063/1.1703955}
+\bibitem{Yang1952} C.~N.~Yang, The spontaneous magnetization of a two-dimensional Ising model, \emph{Phys. Rev.} \textbf{85} (1952) 808. \href{https://doi.org/10.1103/PhysRev.85.808}{doi:10.1103/PhysRev.85.808}
+\bibitem{FisherHartwig} R.~E.~Hartwig, M.~E.~Fisher, Asymptotic behavior of Toeplitz matrices and determinants, \emph{Arch. Ration. Mech. Anal.} \textbf{32} (1969) 190. \href{https://doi.org/10.1007/BF00247509}{doi:10.1007/BF00247509}
+\bibitem{Simon1980} B.~Simon, Correlation inequalities and the decay of correlations in ferromagnets, \emph{Commun. Math. Phys.} \textbf{77} (1980) 111. \href{https://doi.org/10.1007/BF01982711}{doi:10.1007/BF01982711}
+\bibitem{Lieb1980} E.~H.~Lieb, A refinement of Simon's correlation inequality, \emph{Commun. Math. Phys.} \textbf{77} (1980) 127. \href{https://doi.org/10.1007/BF01982712}{doi:10.1007/BF01982712}
+\bibitem{FSS1976} J.~Fr\"ohlich, B.~Simon, T.~Spencer, Infrared bounds, phase transitions and continuous symmetry breaking, \emph{Commun. Math. Phys.} \textbf{50} (1976) 79. \href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}
+\bibitem{FILS1978} J.~Fr\"ohlich, R.~Israel, E.~H.~Lieb, B.~Simon, Phase transitions and reflection positivity. I. General theory and long range lattice models, \emph{Commun. Math. Phys.} \textbf{62} (1978) 1. \href{https://doi.org/10.1007/BF01940327}{doi:10.1007/BF01940327}
+\bibitem{BrieskornKnorrer} E.~Brieskorn, H.~Kn\"orrer, \emph{Plane Algebraic Curves}, Birkh\"auser (1986). \href{https://doi.org/10.1007/978-3-0348-5097-1}{doi:10.1007/978-3-0348-5097-1}
+\bibitem{FK1972} C.~M.~Fortuin, P.~W.~Kasteleyn, On the random-cluster model. I. Introduction and relation to other models, \emph{Physica} \textbf{57} (1972) 536. \href{https://doi.org/10.1016/0031-8914(72)90045-6}{doi:10.1016/0031-8914(72)90045-6}
+\bibitem{Grimmett} G.~Grimmett, The random-cluster model, in \emph{Probability on Discrete Structures}, Encyclopaedia Math. Sci. \textbf{110}, Springer (2004) 73. \href{https://doi.org/10.1007/978-3-662-09444-0_2}{doi:10.1007/978-3-662-09444-0\_2}, \href{https://arxiv.org/abs/math/0205237}{arXiv:math/0205237}
+\bibitem{DCHN} H.~Duminil-Copin, C.~Hongler, P.~Nolin, Connection probabilities and RSW-type bounds for the two-dimensional FK Ising model, \emph{Commun. Pure Appl. Math.} \textbf{64} (2011) 1165. \href{https://doi.org/10.1002/cpa.20370}{doi:10.1002/cpa.20370}, \href{https://arxiv.org/abs/0912.4253}{arXiv:0912.4253}
+\bibitem{LSS1997} T.~M.~Liggett, R.~H.~Schonmann, A.~M.~Stacey, Domination by product measures, \emph{Ann. Probab.} \textbf{25} (1997) 71. \href{https://doi.org/10.1214/aop/1024404279}{doi:10.1214/aop/1024404279}
+\bibitem{Durrett} R.~Durrett, Oriented percolation in two dimensions, \emph{Ann. Probab.} \textbf{12} (1984) 999. \href{https://doi.org/10.1214/aop/1176993140}{doi:10.1214/aop/1176993140}
+\bibitem{CardyBook} J.~Cardy, \emph{Scaling and Renormalization in Statistical Physics}, Cambridge University Press (1996). \href{https://doi.org/10.1017/CBO9781316036440}{doi:10.1017/CBO9781316036440}
+\bibitem{Perk1980} J.~H.~H.~Perk, Quadratic identities for Ising model correlations, \emph{Phys. Lett. A} \textbf{79} (1980) 3. \href{https://doi.org/10.1016/0375-9601(80)90299-6}{doi:10.1016/0375-9601(80)90299-6}
+\bibitem{MPW} B.~M.~McCoy, J.~H.~H.~Perk, T.~T.~Wu, Ising field theory: quadratic difference equations for the $n$-point Green's functions on the lattice, \emph{Phys. Rev. Lett.} \textbf{46} (1981) 757. \href{https://doi.org/10.1103/PhysRevLett.46.757}{doi:10.1103/PhysRevLett.46.757}
+\bibitem{KadanoffWegner} L.~P.~Kadanoff, F.~J.~Wegner, Some critical properties of the eight-vertex model, \emph{Phys. Rev. B} \textbf{4} (1971) 3989. \href{https://doi.org/10.1103/PhysRevB.4.3989}{doi:10.1103/PhysRevB.4.3989}
+\bibitem{AshkinTeller} J.~Ashkin, E.~Teller, Statistics of two-dimensional lattices with four components, \emph{Phys. Rev.} \textbf{64} (1943) 178. \href{https://doi.org/10.1103/PhysRev.64.178}{doi:10.1103/PhysRev.64.178}
+\bibitem{Kohmoto} M.~Kohmoto, M.~den Nijs, L.~P.~Kadanoff, Hamiltonian studies of the $d=2$ Ashkin--Teller model, \emph{Phys. Rev. B} \textbf{24} (1981) 5229. \href{https://doi.org/10.1103/PhysRevB.24.5229}{doi:10.1103/PhysRevB.24.5229}
+\bibitem{Xu2026} S.~Xu, Conditional differentiability of an anisotropic critical surface and comparison of thermal widths, preprint, Zenodo (27 December 2026). \href{https://doi.org/10.5281/zenodo.25685701}{doi:10.5281/zenodo.25685701}
+\end{thebibliography}
+\end{document}

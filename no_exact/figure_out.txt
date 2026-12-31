@@ -1,0 +1,7 @@
+factor of the power 4/7: 0.5422
+Zhang's formula leaves the proved window below u = 1.25e-07
+triangular formula leaves it below u = 3.54e-07
+u = 0.096580: measured distance 0.140687, Zhang 0.089995, triangular formula 0.064902, window 0.001053 to 1.3149
+u = 0.043970: measured distance 0.090687, Zhang 0.042603, triangular formula 0.030398, window 0.000623 to 0.8387
+u = 0.010760: measured distance 0.040687, Zhang 0.010678, triangular formula 0.007567, window 0.000244 to 0.3752
+u = 0.221655: measured distance 0.219032, Zhang 0.187208, triangular formula 0.138473, window 0.001831 to 2.1138

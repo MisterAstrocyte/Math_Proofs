@@ -1,0 +1,21 @@
+L =  4: dimensions of spin and energy 0.128922 0.952153, mixing 0.6961162407, divided by c L^(7/2): 0.786729
+L =  5: dimensions of spin and energy 0.127353 0.968614, mixing 1.6861799342, divided by c L^(7/2): 0.872695
+L =  6: dimensions of spin and energy 0.126561 0.977899, mixing 3.3525932601, divided by c L^(7/2): 0.916653
+L =  7: dimensions of spin and energy 0.126115 0.983622, mixing 5.9074062025, divided by c L^(7/2): 0.941688
+L =  8: dimensions of spin and energy 0.125840 0.987390, mixing 9.5813871268, divided by c L^(7/2): 0.957121
+L =  9: dimensions of spin and energy 0.125656 0.989997, mixing 14.6226534851, divided by c L^(7/2): 0.967232
+L = 10: dimensions of spin and energy 0.125528 0.991875, mixing 21.2955115063, divided by c L^(7/2): 0.974185
+L = 11: dimensions of spin and energy 0.125434 0.993271, mixing 29.8794859596, divided by c L^(7/2): 0.979157
+L = 12: dimensions of spin and energy 0.125363 0.994337, mixing 40.6685069293, divided by c L^(7/2): 0.982827
+L = 13: dimensions of spin and energy 0.125309 0.995168, mixing 53.9702190911, divided by c L^(7/2): 0.985612
+L = 14: dimensions of spin and energy 0.125266 0.995830, mixing 70.1053855697, divided by c L^(7/2): 0.987772
+the leading factor c: exact 0.00691268, from fits 0.00691266, 0.00691268, 0.00691267
+the constant, from exact fits through the largest sizes, c known (number of powers of the two kinds; largest size, and one less):
+   2+1: -0.107520  -0.104712
+   3+1: -0.178851  -0.181605
+   3+2: -0.163120  -0.164336
+   4+2: -0.157942  -0.157537
+   4+3: -0.158891  -0.160956
+   5+3: -0.154958  -0.156865
+   5+4: -0.152636  -0.147588
+expected constant -a/pi = -0.158290

@@ -1,0 +1,38 @@
+PAPER 35
+Is there no exact number of the critical Ising magnet? What can be proved, and what stays open
+Dang Van Viet, Dresden. 31 December 2026, 14:29.
+
+IN ONE SENTENCE
+K_c is a definite number, and the spin always has an upper and a lower size; digits can never show that a formula is missing; and there is no regular equation like Onsager’s for the critical temperatures of all magnets with unequal bonds. Whether the single numbers have a closed formula stays open.
+
+HOW SURE
+Proved on paper, Lean checked steps. Theorem 5 and Corollary 6 (the edge) are proved on paper, and Lean has checked steps around them (Edge.lean, 10 statements). Theorem 7 uses a quoted theorem of Duminil-Copin, Garban and Pete.
+
+PLEASE NOTE
+- Section 8 (a logarithm at the edge, so no analytic equation at all) is an argument of physics, not a proof.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+no_exact_number.pdf (in this folder)
+Its name in the chat was no_exact_number.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.md
+  check.json
+  check.py
+  check2.py
+  check2_out.txt
+  check_out.txt
+  cylinder.json
+  cylinder.py
+  cylinder_out.txt
+  figure.py
+  figure_out.txt
+  figures/
+  lean/
+  logarithm.py
+  logarithm_out.txt
+  no_exact_number.tex
+
+The name of this folder in the chat was no_exact_number.
