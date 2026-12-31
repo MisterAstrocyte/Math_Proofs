@@ -1,0 +1,217 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage{verbatim}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\tc}{t_{\mathrm c}}
+\newcommand{\Ds}{\Delta_\sigma}
+\newcommand{\De}{\Delta_\varepsilon}
+\hypersetup{pdftitle={How short can the critical magnet be written?},pdfauthor={Viet Dang}}
+\title{How short can the critical magnet be written?\\[3pt] \large Compression and the three-dimensional Ising model}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+For the Ising magnet in space no formula is known for the critical temperature or for the exponents. We look at this question through the idea of compression: how many bits does one need to write something down so that a computer can restore it? Three small results come out. (1)~A rule of luck: if a number is known to $b$ bits, then a formula with at most $b-k-1$ bits fits by luck with a chance of at most $2^{-k}$, in every language of formulas. With the best known digits of the magnet only very short formulas can be judged, and none of the candidates that we had carries any weight. (2)~A program with 637 signs, printed in this paper, prints all digits of $\tanh\Kc$, one after the other, with proof. So these digits are not random; they have a finite exact description, although nobody knows a formula. The program is far too slow to be used. (3)~A picture of the critical magnet cannot be compressed below $0.676$ bits per atom on average, and $0.879$ are enough, with proof. The measured limit is $0.805$, and a small program that reads the crystal atom by atom comes down to $0.811$.
+
+The proof assistant Lean~4 has checked the rule of luck completely and the inequality behind~(3). The ideas are standard in the theory of information. New, as far as we know, are the program with its proof and the numbers for the magnet. There is still no formula.
+\end{abstract}
+
+\section{The question and the answers}\label{sec:result}
+
+\emph{The magnet.} Every atom $x$ of the cubic lattice has a spin $\sigma_x=\pm1$, and neighbours like to agree: a state has the weight $\exp(K\sum\sigma_x\sigma_y)$, where the sum runs over all pairs of neighbours. $K$ is the strength of a bond divided by the temperature. At the critical value $\Kc$ the magnet begins to order. Simulations give $\Kc=0.221654626(5)$~\cite{Ferrenberg2018}. In the plane Onsager found $\Kc=\frac12\ln(1+\sqrt2)$~\cite{Onsager1944}. In space nobody knows such a formula, neither for $\Kc$ nor for the two numbers $\Ds=0.5181488023(33)$ and $\De=1.412625255(40)$~\cite{Chang2026} that fix the exponents.
+
+\emph{The idea.} An essay by Yuan~\cite{Yuan2020} explains why no program can compress every file. There are $2^n$ files with $n$ bits, but fewer than $2^n$ shorter ones; so a program that shortens some files must lengthen others. And there is a best possible measure for the length of a description: the length of the shortest computer program that prints the text. It is called the Kolmogorov complexity~\cite{Kolmogorov1968,LiVitanyi2019}. A formula is a short description of a number. A picture of a magnet is a file. So both parts can be asked of the magnet.
+
+\subsection*{First answer: when is a formula luck?}
+A \emph{language of formulas} is any rule that writes every formula as a word of zeros and ones, different formulas as different words. The \emph{length} of a formula is the number of bits of its word. A number is \emph{known to $b$ bits} if it lies in a given interval of length~$1$ and is known up to a window of the width $2^{-b}$.
+
+\begin{theorem}[The rule of luck; checked by Lean]\label{thm:luck}
+Draw a number evenly from an interval of length~$1$, and let it be known to $b$ bits. In every language of formulas the chance that some formula with at most $b-k-1$ bits has its value in the window is at most $2^{-k}$.
+\end{theorem}
+
+So a formula is evidence only if it is clearly shorter than the digits that it explains. The other direction is trivial: with a little more than $b$ bits one can always write down the known digits themselves. The rule needs no list of the formulas that were tried. Whoever finds a formula, by whatever search, can use it afterwards. Table~\ref{tab:luck} applies it.
+
+\subsection*{Second answer: one program for all digits of the critical point}
+Write $\tc=\tanh\Kc$. This is $\sqrt2-1$ in the plane and $0.21809\ldots$ in space.
+
+\begin{theorem}[A program that prints the critical point; proved]\label{thm:program}
+The program in Figure~\ref{fig:program} prints an endless list of pairs of fractions $a<b$ with $a<\tc<b$. In each line the distance $b-a$ is two thirds of that in the line before.
+\end{theorem}
+
+\begin{corollary}\label{cor:K}
+The Kolmogorov complexity of the first $n$ binary digits of $\tc$ is at most $2\log_2n+C$, with a constant $C$ that does not depend on~$n$.
+\end{corollary}
+
+A random sequence of $n$ digits has a complexity of about~$n$. The digits of $\tc$ are as far from this as the digits of $\pi$: everything about them stands in 637 signs of the language Python, or 3192 bits after compression. In this sense a finite exact description of the critical point exists. This is not the formula that one looks for. The proof uses that the program will finish each step, not that it does so soon. The program goes through all states of cubes with $n^3$ atoms, and no test of the first round can succeed before $n=4$, with $2^{64}$ states. A usable method, with a running time that grows like a power of the wanted accuracy, is in an earlier paper~\cite{Kc}; this program is the shortest form of its idea.
+
+\subsection*{Third answer: a picture of the magnet}
+Let $f(K)=\lim\frac1V\ln Z$ be the free energy per atom of a cube with $V$ atoms and closed walls, and $s(K)=f(K)-Kf'(K)$ the entropy per atom. A \emph{compression program} gives every state of the cube a word of zeros and ones from which the state can be restored; no word is the beginning of another one, so that the end of a file can be recognized.
+
+\begin{theorem}[Bits per atom]\label{thm:bits}
+Let $K>0$.
+\begin{enumerate}[label=(\alph*)]
+\item (Shannon) Every compression program needs on average at least $s_V/\ln2$ bits per atom for the states of a cube, and some program needs at most $1/V$ more; here $s_V\to s(K)$ for $V\to\infty$.
+\item If $\tanh K$ is computable, for example at $K=\Kc$, the mean Kolmogorov complexity of a state, divided by $V$, tends to $s(K)/\ln2$ too.
+\item At the critical point $0.676\le s(\Kc)/\ln2\le0.879$, with proof and without any measured number.
+\end{enumerate}
+\end{theorem}
+
+The measured value is $0.805$ bits per atom (Section~\ref{sec:pictures}). So a picture of the critical magnet, one bit for each atom, can be made shorter by about one fifth, and no more. Figure~\ref{fig:bits} shows proved limits and measured values for other temperatures.
+
+\begin{figure}[t]
+\footnotesize
+\verbatiminput{programs/tc.py}
+\caption{The program of Theorem~\ref{thm:program}, in Python. $a$ and $b$ are the limits for $\tc$. The function \texttt{m} gives the exact mean value of a quantity in the magnet on a cube with $n^3$ atoms and free walls. \texttt{W} belongs to the warm test (is $p<\tc$?) and \texttt{C} to the cold test (is $\tc<q$?).}\label{fig:program}
+\end{figure}
+
+\section{The rule of luck}
+
+\begin{proof}[Proof of Theorem~\ref{thm:luck}]
+There are $2^j$ words with $j$ bits, so fewer than $2^{m+1}$ words with at most $m$ bits. With $m=b-k-1$ there are fewer than $2^{b-k}$ formulas that are short enough. The value of a single formula lies in the window only if the number lies in an interval of the length $2^{-b}$ around it. The chance for this is at most $2^{-b}$. The chances of all these formulas add up to at most $2^{b-k}\cdot2^{-b}=2^{-k}$.
+\end{proof}
+
+If the number is not drawn evenly but with a density of at most $D$, the bound becomes $D\,2^{-k}$. If two numbers are known independently, their bits add up, and the rule holds for pairs of formulas.
+
+\emph{A language.} We use 32 signs with 5 bits each: the ten digits, a sign \textsf{D} that joins digits to larger numbers, the operations $+,-,\times,\div$ and power, root, square, minus, $\ln$, $\exp$, $\sin$, $\cos$, $\tan$, $\arctan$, $\Gamma$ and $\zeta$, and the constants $\pi$, $e$, the golden ratio, Euler's $\gamma$ and Catalan's $G$. The operation stands before its numbers, as in $\div\;1\;8$, so no brackets are needed. For the window we take two standard errors on both sides.
+
+\begin{table}[t]
+\centering\small\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{llrrrr}
+\toprule
+formula & for & signs & bits & known bits & $k$\\
+\midrule
+$\frac18$ & $\Delta_\sigma$ (plane) & 3 & 15 & 26.2 & $10$\\
+$1$ & $\Delta_\varepsilon$ (plane) & 1 & 5 & 22.6 & $16$\\
+$\frac12\ln(1+\sqrt2)$ & $K_{\mathrm c}$ (plane) & 7 & 35 & 25.6 & $-11$\\
+\midrule
+$\frac{16-9\zeta(3)}{10}$ & $\Delta_\sigma$ & 12 & 60 & 26.2 & $-35$\\
+$\frac{571}{1102}$ & $\Delta_\sigma$ & 13 & 65 & 26.2 & $-40$\\
+$\frac{\sqrt{5233}-61}{18}$ & $\nu$ & 16 & 80 & 23.9 & $-58$\\
+$\ln\frac{73-16\sqrt{13}}{3e}$ & $\nu$ & 17 & 85 & 23.9 & $-63$\\
+\bottomrule
+\end{tabular}
+\caption{The rule of luck for formulas that are true in the plane (above) and for formulas that once fitted in space (below). In the plane the numbers are known exactly; the table asks what one could say if they were known only as well as in space. A formula fits by luck with a chance of at most $2^{-k}$; if $k$ is negative, the rule says nothing, and a fit means nothing.}\label{tab:luck}
+\end{table}
+
+Table~\ref{tab:luck} shows both sides. In the plane, $\Ds=\frac18$ would have been discovered from the digits alone: the chance of luck is below $2^{-10}$. The formulas for the magnet in space that fitted at some time are far too long. The two for $\Ds$ fitted the digits of 2025 and are excluded by those of 2026. The two for $\nu=1/(3-\De)$ still fit, and by the rule this has no weight.
+
+Onsager's formula for $\Kc$ is instructive. It has 7 signs, 35 bits. With the precision that is known in space, about 26 bits, one could not have recognized it in this language. One needs 43 bits, or 13 digits, for a chance of luck below $2^{-7}$. So even if the critical point in space had a formula as simple as that of the plane, today's digits would not suffice to be sure of it. For $\Ds$, $\Kc$ and $\nu$ the longest formulas that can be judged with a chance of luck of $1/32$ have 4, 3 and 3 signs in this language. A smaller language allows a little more. In an earlier search with 19 signs we counted the \emph{different values} instead of the words and came to eight signs for $\Ds$.
+
+\section{One program for all digits}
+
+The two tests of the program are known; we only put them into a few lines. For a cube $\Lambda$ with $n^3$ atoms and free walls let $\avg{\cdot}_{\Lambda,t}$ be the mean values at $\tanh K=t$. Since $e^{K\sigma\sigma'}$ is proportional to $1+t\sigma\sigma'$, they are quotients of whole numbers if $t$ is a fraction. The function \texttt{m} computes them without rounding.
+
+\emph{Warm test.} Let $o$ be an atom of $\Lambda$ and $n(x)$ the number of neighbours of $x$ outside of $\Lambda$. If
+\begin{equation}\label{eq:warm}
+t\sum_{x\in\Lambda}n(x)\avg{\sigma_o\sigma_x}_{\Lambda,t}<1,
+\end{equation}
+then $t<\tc$. This is a theorem of Simon, Lieb, and Duminil-Copin and Tassion~\cite{DCT2016}. Conversely, let $t<\tc$. The correlations in $\Lambda$ are at most those of the endless magnet (Griffiths), and these fall exponentially~\cite{DCT2016}. The sum has fewer than $6n^2$ atoms $x$ with $n(x)>0$, all at a distance of at least $n/2-1$ from the middle. So \eqref{eq:warm} holds with $o$ in the middle as soon as $n$ is large.
+
+\emph{Cold test.} Let $Q$ be a cube with $L^3$ atoms inside $\Lambda$. If
+\begin{equation}\label{eq:cold}
+\sum_{x,y\in Q}\avg{\sigma_x\sigma_y}_{\Lambda,t}>3L^5,
+\end{equation}
+and $t\ge\frac15$, then $t>\tc$. For at $\frac15\le t\le\tc$ the sum is at most $2.87\,L^5$ by the infrared bound of Fr\"ohlich, Simon and Spencer~\cite{FSS1976}; this is Theorem~2(a) in~\cite{Kc}, whose proof holds for every cube in every box. Conversely, let $t>\tc$, and let $m^*>0$ be the spontaneous magnetization. Keep $L>3/m^{*2}$ fixed and $Q$ in the middle of $\Lambda$. For $n\to\infty$ the correlations in $\Lambda$ tend to those of the state with free walls. By Raoufi's theorem~\cite{Raoufi2020} every state that looks the same everywhere is a mixture of the state ``up'' and the state ``down''. Both have the same mean value of $\sigma_x\sigma_y$, and it is at least $m^{*2}$. So the sum tends to at least $m^{*2}L^6>3L^5$, and \eqref{eq:cold} holds as soon as $n$ is large.
+
+\emph{How slow it is.} The first round shows why the program is slow. The cold test needs $L\ge4$, because the sum in \eqref{eq:cold} is at most $L^6$. The warm test at $p=\frac{13}{60}$, that is $K=0.2202$, fails for all cubes with up to $5^3$ atoms, by the exact values in~\cite{Kc}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:program}]
+At the start $\frac15<\tc<\frac14$: the first limit is Fisher's~\cite{Fisher1967}, with $\Kc>\operatorname{artanh}\frac15$ also strictly, since $\Kc>0.21717$~\cite{Kc}; the second follows from $\Kc\le0.252732$~\cite{FSS1976}. In each round the program takes the two points $p<q$ that divide the interval into thirds. For $n=1,2,3,\dots$ it does the warm test at $p$, with $o$ in the middle, and then the cold test at $q$ for all cubes $Q$ in the middle of $\Lambda$. By the first halves of the two paragraphs above, a test that succeeds tells the truth, so $a<\tc<b$ stays true. Since $p<q$, at least one of $p<\tc$ and $\tc<q$ holds. By the second halves the corresponding test succeeds for some $n$. So every round ends.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:K}]
+Add to the program a few signs that stop it in the first line with $b-a<2^{-n-1}$. An interval of this length contains at most one multiple of $2^{-n}$. So the first $n$ digits are known, except that one more bit may be needed to say on which side of this multiple $\tc$ lies. The number $n$ takes at most $2\log_2n+2$ bits in a form whose end can be recognized.
+\end{proof}
+
+\emph{What follows for the search.} Between the 35 bits of Onsager's formula and the 3192 bits of our program lies the open question: is there a much shorter description of $\tc$ in space? Digits alone can only exclude all formulas up to a given length in a given language. They cannot show that no finite description exists, because one does.
+
+For $\Ds$ and $\De$ we have no such theorem. It is not proved in a refereed paper that these exponents exist for the magnet, and a preprint without review that claims a limit at the critical point~\cite{Huang2026} gives no method to compute them; we have not checked it. If the crossing equation, with its usual assumptions, leaves only one point, and if every other point can be excluded by a finite calculation, then a finite program prints all digits of both numbers as well. That only one point is left is an open conjecture.
+
+\section{Pictures of the magnet}\label{sec:pictures}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bits}]
+(a) The first half is Shannon's theorem on codes~\cite{Shannon1948}: the mean length lies between $H/\ln2$ and $H/\ln2+1$ for the best code, with the entropy $H=-\sum p\ln p$ of the states of the cube. Put $s_V=H/V$. From $p=e^{-E}/Z$ with $E=-K\sum\sigma_x\sigma_y$ one gets $H=\ln Z-K\,\frac{d}{dK}\ln Z$. The functions $\frac1V\ln Z$ are convex and tend to~$f$. If $f$ has a derivative at $K$, their derivatives tend to it. It has one at every $K$: the slopes of $f$ on both sides of a corner would be the energies of two states that look the same everywhere, but by Raoufi's theorem~\cite{Raoufi2020} all these states have the same energy (Lebowitz~\cite{Lebowitz1977} proved it before for all but countably many temperatures).
+
+(b) We use programs whose end can be recognized~\cite{Chaitin1975}. The shortest programs of all states are a code in the sense above, so their mean length is at least $H/\ln2$. On the other side a program of fixed length can compute the probabilities of all states as exactly as needed, from the side of the cube and a program for $\tanh K$, build a code of Shannon's kind with a mean length below $H/\ln2+2$, and decode a word of it. So the mean complexity is at most $H/\ln2+O(\ln V)$. At $K=\Kc$ the program of Theorem~\ref{thm:program} supplies $\tanh K$.
+
+(c) $f$ is convex. For $K_1<K<K_2$ the line that touches $f$ at $K$ lies below $f$, and $s(K)$ is its value at~$0$. This gives
+\begin{equation}\label{eq:tangent}
+\frac{K_2f(K)-Kf(K_2)}{K_2-K}\;\le\;s(K)\;\le\;\frac{Kf(K_1)-K_1f(K)}{K-K_1},
+\end{equation}
+which Lean has checked. For $f$ we use the table of proved limits in~\cite{Energy}. The function $s$ falls, since $s'=-Kf''$. So $s(\Kc)\le s(0.21717)$, because $\Kc>0.21717$~\cite{Kc}, and \eqref{eq:tangent} gives the upper limit. For the lower limit write $f'=3g$ with the correlation $g$ of two neighbours. At $\Kc$ the infrared bound gives $2g\le t+\frac1t-\frac1{C(0)}$ with $t=\tc$ and $C(0)=0.252731\ldots$ (Corollary~6 in~\cite{Kc} with one atom). We know $0.21717<\Kc\le0.252732$~\cite{Kc,FSS1976}. The smallest value of $f(K)-\frac32K\bigl(t+\frac1t-\frac1{C(0)}\bigr)$ in this window, with the lower limit for $f$ and with $t=\tanh K$, is the lower limit.
+\end{proof}
+
+\emph{Measured.} We simulated cubes with $96^3$ atoms and closed walls with the algorithm of Swendsen and Wang~\cite{SW1987}, four states for each of 16 temperatures, and compressed them (Figure~\ref{fig:bits}). The entropy at $\Kc$ comes from the measured correlation of neighbours, $0.3310$ for this size, and from $f=0.77785$, the sum of the known terms of the series with their estimated rest~\cite{Energy}. This value of $f$ is not proved. The programs gzip and xz, which look for repeated pieces of text, stay far above the limit. A coder that reads the crystal row by row and predicts each atom from the nine nearest atoms that it has already read comes within 0.8 percent of the limit at $\Kc$. It learns the probabilities while it reads. That an atom has to be paid for only with its surprise, given the half of the crystal that is there already, is an old way to measure entropies~\cite{Meirovitch1977}, and the paper on the free energy~\cite{Energy} rests on the same picture. That ordinary compression programs notice the critical point was shown for the plane by Melchert and Hartmann~\cite{MH2015}, and Avinery, Kornreich and Beck~\cite{AKB2019} measured entropies with them.
+
+\begin{figure}[t]
+\centering
+\includegraphics{figures/fig_short.pdf}
+\caption{How far a picture of the magnet can be compressed. Shaded: proved limits from \eqref{eq:tangent} with the table of~\cite{Energy}. Line: the entropy, from the same table and measured energies. Marks: file sizes for simulated cubes with $96^3$ atoms. The dotted line is the measured critical point.}\label{fig:bits}
+\end{figure}
+
+\section{What Lean has checked}
+The file \texttt{Luck.lean} (158 lines, Lean~4.33~\cite{Lean2021} with Mathlib~\cite{Mathlib2020}) contains no gap and uses only the three standard axioms. The theorems are
+\begin{itemize}
+\item \texttt{card\_words}: fewer than $2^{m+1}$ words have at most $m$ bits;
+\item \texttt{no\_universal}: every method of compression without loss leaves some file of $n$ bits at $n$ bits or more (Theorem~1 in~\cite{Yuan2020});
+\item \texttt{luck}: Theorem~\ref{thm:luck}, for the interval $[0,1]$ and every language of formulas;
+\item \texttt{tangent}: the two inequalities \eqref{eq:tangent}, for every function with a line that touches it from below.
+\end{itemize}
+Lean has not checked Theorem~\ref{thm:program}, Corollary~\ref{cor:K}, the other parts of Theorem~\ref{thm:bits}, or any number.
+
+\section{What was known, what is new, what is open}
+\emph{Known.} The counting of words, Shannon's theorem and Kolmogorov's complexity are textbook matter~\cite{Shannon1948,Kolmogorov1968,LiVitanyi2019}. That a theory must be shorter than the data that it explains is the principle of the shortest description~\cite{Rissanen1978}; Theorem~\ref{thm:luck} is a simple case of it, and we had used the same count as a rule of thumb in our earlier search. That $\tc$ is computable is proved in~\cite{Kc}, and the two tests are taken from there. For single states in place of mean values there is a theorem of Brudno~\cite{Brudno1983} in one dimension. How much the lengths differ from picture to picture at the critical temperature is worked out for a model magnet, Dyson's hierarchical one, in~\cite{Universality}.
+
+\emph{New, as far as we know.} The short program with its proof, the corollary on the digits of $\tc$, the proved limits for the bits per atom at the critical point, and the check of the rule of luck by Lean. All of it is easy once the question is asked.
+
+\emph{Open.} Whether $\tc$ has a much shorter description, that is, a formula. Whether $\Ds$ and $\De$ are computable. A better proved window for $s(\Kc)$: ours is wide because the slope of $f$ is known only roughly near $\Kc$.
+
+\section{How this paper was made, and its files}\label{sec:made}
+The author asked Claude, an AI model made by Anthropic, to use Yuan's essay~\cite{Yuan2020} for the author's list of 44 open problems. The paper touches number 2 (critical temperature), number 15 and 35 (exact dimensions, hidden constants) and number 1 (free energy). Claude made the statements, the proofs, the programs and the text in a conversation with the author on 28 December 2026. No human expert has checked them. Of \cite{Kolmogorov1968,LiVitanyi2019,Rissanen1978,Brudno1983,Chaitin1975,Lebowitz1977,Fisher1967,Meirovitch1977,MH2015,AKB2019} we looked up the records and quote what is generally known of them; the essay \cite{Yuan2020} we read as a machine summary of its text.
+
+The folder \texttt{programs} contains \texttt{tc.py} (Figure~\ref{fig:program}), \texttt{check.py}, which repeats the numbers of this paper, the simulation \texttt{sw.c}, the coder \texttt{ctx.c} and the measured values; the folder \texttt{lean} the proof for Lean.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{Yuan2020} Q.~Yuan, Compression and Kolmogorov complexity, \emph{Annoying Precision} (blog), 27 September 2020. \href{https://qchu.wordpress.com/2020/09/27/compression-and-kolmogorov-complexity/}{qchu.wordpress.com/2020/09/27/compression-and-kolmogorov-complexity}
+\bibitem{Kolmogorov1968} A.~N.~Kolmogorov, Three approaches to the quantitative definition of information, \emph{Int. J. Comput. Math.} \textbf{2} (1968) 157. \href{https://doi.org/10.1080/00207166808803030}{doi:10.1080/00207166808803030}
+\bibitem{LiVitanyi2019} M.~Li, P.~Vit\'anyi, \emph{An Introduction to Kolmogorov Complexity and Its Applications}, 4th ed., Springer (2019). \href{https://doi.org/10.1007/978-3-030-11298-1}{doi:10.1007/978-3-030-11298-1}
+\bibitem{Shannon1948} C.~E.~Shannon, A mathematical theory of communication, \emph{Bell Syst. Tech. J.} \textbf{27} (1948) 379. \href{https://doi.org/10.1002/j.1538-7305.1948.tb01338.x}{doi:10.1002/j.1538-7305.1948.tb01338.x}
+\bibitem{Chaitin1975} G.~J.~Chaitin, A theory of program size formally identical to information theory, \emph{J. ACM} \textbf{22} (1975) 329. \href{https://doi.org/10.1145/321892.321894}{doi:10.1145/321892.321894}
+\bibitem{Rissanen1978} J.~Rissanen, Modeling by shortest data description, \emph{Automatica} \textbf{14} (1978) 465. \href{https://doi.org/10.1016/0005-1098(78)90005-5}{doi:10.1016/0005-1098(78)90005-5}
+\bibitem{Brudno1983} A.~A.~Brudno, Entropy and the complexity of the trajectories of a dynamical system, \emph{Trans. Moscow Math. Soc.} \textbf{44} (1983) 127. \href{https://openalex.org/W7249162800}{openalex.org/W7249162800}
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+\bibitem{Chang2026} C.-H.~Chang, V.~Dommes, R.~S.~Erramilli, P.~Kravchuk, M.~S.~Mitchell, D.~Poland, D.~Simmons-Duffin, Spectra and correlators in the 3d Ising CFT, preprint (2026). \href{https://arxiv.org/abs/2612.29505}{arXiv:2612.29505}
+\bibitem{Fisher1967} M.~E.~Fisher, Critical temperatures of anisotropic Ising lattices. II. General upper bounds, \emph{Phys. Rev.} \textbf{162} (1967) 480. \href{https://doi.org/10.1103/PhysRev.162.480}{doi:10.1103/PhysRev.162.480}
+\bibitem{DCT2016} H.~Duminil-Copin, V.~Tassion, A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model, \emph{Commun. Math. Phys.} \textbf{343} (2016) 725. \href{https://doi.org/10.1007/s00220-015-2480-z}{doi:10.1007/s00220-015-2480-z}
+\bibitem{FSS1976} J.~Fr\"ohlich, B.~Simon, T.~Spencer, Infrared bounds, phase transitions and continuous symmetry breaking, \emph{Commun. Math. Phys.} \textbf{50} (1976) 79. \href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}
+\bibitem{Raoufi2020} A.~Raoufi, Translation-invariant Gibbs states of the Ising model: general setting, \emph{Ann. Probab.} \textbf{48} (2020) 760. \href{https://doi.org/10.1214/19-AOP1374}{doi:10.1214/19-AOP1374}
+\bibitem{Lebowitz1977} J.~L.~Lebowitz, Coexistence of phases in Ising ferromagnets, \emph{J. Stat. Phys.} \textbf{16} (1977) 463. \href{https://doi.org/10.1007/BF01152284}{doi:10.1007/BF01152284}
+\bibitem{Kc} V.~Dang, A polynomial-time algorithm for the critical temperature of the three-dimensional Ising model, 27 December 2026, not published. A copy comes with this paper.
+\bibitem{Energy} V.~Dang, The free energy of the Ising magnet in space: proved windows at every temperature, and zeros that reach the critical point, 28 December 2026, not published. A copy comes with this paper.
+\bibitem{Universality} V.~Dang, Different magnets, one critical behaviour: universality for Dyson's hierarchical model in dimension three, version of 28 December 2026, 16:04, not published.
+\bibitem{SW1987} R.~H.~Swendsen, J.-S.~Wang, Nonuniversal critical dynamics in Monte Carlo simulations, \emph{Phys. Rev. Lett.} \textbf{58} (1987) 86. \href{https://doi.org/10.1103/PhysRevLett.58.86}{doi:10.1103/PhysRevLett.58.86}
+\bibitem{Meirovitch1977} H.~Meirovitch, Calculation of entropy with computer simulation methods, \emph{Chem. Phys. Lett.} \textbf{45} (1977) 389. \href{https://doi.org/10.1016/0009-2614(77)80297-2}{doi:10.1016/0009-2614(77)80297-2}
+\bibitem{MH2015} O.~Melchert, A.~K.~Hartmann, Analysis of the phase transition in the two-dimensional Ising ferromagnet using a Lempel-Ziv string-parsing scheme and black-box data-compression utilities, \emph{Phys. Rev. E} \textbf{91} (2015) 023306. \href{https://doi.org/10.1103/PhysRevE.91.023306}{doi:10.1103/PhysRevE.91.023306}
+\bibitem{AKB2019} R.~Avinery, M.~Kornreich, R.~Beck, Universal and accessible entropy estimation using a compression algorithm, \emph{Phys. Rev. Lett.} \textbf{123} (2019) 178102. \href{https://doi.org/10.1103/PhysRevLett.123.178102}{doi:10.1103/PhysRevLett.123.178102}
+\bibitem{Huang2026} T.~C.~Huang, Construction of the three-dimensional Ising conformal field theory, preprint without review, Hexagon 2612.02399v2 (16 December 2026). \href{https://hexagonmath.org/2612.02399}{hexagonmath.org/2612.02399}
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+\end{thebibliography}
+\end{document}

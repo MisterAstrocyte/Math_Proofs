@@ -1,0 +1,31 @@
+PAPER 20
+How short can the critical magnet be written? Compression and the three-dimensional Ising model
+Dang Van Viet, Dresden. 28 December 2026, 16:18.
+
+IN ONE SENTENCE
+A program with 637 signs prints all digits of tanh K_c, with proof, so this number has a finite exact description; and a picture of the critical magnet needs between 0.676 and 0.879 bits per atom.
+
+HOW SURE
+Proved on paper, Lean checked the core. Lean has checked the rule of luck completely and the inequality behind the bits. That the program is right is proved on paper.
+
+PLEASE NOTE
+- The program is far too slow to be used. There is still no formula.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+short_paper_2026-12-28_1618.pdf (in this folder)
+Its name in the chat was short_paper_2026-12-28_1618.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  earlier/Magnet_critical_temperature_27Dec_2111.pdf  =  ../critical_temperature_algorithm/Magnet_critical_temperature_27Dec_2111.pdf
+  earlier/energy_paper_2026-12-28_1527.pdf  =  ../free_energy_in_space/energy_paper_2026-12-28_1527.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  figures/
+  lean/
+  programs/
+  short_paper_2026-12-28_1618.tex
+
+The name of this folder in the chat was how_short.

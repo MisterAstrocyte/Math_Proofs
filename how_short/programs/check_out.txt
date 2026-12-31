@@ -1,0 +1,42 @@
+1. The rule of luck: formulas in Polish notation, 32 signs, 5 bits for each sign
+   Dsigma    0.5181488023 +- 3.3e-09   known bits 26.2
+   Depsilon  1.4126252550 +- 4.0e-08   known bits 22.6
+   nu        0.6299709650 +- 1.6e-08   known bits 23.9
+   Kc        0.2216546260 +- 5.0e-09   known bits 25.6
+   plane Dsigma   1/8                      = 0.1250000000   3 signs  15 bits  known 26.2  k =  10  
+   plane Depsilon 1                        = 1.0000000000   1 signs   5 bits  known 22.6  k =  16  
+   plane Kc       ln(1+sqrt2)/2            = 0.4406867935   7 signs  35 bits  known 25.6  k = -11  
+   space Dsigma   (16-9 zeta(3))/10        = 0.5181487872  12 signs  60 bits  known 26.2  k = -35  distance -4.6 standard errors
+   space Dsigma   571/1102                 = 0.5181488203  13 signs  65 bits  known 26.2  k = -40  distance 5.5 standard errors
+   space nu       (sqrt5233-61)/18         = 0.6299709703  16 signs  80 bits  known 23.9  k = -58  distance 0.3 standard errors
+   space nu       ln((73-16 sqrt13)/(3e))  = 0.6299709652  17 signs  85 bits  known 23.9  k = -63  distance 0.0 standard errors
+   ln(1+sqrt2)/2 needs 43 known bits for a chance of 1/128, that is 12.9 digits
+   longest formula that can be judged with a chance of 1/32: {'Dsigma': 4, 'Depsilon': 3, 'nu': 3, 'Kc': 3} signs
+2. The program that prints the critical point
+   637 signs, compressed 399 bytes = 3192 bits
+   cube of 2: t = 13/60: warm test 1.3668 (needs < 1), cold test 16.823 (needs > 96); both programs agree exactly
+   cube of 2: t = 7/30: warm test 1.5718 (needs < 1), cold test 17.963 (needs > 96); both programs agree exactly
+   start: 1/5 = tanh 0.2027 and 1/4 = tanh 0.2554
+3. Proved limits for the bits per atom, from the table of the paper on the free energy
+   at the true critical point: between 0.676 and 0.879 bits per atom
+4. The measured states (cube of 96^3 atoms, 4 states for each K)
+        K   proved limits    entropy    3 atoms  9 atoms    gzip      xz
+   0.0500   0.991 - 0.998   0.9945     0.9947   0.9952   1.0003  1.0002
+   0.1000   0.972 - 0.982   0.9770     0.9776   0.9778   1.0000  1.0002
+   0.1600   0.924 - 0.944   0.9337     0.9368   0.9358   0.9875  0.9917
+   0.1800   0.887 - 0.922   0.9102     0.9144   0.9122   0.9800  0.9835
+   0.1900   0.859 - 0.913   0.8954     0.9012   0.8983   0.9754  0.9782
+   0.2000   0.819 - 0.901   0.8776     0.8850   0.8808   0.9694  0.9703
+   0.2100   0.757 - 0.887   0.8548     0.8640   0.8582   0.9611  0.9602
+   0.2160   0.703 - 0.878   0.8366     0.8479   0.8409   0.9546  0.9517
+   0.2217   0.640 - 0.868   0.8046     0.8205   0.8113   0.9385  0.9286
+   0.2270   0.593 - 0.844   0.7168     0.7395   0.7242   0.8470  0.8064
+   0.2360   0.530 - 0.769   0.6145     0.6412   0.6212   0.7460  0.6791
+   0.2500   0.449 - 0.602   0.4974     0.5252   0.5051   0.6242  0.5500
+   0.2750   0.331 - 0.383   0.3537     0.3726   0.3573   0.4553  0.3915
+   0.3000   0.243 - 0.286   0.2583     0.2742   0.2627   0.3432  0.3065
+   0.3500   0.131 - 0.156   0.1426     0.1490   0.1438   0.1900  0.1753
+   0.4000   0.073 - 0.091   0.0809     0.0846   0.0819   0.1126  0.1009
+   at K_c: entropy (0.7778507 - 3 K_c 0.33101)/ln 2 = 0.805 bits; the coder needs 0.8 percent more
+5. A small run of the two C programs (cube of 32^3 atoms at K_c)
+   mean of sigma sigma' for neighbours 0.3348, coder with 9 atoms 0.8161 bits per atom
