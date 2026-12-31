@@ -1,0 +1,1 @@
+random fields tested 1620  smallest relative value 6.6706e-5 ('box2', ['39/200', '1/5'], ['11/10', '53/40'], 0.19963850740161976, 14, 14)  33 s

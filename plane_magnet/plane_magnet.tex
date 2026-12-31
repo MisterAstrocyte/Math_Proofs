@@ -1,0 +1,512 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\emergencystretch=1.5em
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\F}{{}_2F_1}
+\newcommand{\FF}{{}_3F_2}
+\hypersetup{pdftitle={The magnet of the plane is the only solution near its point},pdfauthor={Dang Van Viet}}
+\title{The magnet of the plane\\ is the only solution near its point}
+\author{Dang Van Viet\\[2pt] \normalsize Dresden, Germany\\ \normalsize \href{mailto:viet.dang.de@gmail.com}{viet.dang.de@gmail.com}}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:circle-made}).
+\end{center}
+\begin{abstract}\noindent
+The numbers of the critical Ising magnet would have an exact definition through the conformal bootstrap if three things were proved: there is a solution of the crossing equations with the spectrum of the magnet, there is only one, and the magnet made of atoms is this solution. In space all three are open. We put the three proofs together for the magnet of the plane. Take a unitary theory with a stress tensor. Let $\varepsilon$ be the only scalar below dimension 2 in $\sigma\times\sigma$, and the stress tensor the only field with spin 2 below dimension 3. If $0<\Delta_\sigma\le\frac3{20}$ and $\frac9{10}\le\Delta_\varepsilon<2$, then $\Delta_\sigma=\frac18$, $\Delta_\varepsilon=1$, and all four-point functions of $\sigma$ and $\varepsilon$ are those of the Ising magnet. First, a computer proof with functionals shows that the central charge $c$ is below $\frac7{10}$. Near the magnet a functional with six rational numbers is enough. Then the norms of states with up to six stress tensors, which are polynomials in $c$, leave only $c=\frac12$. Existence and the scaling limit are known theorems. Up to $\Delta_\sigma=\frac15$ there are exactly two such points. At the free edge of the magnet crossing alone makes the last step. We say which piece is missing in space.
+\end{abstract}
+
+
+\section{Introduction}\label{sec:circle-intro}
+
+The critical Ising magnet in space has two basic numbers: the scaling dimension $s$ of the spin $\sigma$ and the scaling dimension $e$ of the energy $\eps$. They are known to many digits~\cite{Chang}, but no formula for them is known. The conformal bootstrap offers another kind of exact definition: $(s,e)$ would be the only point at which the crossing equations have a solution with the spectrum of the magnet. For such a definition three proofs are needed~\cite{P3}:
+\begin{itemize}
+\item[(E)] \emph{Existence.} There is a solution.
+\item[(U)] \emph{Uniqueness.} There is only one.
+\item[(A)] \emph{Atoms.} The magnet made of atoms on a lattice, seen from far away at its critical point, is this solution.
+\end{itemize}
+In space all three are open.
+
+\emph{The question of this paper.} In the plane the critical Ising magnet is exactly solved, with $s=\frac18$ and $e=1$. Can the three proofs be put together there? And how does the last step work, the step from a small region to one point?
+
+\emph{The answer.} Yes, they can. Take a unitary conformal theory in the plane with a stress tensor $T$. Suppose that in the product $\sigma\times\sigma$ the energy $\eps$ is the only scalar with dimension below $2$, and that $T$ is the only field with spin 2 and dimension below $3$. If $0<s\le\frac3{20}$ and $\frac9{10}\le e<2$, then $s=\frac18$ and $e=1$ exactly, and all four-point functions of $\sigma$ and $\eps$ are those of the Ising magnet (Theorem~\ref{th:circle-main}). This theory exists, and it is the scaling limit of the magnet on the square lattice. The proof of uniqueness has three steps.
+\begin{enumerate}
+\item The crossing equation of four spins bounds the central charge: $c<\frac7{10}$. Near the magnet a functional with six rational numbers is enough for this. A computer proves that it has the right signs.
+\item The norms of the states that are made with $T$ are polynomials in $c$. One of these polynomials is negative for $0<c<\frac12$, another one is negative for $\frac12<c<\frac7{10}$. So $c=\frac12$. A few more polynomials then give $s=\frac18$ and $e=1$.
+\item At this point some states have norm zero. They give a differential equation, and together with crossing this equation leaves only one function.
+\end{enumerate}
+
+\emph{Why one should care.} This is the statement that one would like to have for the magnet in space. There it is open. The plane shows which kind of knowledge makes the last step, and Section~\ref{sec:circle-space} says what is missing in space. We do not find the numbers of the magnet in space here.
+
+\emph{What is classical.} The pieces of the plane are well known. Belavin, Polyakov and Zamolodchikov~\cite{BPZ} found how the stress tensor organizes a conformal theory in the plane, the states of norm zero, their differential equations, and the exact solution of the magnet. Friedan, Qiu and Shenker~\cite{FQS,FQS2} proved that unitarity leaves only the list $c=1-\frac6{m(m+1)}$, $m=3,4,5,\dots$, of central charges below $1$; our step 2 is a finite piece of their theorem. Chelkak, Hongler and Izyurov~\cite{CHI} proved that the spin correlations of the lattice converge to the formulas of the conformal theory. What we add is step 1 with its computer proof, the finite form of step 2, and the combination: a proof that starts from the crossing equation and ends at one point. We have not found this combination in the literature; our search was short.
+
+\section{Setting and main theorem}\label{sec:circle-setting}
+
+\emph{Fields and blocks.} We use the two coordinates $z,\bar z$ of the plane and treat them as independent. For $h\ge0$ let
+\[
+k_h(z)=z^h\,\F(h,h;2h;z),\qquad k_0(z)=1 .
+\]
+A field has two weights $(h,\bar h)$, the dimension $\Delta=h+\bar h$ and the spin $h-\bar h$. Its contribution to a four-point function is a multiple of $k_h(z)k_{\bar h}(\bar z)$. We make three assumptions.
+\begin{itemize}
+\item[(V)] \emph{A unitary theory with a stress tensor.} There is a space of states with a positive definite scalar product. On it act operators $L_n$, $n\in\Z$, with $L_n^\dagger=L_{-n}$ and
+\[
+[L_m,L_n]=(m-n)L_{m+n}+\frac c{12}(m^3-m)\,\delta_{m+n,0},
+\]
+and operators $\bar L_n$ with the same rules, with a number $\bar c$ in place of $c$, and with $[L_m,\bar L_n]=0$. The vacuum satisfies $L_n|0\rangle=\bar L_n|0\rangle=0$ for $n\ge-1$. The fields $\sigma$ and $\eps$ are primary scalars: $L_n|\sigma\rangle=\bar L_n|\sigma\rangle=0$ for $n>0$ and $L_0|\sigma\rangle=\bar L_0|\sigma\rangle=\frac s2|\sigma\rangle$, and the same for $\eps$ with $\frac e2$.
+\item[(C)] \emph{Four spins.} With $x_{ij}=x_i-x_j$ and $z=\frac{x_{12}x_{34}}{x_{13}x_{24}}$,
+\[
+\langle\sigma\sigma\sigma\sigma\rangle=\frac{G(z,\bar z)}{|x_{12}|^{2s}|x_{34}|^{2s}},\qquad G(z,\bar z)=\sum_{(h,\bar h)}P_{h,\bar h}\,k_h(z)\,k_{\bar h}(\bar z),\qquad P_{h,\bar h}\ge0 .
+\]
+The sum runs over the fields in $\sigma\times\sigma$. The identity $(0,0)$ has $P=1$, all spins are even, the sum converges for $0<z,\bar z<1$, and there
+\begin{equation}\label{eq:circle-cross}
+[(1-z)(1-\bar z)]^s\,G(z,\bar z)=[z\bar z]^s\,G(1-z,1-\bar z).
+\end{equation}
+\item[(S)] \emph{The list of $\sigma\times\sigma$.} The scalars are the identity, $\eps$ with $\Delta=e$, and fields with $\Delta\ge2$. The fields with spin 2 are the two parts $(2,0)$ and $(0,2)$ of the stress tensor and fields with $\Delta\ge3$.
+\end{itemize}
+(V) is the structure that L\"uscher and Mack derived for local unitary theories in the plane with scale invariance and a stress tensor; see the review~\cite{FST}. In a local theory (C) follows from (V) and from the convergence of the operator product expansion~\cite{Mack}. (S) is what one assumes for a magnet with two relevant fields. The number $3$ is weak: the second field with spin 2 of the magnet has $\Delta=6$. We assume nothing about fields with spin $4,6,\dots$, and nothing about fields that are odd under $\sigma\to-\sigma$.
+
+\emph{The strength of the stress tensor.} The state $L_{-2}|0\rangle$ has the norm $\frac c2$, and by the Ward identity its coupling to $\sigma\sigma$ is the weight $\frac s2$ of $\sigma$. So the field $(2,0)$ has
+\begin{equation}\label{eq:circle-T}
+P_{2,0}=\frac{(s/2)^2}{c/2}=\frac{s^2}{2c},\qquad\text{and}\qquad P_{0,2}=\frac{s^2}{2\bar c} .
+\end{equation}
+This is the place where the crossing equation sees the central charge.
+
+\emph{The region.} Let
+\[
+\mathcal B=\big\{0<s\le\tfrac3{20},\ \tfrac9{10}\le e<2\big\}\cup\big\{0<s\le\tfrac{13}{100},\ \tfrac34\le e<2\big\}\cup\big\{0<s\le\tfrac1{10},\ \tfrac12\le e<2\big\}.
+\]
+
+\begin{theorem}[the magnet of the plane]\label{th:circle-main}
+\emph{(U)}~Let (V), (C) and (S) hold with $(s,e)\in\mathcal B$. Then $c=\bar c=\frac12$, $s=\frac18$, $e=1$, and for $\bar z=z^*$
+\begin{equation}\label{eq:circle-G}
+\begin{gathered}
+\langle\sigma\sigma\sigma\sigma\rangle=\frac1{|x_{12}|^{1/4}|x_{34}|^{1/4}}\cdot\frac{|1+\sqrt{1-z}|+|1-\sqrt{1-z}|}{2\,|1-z|^{1/4}},\\
+\langle\sigma\sigma\eps\eps\rangle=\frac1{|x_{12}|^{1/4}|x_{34}|^2}\cdot\frac{|1-\frac z2|^2}{|1-z|},\qquad\langle\eps\eps\eps\eps\rangle=\frac1{|x_{12}|^2|x_{34}|^2}\cdot\frac{|1-z+z^2|^2}{|1-z|^2}.
+\end{gathered}
+\end{equation}
+\emph{(E)}~There is a theory with (V), (C), (S) and $(s,e)=(\frac18,1)$.
+
+\emph{(A)}~Take the Ising model with nearest neighbour coupling on the square lattice of mesh $\delta$ in the full plane, at its critical point. For four different points, $\delta^{-1/2}\langle\sigma_{x_1}\sigma_{x_2}\sigma_{x_3}\sigma_{x_4}\rangle$ converges for $\delta\to0$ to $C^4$ times the first function in~\eqref{eq:circle-G}, where $C>0$ is a constant of the lattice.
+\end{theorem}
+[(U) is proved here with a computer in ball arithmetic and with exact fractions; the algebra of step 2 is also checked with Lean. (E) and (A) are theorems of others, which we connect with (U) in Section~\ref{sec:circle-function}.]
+
+So the assumptions (V), (C), (S) and the region $\mathcal B$ define the exponents of this magnet exactly: $\eta=2s=\frac14$ and $\nu=\frac1{2-e}=1$. A region is needed, because there are other magnets in the plane, one after the other like houses on a street. Section~\ref{sec:circle-two} treats the next one.
+
+\section{Step 1: the central charge is below $\frac7{10}$}\label{sec:circle-c}
+
+Let $c_*$ be the harmonic mean of the two central charges, $\frac2{c_*}=\frac1c+\frac1{\bar c}$.
+
+\begin{proposition}\label{th:circle-c}
+Let (C), (S) and~\eqref{eq:circle-T} hold with $c,\bar c>0$. Then $c_*$ is smaller than the number in the last column of Table~\ref{tab:circle-regions} for all $(s,e)$ in the first two columns. In particular $c_*<\frac7{10}$ in $\mathcal B$.
+\end{proposition}
+[Proved with a computer in ball arithmetic, by two programs that use different formulas: \texttt{prove.py} and \texttt{second.py}.]
+
+\begin{table}[ht]\centering\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+$s$&$e$&functionals&numbers in each&$c_*$ is smaller than\\
+\midrule
+$[\frac3{25},\frac{13}{100}]$&$[\frac9{10},2)$&2&6&$\frac7{10}$\\
+$(0,\frac3{20}]$&$[\frac9{10},2)$&13&15 or 21&$\frac7{10}$\\
+$(0,\frac1{10}]$&$[\frac12,\frac9{10}]$&7&21&$\frac7{10}$\\
+$[\frac1{10},\frac{13}{100}]$&$[\frac34,\frac9{10}]$&6&15&$\frac7{10}$\\
+$[\frac3{20},\frac15]$&$[1,2)$, without the next line&11&15 or 21&$\frac67$\\
+$[\frac{39}{200},\frac15]$&$[1,\frac{11}{10}]$&1&21&$\frac{25}{28}$\\
+\midrule
+$[\frac3{25},\frac{13}{100}]$&$[\frac9{10},2)$, second spin 2 field only $\ge\frac52$&2&15&$\frac7{10}$\\
+\bottomrule
+\end{tabular}
+\caption{The regions of Proposition~\ref{th:circle-c}. All 42 functionals are in the file \texttt{certificates.json}. In the last line the number $3$ in (S) is replaced by $\frac52$.}
+\label{tab:circle-regions}
+\end{table}
+
+\emph{How a functional works.} We replace $G(z,\bar z)$ by the mean of $G(z,\bar z)$ and $G(\bar z,z)$. It satisfies the same equation. Its fields come in pairs $k_h(z)k_{\bar h}(\bar z)+k_{\bar h}(z)k_h(\bar z)$, and the pair of the stress tensor has the strength $\frac12(P_{2,0}+P_{0,2})=\frac{s^2}{2c_*}$. Put $z=\frac{1+x}2$, $\bar z=\frac{1+y}2$ and
+\[
+H(x,y)=(1-x)^s(1-y)^s\,G=\sum_{m,n}H_{mn}\,x^my^n .
+\]
+The crossing equation~\eqref{eq:circle-cross} says $H(x,y)=H(-x,-y)$, so $H_{mn}=0$ if $m+n$ is odd. Let $L$ be odd, choose rational numbers $a_{mn}$ for $m<n$, $m+n$ odd, $m+n\le L$, and let $\alpha(H)=\sum a_{mn}H_{mn}$. Then $\alpha(H)=0$. On the other side the expansion in fields converges absolutely with all derivatives at $x=y=0$~\cite[Lemma 11]{P2}. With $\alpha(\chi)$ for the value on the contribution of a field with strength $1$ this gives
+\begin{equation}\label{eq:circle-sum}
+0=\alpha(1)+\frac{s^2}{2c_*}\,\alpha(T)+\sum_\chi P_\chi\,\alpha(\chi),
+\end{equation}
+where $\alpha(1)$ belongs to the identity and $\alpha(T)$ to $k_2(z)+k_2(\bar z)$. Suppose that
+\begin{equation}\label{eq:circle-cond}
+\alpha(\chi)\ge0\text{ on all other fields in (S)},\qquad\alpha(1)>0,\qquad\alpha(1)+\frac{s^2}{2c_0}\,\alpha(T)>0 .
+\end{equation}
+Then $c_*<c_0$. Otherwise $\frac{s^2}{2c_*}$ lies between $0$ and $\frac{s^2}{2c_0}$, the first two terms in~\eqref{eq:circle-sum} have a positive sum, and all other terms are $\ge0$. Such functionals are the standard tool of the bootstrap~\cite{RRTV}. It is not used that $\eps$ really occurs, only that there is no other scalar below $2$.
+
+\emph{The two short functionals.} For $L=5$ there are six numbers. For $\frac3{25}\le s\le\frac{13}{100}$ and $c_0=\frac7{10}$ we use the following two, one for $\frac9{10}\le e\le1$ and one for $1\le e<2$. The decimal numbers are exact.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$(m,n)$&$(0,1)$&$(0,3)$&$(1,2)$&$(0,5)$&$(1,4)$&$(2,3)$\\
+\midrule
+$e\le1$&$0.1101858$&$-1$&$-0.177277$&$0.8496188$&$0.9259259$&$-0.2986549$\\
+$e\ge1$&$0.1248885$&$-0.8753652$&$1$&$0.6760319$&$-0.6553234$&$0.3327946$\\
+\bottomrule
+\end{tabular}
+\end{center}
+We apply the first one to the magnet itself. The identity gives $0.0053037$, the stress tensor $-0.0065492$, and all other fields together $0.0012455$. The sum is zero, as it must be.
+
+\emph{How the computer checks the signs.} Infinitely many fields have to be tested, for all $s$ in an interval at once. The value on a field is, up to a positive factor, a polynomial in $s$ and in the Taylor coefficients of $k_h$ and $k_{\bar h}$ at the middle point, and all Taylor coefficients follow from two of them. For fields with $h\le40$ the program cuts the line of all $\bar h$ into small cells, for every even spin, and encloses the value on each cell in ball arithmetic~\cite{Arb}. For $h\ge40$ it uses the variables $\frac1h$ and $\frac{\bar h}h$, in which everything stays bounded, down to $\frac1h=0$. A functional needs between 1000 and 3000 boxes and less than a second. Appendix~\ref{sec:circle-checker} has the details and the tests.
+
+\emph{Numbers.} How good can such a bound be? Linear programming gives for the largest central charge that the first equations allow at $(s,e)=(\frac18,1)$ the values $0.665$, $0.514$, $0.508$, $0.502$ and $0.5006$ for 3, 6, 10, 15 and 21 equations. These are ordinary numbers and not proved. So the four spins alone almost fix the central charge at the magnet. Without a gap behind the stress tensor there is no such bound, since a field of spin 2 with a dimension slightly above $2$ looks like $T$. The gap $\frac52$ is enough near the magnet, as the last line of Table~\ref{tab:circle-regions} shows. We did not look for the smallest one.
+
+\section{Step 2: norms of states made with the stress tensor}\label{sec:circle-norms}
+
+The state $L_{-n_1}\cdots L_{-n_k}|v\rangle$ with $n_1\ge\dots\ge n_k\ge1$ has the level $N=n_1+\dots+n_k$. Scalar products of such states follow from the algebra in (V). On the vacuum we take $n_k\ge2$, since $L_{-1}|0\rangle=0$. Then the scalar products are polynomials in $c$. On a primary state of weight $h$ they are polynomials in $c$ and $h$.
+
+\begin{proposition}\label{th:circle-norms}
+The matrices of all scalar products at one level have the determinants of Table~\ref{tab:circle-det}. At level 2 on a primary state the determinant for general $c$ is $2h(16h^2-10h+2hc+c)$. For $c=\frac12$ and $h=\frac53$ the matrix at level 4 is a sum of three positive squares and one negative square.
+\end{proposition}
+[Proved with exact fractions: \texttt{gram.py}, and \texttt{check\_formulas.py} for the last sentence, one second. A second program, written separately, gives the same five determinants. They are special cases of the formula of Kac~\cite{Kac}.]
+
+\begin{table}[ht]\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+states on&level&rows&determinant\\
+\midrule
+vacuum&6&4&$\frac34\,c^4(2c-1)(7c+68)(5c+22)^2$\\
+vacuum&12&21&$1749600\,c^{21}(10c-7)(2c-1)^{10}\,Q(c)$\\
+weight $h$, $c=\frac12$&2&2&$h(16h-1)(2h-1)$\\
+weight $h$, $c=\frac12$&3&3&$12\,h^2(16h-1)(2h-1)^2(3h-5)$\\
+weight $h$, $c=\frac12$&4&5&$12\,h^3(16h-1)^3(2h-1)^3(3h-5)(2h-7)(16h-21)$\\
+\bottomrule
+\end{tabular}
+\caption{Determinants of the matrices of scalar products. Here $Q(c)=(5c+3)^5(7c+25)(3c+46)^4(7c+68)^8(11c+232)^2(13c+350)(5c+22)^{15}$, which is positive for $c>0$.}
+\label{tab:circle-det}
+\end{table}
+
+\begin{corollary}\label{th:circle-half}
+Let (V) hold.
+\begin{enumerate}[label=(\alph*)]
+\item $c$ does not lie in $(0,\frac12)$ and not in $(\frac12,\frac7{10})$.
+\item If $c=\frac12$, no primary state has $0<h<\frac1{16}$, $\frac1{16}<h<\frac12$ or $\frac12<h\le\frac53$.
+\item If there is a primary state with $0<h<\frac58$, then $c\ge\frac{2h(5-8h)}{2h+1}>0$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+In a space with a positive definite scalar product a matrix of scalar products has a determinant $\ge0$ and no negative square. (a)~The determinant at level 6 is negative for $0<c<\frac12$, because only the factor $2c-1$ is negative. The one at level 12 is negative for $\frac12<c<\frac7{10}$, because only $10c-7$ is negative. (b)~The determinant at level 4 is negative for $0<h<\frac1{16}$, the one at level 2 for $\frac1{16}<h<\frac12$, and the one at level 3 for $\frac12<h<\frac53$. At $h=\frac53$ there is a negative square at level 4. (c)~This is the determinant at level 2.
+\end{proof}
+[The signs and the conclusion ``$c<\frac7{10}$ and no negative determinant imply $c=\frac12$, $h_\sigma=\frac1{16}$, $h_\eps=\frac12$'' are checked with Lean~\cite{Lean}: \texttt{island\_to\_point}. The determinants themselves are not.]
+
+Level 12 is the first one that sees $c=\frac7{10}$. Its matrix belongs to states with up to six factors $L_{-n}$, so to correlators of up to twelve stress tensors.
+
+\section{Step 3: the function is fixed}\label{sec:circle-function}
+
+\begin{proposition}\label{th:circle-function}
+Let (V) and (C) hold with $s=\frac18$ and $c=\frac12$. Then $G$ is the function in the first line of~\eqref{eq:circle-G}. If $(0,2)$ occurs in $\sigma\times\sigma$ only as part of the stress tensor, then also $\bar c=\frac12$.
+\end{proposition}
+[Proved by hand. The formula $X(1-\bar z)=-X(\bar z)$ below is checked with Lean: \texttt{crossing\_sign}.]
+\begin{proof}
+\emph{The differential equation.} For $h=\frac1{16}$ and $c=\frac12$ the state $(L_{-2}-\frac43L_{-1}^2)|\sigma\rangle$ has the norm $\frac{c(2h+1)+2h(8h-5)}{2(2h+1)}=0$. So it is $0$, and its correlation functions with other fields vanish. By the Ward identity for $T$ this is a differential equation for $G$ in the variable $z$~\cite{BPZ},~\cite[Chapter 8]{DMS}. For $g=[(1-z)(1-\bar z)]^{1/8}G$ it reads
+\begin{equation}\label{eq:circle-ode}
+z(1-z)\,\partial_z^2g+\big(\tfrac12-z\big)\,\partial_zg+\tfrac1{16}\,g=0 .
+\end{equation}
+With $w=\sqrt{1-z}$ two solutions are
+\[
+f_1(z)=\sqrt{\tfrac{1+w}2},\qquad f_2(z)=\sqrt{2(1-w)}=\frac{\sqrt z}{f_1(z)} .
+\]
+Hence $g(z,\bar z)=f_1(z)\,a(\bar z)+f_2(z)\,b(\bar z)$ with two functions $a$ and $b$.
+
+\emph{What $a$ and $b$ are.} At $z=0$ the function $f_1$ has whole powers of $z$ and starts with $1$, and $f_2$ has the powers $\frac12,\frac32,\dots$ and starts with $\sqrt z$. So the lowest powers of $z$ in $G$ are
+\[
+A(\bar z)=\frac{a(\bar z)}{(1-\bar z)^{1/8}}=1+\sum_{\bar h>0}P_{0,\bar h}\,k_{\bar h}(\bar z),\qquad B(\bar z)=\frac{b(\bar z)}{(1-\bar z)^{1/8}}=\sum_{\bar h}P_{\frac12,\bar h}\,k_{\bar h}(\bar z).
+\]
+All spins are even. So $\bar h$ is an even number in the first sum and $\frac12$ plus an even number in the second one. Therefore $a(\bar z)$ and $b(\bar z)/\sqrt{\bar z}$ are analytic outside of the cut $[1,\infty)$, with $a(0)=1$ and $b(0)=0$.
+
+\emph{Crossing.} From $(\sqrt{1+w}\pm\sqrt{1-w})^2=2\pm2\sqrt z$ one gets
+\[
+f_1(1-z)=\tfrac1{\sqrt2}\big(f_1(z)+\tfrac12f_2(z)\big),\qquad f_2(1-z)=\sqrt2\,\big(f_1(z)-\tfrac12f_2(z)\big).
+\]
+The crossing equation is $g(z,\bar z)=g(1-z,1-\bar z)$. Since $f_1$ and $f_2$ are linearly independent, it is equivalent to
+\begin{equation}\label{eq:circle-ab}
+a(1-\bar z)=\tfrac1{\sqrt2}\big(a(\bar z)+2b(\bar z)\big),\qquad b(1-\bar z)=\tfrac1{\sqrt2}\big(\tfrac12a(\bar z)-b(\bar z)\big),\qquad0<\bar z<1 .
+\end{equation}
+
+\emph{A function that must vanish.} Let $X=\frac12a\,f_2-2b\,f_1$, everything at $\bar z$. Inserting the last two formulas gives $X(1-\bar z)=-X(\bar z)$. We write $X=\sqrt{\bar z}\,Y_0$ with
+\[
+Y_0=\frac a{2f_1}-\frac{2b}{\sqrt{\bar z}}\,f_1 ,
+\]
+which is analytic outside of $[1,\infty)$, because $f_1$ has no zero there. Let $Y=Y_0/\sqrt{1-\bar z}$. Then $Y(\bar z)=-Y(1-\bar z)$ for $0<\bar z<1$. So $Y$ is analytic outside of $[1,\infty)$ and also outside of $(-\infty,0]$, that is, in the whole plane.
+
+\emph{Growth.} In the variable $r(z)=z/(1+\sqrt{1-z})^2$ one has $k_h=(4r)^h$ times a power series in $r^2$ with non-negative coefficients. So $|k_h(\bar z)|\le k_h(x)$, where $x\in(0,1)$ has $r(x)=|r(\bar z)|$, and the same holds for the sums $A$ and $B$. By~\eqref{eq:circle-ab} $a(x)$ and $b(x)$ stay bounded for $x\to1$, so $A(x),B(x)\le C(1-x)^{-1/8}$. Now let $\operatorname{Re}\bar z\le\frac12$ and $W=\sqrt{1-\bar z}$. Then $|\arg W|\le\frac\pi4$ and $r(\bar z)=\frac{1-W}{1+W}$, so
+\[
+1-|r(\bar z)|^2=\frac{4\operatorname{Re}W}{|1+W|^2}\ge\frac{C'}{|W|}\quad\text{for }|W|\ge1,\qquad\text{and}\quad1-x\ge\frac{C''}{|\bar z|}\quad\text{for large }|\bar z| .
+\]
+Here $\sqrt{1-x}=\frac{1-r(x)}{1+r(x)}$ was used. So $|A|$ and $|B|$ are at most $C|\bar z|^{1/8}$, and $a,b=O(|\bar z|^{1/4})$. The function $f_1$ grows exactly like $|\bar z|^{1/4}$ there. Hence $Y_0=O(1)$ and $Y=O(|\bar z|^{-1/2})$. For $\operatorname{Re}\bar z\ge\frac12$ we get the same from $Y(\bar z)=-Y(1-\bar z)$. By Liouville's theorem $Y=0$, and so $X=0$.
+
+\emph{The end.} Now $\frac a{f_1}=\frac{4b}{f_2}=:q$. This function is analytic outside of $[1,\infty)$. By~\eqref{eq:circle-ab} $q(1-\bar z)=q(\bar z)$, so it is analytic in the whole plane. It is bounded, since $a$ and $f_1$ grow in the same way. So $q=q(0)=1$, that is, $a=f_1$ and $b=\frac14f_2$. We have found
+\[
+G(z,\bar z)=\frac{f_1(z)f_1(\bar z)+\frac14f_2(z)f_2(\bar z)}{[(1-z)(1-\bar z)]^{1/8}} ,
+\]
+which is the first line of~\eqref{eq:circle-G}. In $A(\bar z)=(1-\bar z)^{-1/8}f_1(\bar z)=1+\frac1{64}\bar z^2+\dots$ the coefficient of $k_2(\bar z)$ is $P_{0,2}=\frac1{64}$. By~\eqref{eq:circle-T} it is $\frac1{128\bar c}$. So $\bar c=\frac12$.
+\end{proof}
+
+\begin{proposition}\label{th:circle-others}
+Let (V) hold with $c=\bar c=\frac12$, $s=\frac18$, $e=1$. Then $\langle\sigma\sigma\eps\eps\rangle$ and $\langle\eps\eps\eps\eps\rangle$ are the functions in~\eqref{eq:circle-G}.
+\end{proposition}
+[Proved by hand, with the last statement of Proposition~\ref{th:circle-norms}.]
+\begin{proof}
+Now also $(L_{-2}-\frac34L_{-1}^2)|\eps\rangle$ has norm $0$. Its differential equation allows in $\eps\times\eps$ only left weights in $\{0,1,2,\dots\}$ and in $\{\frac53,\frac83,\dots\}$~\cite{BPZ}. Consider the part of the state $\eps(z)\eps(0)|0\rangle$ with left weight $\frac53$. The operators $L_1$ and $L_2$ map it to weight $\frac23$ and $-\frac13$. These weights do not occur, so this part is primary, and by Corollary~\ref{th:circle-half}(b) it is zero. So only whole left weights occur in $\eps\times\eps$, and in the same way only whole right weights. The differential equation of $\eps$ in $z$ has only one solution with whole powers, up to a factor, and it is $1+\frac{z^2}{1-z}=\frac{1-z+z^2}{1-z}$. The same holds in $\bar z$, and the identity has the strength $1$. This gives $\langle\eps\eps\eps\eps\rangle$. In $\langle\sigma\sigma\eps\eps\rangle$ the fields between $\sigma\sigma$ and $\eps\eps$ have whole weights, too. The differential equation of $\sigma$ has only one such solution, $(1-\frac z2)/\sqrt{1-z}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:circle-main}]
+(U)~By Corollary~\ref{th:circle-half}(c) with $h=\frac s2\le\frac3{40}$ both $c$ and $\bar c$ are positive. By Proposition~\ref{th:circle-c} $c_*<\frac7{10}$, so one of the two numbers is below $\frac7{10}$. We may assume that it is $c$; otherwise we exchange $z$ and $\bar z$. By Corollary~\ref{th:circle-half}(a) $c=\frac12$. The weight $\frac s2$ of $\sigma$ lies in $(0,\frac3{40}]$, so by (b) it is $\frac1{16}$. The weight $\frac e2$ of $\eps$ lies in $[\frac14,1)$, so by (b) it is $\frac12$. Propositions~\ref{th:circle-function} and~\ref{th:circle-others} give $\bar c$ and the functions.
+
+(E)~The theory is the one of a free Majorana fermion $\psi$ with $T=\frac12{:}\psi\partial\psi{:}$, together with its spin field $\sigma$~\cite{BPZ},~\cite[Chapter 12]{DMS}. Its states live in Fock spaces with positive scalar product, and $c=\bar c=\frac12$. For four spins one can see (C) and (S) directly. Crossing holds by the two formulas for $f_i(1-z)$. The functions $(1-z)^{-1/8}f_1$ and $(1-z)^{-1/8}f_2$ are the conformal blocks of the unitary representations with weights $0$ and $\frac12$, so their expansions in $k_{2n}$ and $k_{1/2+2n}$ have coefficients that are sums of squares. (Behan~\cite{Behan} proved this for a whole family of theories.) The fields are $(2n,2m)$ and $(\frac12+2n,\frac12+2m)$. So the scalars have $\Delta=0,1$ and then $\Delta\ge4$, and the fields with spin 2 have $\Delta=2$ and then $\Delta\ge3$.
+
+(A)~Chelkak, Hongler and Izyurov~\cite[Theorem 1.2]{CHI} proved the convergence of $\delta^{-n/8}\langle\sigma_{x_1}\cdots\sigma_{x_n}\rangle$ for bounded simply connected domains with $+$ boundary condition and every $n$. For the full plane see~\cite[Remark 1.4]{CHI} and Dub\'edat~\cite{Dubedat}. The limit is $C^n$ times
+\[
+\Big(2^{-n/2}\sum_\mu\prod_{k<l}|x_{kl}|^{\mu_k\mu_l/2}\Big)^{1/2},
+\]
+where the sum runs over all $\mu\in\{1,-1\}^n$ with $\mu_1+\dots+\mu_n=0$. For $n=4$ put $p=|x_{12}x_{34}|^{1/2}$, $q=|x_{13}x_{24}|^{1/2}$ and $t=|x_{14}x_{23}|^{1/2}$. The six sign vectors form three pairs, and the square of the limit is $\frac12\big(\frac p{qt}+\frac q{pt}+\frac t{pq}\big)=\frac{p^2+q^2+t^2}{2pqt}$. Since $|z|=\frac{p^2}{q^2}$ and $|1-z|=\frac{t^2}{q^2}$, this is $\frac1p\cdot\frac{1+|z|+|1-z|}{2|1-z|^{1/2}}$. On the other side, with $w=\sqrt{1-z}$, $(|1+w|+|1-w|)^2=2+2|w|^2+2|1-w^2|=2(1+|1-z|+|z|)$. So this is the square of the first function in~\eqref{eq:circle-G}.
+\end{proof}
+
+For the energy the limit is known, too: for one energy in a bounded domain by Hongler and Smirnov~\cite{HS}, and for mixed correlations of spins and energies in domains by Chelkak, Hongler and Izyurov~\cite{CHI2}. We do not use this.
+
+\section{Exactly two points up to $s=\frac15$}\label{sec:circle-two}
+
+How far does the method reach? The next unitary model has $c=\frac7{10}$, the tricritical Ising magnet.
+
+\begin{theorem}\label{th:circle-two}
+Theories with (V), (C), (S) and $0<s\le\frac15$, $1\le e<2$ exist for exactly two pairs $(s,e)$: for $(\frac18,1)$ with $c=\frac12$, and for $(\frac15,\frac65)$ with $c=\frac7{10}$.
+\end{theorem}
+[Proved with Proposition~\ref{th:circle-c} and with the theorem of Friedan, Qiu and Shenker, which we quote.]
+\begin{proof}
+For $s\le\frac3{20}$ this is Theorem~\ref{th:circle-main}. Let $\frac3{20}<s\le\frac15$, so that $h=\frac s2$ lies in $(\frac3{40},\frac1{10}]$. By Proposition~\ref{th:circle-c} one of the central charges, say $c$, is below $\frac67$, or below $\frac{25}{28}$ if $s\ge\frac{39}{200}$. By~\cite{FQS,FQS2} $c=1-\frac6{m(m+1)}$ with $m\ge3$, and every weight of a primary state is one of the numbers $h_{r,q}=\frac{((m+1)r-mq)^2-1}{4m(m+1)}$, $1\le r<m$, $1\le q\le m$. The bound leaves $m\le5$, or $m\le6$ if $h\ge0.0975$. The weights are
+\begin{align*}
+m=3:&\ 0,\tfrac1{16},\tfrac12;\qquad m=4:\ 0,\tfrac3{80},\tfrac1{10},\tfrac7{16},\tfrac35,\tfrac32;\qquad m=5:\ 0,\tfrac1{40},\tfrac1{15},\tfrac18,\tfrac25,\dots;\\
+m=6:&\ 0,\tfrac1{56},\tfrac1{21},\tfrac5{56},\tfrac17,\dots
+\end{align*}
+In $(\frac3{40},\frac1{10}]$ we find only $\frac1{10}$ for $m=4$, and $\frac5{56}<0.0975$ for $m=6$, which is not allowed. So $c=\frac7{10}$ and $s=\frac15$. The weight $\frac e2$ of $\eps$ lies in $[\frac12,1)$, so it is $\frac35$ and $e=\frac65$. The tricritical Ising magnet has these fields~\cite{FQS}: $\sigma=\phi_{1,2}$ and $\eps=\phi_{1,3}$. The scalars in $\sigma\times\sigma$ have $\Delta=0,\frac65$ and then $\Delta\ge4$, and the fields with spin 2 have $\Delta=2,\frac{16}5,6,\dots$. So (S) holds.
+\end{proof}
+
+With the gap 3 the street goes on. The unitary models $m=5,6,\dots$ with $s=\frac{m-2}{2(m+1)}$ and $e=\frac{2(m-1)}{m+1}$ satisfy (S), too. Their second field with spin 2 has $\Delta=e+2$, which is below $4$. So with the gap $4$ in (S) only the magnet $m=3$ is left of this family.
+
+\section{Why a finite proof can reach a point here}\label{sec:circle-finite}
+
+In~\cite[Theorem 14]{P2} we proved for one scalar on a line that finitely many functionals of finite order never leave exactly one point, and that the same holds in the plane and in space under a mild condition. Here a finite proof does reach a point. This is no contradiction. Step 1 only leaves an interval, $0<c<\frac7{10}$. The point comes from step 2, and there the information is of another kind. The correlators of the stress tensor are not unknown functions with an unknown tail of heavy fields. They are known polynomials in $c$. A polynomial can forbid everything on one side of $c=\frac12$, and a second polynomial everything on the other side.
+
+\emph{Which assumptions go beyond the crossing equation of four spins?} (1)~That the number $c$ in the strength~\eqref{eq:circle-T} is the same number as in the norms of states with many factors of $T$. Without this link there is a curve of solutions through the magnet. For every real $m\ge3$ the function $\langle\phi_{1,2}\phi_{1,2}\phi_{1,2}\phi_{1,2}\rangle$ satisfies (C) and (S)~\cite{LRvR,Behan}. (2)~That the norms of states with up to six factors $L_{-n}$ on the vacuum are not negative, and those with up to four factors on $\sigma$ and up to three on $\eps$. (3)~That a state of norm zero is zero. This gives the function.
+
+\emph{Three inequalities are not enough.} Level 2 alone gives two simple inequalities, $c\ge f(\frac s2)$ and $c\ge f(\frac e2)$ with $f(h)=\frac{2h(5-8h)}{2h+1}$. Both are equalities at the magnet. In the language of outer fields they belong to $\langle TT\sigma\sigma\rangle$ and $\langle TT\eps\eps\rangle$. One might hope that they isolate the magnet together with an upper bound for $c$ from the crossing equation of four spins. With the gap 3 they do not. On the curve just mentioned, with $3<m<4$, $s=\frac{m-2}{2(m+1)}$, $e=\frac{2(m-1)}{m+1}$ and $c=1-\frac6{m(m+1)}$, all of (C) and (S) holds, $c=f(\frac s2)$ and $c>f(\frac e2)$. There is also a count. Three inequalities for three numbers $(s,e,c)$ always leave at least a half-line to first order; one needs four~\cite[Section 10.2]{P2}.
+
+\emph{What isolates the point.} By Corollary~\ref{th:circle-half} the norms alone isolate it, without any crossing equation. In the range $0<c<\frac7{10}$, $0<\frac s2<\frac12$, $\frac1{16}<\frac e2\le\frac53$ every other point has a state with a negative norm. Table~\ref{tab:circle-first} shows what each level does to first order at the magnet.
+
+\begin{table}[ht]\centering\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llll@{}}
+\toprule
+states&border near the magnet&allowed to first order&correlator\\
+\midrule
+vacuum, level 6&$c=\frac12$&$\delta c\ge0$&six $T$\\
+vacuum, level 12&$c=\frac12$&$\delta c\le0$&twelve $T$\\
+$\sigma$, level 2&$16h^2-10h+2hc+c=0$&$\delta c\ge\frac{28}9\,\delta s$&$\langle TT\sigma\sigma\rangle$\\
+$\sigma$, level 4&$8h+c-1=0$&$\delta s\ge-\frac14\,\delta c$&$\langle TTTT\sigma\sigma\rangle$\\
+$\eps$, level 2&$16h^2-10h+2hc+c=0$&$\delta c\ge-\frac74\,\delta e$&$\langle TT\eps\eps\rangle$\\
+$\eps$, level 3&$3h^2+hc-7h+c+2=0$&$\delta e\le\frac67\,\delta c$&$\langle TT\eps\eps\rangle$\\
+\bottomrule
+\end{tabular}
+\caption{Which norms isolate the magnet to first order. The borders are factors of the determinants; we checked the signs with exact fractions at ten points near the magnet (\texttt{local.py}). Together the six conditions leave only $\delta s=\delta e=\delta c=0$. The first one can be left out. The second one cannot, because no other condition bounds $c$ from above.}
+\label{tab:circle-first}
+\end{table}
+
+\emph{Numbers.} The inequalities of level 2 help a lot, although they contain only two stress tensors. We take the first 21 equations of $\langle\sigma\sigma\sigma\sigma\rangle$ with the gap 4, and go away from the magnet in twelve directions $(\delta s,\delta e)=t\,(0.01\cos\varphi,0.05\sin\varphi)$. Without the two inequalities one can go up to $t=0.76$. With them the largest $t$ is $0.32$, in the direction $\varphi=0$, and in nine of the twelve directions it is at most $0.016$. These are ordinary numbers. Whether all equations of four spins with the gap 4 and the two inequalities leave only the magnet is open.
+
+\section{A second example: the edge}\label{sec:circle-edge}
+
+There is a magnet for which crossing alone is enough. It is the free edge of the plane magnet, a line. Take the Ising model on a half plane with a free boundary, at its critical point, and look only at the spins on the boundary. Let $s$ be their dimension. On a line there is only one variable $z$. The blocks are $k_\Delta(z)$, and the crossing equation is
+\[
+(1-z)^{2s}G(z)=z^{2s}G(1-z),\qquad G=1+\sum_\Delta P_\Delta k_\Delta(z),\quad P_\Delta\ge0 .
+\]
+
+\begin{theorem}[the edge]\label{th:circle-edge}
+\emph{(E)}~For $s=\frac12$ the function $G_{\rm e}(z)=1+\frac{z^2}{1-z}$ is a solution, with the fields $\Delta=2,4,6,\dots$
+
+\emph{(U)}~Allow one field with $\Delta=2$ and all fields with $\Delta\ge4$. Then $s=\frac12$ is an isolated point of the set of all $s$ for which there is a solution, and $G_{\rm e}$ is the only solution there.
+
+\emph{(A)}~Let $\Gamma$ be a finite planar graph with ferromagnetic couplings, at any temperature, and let $1,2,3,4$ be vertices on the outer boundary in this order. Then
+\begin{equation}\label{eq:circle-pfaff}
+\langle\sigma_1\sigma_2\sigma_3\sigma_4\rangle=\langle\sigma_1\sigma_2\rangle\langle\sigma_3\sigma_4\rangle-\langle\sigma_1\sigma_3\rangle\langle\sigma_2\sigma_4\rangle+\langle\sigma_1\sigma_4\rangle\langle\sigma_2\sigma_3\rangle .
+\end{equation}
+So if the spins on a straight edge of a planar lattice satisfy $\langle\sigma_0\sigma_n\rangle=(A+o(1))\,n^{-2s}$ with $A>0$, then for four far points with cross-ratio $z$ the quotient $\langle\sigma_1\sigma_2\sigma_3\sigma_4\rangle/(\langle\sigma_1\sigma_2\rangle\langle\sigma_3\sigma_4\rangle)$ converges to $1+\big(\frac z{1-z}\big)^{2s}-z^{2s}$. If this limit contains a field with $\Delta=2$, then $s=\frac12$ and the limit is $G_{\rm e}$.
+\end{theorem}
+[Proved by hand; (U) uses the functionals and the criterion of~\cite{P2}, whose positivity is checked with Lean; the last line of the proof of~\eqref{eq:circle-pfaff} is checked with Lean: \texttt{edge\_pfaffian}.]
+
+The field with $\Delta=2$ has a meaning. It moves the edge, and its dimension is protected, like the dimension of $T$. For the square lattice McCoy and Wu computed that the correlation of two edge spins falls like $\frac1n$ at the critical point~\cite{McCoyWu}, so $2s=1$. The identity~\eqref{eq:circle-pfaff} is due to Groeneveld, Boel and Kasteleyn~\cite{GBK}. A proof with random currents, close to ours, is in~\cite{ADTW}.
+
+\begin{proof}
+(E)~$(1-z)G_{\rm e}=1-z+z^2$ is symmetric under $z\to1-z$. The strengths are $2\Gamma(\Delta)^2/\Gamma(2\Delta-1)>0$~\cite[Section 10.3]{P2}.
+
+(U)~There is one parameter, so we need two functionals~\cite[Theorem 15]{P2}. We take those of the second part of~\cite[Theorem 16]{P2}. They are given by the kernels
+\[
+K_0=\frac{(1-w)(2w^2+w+2)}{2w^2},\qquad K_1-\tfrac12K_0=\frac{(1-w)^3(10w^4+15w^3+16w^2+15w+10)}{10w^4},
+\]
+which are positive for $0<w<1$. At $s=\frac12$ the functional $\omega$ of a kernel $K$ with a pole of order $m$ has the value $2\sin^2(\frac{\pi\Delta}2)\int_0^1K(w)w^{-1}k_\Delta(w)\,dw\ge0$ for $\Delta>m$. Both functionals vanish at $\Delta=2$ and on the identity. So both are $\ge0$ on the identity and on all allowed fields. Their derivatives in $s$ at the solution $G_{\rm e}$ are $-2\sum_nP_n\kappa_n$ in units of $\frac{\pi^2}2$, where $P_n=1,\frac1{10},\dots$ are the strengths at $\Delta=2,4,\dots$ and $\kappa_n$ is $(1,0,0,\dots)$ for the first and $(-\frac12,1,0,\dots)$ for the second functional. This gives $-2$ and $\frac45$. The signs are opposite, and~\cite[Theorem 15]{P2} says that $s=\frac12$ is an isolated point. (Its assumption (H) holds, because all fields have $\Delta\ge2>2s$ near $s=\frac12$.) At $s=\frac12$ the functional of $K_0$ is positive on every allowed $\Delta$ that is not an even number. So all fields of a solution are even numbers, and by~\cite[Lemma 17]{P2} there is only one solution of this kind.
+
+(A)~We use random currents and the switching lemma~\cite{GHS,Aizenman82}. Take two independent currents, the first one with the sources $1,2,3,4$ and the second one without sources, and join the points that are connected by the sum of both. For a pairing $\{ij\},\{kl\}$ of the four points, the lemma says that $\langle\sigma_i\sigma_j\rangle\langle\sigma_k\sigma_l\rangle/\langle\sigma_1\sigma_2\sigma_3\sigma_4\rangle$ is the probability that $k$ and $l$ are connected. Every cluster contains an even number of the four points. The points lie on the outer boundary in the order $1,2,3,4$, so a path from $1$ to $3$ meets every path from $2$ to $4$. Hence only three cases are possible: all four points are in one cluster (probability $p$), or $12$ and $34$ are in two clusters ($q$), or $14$ and $23$ are in two clusters ($r$). The three quotients are $p+q$ for $\{12\},\{34\}$, $p$ for $\{13\},\{24\}$, and $p+r$ for $\{14\},\{23\}$. So the right side of~\eqref{eq:circle-pfaff} is $(p+q)-p+(p+r)=p+q+r=1$ times the left side. A half plane is a limit of finite graphs. For $\langle\sigma_0\sigma_n\rangle=(A+o(1))n^{-2s}$ the three products in~\eqref{eq:circle-pfaff} give the three terms $1$, $-z^{2s}$ and $(\frac z{1-z})^{2s}$. This is the generalized free fermion, with the fields $2s+1+2n$, $n=0,1,2,\dots$ And $2s+1+2n=2$ with $s>0$ is possible only for $n=0$ and $s=\frac12$.
+\end{proof}
+
+So near $s=\frac12$ crossing alone does the last step for the edge, if one knows one protected field at $2$ and a gap up to $4$. The functionals have infinite order, so this is no contradiction to~\cite[Theorem 14]{P2}. They can exist because the fields are thin: there is one in every stretch of length 2, and more is not possible for a functional of this kind~\cite[Theorem 19]{P2}. \emph{Numbers:} with the first ten equations the values $s=0.48,0.49,\dots,0.51$ still pass, and $0.45,0.52,0.55,0.6,0.7$ fail. From $0.8$ on a second region passes. It contains the free boson with $s=1$, which has the same fields.
+
+\section{What this says about space}\label{sec:circle-space}
+
+For the magnet in space (E), (U) and (A) are open. We compare step by step.
+
+\emph{Step 1 exists.} Numerical functionals confine $(s,e)$ to a very small region around $s=0.5181488$, $e=1.4126$~\cite{Chang}, and there are first bounds with a computer proof~\cite{Reehorst}. Better calculations make the region smaller. By~\cite[Theorem 14]{P2} one does not expect that calculations of this kind end at a point.
+
+\emph{Step 2 is missing.} In the plane the stress tensor generates infinitely many symmetries. For this reason all norms of states with many stress tensors are polynomials in one number $c$. In space the conformal group is finite dimensional. The correlator $\langle TT\rangle$ is given by one number $c_T$, but $\langle TTT\rangle$ is not fixed by $c_T$ alone, and $\langle TTTT\rangle$ contains the strengths of all fields in $T\times T$, which are unknown. So we do not know any exact relation that forbids an interval of $c_T$. This is the missing piece. To say it in general terms: one needs a number $X$ of the theory that functionals can confine to an interval, and an exact relation that allows only one value of $X$ in this interval. In the plane $X=c$, the interval is $(0,\frac7{10})$, and the relation is unitarity at the levels 6 and 12.
+
+\emph{What helps already.} The first inequalities of step 2 come from $\langle TT\sigma\sigma\rangle$ and $\langle TT\eps\eps\rangle$, so from $T$ as an outer field. In the plane they make the region of four spins much smaller (Section~\ref{sec:circle-finite}). In space the best region today also uses $T$ as an outer field~\cite{Chang}. This fits together, but it gives a smaller region and not a point.
+
+\emph{The way of the edge.} At the edge two functionals of infinite order do the last step, without any norm of $T$ states. This needs a protected field, a gap behind it, and few fields. In space $T$ has the protected dimension $3$, and the next field with spin 2 has $\Delta\approx5.5$~\cite{SD}. But the number of heavy fields is probably too large for functionals of this kind with finitely many outer fields~\cite[Section 10.4]{P2}.
+
+\emph{Existence and atoms.} In the plane both come from the exact solution with free fermions. In space there is no exact solution of the lattice model. What is known about its scaling limits is discussed in~\cite{P3}.
+
+\section{What is known, tests, and weak points}\label{sec:circle-known}
+
+\emph{Known.} The theory of the plane magnet~\cite{BPZ}, the list of unitary central charges~\cite{FQS,FQS2}, the determinants~\cite{Kac}, the scaling limit of the lattice~\cite{CHI,Dubedat}, the Pfaffian identity at the edge~\cite{GBK}. That $\langle\sigma\sigma\sigma\sigma\rangle$ of the minimal models bounds what crossing allows in the plane was seen numerically and proved in part~\cite{LRvR,Behan}. Bounds for the central charge from crossing are standard in numerical work.
+
+\emph{Not found by us.} A proof that crossing with a gap behind the stress tensor forces $c<\frac7{10}$ in a region and so singles out the magnet of the plane; that the vacuum levels 6 and 12 are enough for this; Theorem~\ref{th:circle-two}; part (U) of Theorem~\ref{th:circle-edge}. Our search was short, and the main idea is simple once one has it. An expert may know it.
+
+\emph{Tests.} Proposition~\ref{th:circle-c} was proved by two programs with different formulas, and Appendix~\ref{sec:circle-checker} lists more tests. A third program found the two short functionals positive on about 950 allowed fields, with 30 digits. The equation~\eqref{eq:circle-ode}, the crossing formulas and the lattice formula were tested with 30 digits.
+
+\emph{Weak points.} (1)~Assumption (V) is strong. For a lattice we know it only through the exact solution. (2)~Assumption (S) contains that $T$ is the only field with spin 2 below $3$. This also excludes a second conserved field $(2,0)$, as it occurs in a product of two theories. (3)~Both programs were written by the same author, an AI, and both use the same library for ball arithmetic. (4)~The convergence in the full plane is stated in a remark of~\cite{CHI}, with a reference to~\cite{Dubedat}, which we did not read.
+
+\section{How this paper was made, and its files}\label{sec:circle-made}
+
+The author asked Claude, an AI model made by Anthropic, what is missing for an exact definition of the numbers of the magnet. The statements, the proofs, the programs and the text were made by Claude in a long conversation with the author in December 2026. A second instance of Claude read the proofs and tested the determinants and the two short functionals with its own programs. No human expert has checked this paper yet.
+\begin{itemize}
+\item \texttt{certificates.json}: the 42 functionals of Proposition~\ref{th:circle-c}. \texttt{prove.py} (with \texttt{ball.py}) proves all of them and checks that the regions are covered, in about 10 seconds. \texttt{second.py} is the second proof program.
+\item \texttt{gram.py}: the determinants of Section~\ref{sec:circle-norms}, in exact fractions, one second. \texttt{local.py}: Table~\ref{tab:circle-first}.
+\item \texttt{Point.lean}: \texttt{island\_to\_point}, \texttt{one\_is\_small}, \texttt{crossing\_sign} and \texttt{edge\_pfaffian}, with the signs of the five determinants. No gaps, and only the three standard axioms of Lean.
+\item \texttt{cover.py} and \texttt{lpc.py}: the search with linear programming. \texttt{three.py} and \texttt{edge.py}: the numbers in Sections~\ref{sec:circle-finite} and~\ref{sec:circle-edge}. \texttt{test\_exact.py}, \texttt{test\_random.py}, \texttt{test\_dense.py}, \texttt{check\_formulas.py}: the tests.
+\end{itemize}
+Of~\cite{CHI} we read the introduction with its theorems. The other papers are cited for known facts; we did not read them again.
+
+\appendix
+
+\section{The computer proof of Proposition~\ref{th:circle-c}}\label{sec:circle-checker}
+
+We describe the program \texttt{ball.py}. It gets a functional $(a_{mn})$ with rational numbers, a box $[s_0,s_1]\times[e_0,e_1]$ with rational corners and a number $c_0$, and it proves~\eqref{eq:circle-cond} for all $s\in(s_0,s_1]$, with $\eps$ anywhere in $[e_0,e_1]$. All numbers are balls: a middle point and a guaranteed radius~\cite{Arb}.
+
+\subsection{The value on one field}
+
+Let $r(z)=z/(1+\sqrt{1-z})^2$ and $X=r(\frac12)^2=(3-2\sqrt2)^2=0.0294\dots$ Then
+\begin{equation}\label{eq:circle-r}
+k_h(z)=(4r)^h\sum_{j\ge0}t_j(h)\,r^{2j},\qquad t_j(h)=\frac{(\frac12)_j}{j!}\prod_{i=0}^{j-1}\frac{h+i}{h+i+\frac12} .
+\end{equation}
+Let $S_h(q)=\sum_jt_j(h)q^j=\F(\frac12,h;h+\frac12;q)$. Put $z=\frac{1+x}2$ and $k_h(z)/k_h(\frac12)=\sum_mc_m(h)x^m$. From $\frac{d\log r}{dz}=\frac1{z\sqrt{1-z}}$ we get $c_0=1$ and
+\[
+c_1(h)=\sqrt2\,\big(h+\epsilon(h)\big),\qquad\epsilon(h)=\frac{2X\,S_h'(X)}{S_h(X)},
+\]
+and the Casimir equation $z^2(1-z)k_h''-z^2k_h'=h(h-1)k_h$ gives all others:
+\begin{equation}\label{eq:circle-rec}
+(m+2)(m+1)\,c_{m+2}=\big[2h(h-1)+m(m+1)\big]c_m-(m+1)(m-1)\,c_{m+1}+(m-1)^2c_{m-1}.
+\end{equation}
+Let $(1-x)^s=\sum_jb_j(s)x^j$ and $\varphi_m(h,s)=\sum_jb_j(s)\,c_{m-j}(h)$. The value of $\alpha$ on a pair of fields with weights $(h,\bar h)$ and $(\bar h,h)$ is $k_h(\frac12)k_{\bar h}(\frac12)>0$ times
+\begin{equation}\label{eq:circle-A}
+A(h,\bar h,s)=\sum_{m<n}a_{mn}\big[\varphi_m(h,s)\varphi_n(\bar h,s)+\varphi_n(h,s)\varphi_m(\bar h,s)\big]=\sum_{p\le q}A_{pq}(s)\big[c_p(h)c_q(\bar h)+c_q(h)c_p(\bar h)\big],
+\end{equation}
+where the $A_{pq}$ are polynomials in $s$ with rational coefficients. For a scalar it is half of this. So we have to show $A>0$ on the list.
+
+\begin{lemma}\label{th:circle-tail}
+Let $J\ge1$. The functions $\sum_{j\ge J}t_j(h)X^j$ and $\sum_{j\ge J}jt_j(h)X^j$ are analytic for $\operatorname{Re}h>-\frac14$ and bounded there by $\frac{X^J}{1-X}$ and $2JX^J$. For $h_0\ge0$ their Taylor coefficients of order $i$ at $h_0$ are at most $4^i$ times these bounds. For real $h\ge0$ every $t_j(h)$ grows with $h$, and $t_j(h)\le1$.
+\end{lemma}
+\begin{proof}
+For $\operatorname{Re}h\ge-\frac14$ we have $|h+i|\le|h+i+\frac12|$ for all $i\ge0$, and $(\frac12)_j\le j!$. So $|t_j(h)|\le1$. The sums over $j$ are geometric, and $\sum_{j\ge J}jX^j=\frac{X^J}{1-X}\big(J+\frac X{1-X}\big)\le2JX^J$. For the Taylor coefficients use Cauchy's estimate on circles around $h_0$ with radius up to $\frac14$. Each factor $\frac{h+i}{h+i+1/2}$ grows with real $h\ge0$.
+\end{proof}
+
+The program sums $S_h(X)$ and $XS_h'(X)$ up to $j=34$ and adds the bounds of Lemma~\ref{th:circle-tail} as balls. In this way it gets the values and all derivatives in $h$ of the $c_m$ with an error below $10^{-40}$.
+
+\subsection{Fields with $h\le H$}
+
+We take $H=40$, and $H=30$ for $L=5$. For every even spin $\ell\le H$ and every whole number $i\ge0$ there is a cell $\frac i4\le\bar h\le\frac{i+1}4$, $h=\bar h+\ell\le H$. These are $1680$ cells for $H=40$. In a cell let $\bar h=\bar h_0+\delta$ with $|\delta|\le\frac18$. Each product $c_p(h)c_q(\bar h)+c_q(h)c_p(\bar h)$ is written as a polynomial of degree 6 in $\delta$ plus $R\,\delta^7$. The number $R$ is the Taylor coefficient of order 7 at some point of the cell. We enclose it by the same calculation with a ball for $\bar h$ that covers the cell. Each $A_{pq}(s)$ is expanded around the middle of $[s_0,s_1]$ up to second order, and the exact rest is bounded by the sum of the absolute values. The lower bound for $A$ on the cell is the lower bound of the polynomial in $\delta$ at the middle of the interval of $s$, minus the absolute values of the other two orders and of the rest. If it is not positive, the cell is cut into halves, up to ten times.
+
+In the cells the program uses the list (S): for spin 0 only the parts with $\frac{e_0}2\le h\le\frac{e_1}2$ and with $h\ge1$, for spin 2 only $\bar h\ge\frac12$, for spin $\ge4$ everything.
+
+\subsection{Fields with $h\ge H$}
+
+Here we do not use that the spin is a whole number. We show $A>0$ for all real $h\ge H$ and $0\le\bar h\le h$. By Lemma~\ref{th:circle-tail} $S_h(X)$ and $XS_h'(X)$ lie between their values at $h=H$ and at $h=\infty$, which are $(1-X)^{-1/2}$ and $\frac X2(1-X)^{-3/2}$. So $\epsilon(h)$ lies in an interval of length less than $5\cdot10^{-4}$. By~\eqref{eq:circle-rec} $c_m(h)$ is a polynomial of degree $m$ in $h$ whose coefficients are linear in $\epsilon(h)$.
+
+(a)~For $\bar h\ge4$ also $\epsilon(\bar h)$ lies in a short interval. With $u=\frac1h$ and $v=\frac{\bar h}h$ the function $u^LA$ is a polynomial in $u$, $v$ and $s$, with balls as coefficients. We cut the rectangle $0\le u\le\frac1H$, $0\le v\le1$ into boxes and enclose $u^LA$ on each box by the mean value theorem: the value in the middle, minus the bounds of the three partial derivatives on the box times half of the sides. Boxes that fail are cut. The value $u=0$ belongs to the rectangle, so all $h$ up to infinity are covered by finitely many boxes.
+
+(b)~For $0\le\bar h\le4$ we use $u$ and $\bar h$ as variables. Then $u^LA$ is a polynomial in $u$ whose coefficients depend on $\bar h$ through $c_q(\bar h)$, and these functions and their derivatives are enclosed on small intervals of $\bar h$ as above.
+
+If a box fails because the interval of $s$ is too long, the interval is cut.
+
+\subsection{Identity, stress tensor and covering}
+
+For the identity $c_m(0)=0$ for $m\ge1$, so $\varphi_n(0,s)=b_n(s)$ and $\alpha(1)=\sum a_{mn}b_m(s)b_n(s)$. For $n\ge1$ the number $b_n(s)$ has the factor $s$. So the two conditions on $\alpha(1)$ and $\alpha(T)$ in~\eqref{eq:circle-cond} can be divided by $s$. The program checks them on 32 parts of $[s_0,s_1]$. For this reason small $s$ make no difficulty, and boxes that begin at $s_0=0$ are allowed.
+
+The program \texttt{prove.py} does this for the 42 functionals. Then it checks with fractions that the boxes cover the regions of Table~\ref{tab:circle-regions} without gaps. The numbers of boxes per functional lie between 1000 and 3000.
+
+\subsection{The second program}
+
+The program \texttt{second.py} uses neither~\eqref{eq:circle-rec} nor $\epsilon(h)$. With $r_0=r(\frac12)$ we have
+\[
+(1-x)^s\,k_h(z)=(4r_0)^h\sum_{j\ge0}t_j(h)\,X^j\,(1-x)^s\Big(\frac r{r_0}\Big)^{h+2j},\qquad(1-x)^s\Big(\frac r{r_0}\Big)^a=\sum_mp_m(a,s)\,x^m .
+\]
+The $p_m$ are polynomials in $a$ and $s$. They follow from the exponential of $a\log\frac r{r_0}+s\log(1-x)$ and $\frac{d\log r}{dx}=\frac{\sqrt2}{(1+x)\sqrt{1-x}}$. So $\varphi_m$ is replaced by $\sum_jt_j(h)X^jp_m(h+2j,s)$, up to a common positive factor. The enclosures use only the mean value theorem of first order in $h$, $\bar h$ and $s$. For $h\ge H$ the numbers $t_j(h)$ are enclosed between $t_j(H)$ and $t_j(\infty)$. The program cuts more, and it needs about six minutes for all functionals. It proves all 42.
+
+\subsection{How the functionals were found, and tests}
+
+The search is a linear program in ordinary numbers. The unknowns are the $a_{mn}$ and a margin. The conditions are~\eqref{eq:circle-cond} on about 2000 fields, at three values of $s$. The result is rounded to seven digits. Where the check fails, new fields are added and the linear program is solved again. Boxes for which this does not help are cut. For the proof it does not matter where the functionals come from.
+
+\emph{Tests.}
+\begin{itemize}
+\item The checker refuses the two short functionals for the false claims $c_*<0.49$, ``spin 2 from $\Delta=2$ on'', ``$\eps$ from $e=\frac1{10}$ on'', and after a change of one sign.
+\item Exact solutions. The strengths of the magnet and of the tricritical magnet were computed from the closed formulas. The sum~\eqref{eq:circle-sum} over $23\times23$ fields in each family is zero up to $5\cdot10^{-11}$ for the magnet and $3\cdot10^{-8}$ for the tricritical magnet. In both cases $\alpha(1)+P\,\alpha(T)<0$ for the true strength $P$, as it must be.
+\item 1620 random allowed fields were computed from the power series of $k_h$ in $z$ with 30 digits. All values are positive. The smallest one, divided by the length of the vector of derivatives, is $7\cdot10^{-5}$.
+\item With ordinary numbers all 42 functionals are positive on a grid of 2.8 million allowed fields with spins up to 4000 and dimensions up to $10^4$.
+\end{itemize}
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}\setlength{\parsep}{2pt}
+\bibitem{Chang} C.-H.~Chang, V.~Dommes, R.~S.~Erramilli, P.~Kravchuk, M.~S.~Mitchell, D.~Poland, D.~Simmons-Duffin, Spectra and correlators in the 3d Ising CFT, preprint (17 December 2026). \href{https://arxiv.org/abs/2612.29505}{arXiv:2612.29505}
+\bibitem{P3} Dang Van Viet, Three missing proofs for the numbers of the critical Ising magnet: partial results, manuscript with programs and Lean files (31 December 2026).
+\bibitem{BPZ} A.~A.~Belavin, A.~M.~Polyakov, A.~B.~Zamolodchikov, Infinite conformal symmetry in two-dimensional quantum field theory, \emph{Nucl. Phys. B} \textbf{241} (1984) 333. \href{https://doi.org/10.1016/0550-3213(84)90052-X}{doi:10.1016/0550-3213(84)90052-X}
+\bibitem{FQS} D.~Friedan, Z.~Qiu, S.~Shenker, Conformal invariance, unitarity, and critical exponents in two dimensions, \emph{Phys. Rev. Lett.} \textbf{52} (1984) 1575. \href{https://doi.org/10.1103/PhysRevLett.52.1575}{doi:10.1103/PhysRevLett.52.1575}
+\bibitem{FQS2} D.~Friedan, Z.~Qiu, S.~Shenker, Details of the non-unitarity proof for highest weight representations of the Virasoro algebra, \emph{Commun. Math. Phys.} \textbf{107} (1986) 535. \href{https://doi.org/10.1007/BF01205483}{doi:10.1007/BF01205483}
+\bibitem{CHI} D.~Chelkak, C.~Hongler, K.~Izyurov, Conformal invariance of spin correlations in the planar Ising model, \emph{Ann. of Math.} \textbf{181} (2015) 1087. \href{https://doi.org/10.4007/annals.2015.181.3.5}{doi:10.4007/annals.2015.181.3.5}, \href{https://arxiv.org/abs/1202.2838}{arXiv:1202.2838}
+\bibitem{FST} P.~Furlan, G.~M.~Sotkov, I.~T.~Todorov, Two-dimensional conformal quantum field theory, \emph{Riv. Nuovo Cimento} \textbf{12} (1989) no.~6, 1. \href{https://doi.org/10.1007/BF02742979}{doi:10.1007/BF02742979}
+\bibitem{Mack} G.~Mack, Convergence of operator product expansions on the vacuum in conformal invariant quantum field theory, \emph{Commun. Math. Phys.} \textbf{53} (1977) 155. \href{https://doi.org/10.1007/BF01609130}{doi:10.1007/BF01609130}
+\bibitem{P2} Dang Van Viet, Convergence of the numerical conformal bootstrap II: islands of several scalars, manuscript with programs and Lean files (31 December 2026).
+\bibitem{RRTV} R.~Rattazzi, V.~S.~Rychkov, E.~Tonni, A.~Vichi, Bounding scalar operator dimensions in 4D CFT, \emph{J. High Energy Phys.} \textbf{12} (2008) 031. \href{https://doi.org/10.1088/1126-6708/2008/12/031}{doi:10.1088/1126-6708/2008/12/031}
+\bibitem{Arb} F.~Johansson, Arb: Efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017) 1281. \href{https://doi.org/10.1109/TC.2017.2690633}{doi:10.1109/TC.2017.2690633}
+\bibitem{Kac} V.~G.~Kac, Contravariant form for infinite-dimensional Lie algebras and superalgebras, in \emph{Group Theoretical Methods in Physics}, Lecture Notes in Physics \textbf{94}, Springer (1979) 441. \href{https://doi.org/10.1007/3-540-09238-2_102}{doi:10.1007/3-540-09238-2\_102}
+\bibitem{Lean} The mathlib Community, The Lean mathematical library, \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+\bibitem{DMS} P.~Di Francesco, P.~Mathieu, D.~S\'en\'echal, \emph{Conformal Field Theory}, Springer (1997). \href{https://doi.org/10.1007/978-1-4612-2256-9}{doi:10.1007/978-1-4612-2256-9}
+\bibitem{Behan} C.~Behan, Unitary subsector of generalized minimal models, \emph{Phys. Rev. D} \textbf{97} (2018) 094020. \href{https://doi.org/10.1103/PhysRevD.97.094020}{doi:10.1103/PhysRevD.97.094020}
+\bibitem{Dubedat} J.~Dub\'edat, Exact bosonization of the Ising model, preprint (2011). \href{https://arxiv.org/abs/1112.4399}{arXiv:1112.4399}
+\bibitem{HS} C.~Hongler, S.~Smirnov, The energy density in the planar Ising model, \emph{Acta Math.} \textbf{211} (2013) 191. \href{https://doi.org/10.1007/s11511-013-0102-1}{doi:10.1007/s11511-013-0102-1}
+\bibitem{CHI2} D.~Chelkak, C.~Hongler, K.~Izyurov, Correlations of primary fields in the critical Ising model, preprint (2021). \href{https://arxiv.org/abs/2103.10263}{arXiv:2103.10263}
+\bibitem{LRvR} P.~Liendo, L.~Rastelli, B.~C.~van Rees, The bootstrap program for boundary CFT$_d$, \emph{J. High Energy Phys.} \textbf{07} (2013) 113. \href{https://doi.org/10.1007/JHEP07(2013)113}{doi:10.1007/JHEP07(2013)113}
+\bibitem{McCoyWu} B.~M.~McCoy, T.~T.~Wu, Theory of Toeplitz determinants and the spin correlations of the two-dimensional Ising model. IV, \emph{Phys. Rev.} \textbf{162} (1967) 436. \href{https://doi.org/10.1103/PhysRev.162.436}{doi:10.1103/PhysRev.162.436}
+\bibitem{GBK} J.~Groeneveld, R.~J.~Boel, P.~W.~Kasteleyn, Correlation-function identities for general planar Ising systems, \emph{Physica A} \textbf{93} (1978) 138. \href{https://doi.org/10.1016/0378-4371(78)90214-5}{doi:10.1016/0378-4371(78)90214-5}
+\bibitem{ADTW} M.~Aizenman, H.~Duminil-Copin, V.~Tassion, S.~Warzel, Emergent planarity in two-dimensional Ising models with finite-range interactions, \emph{Invent. Math.} \textbf{216} (2019) 661. \href{https://doi.org/10.1007/s00222-018-00851-4}{doi:10.1007/s00222-018-00851-4}
+\bibitem{GHS} R.~B.~Griffiths, C.~A.~Hurst, S.~Sherman, Concavity of magnetization of an Ising ferromagnet in a positive external field, \emph{J. Math. Phys.} \textbf{11} (1970) 790. \href{https://doi.org/10.1063/1.1665211}{doi:10.1063/1.1665211}
+\bibitem{Aizenman82} M.~Aizenman, Geometric analysis of $\varphi^4$ fields and Ising models. Parts I and II, \emph{Commun. Math. Phys.} \textbf{86} (1982) 1. \href{https://doi.org/10.1007/BF01205659}{doi:10.1007/BF01205659}
+\bibitem{Reehorst} M.~Reehorst, Region bounds, error margins and certified positivity in the numerical conformal bootstrap; or the first mathematically rigorous bounds on the 3d Ising CFT critical exponents, preprint (14 October 2026). \href{https://arxiv.org/abs/2610.20701}{arXiv:2610.20701}
+\bibitem{SD} D.~Simmons-Duffin, The lightcone bootstrap and the spectrum of the 3d Ising CFT, \emph{J. High Energy Phys.} \textbf{03} (2017) 086. \href{https://doi.org/10.1007/JHEP03(2017)086}{doi:10.1007/JHEP03(2017)086}
+\end{thebibliography}
+\end{document}

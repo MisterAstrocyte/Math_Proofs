@@ -1,0 +1,14 @@
+second program: ext L=11 s in ['0', '1/20'] e in ['1/2', '9/10'] c < 7/10 : PROVED  parts of s: 4  boxes 21799  14 s
+second program: ext L=11 s in ['1/20', '7/100'] e in ['1/2', '9/10'] c < 7/10 : PROVED  parts of s: 2  boxes 11101  21 s
+second program: ext L=11 s in ['7/100', '2/25'] e in ['1/2', '9/10'] c < 7/10 : PROVED  parts of s: 2  boxes 12431  29 s
+second program: ext L=11 s in ['2/25', '9/100'] e in ['1/2', '9/10'] c < 7/10 : PROVED  parts of s: 2  boxes 10413  38 s
+second program: ext L=11 s in ['9/100', '19/200'] e in ['1/2', '9/10'] c < 7/10 : PROVED  parts of s: 1  boxes 5700  43 s
+second program: ext L=11 s in ['19/200', '39/400'] e in ['1/2', '9/10'] c < 7/10 : PROVED  parts of s: 1  boxes 5515  46 s
+second program: ext L=11 s in ['39/400', '1/10'] e in ['1/2', '9/10'] c < 7/10 : PROVED  parts of s: 1  boxes 7900  52 s
+second program: ext L=9 s in ['1/10', '53/500'] e in ['3/4', '9/10'] c < 7/10 : PROVED  parts of s: 1  boxes 3980  54 s
+second program: ext L=9 s in ['53/500', '14/125'] e in ['3/4', '9/10'] c < 7/10 : PROVED  parts of s: 1  boxes 4128  57 s
+second program: ext L=9 s in ['14/125', '59/500'] e in ['3/4', '9/10'] c < 7/10 : PROVED  parts of s: 1  boxes 4238  59 s
+second program: ext L=9 s in ['59/500', '61/500'] e in ['3/4', '9/10'] c < 7/10 : PROVED  parts of s: 1  boxes 4228  62 s
+second program: ext L=9 s in ['61/500', '63/500'] e in ['3/4', '9/10'] c < 7/10 : PROVED  parts of s: 1  boxes 4356  67 s
+second program: ext L=9 s in ['63/500', '13/100'] e in ['3/4', '9/10'] c < 7/10 : PROVED  parts of s: 1  boxes 4280  69 s
+all: True

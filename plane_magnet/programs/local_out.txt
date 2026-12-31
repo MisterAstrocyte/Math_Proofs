@@ -1,0 +1,12 @@
+c = 49/100  vacuum level 6 negative squares 1  level 12 9
+c = 51/100  vacuum level 6 negative squares 0  level 12 1
+m 29/10 d -1/2000 | sigma: level 4 neg 3  level 2 neg 1 (c-f>0: False ) | epsilon: level 3 neg 1  level 2 neg 1 (c-f>0: False )
+m 29/10 d 1/2000 | sigma: level 4 neg 2  level 2 neg 1 (c-f>0: False ) | epsilon: level 3 neg 2  level 2 neg 1 (c-f>0: False )
+m 299/100 d -1/2000 | sigma: level 4 neg 3  level 2 neg 1 (c-f>0: False ) | epsilon: level 3 neg 1  level 2 neg 1 (c-f>0: False )
+m 299/100 d 1/2000 | sigma: level 4 neg 2  level 2 neg 1 (c-f>0: False ) | epsilon: level 3 neg 2  level 2 neg 1 (c-f>0: False )
+m 301/100 d -1/2000 | sigma: level 4 neg 1  level 2 neg 0 (c-f>0: True ) | epsilon: level 3 neg 0  level 2 neg 0 (c-f>0: True )
+m 301/100 d 1/2000 | sigma: level 4 neg 0  level 2 neg 0 (c-f>0: True ) | epsilon: level 3 neg 1  level 2 neg 0 (c-f>0: True )
+m 31/10 d -1/2000 | sigma: level 4 neg 1  level 2 neg 0 (c-f>0: True ) | epsilon: level 3 neg 0  level 2 neg 0 (c-f>0: True )
+m 31/10 d 1/2000 | sigma: level 4 neg 0  level 2 neg 0 (c-f>0: True ) | epsilon: level 3 neg 1  level 2 neg 0 (c-f>0: True )
+claims agree with the signs at all test points: True
+f'(1/16)/2 = 984375000000000004/316406249999999999  f'(1/2)/2 ~ -1.7500000000000002

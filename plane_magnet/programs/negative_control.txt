@@ -1,0 +1,10 @@
+functional 1  as stated                                      -> True 
+functional 1  false claim: c < 0.49 (the magnet has 0.5)     -> False ('unit', 0.12015625)
+functional 1  false claim: spin 2 from 2 on                  -> False ('field', 2, 2.25)
+functional 1  false claim: epsilon from 1/10 on              -> False ('field', 0, 0.25)
+functional 1  one sign changed                               -> False ('field', 0, 0.75)
+functional 2  as stated                                      -> True 
+functional 2  false claim: c < 0.49 (the magnet has 0.5)     -> False ('unit', 0.12015625)
+functional 2  false claim: spin 2 from 2 on                  -> False ('field', 2, 2.25)
+functional 2  false claim: epsilon from 1/10 on              -> False ('field', 0, 0.25)
+functional 2  one sign changed                               -> False ('field', 0, 1.25)

@@ -1,0 +1,13 @@
+second program: box2 L=9 s in ['3/20', '4/25'] e in ['1', '2'] c < 6/7 : PROVED  parts of s: 1  boxes 3963  3 s
+second program: box2 L=9 s in ['4/25', '17/100'] e in ['1', '2'] c < 6/7 : PROVED  parts of s: 1  boxes 4031  6 s
+second program: box2 L=9 s in ['17/100', '9/50'] e in ['1', '2'] c < 6/7 : PROVED  parts of s: 3  boxes 14342  18 s
+second program: box2 L=9 s in ['9/50', '19/100'] e in ['11/10', '2'] c < 6/7 : PROVED  parts of s: 2  boxes 8833  27 s
+second program: box2 L=9 s in ['19/100', '39/200'] e in ['11/10', '53/40'] c < 6/7 : PROVED  parts of s: 2  boxes 9491  39 s
+second program: box2 L=9 s in ['39/200', '1/5'] e in ['11/10', '53/40'] c < 6/7 : PROVED  parts of s: 3  boxes 13693  59 s
+second program: box2 L=9 s in ['19/100', '1/5'] e in ['53/40', '31/20'] c < 6/7 : PROVED  parts of s: 1  boxes 3984  61 s
+second program: box2 L=9 s in ['19/100', '1/5'] e in ['31/20', '2'] c < 6/7 : PROVED  parts of s: 1  boxes 3862  64 s
+second program: box2 L=9 s in ['9/50', '37/200'] e in ['1', '11/10'] c < 6/7 : PROVED  parts of s: 2  boxes 9787  74 s
+second program: box2 L=11 s in ['37/200', '19/100'] e in ['1', '11/10'] c < 6/7 : PROVED  parts of s: 3  boxes 16173  96 s
+second program: box2 L=11 s in ['19/100', '39/200'] e in ['1', '11/10'] c < 6/7 : PROVED  parts of s: 4  boxes 23821  133 s
+second program: box2 L=11 s in ['39/200', '1/5'] e in ['1', '11/10'] c < 25/28 : PROVED  parts of s: 3  boxes 17744  149 s
+all: True

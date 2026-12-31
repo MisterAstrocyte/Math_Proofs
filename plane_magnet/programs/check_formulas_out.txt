@@ -1,0 +1,16 @@
+1. null vector equation: F1 0.0  F2 3.82e-31  (h=1/16);  F4 1.02e-31 (h=1/2);  <sigma sigma eps eps>: F3 0.0 (h=1/16)
+2. f(1-z)=M f(z), f1 f2 = sqrt z: largest error 2.47e-31
+3. formula (1.6) for four spins = our function: largest relative error at 20 random places 1.91e-31
+4. F1, F2 = 2F1 forms of Theorem 13 at x=3/4: error 9.86e-32  coefficient of z^2 in F1: 0.015625 =1/64= 0.015625
+5. vacuum level 6 states 4 rank at c=1/2: 3 (free fermion has 3 ) rank at c=7/10: 4
+5. vacuum level 12 states 21 rank at c=1/2: 11 (free fermion has 11 ) rank at c=7/10: 20
+   c=1/2, h=1/16, level 2: states 2 rank 1
+   c=1/2, h=1/16, level 4: states 5 rank 2
+   c=1/2, h=1/2, level 2: states 2 rank 1
+   c=1/2, h=1/2, level 3: states 3 rank 1
+6. c=1/2, h=5/3, level 3 (positive, negative, zero) squares: (2, 0, 1)
+6. c=1/2, h=5/3, level 4 (positive, negative, zero) squares: (3, 1, 1)
+   vacuum level 12 at c = 501/1000 signs (20, 1, 0)
+   vacuum level 12 at c = 11/20 signs (20, 1, 0)
+   vacuum level 12 at c = 3/5 signs (20, 1, 0)
+   vacuum level 12 at c = 69/100 signs (20, 1, 0)
