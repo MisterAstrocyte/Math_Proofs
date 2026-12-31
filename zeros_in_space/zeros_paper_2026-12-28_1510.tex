@@ -1,0 +1,437 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm,top=22mm,bottom=23mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\bd}{\partial}
+\newcommand{\Ext}{\mathrm{Ext}}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\artanh}{artanh}
+\hypersetup{pdftitle={Where the Lee-Yang zeros of the Ising magnet in space lie},pdfauthor={Viet Dang}}
+\title{Where the Lee--Yang zeros of the Ising magnet in space lie:\\ exact sums, proved windows, and every zero at low temperature}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+In a complex magnetic field the partition function of a magnet has zeros. For the Ising magnet they all lie on a circle, at angles $\theta_j$ (Lee and Yang 1952). How they are spread over the circle is not known in three dimensions, and we do not find a closed formula either. For the cubic lattice with coupling $K$ (divided by the temperature) we prove three partial answers. (1)~Every temperature: for $n$ below the shortest side $L$ of a periodic box the mean of $\cos n\theta_j$ over all zeros is a polynomial in $e^{-4K}$ with whole coefficients, the same for all such boxes and for the infinite magnet. These polynomials are classical. We turn the first 13 into proved limits for the share of the zeros in every arc; two boxes differ in this share by an explicit number of the order $1/L$. (2)~Above the critical temperature, $K<\Kc$: limits from both sides for the gap without zeros, and a proof that infinitely many of the polynomials are positive and infinitely many negative. So their largest zeros do not stay below any number smaller than $\Kc$, which is one half of an observation of Gaunt (1978). (3)~Low temperature, $K\ge0.7415$, less than $0.3$ of the critical temperature: a formula for the position of every single zero of every periodic box with sides of at least four atoms. Its explicit error becomes exponentially small with the side. The form of this formula is due to Biskup, Borgs, Chayes, Kleinwaks and Koteck\'y; the explicit numbers are new. The main step uses the circle theorem itself: for all fields inside and on the circle, a wall between up and down has at most the weight that it has without a field.
+
+Lean~4 has checked this main step for every finite network. The rest is proved on paper. Between $\Kc=0.2217$ and $K=0.7415$ only part~(1) holds.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:result}
+
+\emph{The question.} ``Derive the exact distribution of the Lee--Yang zeros analytically'' is one of the open questions about the three-dimensional Ising magnet. The zeros belong to complex values of the magnetic field, which no laboratory can switch on directly. But they decide what the magnet does in a real field: the free energy is a sum over the zeros, and a phase transition happens where zeros come close to a real field.
+
+\emph{Setting.} A periodic box $B$ is a block of the cubic lattice whose opposite sides are joined. It has $N$ atoms, and $L$ is its shortest side. Every atom $x$ has a spin $\sigma_x=\pm1$. The probability of a state is proportional to $\exp(K\sum\sigma_x\sigma_y+h\sum\sigma_x)$. The first sum runs over all pairs of neighbours; $K>0$ is the coupling and $h$ the field, both divided by the temperature. The critical coupling is $\Kc=0.221654626(5)$, a measured number~\cite{Ferrenberg2018}. We write $u=e^{-2K}$, $x=u^2=e^{-4K}$ and $z=e^{-2h}$. Let $S$ be the set of the atoms with spin down, $|S|$ their number, and $|\bd S|$ the number of bonds between $S$ and the other atoms. Up to a simple factor the partition function is the polynomial
+\begin{equation}\label{eq:P}
+P_B(z)=\sum_Sz^{|S|}u^{|\bd S|}=\prod_{j=1}^N\big(1-ze^{-i\theta_j}\big).
+\end{equation}
+By the circle theorem~\cite{LeeYang1952} all its $N$ zeros $e^{i\theta_j}$ have modulus~1. With $\theta$ also $-\theta$ is a zero. The field $h=0$ is the point $\theta=0$. For $0<\alpha<\pi$ let $F_B(\alpha)$ be the share of the zeros with $|\theta_j|\le\alpha$. For boxes that grow in all directions the distributions of the zeros converge to one distribution on the circle; $F(\alpha)$ is its share. The share in any arc inside $(0,\pi)$ is half a difference of two values of $F$.
+
+\emph{What is classical.} Three things in this paper are not ours. First, the free energy of the infinite magnet can be expanded in powers of $z$, and the coefficients are polynomials in $x$, the high-field polynomials. For the cubic lattice they are known up to order 13 since 1973~\cite{Sykes1973} and to order 15 since 1980~\cite{SykesHunter1980}. Up to a factor they are the Fourier coefficients of the distribution of the zeros. Second, this distribution is a positive measure, which gives inequalities; Bessis, Drouffe and Moussa~\cite{BDM1976} used this in 1976, also for the angle of the gap. Third, at low enough temperature every zero lies exponentially close to a solution of an explicit equation, for periodic boxes and a large class of models~\cite{BBCKK2000,BBCKK2004,BBCK2004}. Section~\ref{sec:open} says in detail what we add.
+
+\begin{theorem}[Every temperature]\label{th:sums}
+Let $K>0$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $n\ge1$ there is a polynomial $c_n(x)$ with whole coefficients such that the mean $\frac1N\sum_j\cos n\theta_j$ equals $c_n(x)$ for every periodic box with all sides larger than $n$. The Fourier coefficients of the distribution of the infinite magnet are the same numbers.
+\item Let $B$ and $B'$ have only sides of at least $L$; the infinite magnet is allowed for $B'$. Then for $0<\alpha<\pi$
+\[
+|F_B(\alpha)-F_{B'}(\alpha)|\le\frac{2\rho_{L-1}(\alpha)}L,\qquad \rho_n(\alpha)=1+2\sum_{k=1}^n\Big(1-\frac k{n+1}\Big)c_k(x)\cos k\alpha .
+\]
+Both shares lie in the same explicit window, given in Proposition~\ref{pr:window}, which has at most this width.
+\item For $h>0$ let $f_B=\frac1N\ln P_B$ be the free energy per atom (up to the sign and simple terms) and $m_B$ the magnetization per atom. With $z=e^{-2h}$
+\[
+|f_B-f_{B'}|\le\frac2L\,\frac{z^L}{1-z},\qquad |m_B-m_{B'}|\le\frac{4z^L}{1-z} .
+\]
+\end{enumerate}
+\end{theorem}
+
+The first polynomials are
+\begin{align*}
+c_1&=-x^3,\qquad c_2=-6x^5+7x^6,\qquad c_3=-45x^7+108x^8-64x^9,\\
+c_4&=-12x^8-332x^9+1314x^{10}-1620x^{11}+651x^{12}.
+\end{align*}
+So the mean of $\cos\theta_j$ over all zeros is exactly $-e^{-12K}$, for every periodic box with sides of at least two atoms, at every temperature. The number $\rho_n(\alpha)$ is a smoothed density of the zeros at $\alpha$; it is $1$ if the zeros are spread evenly. Part~(b) says that a cube of side $L$ knows the distribution of the infinite magnet up to about $2/L$, also at the critical temperature, as long as this density stays bounded. Part~(c) says that in a field the influence of the finite size falls at least like $e^{-2hL}$, whatever the temperature is.
+
+Table~\ref{tab:window} and Figure~\ref{fig:zeros} show the windows that follow from $c_1,\dots,c_{13}$. They are the best possible limits that these 13 numbers allow. The windows in the table are between $0.11$ and $0.18$ wide, except close to the gap. This is a rough picture, but a proved one.
+
+\begin{table}[t]
+\centering\small
+\caption{Proved windows for the share $F(\alpha)$ of the zeros with $|\theta|\le\alpha$, for every periodic box with sides of at least 14 atoms and for the infinite magnet. Computed in double precision; the polynomials that prove each limit were tested (Section~\ref{sec:tests}). Zeros that are spread evenly have $F=\alpha/180^\circ$ (last row).}\label{tab:window}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$K$ & $30^\circ$ & $60^\circ$ & $90^\circ$ & $120^\circ$ & $150^\circ$\\
+\midrule
+0.1 & 0.000--0.003 & 0.066--0.190 & 0.252--0.402 & 0.459--0.633 & 0.689--0.854\\
+0.2 & 0.059--0.174 & 0.208--0.341 & 0.373--0.523 & 0.556--0.703 & 0.742--0.884\\
+$\Kc$ & 0.072--0.188 & 0.222--0.355 & 0.385--0.534 & 0.565--0.710 & 0.747--0.886\\
+0.4 & 0.102--0.228 & 0.262--0.395 & 0.423--0.567 & 0.595--0.730 & 0.765--0.895\\
+\midrule
+even & 0.167 & 0.333 & 0.500 & 0.667 & 0.833\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_zeros.pdf}
+\caption{Proved limits and exact zeros. \textbf{a--c}~Share $F(\alpha)$ of the zeros with $|\theta|\le\alpha$, minus the value $\alpha/180^\circ$ for evenly spread zeros, at a hot, the critical and a cold temperature. Dark band: proved window for all boxes with sides of at least 14 atoms and for the infinite magnet, from $c_1,\dots,c_{13}$. Light band: window for all boxes with sides of at least 4 atoms, from $c_1,c_2,c_3$. Black steps: the exact 64 zeros of the periodic cube with $4\times4\times4$ atoms; they have to stay inside the light band only. \textbf{d}~The 32 zeros of this cube with $0<\theta<\pi$ at $K=0.8$: distance between the exact zero and three formulas, in units of the mean distance $2\pi/N$ of neighbouring zeros. The formula of Theorem~\ref{th:low} is far more precise than the proved limit (line).}\label{fig:zeros}
+\end{figure}
+
+\begin{theorem}[Above the critical temperature]\label{th:gap}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\theta_1$ be the smallest angle of a zero of a periodic box with all sides larger than $n$, or the edge of the gap of the infinite magnet. Then $\theta_{\mathrm{PR}}\le\theta_1\le\arccos X_n$. Here $X_n$ is the largest node of the quadrature rule of Gauss (for odd $n$), or of the rule of Radau with the fixed node $-1$ (for even $n$), that belongs to the moments $1,c_1,\dots,c_n$. The lower limit is a theorem of Peters and Regts~\cite{PetersRegts2020}: for $K<\artanh\frac15=0.2027$ let $\cos\varphi=(4-6u^2)/(2u)$; then $\theta_{\mathrm{PR}}\in(0,\pi)$ is, up to its sign and multiples of $2\pi$, the angle $-4\varphi+10\arg(1+ue^{i\varphi})$.
+\item Let $0<K<\Kc$. Then infinitely many of the numbers $c_n(x)$ are positive and infinitely many are negative. For large $K$ every $c_n$ is negative. So let $K_n$ be the largest $K$ with $c_n=0$; then $\limsup_{n\to\infty}K_n\ge\Kc$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:gap} shows the limits for the gap. (For small boxes fewer $c_n$ may be used: the periodic cube with $3\times3\times3$ atoms at $K=0.1$ has its first zero at $44.78^\circ$, between its limits $33.08^\circ$ and $80.92^\circ$.) Part~(b) says that the polynomials $c_n$, which are found by counting small groups of atoms, contain the critical temperature. We computed with exact fractions that $c_n$ has $n-1$ different zeros $K>0$ for $n=2,\dots,13$, and that the largest ones grow with $n$: $K_2,\dots,K_{13}=0.0385$, $0.0719$, $0.0910$, $0.1066$, $0.1170$, $0.1259$, $0.1328$, $0.1387$, $0.1436$, $0.1479$, $0.1516$, $0.1548$. All of $c_1,\dots,c_{13}$ are negative for $K\ge0.1549$. Gaunt~\cite{Gaunt1978} saw the same regularity in 1978 on several lattices and concluded that $K_n$ stays below $\Kc$ and tends to it. That all $c_n$ are negative for $K\ge\Kc$ is not proved.
+
+
+\begin{theorem}[Every zero at low temperature]\label{th:low}
+Let $K\ge0.7415$, so that $u\le u_1=0.227$. Let $a=0.04$, $A=0.3580$ and $G=3.4729$. Then the function
+\[
+\Phi(\theta)=\theta+2\sum_{n\ge1}\frac{c_n(x)}n\sin n\theta
+\]
+is continuous and does not fall (the series is meant in the sense of Abel), and $\Phi(\theta)/2\pi$ is the share of the zeros of the infinite magnet between $0$ and $\theta$. Let $B$ be a periodic box with $N$ atoms and all sides at least $L\ge4$, and
+\[
+D=\frac{3N}{4L}\,A\,\frac{r^{4L}}{1-r},\quad r=Gue^a,\qquad E=\frac{3aN}{4L}\Big(\frac u{u_1}\Big)^{4L}+\pi(e^D-1).
+\]
+If $D<\ln2$, then all zeros of $B$ are simple. Numbered by $0<\theta_1<\theta_2<\dots<\theta_N<2\pi$ they satisfy
+\begin{equation}\label{eq:main}
+\big|\,N\,\Phi(\theta_j)-(2j-1)\,\pi\,\big|\le E\qquad\text{for every }j=1,\dots,N .
+\end{equation}
+The sum in $\Phi$ may be cut off after $n=13$; this changes $\Phi$ by at most $2\varepsilon$ with $\varepsilon=\frac a{48}(u/u_1)^{36}$.
+\end{theorem}
+
+\begin{corollary}[Counting]\label{co:count}
+In the situation of Theorem~\ref{th:low} the number of zeros of $B$ in $(0,\theta]$ differs from $N\Phi(\theta)/2\pi$ by at most $\frac12+E/2\pi$, for every $\theta$.
+\end{corollary}
+
+So at low temperature the zeros are the solutions of one explicit equation, $\theta+2\sum c_n\sin(n\theta)/n=(2j-1)\pi/N$, up to an error that Table~\ref{tab:low} shows. For a cube with $10^3$ atoms at $K=1$ each of the 1000 zeros is known to within about $2\cdot10^{-11}$. The corollary says that the zeros of a cold box are extremely regular: in an arc that starts at $\theta=0$ the number of zeros stays within about one half of the smooth formula, no matter how many zeros there are. The numbers in the tables are rounded outwards.
+
+\begin{table}[t]
+\centering\small
+\begin{minipage}[t]{0.33\textwidth}
+\caption{Limits for the angle $\theta_1$ of the first zero, in degrees. Below: every box~\cite{PetersRegts2020}. Above: boxes with sides of at least 14 atoms. Both hold for the infinite magnet.}\label{tab:gap}
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+$K$ & below & above\\
+\midrule
+0.05 & 70.54 & 75.05\\
+0.10 & 33.08 & 40.72\\
+0.15 & 10.88 & 22.61\\
+0.20 & \phantom{0}0.11 & 15.27\\
+$\Kc$ & \phantom{0}0 & 14.11\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.62\textwidth}
+\caption{Proved error of~\eqref{eq:main} for cubes with side $L$, with the sum cut off after $n=13$, that is $E+2N\varepsilon$. On this scale neighbouring zeros have the distance $2\pi$. For large cubes the part $2N\varepsilon$ dominates.}\label{tab:low}
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$K$ & $T/T_{\mathrm c}$ & $L=4$ & $L=6$ & $L=10$ & $L=32$\\
+\midrule
+0.8 & 0.277 & $0.42$ & $0.13$ & $0.054$ & $0.81$\\
+0.9 & 0.246 & $1.2\cdot10^{-2}$ & $8.7\cdot10^{-4}$ & $2.8\cdot10^{-5}$ & $6.0\cdot10^{-4}$\\
+1.0 & 0.222 & $4.1\cdot10^{-4}$ & $6.5\cdot10^{-6}$ & $1.7\cdot10^{-8}$ & $4.5\cdot10^{-7}$\\
+1.2 & 0.185 & $5.7\cdot10^{-7}$ & $4.1\cdot10^{-10}$ & $8.0\cdot10^{-15}$ & $2.5\cdot10^{-13}$\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\section{The sums over the zeros}\label{sec:sums}
+
+\begin{proof}[Proof of Theorem~\ref{th:sums}(a)]
+Every atom has six bonds, so $|\bd S|=6|S|-2e(S)$, where $e(S)$ is the number of bonds inside $S$. With $y=zu^6$ and $q=u^{-2}$ we have $P_B=\sum_Sy^{|S|}q^{e(S)}$. For a moment give every atom $v$ its own variable $y_v$. For a set $W$ of atoms let $P_W$ be the sum over all $S\subset W$, and
+\[
+\varphi_W=\sum_{W'\subset W}(-1)^{|W|-|W'|}\ln P_{W'},\qquad\text{so that}\qquad\ln P_B=\sum_W\varphi_W .
+\]
+If one $y_v$ with $v\in W$ is set to zero, the terms of $\varphi_W$ cancel in pairs. So every monomial of $\varphi_W$ contains all $y_v$, $v\in W$, and $\varphi_W$ begins with the order $|W|$. If $W$ is not connected, $\ln P_{W'}$ is a sum over two separate parts and $\varphi_W=0$. Moreover $\varphi_W$ depends only on the bonds inside $W$.
+
+So the coefficient of $y^n$ in $\ln P_B$ needs only connected sets $W$ with at most $n$ atoms. If $n<L$, such a set leaves out at least one layer of atoms in each of the three directions. Cut the box open in these layers: $W$ then lies in the infinite lattice, with the same bonds. Every connected set of the infinite lattice with at most $n$ atoms, up to shifts, occurs exactly $N$ times. So the coefficient of $z^n$ in $\ln P_B$ is $N\ell_n$, where $\ell_n$ does not depend on $B$. By~\eqref{eq:P} this coefficient is $-\frac1n\sum_je^{-in\theta_j}=-\frac1n\sum_j\cos n\theta_j$. Hence $c_n=-n\ell_n$.
+
+The next paragraph writes $c_n$ as a sum with whole factors of numbers $n[y^n]\ln P$ for finite boxes with free ends. By Newton's identities these are polynomials in $q$ with whole coefficients. A term $y^nq^e$ is $z^nx^{3n-e}$, so $c_n$ is a polynomial in $x$. Finally, the distributions of the zeros of growing boxes have Fourier coefficients that converge, in fact become constant. So they converge weakly, and the limit has the coefficients $c_n$.
+\end{proof}
+
+\emph{How the polynomials were computed.} We used the finite lattice method~\cite{deNeefEnting1977}. Collect the sets $W$ by the smallest box $a\times b\times c$ around them, and let $w_{abc}$ be the sum of their $\varphi_W$. For a box with free ends $\ln P_{abc}=\sum(a-a'+1)(b-b'+1)(c-c'+1)w_{a'b'c'}$. So $w_{abc}$ is the second difference of $\ln P$ in all three directions, and $\ell_n$ is the sum of the coefficients of $y^n$ in $w_{abc}$ over all $a+b+c\le n+2$. For $n=13$ we counted all sets of at most 13 atoms with $e$ inner bonds in the 101 boxes that are needed, up to $4\times5\times6$, and took logarithms with exact integers. Only the box $5\times5\times5$ was too big for this. It has $a+b+c-2=13$, so only sets with exactly 13 atoms that touch all six sides count. Such a set is a tree, it contributes $13\,(q-1)^{12}$ to $n[y^n]w$, and there are $2\,256\,145$ of them. The same rule was tested on the other boxes of this kind.
+
+\section{Windows for the shares, and finite boxes in a field}\label{sec:windows}
+
+Let $T_k$ be the Chebyshev polynomials, $T_k(\cos\theta)=\cos k\theta$, and $X=\cos\theta$. The mean of $T_k(X)$ over the zeros is $c_k$.
+
+\begin{proposition}\label{pr:window}
+Let $B$ be a periodic box with all sides larger than $n$, or the infinite magnet, and $t=\cos\alpha$ with $0<\alpha<\pi$. Take a quadrature rule with nodes $x_i\in[-1,1]$ and weights $w_i>0$ such that $\sum_iw_iT_k(x_i)=c_k$ for $0\le k\le n$, where $c_0=1$. Let $t$ be one of the nodes, let $r$ other nodes lie inside $(-1,1)$ and $e$ nodes at the ends $\pm1$, with $2r+e=n$. Then
+\[
+\sum_{x_i>t}w_i\le F_B(\alpha)\le\sum_{x_i\ge t}w_i ,
+\]
+and the weight at $t$, which is the width of this window, is at most $2\rho_n(\alpha)/(n+1)$.
+\end{proposition}
+
+\begin{proof}
+This is the inequality of Chebyshev, Markov and Stieltjes; we include the short argument. Let $p$ be the polynomial of degree at most $n$ with $p(x_i)=1$ for $x_i\ge t$, $p(x_i)=0$ for $x_i<t$, and $p'(x_i)=0$ at the $r$ inner nodes other than $t$. These are $n+1$ conditions. If one of the two groups is empty, the claim is trivial. Otherwise $p'$ has by Rolle's theorem a zero between any two neighbouring nodes of the same group, $r+e-1$ in all, and in addition $r$ zeros at nodes. This is $2r+e-1=n-1$, the degree of $p'$. So $p'$ has no other zeros, and they are all simple. Therefore $p$ rises from the last node below $t$ up to $t$ and still rises at $t$, and it turns around at every other inner node. So $p\ge1$ on $[t,1]$ and $p\ge0$ on $[-1,t]$. Hence $F_B(\alpha)$ is at most the mean of $p(X)$ over the zeros. Since $p$ has degree $n$, this mean is $\sum w_ip(x_i)=\sum_{x_i\ge t}w_i$. For the lower limit take $p(t)=0$ instead.
+
+For the width, spread the weight of each node $\cos\theta$ evenly over $\theta$ and $-\theta$. This gives a measure on the circle with the Fourier coefficients $c_k$, $k\le n$. The kernel of Fej\'er, $\sum_{|k|\le n}(1-\frac{|k|}{n+1})e^{ik(\theta-\alpha)}$, is nowhere negative and equals $n+1$ at $\theta=\alpha$. Its integral with this measure is $\rho_n(\alpha)$. So half the weight at $t$ is at most $\rho_n(\alpha)/(n+1)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:sums}(b) and (c)]
+(b) Let $n=L-1$. The zeros of $B$ and of $B'$ have the same numbers $c_0,\dots,c_n$. If these numbers fix the distribution, the two shares are equal. Otherwise there is for every $t\in(-1,1)$ exactly one rule as in Proposition~\ref{pr:window}, or one with fewer nodes that gives equality; this is classical~\cite{KreinNudelman1977}. So both shares lie in the same window.
+
+(c) By~\eqref{eq:P} $f_B=-\sum_{n\ge1}c_n^Bz^n/n$ and $m_B=1+2\sum_{n\ge1}c_n^Bz^n$, where $c_n^B$ is the mean of $\cos n\theta_j$ for the box $B$. We have $c_n^B=c_n^{B'}$ for $n<L$ and $|c_n^B|\le1$ always. So the differences are at most $\sum_{n\ge L}2z^n/n$ and $\sum_{n\ge L}4z^n$.
+\end{proof}
+
+For the tables the rules were found and tested numerically. With 13 polynomials, part~(c) also gives the magnetization of the infinite magnet in a field, for example $m=0.93536(1)$ at $K=\Kc$, $h=0.5$ and $m=0.97958(1)$ at $h=1$, with a proved error.
+
+\section{The gap and the signs}\label{sec:gap}
+
+\begin{proof}[Proof of Theorem~\ref{th:gap}(a)]
+Let $n=2m-1$, and let $x_1<\dots<x_m=X_n$ be the nodes of the Gauss rule. Take $q(X)=\prod_{i<m}(X-x_i)^2$ and $p(X)=(X-x_m)\,q(X)$. The degree of $p$ is $n$, and it vanishes at all nodes, so its mean over the zeros is $0$. Suppose that $\cos\theta_j<x_m$ for all zeros. Then $p\le0$ at all of them, so $p=0$ at all of them, and they all lie at $x_1,\dots,x_{m-1}$. Then the mean of $q$ would be $0$. But the rule gives $w_mq(x_m)>0$. So some zero has $\cos\theta_j\ge X_n$. For the infinite magnet replace ``zero'' by ``point of the support''. For even $n$ multiply $p$ and $q$ by $1+X$. The lower limit holds because in a periodic box every atom has six bonds, and the theorem of~\cite{PetersRegts2020} is about all networks with at most six bonds at an atom.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:gap}(b)]
+For $K<\Kc$ there is a gap: a disc around $h=0$ contains no zero of any finite block with free ends~\cite{JiangNewman2023}. Blocks with free ends have the same limit distribution $\mu$ as periodic boxes, because the numbers $c_n$ of a block differ from ours only by the atoms near the surface. So $\mu$ has no mass near $\theta=0$.
+
+Let $g(z)=\sum_{n\ge1}c_nz^n$, and suppose that $c_n\le0$ for all large $n$, or $c_n\ge0$ for all large $n$. Because $|c_n|\le1$, the radius of convergence is $R\ge1$. By Pringsheim's theorem the point $z=R$ is singular. On the other hand
+\[
+1+2g(z)=\int\frac{e^{i\theta}+z}{e^{i\theta}-z}\,d\mu(\theta)
+\]
+is analytic at $z=1$, because $\mu$ has no mass near $\theta=0$. So $R>1$. Then $\mu$ has the density $\frac1{2\pi}(1+2\re g(e^{i\theta}))$, which is a real-analytic function on the whole circle. It vanishes in the gap, so it vanishes everywhere. This contradicts that $\mu$ has mass~1. So both signs occur infinitely often.
+
+For large $K$, that is small $u$, look at the lowest power of $u$. Let $a_k$ be the coefficients of $P_B$ for a large box. By Newton's identities $Nc_n$ is $-na_n$ plus a sum of products $a_{n_1}a_{n_2}\cdots$ with $n_1+n_2+\dots=n$ and at least two factors. If two separate groups of atoms are pushed together until they touch, $|\bd S|$ falls by at least~2. So $a_n$ contains a lower power of $u$ than all the products, and its coefficients are positive. Hence $c_n<0$ for large $K$. Now let $K'<\Kc$. For infinitely many $n$ we have $c_n>0$ at $K'$, and so $c_n$ has a zero $K_n>K'$.
+\end{proof}
+
+\section{Walls and the circle theorem}\label{sec:walls}
+
+This section prepares Theorem~\ref{th:low}. The atoms sit in the middle of unit cubes. A \emph{plaquette} is the unit square between two neighbouring cubes, so $\bd S$ is a set of plaquettes. Every edge of the cubes touches four plaquettes and four cubes. Of the four plaquettes at an edge, $\bd S$ contains $0$, $2$ or $4$, because along a small circle around the edge the spin changes its sign an even number of times.
+
+\emph{Contours in the infinite lattice.} Two plaquettes with a common edge are called connected. A \emph{contour} $\gamma$ is a finite connected set of plaquettes that contains $0$, $2$ or $4$ plaquettes at every edge; $|\gamma|$ is their number. Two contours without a common edge \emph{do not touch}. For a finite set $S$ the set $\bd S$ falls into contours that do not touch. Conversely, every contour is the boundary of exactly one finite set $S_\gamma$. A contour cuts the atoms into one infinite part $\Ext(\gamma)$ and finite parts $I$. Each finite part lies completely in $S_\gamma$ (we call it minus) or completely outside (plus).
+
+\emph{Contours that do not touch are nested or separate.} Let $\gamma$ and $\gamma'$ not touch. At an edge of $\gamma'$ there is no plaquette of $\gamma$, so the four cubes around it lie in the same part of $\gamma$. Since $\gamma'$ is connected, all of $\gamma'$ lies in one part of $\gamma$. Suppose this is a finite part $I$. Then $\gamma'$ does not surround any piece of $\gamma$: the infinite part $\Ext(\gamma)$ contains no plaquette of $\gamma'$, so it lies in $\Ext(\gamma')$; and $\gamma$, which borders on $\Ext(\gamma)$ and lies in one part of $\gamma'$, lies in $\Ext(\gamma')$ too. (If $\gamma$ passed from inside to outside of $\gamma'$, it would do so at an edge, and there $\gamma'$ would have a plaquette.) So the contours of $\bd S$ are ordered by inclusion, and what happens in one finite part does not depend on the others.
+
+\emph{The sum over what is inside.} Let $I$ be a finite part of $\gamma$, and $I_0\subset I$ the atoms whose cubes have no edge in common with $\gamma$. Contours inside $I$ that do not touch $\gamma$ are the boundaries $\bd S'$ with $S'\subset I_0$. Indeed, if the cube of an atom of $S'$ has an edge in common with $\gamma$, then not all four cubes at this edge belong to $I$, so not all belong to $S'$, and $\bd S'$ has a plaquette there. Let
+\[
+P_I(z)=\sum_{S'\subset I_0}z^{|S'|}u^{|\bd S'|} .
+\]
+If $I$ is a plus part, the atoms inside contribute $P_I(z)$. If it is a minus part, the atoms of $S'$ are the ones that point up, and the contribution is $z^{|I|}P_I(1/z)$. We take out a factor $P_I(z)$ in both cases and repeat the step inside. The result is, for every finite set $\Lambda$ of atoms,
+\begin{equation}\label{eq:gas}
+\sum_{S\subset\Lambda}z^{|S|}u^{|\bd S|}=\sum_{\{\gamma_1,\gamma_2,\dots\}}\prod_iw(\gamma_i),\qquad
+w(\gamma)=u^{|\gamma|}\prod_{I\text{ minus}}\frac{z^{|I|}P_I(1/z)}{P_I(z)} .
+\end{equation}
+The sum on the right runs over all sets of contours that pairwise do not touch and that come from sets $S\subset\Lambda$.
+
+\begin{lemma}[Weight of a wall]\label{le:weight}
+Let $0<u<1$. For all complex $z$ with $|z|<1$ we have $P_I(z)\ne0$ and $|z^{|I_0|}P_I(1/z)|\le|P_I(z)|$. For $|z|=1$ the two sides are equal. So $|w(\gamma)|\le u^{|\gamma|}$ for all $|z|\le1$, at every temperature.
+\end{lemma}
+
+\begin{proof}
+$P_I$ is the partition function of the atoms $I_0$ with fixed spins up around them. Give the atom $v$ the variable $z_v=zu^{b_v}$, where $b_v$ is the number of its bonds that leave $I_0$. In this form the theorem of Lee and Yang says that the partition function is not zero as long as all $|z_v|<1$, so $P_I(z)\neq0$ for $|z|<1$. Let $\zeta$ run through the zeros of $P_I$; then $|\zeta|\ge1$. $P_I$ has real coefficients and the degree $|I_0|$. With its highest coefficient $\kappa$
+\[
+|P_I(z)|=|\kappa|\prod_\zeta|z-\zeta|,\qquad |z^{|I_0|}P_I(1/z)|=|\bar z^{|I_0|}P_I(1/\bar z)|=|\kappa|\prod_\zeta|1-\bar z\zeta| .
+\]
+For $|z|\le1\le|\zeta|$ we have $|z-\zeta|^2-|1-\bar z\zeta|^2=(1-|z|^2)(|\zeta|^2-1)\ge0$, with equality for $|z|=1$. This proves the inequality. In $w(\gamma)$ there remains the factor $z^{|I|-|I_0|}$, which is at most~1. Zeros of $P_I$ with $|z|=1$ cancel in the quotient, which is defined there as the limit from inside.
+\end{proof}
+
+At $h=0$ the bound $u^{|\gamma|}$ is the usual weight of Peierls. The theory of Pirogov and Sinai, which~\cite{BBCK2004} uses for a large class of models, controls such quotients by an induction over the size of the contours. Here the circle theorem does it in one step, without a loss in the constants. If $I_0$ is empty for all minus parts, then $w(\gamma)=u^{|\gamma|}z^{|S_\gamma|}$. This is always so for $|S_\gamma|\le18$, because an atom of $I_0$ has all its 18 neighbours across faces and edges in~$I$.
+
+\begin{lemma}[Number of walls]\label{le:count}
+At most $A\,G^b$ contours with $b$ plaquettes contain a given plaquette, with $G=3.4729$, $A=0.3580$. This holds in the infinite lattice and in every periodic box with sides of at least three atoms.
+\end{lemma}
+
+\begin{proof}
+Let $p=0.32103\ldots$ be the solution of $3p+p^3/(1-p^2)=1$. We build $\gamma$ step by step from the given plaquette. In every step take the first edge, in a fixed order, that has a known plaquette of $\gamma$ and has not been treated yet. Decide for the other plaquettes at this edge whether they belong to $\gamma$. If one is known, there are at most three ways to add exactly one, and one way to add three. If two are known and two are undecided, one can add none or both. If three are known, the fourth is forced. Give these decisions the probabilities $p$ (each single one), $p^3/(1-p^2)$ (three), $1-p^2$ (none), $p^2$ (both), and $1$ (forced). In each step the probabilities add up to at most~1. So the sum over all $\gamma$ of the product of the probabilities of their decisions is at most~1.
+
+Let $n_1,n_3,m_2,f$ be the numbers of steps that add one, three, both, and the forced one, and $m_0$ the number of steps that add none although two were undecided. Then $b=1+n_1+3n_3+2m_2+f$. The contour has $2b-e_4$ edges, where $e_4\ge n_3+m_2+f$ is the number of edges with four plaquettes. Each step treats one edge, so $m_0\le2b-e_4-n_1-n_3-m_2-f\le b+1+n_3-f$. Inserting this and $n_1=b-1-3n_3-2m_2-f$ one finds that the product of the probabilities is at least $p^{b-1}(1-p^2)^{b+1}$. So the number of these contours is at most $p^{1-b}(1-p^2)^{-b-1}=A\,G^b$ with $G=1/(p(1-p^2))$ and $A=p/(1-p^2)$.
+\end{proof}
+
+For small contours we use exact numbers. In the infinite lattice the number of contours with $b$ plaquettes, per atom, is
+\[
+\begin{array}{c|cccccccccc}
+b&6&8&10&12&14&16&18&20&22&24\\\hline
+C_b&1&0&3&6&15&51&133&426&1248&3892
+\end{array}
+\]
+and $C_b=0$ for odd $b$. We counted all sets $S$ of at most 8 atoms; this is enough, because $|\bd S|\ge6|S|^{2/3}$ by the inequality of Loomis and Whitney~\cite{LoomisWhitney1949}. A given plaquette lies in $bC_b/3$ of them. With $v=u_1e^a$ let
+\[
+s(v)=\sum_{b\le24}\frac{bC_b}3v^b+A\sum_{b=26,28,\dots}(Gv)^b .
+\]
+For $u_1=0.227$ and $a=0.04$ we get $4\,s(v)=0.0270<a$.
+
+\begin{lemma}[Convergence]\label{le:kp}
+Let $u\le u_1$ and $|z|\le1$. The logarithm of a sum over sets of contours as in~\eqref{eq:gas}, in the infinite lattice or in a periodic box, is an absolutely convergent sum $\sum_Xg_X(z)$ over clusters $X$. A cluster is a finite family of contours, possibly with repetitions, that is connected by touching. Let $G_X$ be the bound for $|g_X|$ that one gets with $u^{|\gamma|}$ in place of $w(\gamma)$, and $|X|$ the sum of all $|\gamma|$ in $X$.
+\begin{enumerate}[label=(\roman*)]
+\item Let $\Gamma$ be a finite union of contours that do not touch. The sum of $G_X$ over all clusters that contain a contour touching $\Gamma$ is at most $a|\Gamma|$.
+\item The sum of $G_X$ over all clusters with $|X|\ge b$, per atom, is at most $\frac{3a}{4b}(u/u_1)^b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Every plaquette has four edges, and every edge of $\Gamma$ has at least two plaquettes of $\Gamma$. So $\Gamma$ has at most $2|\Gamma|$ edges. A contour that passes through a given edge has at least two of the four plaquettes there. So the sum of $u_1^{|\gamma|}e^{a|\gamma|}=v^{|\gamma|}$ over all contours through one edge is at most $\frac42s(v)$, and
+\[
+\sum_{\gamma\text{ touches }\Gamma}u_1^{|\gamma|}e^{a|\gamma|}\le2|\Gamma|\cdot2\,s(v)\le a|\Gamma| .
+\]
+For $\Gamma=\gamma_0$, a single contour, this is the condition of Koteck\'y and Preiss~\cite{KoteckyPreiss1986}. It gives the convergence, and in the form of~\cite[Theorem~5.4]{FriedliVelenik2017} it gives for every contour $\gamma$
+\begin{equation}\label{eq:kp}
+\sum_X n_\gamma(X)\,G_X\le u_1^{|\gamma|}e^{a|\gamma|}\qquad\text{at }u=u_1,
+\end{equation}
+where $n_\gamma(X)$ is the number of times that $\gamma$ occurs in $X$. Statement~(i) follows by summing~\eqref{eq:kp} over all $\gamma$ that touch $\Gamma$; for $u<u_1$ all $G_X$ are smaller. For~(ii) count each cluster at its plaquettes. There are three plaquettes per atom, and a cluster is counted $|X|\ge b$ times. The clusters at one plaquette contribute at most the sum of~\eqref{eq:kp} over the contours through it, that is at most $s(v)\le a/4$. Finally $G_X$ at $u$ is $(u/u_1)^{|X|}$ times $G_X$ at $u_1$.
+\end{proof}
+
+Let $f(z)$ be the sum of $g_X(z)$ over all clusters of the infinite lattice, per atom. It is analytic for $|z|<1$ and continuous for $|z|\le1$.
+
+\section{Proof of Theorem~\ref{th:low}}\label{sec:low}
+
+\emph{Step 1: small and large contours in a box.} In a periodic box $B$ with sides of at least 4 the contours are defined as before. In a layer of atoms look at the plaquettes between two atoms of the same layer. A contour is \emph{small} if for each of the three directions there is a layer in which it has no such plaquette; otherwise it is \emph{large}.
+
+A small contour can be cut open along these free layers and then lies in the infinite lattice. Its part $\Ext(\gamma)$ is the part that contains the free layers. (These layers meet each other, so they lie in the same part.) If a contour $\gamma'$ that does not touch $\gamma$ lies in a finite part of $\gamma$, then it has no plaquette in the free layers of $\gamma$, so it is small, and as in Section~\ref{sec:walls} $\Ext(\gamma)$ lies in $\Ext(\gamma')$, and so does $\gamma$. So the nesting and the weights $w(\gamma)$ are the same as in the infinite lattice. A given plaquette or edge also lies in no more small contours than in the infinite lattice, so Lemma~\ref{le:kp} holds for sums over small contours in the box.
+
+A large contour has at least $4L$ plaquettes. To see this, take a direction in which it has plaquettes in every layer. In one layer these plaquettes, seen from above, are edges of a closed square grid with sides of at least~4. At each point of this grid they come in even numbers, because the four plaquettes at the vertical edge there are exactly the four that belong to this layer. So they contain a closed line, and a closed line on such a grid has at least four edges, whether it surrounds a square or runs around the box. There are at least $L$ layers. In the same way: a cluster of small contours that cannot be cut open as a whole has $|X|\ge4L$. All other clusters are the same as in the infinite lattice, $N$ copies of each.
+
+\emph{Step 2: three kinds of states.} If all contours $\gamma_i$ of $\bd S$ are small, let $S^+$ be the set of all atoms that lie in an odd number of the sets $S_{\gamma_i}$. Then $S^+$ and $S$ have the same boundary. A boundary fixes the set up to its complement, because one can walk from atom to atom and the spin changes exactly where one crosses a plaquette of the boundary. So $S=S^+$ or $S$ is the complement of $S^+$. Let $Z^+(z)$ be the sum over all sets $S^+$; by the last section it is the sum over all sets of small contours that do not touch, with the weights $w$. Then
+\begin{equation}\label{eq:three}
+P_B(z)=Z^+(z)+z^NZ^+(1/z)+Z^{\mathrm{large}}(z),
+\end{equation}
+where the last term collects all $S$ with at least one large contour. By Lemma~\ref{le:kp}(ii) and Step~1
+\begin{equation}\label{eq:eta}
+|\ln Z^+(z)-Nf(z)|\le\eta:=2N\cdot\frac{3a}{16L}\Big(\frac u{u_1}\Big)^{4L}\qquad(|z|\le1).
+\end{equation}
+
+\emph{Step 3: large contours do not matter.} Let $|z|=1$. Fix the set $\Gamma\ne\emptyset$ of the large contours of $S$. They cut the box into parts $R$. Leave out the small contours of $S$, that is, replace $S$ by the set of atoms that lie in an odd number of the sets $S,S_{\gamma_1},S_{\gamma_2},\dots$. The boundary of this set is exactly $\Gamma$, so every part $R$ has one sign, and the signs on both sides of a plaquette of $\Gamma$ are opposite. The box is connected, so the sign of one part fixes all others. This leaves two choices. A small contour that does not touch $\Gamma$ lies in one part $R$, together with its finite parts, since the contours in its finite parts are small. So the small contours in different parts are independent. A plus part contributes $Z_R(z)$, the sum over sets of small contours in $R$ that do not touch each other or $\Gamma$. A minus part contributes $z^{|R|}Z_R(1/z)$. Both have the same modulus, since $Z_R$ has real coefficients and $|z|=1$. The product of all $Z_R$ is the exponential of the sum of $g_X$ over the clusters in which no contour touches $\Gamma$. By Lemma~\ref{le:kp}(i) its modulus is at most $|Z^+(z)|\,e^{a|\Gamma|}$. Therefore
+\[
+|Z^{\mathrm{large}}|\le2|Z^+|\sum_{\Gamma\ne\emptyset}(ue^a)^{|\Gamma|}\le2|Z^+|\Big(\exp\sum_{\gamma\text{ large}}(ue^a)^{|\gamma|}-1\Big)\le2|Z^+|(e^D-1).
+\]
+In the last step we counted each large contour at its $|\gamma|\ge4L$ plaquettes, of $3N$ in all, and used Lemma~\ref{le:count}.
+
+\emph{Step 4: the zeros.} For $z=e^{i\theta}$ the number $z^{-N/2}P_B(z)$ is real, and the first two terms of~\eqref{eq:three} give twice the real part of $z^{-N/2}Z^+(z)$. So
+\[
+z^{-N/2}P_B(z)=2|Z^+|\big(\cos\psi(\theta)+\delta(\theta)\big),\qquad \psi(\theta)=\im\ln Z^+(e^{i\theta})-\frac{N\theta}2,\qquad|\delta|\le e^D-1<1 .
+\]
+The function $\psi$ is continuous with $\psi(0)=0$ and $\psi(2\pi)=-N\pi$. For $k=0,\dots,N$ let $t_k$ be the first angle with $\psi=-k\pi$. At $t_k$ the function has the sign $(-1)^k$. So there is a zero in each of the $N$ intervals $(t_{k-1},t_k)$. There are only $N$ zeros, so each interval contains exactly one, $\theta_k$, and it is simple. Let $s$ be the last angle before $t_k$ with $\psi=-(k-1)\pi$. The sign changes between $s$ and $t_k$, so $\theta_k$ lies there, and $-k\pi<\psi(\theta_k)<-(k-1)\pi$. At $\theta_k$ we have $|\cos\psi|=|\delta|\le e^D-1$, so $\psi(\theta_k)$ differs from $-(k-\frac12)\pi$ by at most $\arcsin(e^D-1)\le\frac\pi2(e^D-1)$. With~\eqref{eq:eta} and
+\[
+\Phi(\theta):=\theta-2\im f(e^{i\theta})
+\]
+we have $|\psi+\frac N2\Phi|\le\eta$. This gives~\eqref{eq:main} with $E=2\eta+\pi(e^D-1)$.
+
+\emph{Step 5: $\Phi$ is the function of the theorem.} A set with fewer than $L$ atoms leaves out a layer in each direction. So it has only small contours, and it is $S^+$ and not the complement, since the free layers do not belong to it. So $P_B$ and $Z^+$ agree up to the order $z^{L-1}$, and so do their logarithms. By~\eqref{eq:eta}, for growing cubes $\frac1N\ln Z^+$ converges to $f$ uniformly on the disc, so the coefficients converge too. For fixed $n$ the coefficient of $z^n$ in $\frac1N\ln P_B$ is $\ell_n$ as soon as $L>n$. Hence $f(z)=\sum\ell_nz^n=-\sum c_nz^n/n$ for $|z|<1$, and since $f$ is continuous on the closed disc, $\Phi(\theta)=\theta+2\sum c_n\sin(n\theta)/n$ in the sense of Abel. By the same formula $\Phi(\theta)/2\pi$ is the share of the infinite magnet between $0$ and $\theta$, at first at its points of continuity, and then everywhere because $\Phi$ is continuous. So $\Phi$ does not fall.
+
+\emph{Step 6: cutting off the sum.} Let $V(X)$ be the sum of $|S_\gamma|$ over the contours in $X$. Clusters with $V(X)\le18$ contribute exactly one power, a multiple of $z^{V(X)}$ (Section~\ref{sec:walls}). All others begin with the order $V(X)$. So $\sum_{n\ge14}\ell_nz^n$ is exactly the sum of $g_X$ over the clusters with $V(X)\ge14$. These have $|X|\ge\sum6|S_\gamma|^{2/3}\ge6\cdot14^{2/3}>34.8$, hence $|X|\ge36$ since all $|\gamma|$ are even. By Lemma~\ref{le:kp}(ii) the sum is at most $\frac{3a}{4\cdot36}(u/u_1)^{36}=\varepsilon$ on the closed disc. \hfill$\square$
+
+\begin{proof}[Proof of Corollary~\ref{co:count}]
+If $\theta_j\le\theta<\theta_{j+1}$, then $(2j-1)\pi-E\le N\Phi(\theta_j)\le N\Phi(\theta)\le N\Phi(\theta_{j+1})\le(2j+1)\pi+E$. For $j=0$ and $j=N$ use $\Phi(0)=0$ and $\Phi(2\pi)=2\pi$.
+\end{proof}
+
+To pass from $\Phi$ to the angles: the sum $\Phi_{13}$ up to $n=13$ has a slope of at least $1-2\sum_{n\le13}|c_n|$, which is larger than $0.9997$ for $K\ge0.7415$. So $\theta_j$ differs from the solution of $\Phi_{13}(\theta)=(2j-1)\pi/N$ by at most $1.0004\,(E/N+2\varepsilon)$.
+
+\section{Checks with numbers}\label{sec:tests}
+
+The program \texttt{check.py} repeats all numbers of this paper.
+
+\emph{Polynomials.} In periodic boxes of $3\times3\times3$ up to $5\times5\times5$ atoms we counted all sets of up to 3 or 4 atoms directly. The mean of $\cos n\theta_j$ is $c_n$ for $n<L$, and it is different for $n=L$ wherever we tested this. The sum $1+2\sum c_n$, sorted by powers of $x$, agrees up to $x^{18}$ with the known low-temperature series of the magnetization~\cite{GuttmannEnting1993}, as listed in~\cite{Theorems}. The numbers $C_6,\dots,C_{16}$ give the first orders $x^3+3x^5-\frac72x^6+15x^7-33x^8$ of the free energy at $h=0$, the same as the $c_n$.
+
+\emph{Zeros.} For the periodic cube with $4\times4\times4$ atoms at $K=0.15$, $\Kc$, $0.8$, $1$ and in nine cases with $3\times3\times M$ atoms, $M\le16$, all windows hold at 69 angles. In the cube the largest value of $|N\Phi_{13}(\theta_j)-(2j-1)\pi|$ is $6.2\cdot10^{-10}$ at $K=0.8$ and $1.1\cdot10^{-12}$ at $K=1$, where the proved limits are $0.42$ and $4.1\cdot10^{-4}$. Evenly spread zeros would give $8.7\cdot10^{-3}$ and $7.9\cdot10^{-4}$. So the formula is much better than what we can prove (Figure~\ref{fig:zeros}d).
+
+\emph{What is exact.} The coefficients $c_n$, the numbers $C_b$ and the number of zeros of the $c_n$ are exact. The windows are computed in double precision. For the windows of Table~\ref{tab:window} the polynomials $p$ of Proposition~\ref{pr:window} were built and tested on $40\,001$ points; the largest defect was below $10^{-14}$. This is not interval arithmetic.
+
+\section{What Lean has checked}\label{sec:lean}
+
+The file \texttt{Weights.lean} contains the core of Lemma~\ref{le:weight} for an arbitrary finite network. Every bond $e$ has a factor $u_e\in[0,1]$ for unequal spins, and every atom $v$ a factor $w_v\in[0,1]$ for a spin that differs from its surroundings. The partition functions with all outside spins up or down, $Z_{\mathrm{up}}(z)$ and $Z_{\mathrm{down}}(z)$, are finite sums over all states. Lean~4~\cite{Lean2021} with its library Mathlib~\cite{Mathlib2020} has checked, for complex $z$: $Z_{\mathrm{up}}(z)\ne0$ for $|z|<1$ (\texttt{plus\_ne\_zero}, from the circle theorem in the file of an earlier paper~\cite{Scaling}); $Z_{\mathrm{down}}(z)=z^nZ_{\mathrm{up}}(1/z)$ for $n$ atoms and $z\neq0$ (\texttt{minus\_eq}); $|Z_{\mathrm{down}}(z)|\le|Z_{\mathrm{up}}(z)|$ for $|z|\le1$ (\texttt{weight\_le}), with equality for $|z|=1$ (\texttt{weight\_circle}). The proofs use only the three standard axioms of Lean. Lean has \emph{not} checked the geometry of the contours, Lemmas~\ref{le:count} and~\ref{le:kp}, and the theorems themselves.
+
+\section{What was known, what is new, what is open}\label{sec:open}
+
+\emph{Known.} Section~\ref{sec:result} names the three classical ingredients. Our polynomials were computed independently and are not new. Kortman and Griffiths~\cite{KortmanGriffiths1971} drew the density of the zeros from such series by extrapolation, and the whole coefficients give more inequalities~\cite{BBM1979}. So the upper limit in Theorem~\ref{th:gap}(a) is a known method with more polynomials, and the lower limit is the theorem of~\cite{PetersRegts2020}. That a gap exists exactly for $K<\Kc$ was proved in~\cite{JiangNewman2023}.
+
+The regularity of the numbers $K_n$ is Gaunt's observation~\cite{Gaunt1978}: in our notation $K_n<\Kc$, $\Kc-K_n$ falls like $n^{-1/\Delta}$ with the gap exponent $\Delta$, and $c_n$ has $n-1$ zeros. We prove only that $K_n$ cannot stay away from $\Kc$ from below. A preprint of Zhang~\cite{Zhang2026}, which nobody has refereed, proves for the endless tree of Bethe that all coefficients have one sign at and below the critical temperature, and infinitely many the other sign at each higher temperature; it calls the first question open for the lattices $\Z^d$. We could read only the abstract, so the paper may also mention the easier half for $\Z^d$.
+
+For low temperatures the equation for the zeros, the exponentially small error and the first term, $\theta_j\approx(2j-1)\pi/N+2x^3\sin((2j-1)\pi/N)$, are in~\cite{BBCKK2000}, with the general theory in~\cite{BBCKK2004,BBCK2004}. There the temperature has to be ``low enough'', without a number. For zeros very close to $h=0$ see~\cite{Scaling}. A preprint of December 2026~\cite{LLQS2026} announces an exact solution as a series of polynomials with whole coefficients. We did not check it and use nothing from it.
+
+\emph{New, as far as we know.} The windows for the shares as a statement about all boxes at every temperature, with the comparison of two boxes in Theorem~\ref{th:sums}(b); the bound~(c) for finite boxes in a field; Theorem~\ref{th:gap}(b) for the lattice $\Z^3$ (the proof works in every dimension $d\ge2$); Lemma~\ref{le:weight} with its check by Lean, and its use to replace the induction over contours; and in Theorem~\ref{th:low} the explicit range of temperatures, the explicit errors, the 13 polynomials instead of the first term, the numbering of the zeros and Corollary~\ref{co:count}. Our search of the literature (about 25 queries) does not prove priority.
+
+\emph{Open.} A formula for the density of the zeros at every temperature. Between $\Kc$ and $K=0.7415$ we have only the windows. The number $0.7415$ comes from the rough count in Lemma~\ref{le:count}; we expect that the formula holds much closer to $\Kc$. We have no proof that all $c_n$ are negative for $K\ge\Kc$. We say nothing about how the density behaves at the edge of the gap or, at the critical temperature, near $\theta=0$. There one expects a power law with the dimension of the spin field. A preprint by Huang~\cite{Huang2026}, largely written by an AI and without an independent review, claims that the critical spin field on the cubic lattice has a continuum limit with a dimension strictly between $1/2$ and $3/4$. We have not checked it and use nothing from it.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic. This paper belongs to number~9, ``exact Lee--Yang zero distribution''. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 28 December 2026. A second session of the same AI model has read the proofs critically. No human expert has checked them yet.
+
+Of the papers~\cite{Sykes1973,SykesHunter1980,BDM1976,BBM1979,KortmanGriffiths1971,Gaunt1978,Zhang2026,LLQS2026} we read only the abstracts, of~\cite{BBCKK2004,Huang2026} the summary on the page of the preprint, and of~\cite{BBCKK2000,BBCK2004,PetersRegts2020,JiangNewman2023} the parts that we asked for, through an automatic summary of the text. The theorem from~\cite{FriedliVelenik2017} was compared with the authors' version of the book. The works~\cite{deNeefEnting1977,GuttmannEnting1993,KreinNudelman1977,KoteckyPreiss1986,LoomisWhitney1949,LeeYang1952} are quoted from general knowledge with checked bibliographic data, and so is the theorem of Pringsheim.
+
+The folder \texttt{lean} contains the proof for Lean and explains how to run it. The folder \texttt{programs} contains \texttt{check.py}, which repeats all numbers, its output, the counting programs in C, and their results. All 13 polynomials are in \texttt{programs/data/c\_n.json}.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{LeeYang1952} T.~D.~Lee, C.~N.~Yang, Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model, \emph{Phys. Rev.} \textbf{87} (1952) 410. \href{https://doi.org/10.1103/PhysRev.87.410}{doi:10.1103/PhysRev.87.410}
+
+\bibitem{Sykes1973} M.~F.~Sykes, D.~S.~Gaunt, S.~R.~Mattingly, J.~W.~Essam, B.~R.~Heap, C.~J.~Elliott, Derivation of low-temperature expansions for Ising model. V. Three-dimensional lattices -- field grouping, \emph{J. Phys. A} \textbf{6} (1973) 1498. \href{https://doi.org/10.1088/0305-4470/6/10/008}{doi:10.1088/0305-4470/6/10/008}
+
+\bibitem{SykesHunter1980} M.~F.~Sykes, D.~L.~Hunter, Low-temperature expansion data for the Ising model: simple cubic and simple quadratic lattices, \emph{J. Phys. A} \textbf{13} (1980) 1121. \href{https://doi.org/10.1088/0305-4470/13/3/044}{doi:10.1088/0305-4470/13/3/044}
+
+\bibitem{BDM1976} J.~D.~Bessis, J.-M.~Drouffe, P.~Moussa, Positivity constraints for the Ising ferromagnetic model, \emph{J. Phys. A} \textbf{9} (1976) 2105. \href{https://doi.org/10.1088/0305-4470/9/12/015}{doi:10.1088/0305-4470/9/12/015}
+
+\bibitem{BBCKK2000} M.~Biskup, C.~Borgs, J.~T.~Chayes, L.~J.~Kleinwaks, R.~Koteck\'y, General theory of Lee--Yang zeros in models with first-order phase transitions, \emph{Phys. Rev. Lett.} \textbf{84} (2000) 4794. \href{https://doi.org/10.1103/PhysRevLett.84.4794}{doi:10.1103/PhysRevLett.84.4794}
+
+\bibitem{BBCKK2004} M.~Biskup, C.~Borgs, J.~T.~Chayes, L.~J.~Kleinwaks, R.~Koteck\'y, Partition function zeros at first-order phase transitions: a general analysis, \emph{Commun. Math. Phys.} \textbf{251} (2004) 79. \href{https://doi.org/10.1007/s00220-004-1169-5}{doi:10.1007/s00220-004-1169-5}
+
+\bibitem{BBCK2004} M.~Biskup, C.~Borgs, J.~T.~Chayes, R.~Koteck\'y, Partition function zeros at first-order phase transitions: Pirogov--Sinai theory, \emph{J. Stat. Phys.} \textbf{116} (2004) 97. \href{https://doi.org/10.1023/B:JOSS.0000037243.48527.e3}{doi:10.1023/B:JOSS.0000037243.48527.e3}
+
+\bibitem{PetersRegts2020} H.~Peters, G.~Regts, Location of zeros for the partition function of the Ising model on bounded degree graphs, \emph{J. London Math. Soc.} \textbf{101} (2020) 765. \href{https://doi.org/10.1112/jlms.12286}{doi:10.1112/jlms.12286}
+
+\bibitem{Gaunt1978} D.~S.~Gaunt, Behaviour of the Mayer cluster sums, $b_n$, for the Ising lattice-gas, \emph{J. Phys. A} \textbf{11} (1978) 1991. \href{https://doi.org/10.1088/0305-4470/11/10/017}{doi:10.1088/0305-4470/11/10/017}
+
+\bibitem{deNeefEnting1977} T.~de~Neef, I.~G.~Enting, Series expansions from the finite lattice method, \emph{J. Phys. A} \textbf{10} (1977) 801. \href{https://doi.org/10.1088/0305-4470/10/5/013}{doi:10.1088/0305-4470/10/5/013}
+
+\bibitem{KreinNudelman1977} M.~G.~Krein, A.~A.~Nudelman, \emph{The Markov Moment Problem and Extremal Problems}, Translations of Mathematical Monographs \textbf{50}, American Mathematical Society (1977). \href{https://doi.org/10.1090/mmono/050}{doi:10.1090/mmono/050}
+
+\bibitem{JiangNewman2023} J.~Jiang, C.~M.~Newman, Thermodynamic limit of the first Lee--Yang zero, \emph{Comm. Pure Appl. Math.} \textbf{77} (2024) 1224. \href{https://doi.org/10.1002/cpa.22159}{doi:10.1002/cpa.22159}
+
+\bibitem{LoomisWhitney1949} L.~H.~Loomis, H.~Whitney, An inequality related to the isoperimetric inequality, \emph{Bull. Amer. Math. Soc.} \textbf{55} (1949) 961. \href{https://doi.org/10.1090/S0002-9904-1949-09320-5}{doi:10.1090/S0002-9904-1949-09320-5}
+
+\bibitem{KoteckyPreiss1986} R.~Koteck\'y, D.~Preiss, Cluster expansion for abstract polymer models, \emph{Commun. Math. Phys.} \textbf{103} (1986) 491. \href{https://doi.org/10.1007/BF01211762}{doi:10.1007/BF01211762}
+
+\bibitem{FriedliVelenik2017} S.~Friedli, Y.~Velenik, \emph{Statistical Mechanics of Lattice Systems: A Concrete Mathematical Introduction}, Cambridge University Press (2017). \href{https://doi.org/10.1017/9781316882603}{doi:10.1017/9781316882603}
+
+\bibitem{GuttmannEnting1993} A.~J.~Guttmann, I.~G.~Enting, Series studies of the Potts model. I. The simple cubic Ising model, \emph{J. Phys. A} \textbf{26} (1993) 807. \href{https://doi.org/10.1088/0305-4470/26/4/010}{doi:10.1088/0305-4470/26/4/010}
+
+\bibitem{Theorems} V.~Dang, What can be proved about the three-dimensional Ising model? Theorems for a list of open problems, 27 December 2026, not published.
+
+\bibitem{Scaling} V.~Dang, The scaling functions of the Ising magnet: one family at every temperature except the critical one, and a window at the critical one, 27 December 2026, not published.
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{KortmanGriffiths1971} P.~J.~Kortman, R.~B.~Griffiths, Density of zeros on the Lee--Yang circle for two Ising ferromagnets, \emph{Phys. Rev. Lett.} \textbf{27} (1971) 1439. \href{https://doi.org/10.1103/PhysRevLett.27.1439}{doi:10.1103/PhysRevLett.27.1439}
+
+\bibitem{BBM1979} M.~F.~Barnsley, D.~Bessis, P.~Moussa, The Diophantine moment problem and the analytic structure in the activity of the ferromagnetic Ising model, \emph{J. Math. Phys.} \textbf{20} (1979) 535. \href{https://doi.org/10.1063/1.524121}{doi:10.1063/1.524121}
+
+\bibitem{Zhang2026} A.~M.~Zhang, Positivity of the high-field expansion of the Ising model on the Bethe lattice, preprint, Zenodo, 23 December 2026. \href{https://doi.org/10.5281/zenodo.25534818}{doi:10.5281/zenodo.25534818}
+
+\bibitem{LLQS2026} J.~Li, Y.~Li, Y.~Qi, H.-Y.~Sun, An exact solution to the three-dimensional Ising model: the arithmetic construction, preprint (2026). \href{https://arxiv.org/abs/2612.31314}{arXiv:2612.31314}
+
+\bibitem{Huang2026} T.~C.~Huang, Construction of the three-dimensional Ising conformal field theory, preprint, Hexagon 2612.02399v2, 16 December 2026. \href{https://hexagonmath.org/2612.02399}{hexagonmath.org/2612.02399}
+
+\end{thebibliography}
+
+\end{document}

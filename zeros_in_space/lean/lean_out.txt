@@ -1,0 +1,4 @@
+'Weights.plus_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weights.minus_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weights.weight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Weights.weight_circle' depends on axioms: [propext, Classical.choice, Quot.sound]

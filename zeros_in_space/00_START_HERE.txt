@@ -1,0 +1,27 @@
+PAPER 12
+Where the Lee–Yang zeros of the Ising magnet in space lie: exact sums, proved windows, and every zero at low temperature
+Dang Van Viet, Dresden. 28 December 2026, 15:10.
+
+IN ONE SENTENCE
+At low temperature (K at least 0.7415) a formula with a proved error gives the place of every single Lee-Yang zero; at every temperature there are limits for the share of the zeros in every arc of the circle.
+
+HOW SURE
+Proved on paper, Lean checked the main step. Lean has checked the main step for every finite network. The tables are calculated in ordinary precision.
+
+PLEASE NOTE
+- Between K_c and 0.7415 there are only limits, no formula.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+zeros_paper_2026-12-28_1510.pdf (in this folder)
+Its name in the chat was zeros_paper_2026-12-28_1510.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  figures/
+  lean/
+  programs/
+  zeros_paper_2026-12-28_1510.tex
+
+The name of this folder in the chat was zeros_in_space.
