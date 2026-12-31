@@ -1,0 +1,29 @@
+PAPER 04
+How close can free fermions come to the three-dimensional Ising model?
+Dang Van Viet, Dresden. 27 December 2026, 14:34, second, corrected version.
+
+IN ONE SENTENCE
+No model with one free fermion for each end of a bond can have its phase transition where the cubic magnet has it; at the critical point the closest solvable one contains 87.5 % of what the loops contribute.
+
+HOW SURE
+Lean checked the limit. Lean has checked the limit K = 0.26740 for every finite network, and that it is reached. That the magnet is already ordered for K > 0.25273 is a theorem of Froehlich, Simon and Spencer.
+
+PLEASE NOTE
+- You got two files with this name on 27 December. Only the second, corrected one is here.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+solvable_neighbour.pdf (in this folder)
+Its name in the chat was solvable_neighbour.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  ising_twin.pdf  =  ../The-Ising-model-as-a-strongly-coupled-SO-k-gauge-theory-with-one-Majorana-fermion/ising_twin.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  check_neighbour.py
+  figures/
+  lean/
+  solvable_neighbour.tex
+
+The name of this folder in the chat was solvable_neighbour.
