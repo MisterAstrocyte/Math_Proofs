@@ -1,0 +1,23 @@
+name = "allmagnets"
+defaultTargets = ["AllMagnets"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.33.0"
+
+[[lean_lib]]
+name = "ManyMagnets"
+
+[[lean_lib]]
+name = "AllMagnets"
+
+# the short trusted statements (for the tool Comparator)
+[[lean_lib]]
+name = "ChallengeBase"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

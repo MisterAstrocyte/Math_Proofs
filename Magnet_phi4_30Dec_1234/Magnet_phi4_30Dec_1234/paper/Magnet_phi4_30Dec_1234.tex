@@ -1,0 +1,529 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,microtype,enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\bc}{\beta_{\mathrm c}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\E}{\mathbf{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Reg}{\mathcal{R}}
+\newcommand{\hs}{h^*}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ord}{\preceq}
+\newcommand{\hump}{\lhd}
+\DeclareMathOperator{\one}{I}
+\newcommand{\U}{\mathsf{U}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\K}{\mathcal{K}}
+
+
+\title[One critical behaviour for all $\varphi^4$ magnets]{One critical behaviour for all $\varphi^4$ magnets\\ in Dyson's hierarchical model in dimension three}
+\author{Dang Van Viet}
+\dedicatory{\upshape Dresden, Germany\\ \href{mailto:viet.dang.de@gmail.com}{\texttt{viet.dang.de@gmail.com}}\\[4pt] 30 December 2026}
+\date{}
+\subjclass[2020]{82B28, 82B27, 82B26, 60E15, 68V20}
+\keywords{Universality, hierarchical model, renormalization group, critical exponents, $\varphi^4$ model, variation diminishing, Lean}
+\hypersetup{pdftitle={One critical behaviour for all phi\textasciicircum 4 magnets in Dyson's hierarchical model in dimension three},pdfauthor={Dang Van Viet (viet.dang.de@gmail.com)}}
+
+\raggedbottom
+\begin{document}
+
+\begin{abstract}
+Universality says that very different magnets behave in the same way near their critical temperature. We prove it for Dyson's hierarchical model in dimension three and all $\varphi^4$ magnets: the spin of an atom is any real number, with the density $\e^{-rs^2-gs^4}$, for every real $r$ and every $g>0$, however small or large. Each of these magnets has exactly one critical temperature; there its total spin has a limit law that is not Gaussian and is the same for all of them; and the susceptibility and the magnetization have the same exponents. They are also the ones of the Ising magnets of every spin. The theorem holds for a larger class: every atom whose law is \emph{narrower} than some $\varphi^4$ law, in the sense that the quotient of the mean values of $\cosh ts$ rises first and then falls. For finite lists of spins this follows from a simple condition on the moments. The main step is new compared with our earlier work: near the critical point the \emph{strength} of the $\varphi^4$ law below which a magnet stays grows by at least $1.8$ percent in each doubling. So after finitely many doublings every magnet of the class is narrower than one fixed magnet, and for this one alone a calculation with whole numbers is needed. The proof assistant Lean has checked the theorems completely, including the calculation. The class does not contain all magnets, and it cannot: with many atoms without spin the transition seems to be of another kind. The result is about the hierarchical model; for magnets on the cubic lattice the question remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and results}
+
+\subsection*{The model}
+The spin $s$ of an atom is a random number with a law $\mu$ that is symmetric, not concentrated in $0$, and for which $\int\e^{cs^2}d\mu(s)$ is finite for every $c$. The magnet of level $0$ is one atom. The magnet of level $n+1$ consists of two independent magnets $x,y$ of level $n$; its total spin is $S(x,y)=S(x)+S(y)$, and
+\[
+  -H_0=0,\qquad -H_{n+1}(x,y)=-H_n(x)-H_n(y)+\tfrac12\kappa^{n+1}S(x,y)^2,\qquad\kappa=2^{-5/3}.
+\]
+For $\beta>0$, one divided by the temperature, let $\avg{f}_{\beta,n}=\int f\,\e^{-\beta H_n}/\int\e^{-\beta H_n}$, where the integrals run over $2^n$ independent spins with the law $\mu$. This is Dyson's hierarchical model~\cite{Dys}; the value of $\kappa$ belongs to dimension three, see~\cite{Dan,Meu}. Let
+\[
+  \chi(\beta)=\lim_{n\to\infty}2^{-n}\avg{S^2}_{\beta,n}\in(0,\infty],\qquad M(\beta)=\lim_{n\to\infty}\big(4^{-n}\avg{S^2}_{\beta,n}\big)^{1/2}
+\]
+be the susceptibility and the magnetization, and $m=\int s^2d\mu$ the mean square of the spin of one atom.
+
+\subsection*{The class}
+For $q>0$ and real $p$ let
+\[
+  E_{p,q}(v)=\e^{-pv^2-qv^4},\qquad\Phi_{p,q}(t)=\int_{\R}\cosh(tv)\,E_{p,q}(v)\,dv .
+\]
+For positive functions $f,g$ on $t>0$ we write $f\hump g$ if $f/g$ rises first and then falls, where each of the two parts may be missing. We say that \emph{$\mu$ is narrower than the $\varphi^4$ laws of strength $q$} if
+\begin{equation}\label{eq:class}
+  \int\cosh(ts)\,d\mu(s)\;\hump\;\Phi_{p,q}(t)\qquad\text{for every real }p .
+\end{equation}
+Let $\K$ be the class of all $\mu$ as above for which there is such a $q>0$. The number $q$ measures how much faster than a Gaussian law $\mu$ falls. It may be as small as one likes.
+
+\subsection*{The results}
+
+\begin{theorem}\label{thm:main}
+There are numbers $W_1,W_2,\dots$ and a number $\gamma$ with
+\[
+  0.716<W_1<0.719,\qquad 2.49\,W_1^2<W_2<2.51\,W_1^2,\qquad1.299140729<\gamma<1.299140731
+\]
+such that the following holds for every magnet whose atom has a law $\mu\in\K$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item There is exactly one $\beta=\bc>0$ with $\lim_{n\to\infty}\avg{(\beta\kappa^nS^2)^l}_{\beta,n}=W_l$ for all $l\ge1$.
+\item For $\beta<\bc$ the susceptibility is finite; at $\bc$ it is infinite; for $\beta\le\bc$ the magnetization is zero, and for $\beta>\bc$ it is positive.
+\item There are $0<C_1<C_2$ and $t_0>0$, which may depend on the magnet, such that for $0<t<t_0$
+\[
+  C_1t^{-\gamma}\le\chi(\bc-t)\le C_2t^{-\gamma},\qquad C_1t^{\gamma/4}\le M(\bc+t)\le C_2t^{\gamma/4}.
+\]
+\item $\bc\,m<1.1791$.
+\end{enumerate}
+The numbers $W_l$ and $\gamma$ are the ones of the magnet with the spins $1,-1$, and of all magnets of~\cite{Dan2}. These include all finite lists of spins whose largest square is at most three times the mean square, for instance the Ising magnets of every spin $\frac12,1,\frac32,\dots$.
+\end{theorem}
+
+A Gaussian law would have $W_2=3W_1^2$, so the common limit law is not Gaussian. The next two theorems say which atoms belong to~$\K$.
+
+\begin{theorem}[Densities]\label{thm:dens}
+Let $v$ be a continuous function on $[0,\infty)$ such that $v(w)-qw^2$ is convex for some $q>0$. Then the law with the density $\e^{-v(s^2)}$, divided by its integral, is narrower than the $\varphi^4$ laws of strength $q$, and Theorem~\ref{thm:main} holds for it.
+\end{theorem}
+
+\begin{corollary}[All $\varphi^4$ magnets]\label{cor:phi}
+For every real $r$ and every $g>0$ the magnet whose atoms have the density proportional to $\e^{-rs^2-gs^4}$ has the properties \textup{(a)--(d)}, always with the same limit law and the same exponents.
+\end{corollary}
+
+For $r<0$ the density has two maxima; for $r>0$ and small $g$ it is almost Gaussian. Theorem~\ref{thm:dens} also covers all densities $\e^{-P(s^2)}$ with a polynomial $P$ whose second derivative has a positive lower bound on $[0,\infty)$.
+
+\begin{theorem}[Finite lists]\label{thm:list}
+Let $a_1,\dots,a_k$ be real numbers, not all zero, that contain $-a$ as often as $a$, and let $M_l=\sum_ia_i^{2l}$. If
+\begin{equation}\label{eq:turan}
+  (2l+1)\,M_l\,M_{l+2}<(2l+3)\,M_{l+1}^2\qquad\text{for all }l\ge0,
+\end{equation}
+then the law that gives each $a_i$ the weight $1/k$ belongs to $\K$, and Theorem~\ref{thm:main} holds for it.
+\end{theorem}
+
+For example, the spins $1,0,-1$ with the weights $1,w,1$, where $w\ge0$ is rational, satisfy~\eqref{eq:turan} if and only if $w<4$. A sufficient condition on the moments for all laws is in Proposition~\ref{prop:mom}; it covers, for instance, the uniform law on $[-1,1]$.
+
+\subsection*{What ``all magnets'' can mean}
+Universality cannot hold for all laws $\mu$. If a large part of the atoms has no spin, the transition is expected to change its kind~\cite{Blu,Cap}; for the spins $1,0,-1$ with the weights $1,w,1$ we proved the common behaviour for $w\le20$ in~\cite{Dan2}, and our numerical calculations show another behaviour for $w=24$. The class $\K$ covers the $\varphi^4$ magnets and everything that is narrower. It does not cover laws whose tails lie between the Gaussian and the quartic ones, such as $\e^{-\abs s^3}$; there we expect the same behaviour, but the proof does not reach them.
+
+\subsection*{The idea}
+In~\cite{Dan2} we found an order principle. Let $A$ be a magnet at the inverse temperature $\beta$, let $\varphi=(\beta\kappa^n)^{1/2}S$ be its total spin in the natural scale, and
+\[
+  A_n(t)=\int\e^{-\beta H_n}\cosh(t\varphi) .
+\]
+If $A_n\hump B_n$ for two magnets, then $A_{n+1}\hump B_{n+1}$. So a magnet that lies between two others at the beginning lies between them forever. Below all magnets lies the one with the spins $1,-1$. But no single magnet lies above all $\varphi^4$ magnets: the smaller $g$ is, the closer the atom is to a Gaussian law, and such an atom is wider than any fixed one.
+
+The new step is that this does not matter in the long run. Consider the family of \emph{all} $\varphi^4$ laws of a fixed strength $q$ as one object to compare with. The doubling turns $\Phi_{p,q}$ into something that is no $\varphi^4$ law any more, but it is narrower than all $\varphi^4$ laws of the strength
+\[
+  q'=2^{1/3}\,q\,(1-72\,q\,\bar m^2),
+\]
+where $\bar m$ bounds a mean square (Proposition~\ref{prop:phi}). The factor $2^{1/3}$ is where the dimension enters: for dimension $d$ it is $2^{(4-d)/d}$, which is $1$ in dimension four. In dimension three small strengths grow by up to $26$ percent, and as long as $q\le0.0185$ and the magnet is not much colder than a critical one, by at least $1.8$ percent (Section~\ref{sec:grow}). So after a finite number of doublings the magnet is narrower than all $\varphi^4$ laws of strength $0.0185$, and one single magnet~$\U$ lies above all of these (Section~\ref{sec:upper}). From then on the argument of~\cite{Dan2} applies (Section~\ref{sec:proof} and Appendix~\ref{app:order}).
+
+\subsection*{Numbers}
+If all spins are multiplied by a constant, only $\bc$ changes. So up to such a change the $\varphi^4$ atoms form one curve, with the parameter $r/\sqrt g$. It leads from the spins $1,-1$ (for $r/\sqrt g\to-\infty$) to the Gaussian law (for $r/\sqrt g\to+\infty$). Table~\ref{tab:phi} and Figure~\ref{fig:phi} show it. For weak coupling the magnet first stays close to a Gaussian one for many doublings, before it turns to the common limit. If $x=r/\sqrt g$ is ten times larger, this takes $20$ doublings more. This is what the factor $2^{1/3}$ predicts: compared with the mean square of the spin, the coupling is a hundred times weaker, and $3\log_2100=19.9$.
+
+\begin{table}[ht]
+\caption{$\varphi^4$ atoms with the density $\e^{-xs^2-s^4}$ at their critical points, calculated with $64$ moments (measured, not proved). The column $n$ gives the first level from which on $\avg{\varphi^2}$ differs by less than $0.02$ from the common limit $0.7174$. Theorem~\ref{thm:main} proves that $\bc$ exists, that it is unique, and that $\bc m<1.1791$; Remark~\ref{rem:low} gives $\bc m\ge0.5874$.}\label{tab:phi}
+\centering
+\begin{tabular}{@{}rccc@{\qquad\quad}rccc@{}}
+\toprule
+$x=r/\sqrt g$ & $\bc$ & $\bc m$ & $n$ & $x=r/\sqrt g$ & $\bc$ & $\bc m$ & $n$\\
+\midrule
+$-20$ & $0.11792154$ & $1.17624$ & $13$ & $1$ & $3.1108851$ & $0.72782$ & $0$ \\
+$-8$ & $0.29518459$ & $1.16129$ & $13$ & $3$ & $4.9490707$ & $0.66373$ & $9$ \\
+$-5$ & $0.47507985$ & $1.13077$ & $13$ & $10$ & $12.449574$ & $0.60514$ & $21$ \\
+$-3$ & $0.80507918$ & $1.04069$ & $13$ & $30$ & $35.516812$ & $0.58999$ & $31$ \\
+$-2$ & $1.1452943$ & $0.95374$ & $12$ & $100$ & $117.56510$ & $0.58765$ & $41$ \\
+$-1$ & $1.6524280$ & $0.86075$ & $10$ & $300$ & $352.46908$ & $0.58743$ & $50$ \\
+$0$ & $2.3182993$ & $0.78356$ & $6$ & $1000$ & $1174.8106$ & $0.58740$ & $61$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/phi_figure.pdf}
+\caption{All $\varphi^4$ atoms at their critical points, calculated numerically (measured, not proved). (a)~The number $\bc m$ along the whole family. It lies between the value of the Gaussian magnet, $2^{2/3}-1=0.5874$, and the value $1.1790$ of the spins $1,-1$. (b)~The mean square $\avg{\varphi^2}$ on the levels $n$. All curves run towards the same number, $0.7174$. The weaker the coupling (the larger $x=r/\sqrt g$), the longer they stay near the Gaussian value.}\label{fig:phi}
+\end{figure}
+
+\subsection*{Earlier work}
+Bleher and Sinai~\cite{BS73,BS75} and Collet and Eckmann~\cite{CE} built the theory of the critical point of the hierarchical model; for limits that are not Gaussian their theorems, and those of Gaw\k{e}dzki and Kupiainen~\cite{GK}, need a small parameter, see also~\cite{Ble}. Koch and Wittwer~\cite{KW86,KW91,KW94} proved that the non-Gaussian fixed point exists in dimension three; they also use an order, for the zeros of functions, which is a different one. Wieczerkowski~\cite{Wie} constructed the trajectory that leaves the Gaussian fixed point in the $\varphi^4$ direction, and Abdesselam~\cite{Abd} trajectories from the Gaussian to a non-Gaussian fixed point for a $\varphi^4$ model in dimension three with a modified propagator. The result closest to ours is, as far as we know, the one of Abdesselam, Chandra and Guadagni~\cite{ACG} for a hierarchical $\varphi^4$ model on the three-dimensional $p$-adic space. They construct a scaling limit that is not Gaussian, together with its square, and prove what they call a mild form of universality: the limit does not depend on the coupling $g$, as long as $g$ lies in a small interval around the fixed point. There the scaling dimension of the field is $(3-\varepsilon)/4$, and the theorem holds for small~$\varepsilon$. In our model the scaling dimension is $\frac12$, which corresponds to $\varepsilon=1$, and the coupling may have any strength.
+
+In dimension four Hara, Hattori and Watanabe~\cite{HHW} followed the spins $\pm1$ to their limit, which is Gaussian there. Godina, Meurice and Oktay~\cite{GMO} tested universality in dimension three numerically, with single and double wells among others. Comparisons of magnets with different atoms on general lattices are older~\cite{BeS,MSW}. The condition of Theorem~\ref{thm:dens} resembles the one of Ellis, Monroe and Newman~\cite{EMN}, who proved the GHS inequality for all densities $\e^{-V(s)}$ with a convex derivative $V^\prime$ on $[0,\infty)$; the two conditions are not the same. In~\cite{Dan} we proved universality for six magnets and in~\cite{Dan2} for an infinite class of bounded spins; there we wrote that atoms with unbounded spins, such as the $\varphi^4$ atoms, would need another upper magnet. 
+
+We know most of the works~\cite{Abd,BeS,BS73,BS75,CE,EMN,GK,GMO,HHW,KW86,KW91,KW94,MSW,Wie} only from abstracts, reviews or later accounts; of~\cite{ACG} we have read the main theorem. We found no earlier proof that the critical $\varphi^4$ magnets of every coupling strength have the same limit in this model in dimension three. We searched last on 30 December 2026, and we may have missed one. For the Ising magnet on the cubic lattice two preprints of December 2026 claim that the critical scaling limit exists~\cite{Hua} and that it is unique~\cite{CLMX}. Their abstracts speak only about this one magnet and not about different magnets with the same limit; we have not checked these proofs.
+
+\section{The order principle}\label{sec:order}
+
+We collect what we need from~\cite{Dan2}. The proofs are in Appendix~\ref{app:order}. So the reader needs only one other paper of ours, \cite{Dan}, for the region $\Reg$ in Section~\ref{sec:upper}. For positive functions on $t>0$ we write $g\ord f$ (``$f$ is colder'') if $f/g$ never falls, and $f\hump g$ as above. In formulas $f\hump g$ means: for all $x<y<z$ and all real $C$, if $f\ge Cg$ at $x$ and at $z$, then $f\ge Cg$ at $y$. For positive sequences the definitions are the same. Both relations stay the same if $f$ and $g$ are squared, are multiplied by the same positive function, or are multiplied by positive numbers.
+
+\begin{lemma}\label{lem:smooth}
+Let $f,g$ be continuous, positive and even functions on $\R$ such that $\cosh(tv)f(v)$ and $\cosh(tv)g(v)$ are integrable for all $t$. If $f\hump g$ on $v>0$, then
+\begin{gather*}
+  \int v^{2l}f(v)\,dv\;\hump\int v^{2l}g(v)\,dv\quad\text{(as sequences, $l=0,1,2,\dots$), and}\\
+  \int\cosh(tv)f(v)\,dv\;\hump\int\cosh(tv)g(v)\,dv .
+\end{gather*}
+The second relation follows already from the first one, for any two laws with finite mean values of $\e^{cs^2}$. The same is true for $\ord$.
+\end{lemma}
+
+This is the variation diminishing property of the kernels $v^{2l}$ and $t^{2l}$~\cite{Kar}; a short proof is in Appendix~\ref{app:order}. For a function $f$ with $\abs{f(t)}\le C\e^{t^2/4}$ let
+\[
+  \D f(t)=\frac{1}{\sqrt{2\pi}\,\e^{t^2/2}}\int_{\R}\cosh(tv)\,\e^{-v^2/2}f(\sqrt\kappa\,v)^2\,dv .
+\]
+
+\begin{proposition}[\cite{Dan2}]\label{prop:order}
+$A_{n+1}=\D A_n$ for every magnet. If $f\hump g$, then $\D f\hump\D g$; if $g\ord f$, then $\D g\ord\D f$.
+\end{proposition}
+
+Let $v_n(A)=\avg{\varphi^2}$ on the level $n$, so that $A_n(t)/A_n(0)=1+\frac12v_n(A)t^2+O(t^4)$. More generally let $v(f)=f''(0)/f(0)$.
+
+\begin{lemma}[\cite{Dan2}]\label{lem:first}
+If $g\ord f$, then $v(g)\le v(f)$ and $g(t)/g(0)\le f(t)/f(0)$ for all $t$. If $f\hump g$ and $v(f)<v(g)$, then $f\ord g$.
+\end{lemma}
+
+In~\cite{Dan,Dan2} everything is written for finite lists of spins. The proofs use only mean values of $S^{2l}$ and of $\e^{cS^2}$. These are finite for every law $\mu$ as in Section~1, so the proofs hold for these laws too. In Lean we did it in another way: a law $\mu$ is a limit of finite lists. Take the numbers $\pm s_1,\dots,\pm s_k$ for independent $s_i$ with the law $\mu$ and use the strong law of large numbers. All moments converge on every level, and all relations and inequalities survive.
+
+\section{The \texorpdfstring{$\varphi^4$}{phi\textasciicircum 4} laws}\label{sec:phi}
+
+Fix $q>0$ and write $\mu_l(p)=\int v^{2l}E_{p,q}(v)\,dv$ and $u(p)=\mu_1(p)/\mu_0(p)=v(\Phi_{p,q})$; if we need the strength, we write $u(p,q)$ and $\mu_l(p,q)$.
+
+\begin{lemma}\label{lem:phi}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $(2l+1)\,\mu_l=2p\,\mu_{l+1}+4q\,\mu_{l+2}$.
+\item $2pu+4qu^2\le1\le2pu+12qu^2$ and $\mu_0\mu_2\le3\mu_1^2$.
+\item $u(p)$ falls when $p$ grows, and it takes arbitrarily large values.
+\item If $u(p_0)\le\bar m$, then $\ln\mu_0(p)-\bar m^2(p-p_0)^2$ is a concave function of $p\ge p_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Integrate the derivative of $v^{2l+1}E_{p,q}(v)$. (ii) By (i), $1=2pu+4q\mu_2/\mu_0$, and $\mu_2/\mu_0\ge u^2$ by the inequality of Cauchy and Schwarz. This gives the first inequality. Multiply (i) for $l=1$ by $\mu_1$ and (i) for $l=0$ by $\mu_2$ and subtract: $3\mu_1^2-\mu_0\mu_2=4q(\mu_1\mu_3-\mu_2^2)\ge0$. So $\mu_2/\mu_0\le3u^2$, which gives the second one. (iii) $u'=-(\mu_2/\mu_0-u^2)\le0$. For $p=-6qV$ the second inequality in (ii) gives $12qu^2>12qVu$, so $u>V$. (iv) $(\ln\mu_0)''=\mu_2/\mu_0-u^2\le2u^2\le2\bar m^2$ for $p\ge p_0$, by (ii) and (iii).
+\end{proof}
+
+\begin{lemma}\label{lem:conc}
+Let $f,g$ be positive and even with $f(v)=g(v)\,\e^{G(v^2)}$. If $G$ is concave on $[0,\infty)$, then $f\hump g$; if $G$ never falls, then $g\ord f$.
+\end{lemma}
+
+This is clear. In particular $E_{p,q}\hump E_{p',q'}$, and so $\Phi_{p,q}\hump\Phi_{p',q'}$, for all $p,p'$ if $q'\le q$. The relation $\hump$ is not transitive in general. The next lemma is the reason why we compare with the whole family of all $p$.
+
+\begin{lemma}[Transitivity]\label{lem:trans}
+Let $B^p$, $p\ge p_1$, be positive functions that depend continuously on $p$, with $B^p(z)/B^p(x)\to1$ for $p\to\infty$ and all $0<x<z$. Let $A$ be positive and strictly increasing on $t>0$, with $A\hump B^p$ for all $p\ge p_1$ and $A\ord B^{p_1}$. If $B^p\hump C$ for all $p\ge p_1$, then $A\hump C$.
+\end{lemma}
+
+\begin{proof}
+Let $0<x<y<z$ and $A\ge KC$ at $x$ and at $z$. Since $A/B^{p_1}$ never rises, $B^{p_1}(z)/B^{p_1}(x)\ge A(z)/A(x)>1$. As $p\to\infty$ this quotient tends to $1$. So there is a $p$ with $B^p(z)/B^p(x)=A(z)/A(x)$. For this $p$ the number $k=A(x)/B^p(x)$ is also $A(z)/B^p(z)$. From $A\hump B^p$ we get $A(y)\ge kB^p(y)$. From $kB^p\ge KC$ at $x$ and at $z$ and $B^p\hump C$ we get $kB^p(y)\ge KC(y)$.
+\end{proof}
+
+The family $\Phi_{p,q}$ satisfies the condition for $p\to\infty$: for $p>0$ the law $E_{p,q}$ is narrower and warmer than the Gaussian density $\e^{-pv^2}$, so $\Phi_{p,q}(z)/\Phi_{p,q}(x)\le\e^{z^2/4p}$.
+
+\begin{definition}
+A magnet $A$ is \emph{$q$-narrow} on the level $n$ if $A_n\hump\Phi_{p,q}$ for every real $p$.
+\end{definition}
+
+\begin{corollary}\label{cor:narrow}
+Let $A$ be $q$-narrow on the level $n$. If $\Phi_{p,q}\hump C$ for all $p$, then $A_n\hump C$. In particular, $A$ is $q'$-narrow on the level $n$ for all $q'\le q$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:phi}(iii) there is a $p_1$ with $u(p_1)>v_n(A)$, and then $A_n\ord\Phi_{p_1,q}$ by Lemma~\ref{lem:first}. Now use Lemma~\ref{lem:trans} with $B^p=\Phi_{p,q}$.
+\end{proof}
+
+\section{The strength grows}\label{sec:grow}
+
+\begin{proposition}\label{prop:phi}
+Let $u(2p,2q)\le\bar m$. Then $\D\Phi_{p,q}\hump\Phi_{p',q'}$ for every real $p'$ and
+\[
+  q'=\kappa^{-2}\Big(\frac q8-9q^2\bar m^2\Big)=2^{1/3}\,q\,(1-72\,q\,\bar m^2),
+\]
+if this number is positive.
+\end{proposition}
+
+\begin{proof}
+Write $\Phi_{p,q}(t)^2$ as an integral over two variables $s/2+b$ and $s/2-b$. The exponents add up to
+\[
+  p\Big(\frac{s^2}2+2b^2\Big)+q\Big(\frac{s^4}8+3s^2b^2+2b^4\Big).
+\]
+The integral over $b$ gives $\Phi_{p,q}(t)^2=\int\cosh(ts)\,\rho^0(s)\,ds$ with
+\[
+  \rho^0(s)=\e^{-ps^2/2-qs^4/8}\,\mu_0(2p+3qs^2,\,2q) .
+\]
+The formula $\int\e^{-v^2/2}\cosh(tv)\cosh(v\sigma)\,dv=\sqrt{2\pi}\,\e^{t^2/2+\sigma^2/2}\cosh(t\sigma)$ with $\sigma=\sqrt\kappa\,s$ now gives
+\begin{equation}\label{eq:rho}
+  \D\Phi_{p,q}(t)=\int\cosh(\sqrt\kappa\,ts)\,\rho(s)\,ds,\qquad\rho(s)=\e^{\kappa s^2/2}\rho^0(s) .
+\end{equation}
+As a function of $w=s^2$,
+\[
+  \ln\rho=\frac{\kappa-p}2\,w-\frac q8\,w^2+\ln\mu_0(2p+3qw,\,2q),
+\]
+and by Lemma~\ref{lem:phi}(iv), used with the strength $2q$ and $p_0=2p$, the function $\ln\mu_0(2p+3qw,2q)-9q^2\bar m^2w^2$ is concave for $w\ge0$. Therefore $\ln\rho+\kappa^2q'w^2$ is concave, and $\rho\hump E_{r,\kappa^2q'}$ for every $r$ by Lemma~\ref{lem:conc}. Lemma~\ref{lem:smooth} and the change of the variable $\sqrt\kappa s$ finish the proof.
+\end{proof}
+
+\begin{proposition}[One doubling]\label{prop:grow}
+Let $A$ be $q$-narrow on the level $n$, and $v_{n+1}(A)\le V$. Let $p_1>0$ and $\bar m>0$ be numbers with
+\begin{align}
+  4p_1\bar m+8q\bar m^2&\ge1,\label{eq:n1}\\
+  (p_1-\kappa+6q\bar m)\,Y+\tfrac32\,q\,Y^2&<1\qquad\text{for }Y=V/\kappa.\label{eq:n2}
+\end{align}
+Then $A$ is $q'$-narrow on the level $n+1$, with $q'=2^{1/3}q(1-72q\bar m^2)$, if $q'>0$.
+\end{proposition}
+
+\begin{proof}
+By the order principle $A_{n+1}\hump\D\Phi_{p,q}$ for every $p$. We use Lemma~\ref{lem:trans} with $B^p=\D\Phi_{p,q}$ for $p\ge p_1$ and $C=\Phi_{p',q'}$. By~\eqref{eq:n1} and the first inequality in Lemma~\ref{lem:phi}(ii) $u(2p_1,2q)\le\bar m$, hence $u(2p,2q)\le\bar m$ for $p\ge p_1$, and Proposition~\ref{prop:phi} gives $B^p\hump C$. It remains to show $A_{n+1}\ord B^{p_1}$. By Lemma~\ref{lem:first} it is enough that $v(B^{p_1})>V$. By~\eqref{eq:rho} $v(B^{p_1})=\kappa\,\bar Y$, where $\bar Y$ is the mean square for the density $\rho$ with $p=p_1$. The function $3q\bar mw+\ln\mu_0(2p_1+3qw,2q)$ never falls for $w\ge0$, because its derivative is $3q(\bar m-u(2p_1+3qw,2q))\ge0$. So $\rho(s)\,\e^{rs^2+qs^4/8}$ with $r=\frac{p_1-\kappa}2+3q\bar m$ never falls for $s\ge0$, and $\bar Y\ge u:=u(r,q/8)$. By the second inequality in Lemma~\ref{lem:phi}(ii)
+\[
+  1\le2ru+\tfrac{12}8\,qu^2=(p_1-\kappa+6q\bar m)\,u+\tfrac32\,qu^2 .
+\]
+The right side is a convex function of $u$ that vanishes at $0$ and is less than $1$ at $Y$; so $u>Y$.
+\end{proof}
+
+\begin{corollary}\label{cor:grow}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $A$ is $q$-narrow on the level $n$ with $q\le0.0185$ and $v_{n+1}(A)\le0.72$, then $A$ is $1.018\,q$-narrow on the level $n+1$.
+\item For every $V$ there is a $q_V>0$ such that the following holds. If $A$ is $q$-narrow on the level $n$ with $q\le q_V$ and $v_{n+1}(A)\le V$, then $A$ is $q$-narrow on the level $n+1$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+In both cases let $p_1=(1-8q\bar m^2)/(4\bar m)$, so that~\eqref{eq:n1} is an equality.
+(i) Take $V=0.72$ and $\bar m=0.379$. Then $Y\le2.28586$, $p_1-\kappa+6q\bar m\le0.344652+1.516\,q$, and the left side of~\eqref{eq:n2} is at most $0.7879+11.31\,q<1$. Moreover $2^{1/3}(1-72\cdot0.0185\cdot0.379^2)>1.018$.
+(ii) Take $\bar m=V/(4\kappa)$, so that $Y=4\bar m$. The left side of~\eqref{eq:n2} is $1-4\kappa\bar m+40q\bar m^2$, which is less than $1$ for small $q$, and $q'\ge q$ for small $q$.
+\end{proof}
+
+Let $\one$ be the magnet with the spins $1,-1$ at its critical point $\beta_{\one}$.
+
+\begin{proposition}\label{prop:narrow}
+Let the atom of $A$ have a law in $\K$. There are a level $N$ and an $\varepsilon>0$ with the following property. If $\beta>0$ and $v_n(A)\le v_n(\one)+\varepsilon$ for all $n\le N$, then $A$ is $0.0185$-narrow on the level~$N$.
+\end{proposition}
+
+\begin{proof}
+Let $\mu$ be narrower than the laws of strength $q_0$. At the inverse temperature $\beta$ all spins are multiplied by $\sqrt\beta$, so $A$ is $q_0/\beta^2$-narrow on the level~$0$. Let $\varepsilon=0.001$. Since $v_n(\one)$ tends to $W_1<0.719$, there are a bound $V$ with $v_n(\one)+\varepsilon\le V$ for all $n$ and a level $n_1$ with $v_n(\one)+\varepsilon<0.72$ for all $n\ge n_1$. From $\beta m=v_0(A)\le V$ we get $\beta\le V/m$. So $A$ is $q$-narrow on the level $0$ for a certain $q\le q_V$ that does not depend on $\beta$. By Corollary~\ref{cor:grow}(ii) it is $q$-narrow on the level $n_1$. After this the strength grows by the factor $1.018$ in each doubling until it reaches $0.0185$. The number of doublings does not depend on $\beta$.
+\end{proof}
+
+\section{The upper magnet}\label{sec:upper}
+
+Let $\U$ be the magnet whose atoms have the density proportional to
+\[
+  \omega(s)=\Big(1+\frac{s^2}{21}\Big)^{16}\exp\big(-1.51\,s^2-10^{-50}s^4\big),
+\]
+and $\U^b$ this magnet at the inverse temperature $b$. The last term is there only because we want finite mean values of $\e^{cs^2}$ for all $c$; it plays no role in the calculation.
+
+\begin{lemma}\label{lem:upper}
+$\Phi_{p,\,0.0185}\hump\U^b_0$ for all real $p$ and all $b\ge0.9905$.
+\end{lemma}
+
+\begin{proof}
+After the change of the variable $v=\sqrt b\,s$ we have to compare $E_{bp,\,0.0185b^2}$ with $\omega$. The logarithm of the quotient, as a function of $w=s^2$, has the second derivative
+\[
+  -2\,(0.0185\,b^2-10^{-50})+\frac{16}{(21+w)^2}\le-0.03630+2\cdot10^{-50}+0.03629<0 .
+\]
+Now use Lemma~\ref{lem:conc} and Lemma~\ref{lem:smooth}.
+\end{proof}
+
+As in~\cite{Dan,Dan2} let $h_l=\frac1{l!}\avg{(\varphi^2/2)^l}$ and $\norm f=\sum_l\sigma^l\abs{f_l}$ with $\sigma=\frac{43}{25}$. The doubling acts on $h=(h_0,h_1,\dots)$ by an explicit quadratic map $T$. In~\cite{Dan} there is an explicit region $\Reg$ of sequences with exactly one fixed point $\hs$ of $T$ in it, and the following is proved. Every sequence $f$ with $f_0=1$ and $\norm{f-\hs}\le10^{-6}$ lies in~$\Reg$, by the bounds for~$\hs$ in~\cite{Dan}. \emph{If the orbit of a magnet at $\beta=\bc$ lies in $\Reg$ from some level on, then this magnet has the properties \textup{(a), (b), (c)} of Theorem~\ref{thm:main} with $W_l=2^l\,l!\,\hs_l$.} For the magnet $\one$ this is the case, with $1.17903017044625<\beta_{\one}<1.17903017044629$.
+
+\begin{proposition}\label{prop:upper}
+For the magnet $\U$ there is a $\beta_{\U}$ with
+\[
+  0.99918686500535697<\beta_{\U}<0.99918686500535763
+\]
+whose orbit lies in $\Reg$ from the level $62$ on.
+\end{proposition}
+
+\begin{proof}
+This is a calculation with whole numbers as in~\cite{Dan,Dan2}. By Lemma~\ref{lem:phi}(i) the moments of $\omega$ are those of the Gaussian mixture without the term $10^{-50}s^4$, up to factors between $1-10^{-40}$ and $1+10^{-39}$, and the latter are rational multiples of one number. Two inverse temperatures $b_1<b_2$, whose distance is $6.6\cdot10^{-16}$, are followed for $62$ doublings, with lower and upper bounds for the moments and a bound for the rest of the series. After this all $\beta$ between $b_1$ and $b_2$ lie in $\Reg$, but in the growing direction $b_1$ is on the warm side and $b_2$ on the cold side; so there is a $\beta$ between them whose orbit never leaves. The atom of $\U$ has large high moments. Therefore the first six doublings are done with $120$ moments and $512$ binary digits, and the other $56$ with $60$ moments and $256$ binary digits.
+\end{proof}
+
+We write $\U$ for the magnet at $\beta_{\U}$. How was $\U$ found? It had to be wide enough for Lemma~\ref{lem:upper} and narrow enough to have the common limit; the factor $(1+s^2/21)^{16}$ makes the logarithm of the density as convex as the lemma allows at $s=0$, and less convex for large $s$.
+
+\section{Proof of Theorem \ref{thm:main}}\label{sec:proof}
+
+Let the atom of $A$ have a law in $\K$, and let $N$ and $\varepsilon$ be as in Proposition~\ref{prop:narrow}.
+
+\begin{proposition}\label{prop:between}
+There is a $\beta>0$ at which $A$ is $0.0185$-narrow on the level $N$ and
+\begin{equation}\label{eq:between}
+  v_n(A)\le v_n(\one)\quad\text{and}\quad v_n(\U)\le v_{N+n}(A)\qquad\text{for all }n\ge0 .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Call $\beta$ \emph{cold} if $v_n(A)>v_n(\one)$ for some $n$. As $v_n(A)$ grows with $\beta$, everything colder than a cold $\beta$ is cold. Large $\beta$ are cold, because $v_0(A)=\beta m$. Small $\beta$ are not: $v_n(\one)$ has a positive lower bound, and for small $\beta$ all $v_n(A)$ lie below it (this follows, for instance, from the comparison with a Gaussian magnet in Remark~\ref{rem:low}). Let $\beta$ be the greatest lower bound of all cold values. The set of the cold values is open. So $\beta$ is not cold, which is the first inequality in~\eqref{eq:between}, and Proposition~\ref{prop:narrow} applies to $\beta$ and to all slightly larger values.
+
+Suppose that $v_{N+k}(A)<v_k(\U)$ for some $k$. By continuity this is still true for a slightly larger $\beta'$, at which $A$ is also $0.0185$-narrow on the level~$N$. But $\beta'$ is cold. Therefore two things happen to $A$ at $\beta'$.
+
+\emph{It freezes.} There are an $n$ and a $b>\beta_{\one}$ with $v_n(A)>v_n(\one^b)$. The magnet with the spins $1,-1$ lies below every other one, $\one^b_0\hump A_0$, since $l\mapsto\int(\beta's^2/b)^ld\mu$ is convex. By Proposition~\ref{prop:order} and Lemma~\ref{lem:first} $\one^b_j\ord A_j$ and $v_j(\one^b)\le v_j(A)$ for all $j\ge n$. The left side tends to infinity, because $\one^b$ has a magnetization.
+
+\emph{It melts.} There is a $b$ with $0.9905<b<\beta_{\U}$ and $v_{N+k}(A)<v_k(\U^b)$. By Lemma~\ref{lem:upper} and Corollary~\ref{cor:narrow} $A_N\hump\U^b_0$, hence $A_{N+j}\ord\U^b_j$ and $v_{N+j}(A)\le v_j(\U^b)$ for all $j\ge k$. The right side tends to zero, because $\U^b$ has a finite susceptibility.
+
+Both together are impossible.
+\end{proof}
+
+Now $\one^b_n\hump A_n$ and $A_{N+n}\hump\U^b_n$ for all $n$, for all $b>0$ in the first relation and all $b$ close to $\beta_{\U}$ in the second one. Together with~\eqref{eq:between} this means that on the level $N+n$ the magnet $A$ is caught, in the sense of $\ord$, between a slightly warmer neighbour of $\one$ and a slightly colder neighbour of $\U$, both of which are close to~$\hs$. Proposition~\ref{prop:caught} in the appendix concludes that $\norm{h^{(n)}(A)-\hs}\to0$. So the orbit lies in $\Reg$ from some level on, and (a), (b), (c) follow with $\bc=\beta$. Finally $\bc m=v_0(A)\le v_0(\one)=\beta_{\one}<1.1791$. The magnets of~\cite{Dan2} have the same $W_l$ and $\gamma$, because both classes contain the spins $1,-1$, and a magnet determines its critical point, its limit law and its exponent.\qed
+
+\begin{remark}[A lower bound]\label{rem:low}
+For every $\mu\in\K$ one has $\bc m\ge2^{2/3}-1=0.5874\dots$. To see this let $\beta m<2^{2/3}-1$ and compare $A$ with the magnet $G$ whose atom is Gaussian, with a variance $m'>m$ such that still $\beta m'<2^{2/3}-1$. By Lemma~\ref{lem:conc} and Lemma~\ref{lem:trans} $\mu$ is also narrower than every Gaussian law. So $A_0\ord G_0$ by Lemma~\ref{lem:first}, and this order is kept as long as $G$ exists. The numbers $g_n=2^n/\avg{S^2}_{\beta,n}$ of $G$ satisfy $g_{n+1}=g_n-\beta(2\kappa)^{n+1}$. As $\sum_{n\ge1}(2\kappa)^n=1/(2^{2/3}-1)$, they stay above the positive number $1/m'-\beta/(2^{2/3}-1)$. So the susceptibility of $A$ is finite at~$\beta$. Table~\ref{tab:phi} shows that the bound is sharp for weak coupling. This remark is not in Lean.
+\end{remark}
+
+\begin{remark}[The dimension]
+The proof uses $\kappa=2^{-5/3}$ in two places: in the calculations, and in $\kappa^{-2}/8=2^{1/3}>1$. For a general dimension $d$ one has $\kappa=2^{-1-2/d}$ and $\kappa^{-2}/8=2^{(4-d)/d}$. So Proposition~\ref{prop:phi} makes the strength grow for $d<4$. For $d=4$ the factor is $1$, and only the negative correction $-72q\bar m^2$ is left; this fits to the Gaussian limit that is known there for the spins $\pm1$~\cite{HHW}.
+\end{remark}
+
+\section{Which atoms belong to the class?}\label{sec:crit}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dens}]
+The logarithm of $\e^{-v(w)}/\e^{-pw-qw^2}$ is $pw-(v(w)-qw^2)$, a concave function of $w=s^2$. Now use Lemma~\ref{lem:conc} and Lemma~\ref{lem:smooth}. A convex function lies above a straight line, so $\e^{-v(s^2)}\le C\e^{-Bs^2-qs^4}$, and all mean values that we need are finite.
+\end{proof}
+
+\begin{proposition}[Moments]\label{prop:mom}
+Let $\mu$ be a law as in Section~1, $R_l=\int s^{2l+2}d\mu\big/\int s^{2l}d\mu$, and $q>0$. If
+\begin{equation}\label{eq:mom}
+  \frac{2l+3}{R_{l+1}}-\frac{2l+1}{R_l}\ge\frac{8q\,R_l}{2l+1}\qquad\text{for all }l\ge0,
+\end{equation}
+then $\mu$ is narrower than the $\varphi^4$ laws of strength $q$.
+\end{proposition}
+
+\begin{proof}
+Fix $p$, and let $r_l=\mu_{l+1}/\mu_l$ belong to $E_{p,q}$. By Lemma~\ref{lem:smooth} it is enough that the quotient of the moments of $\mu$ and of $E_{p,q}$ never rises again after it has fallen once, that is: $R_l\le r_l$ implies $R_{l+1}\le r_{l+1}$. Suppose $R_l\le r_l$ and $R_{l+1}>r_{l+1}$. By Lemma~\ref{lem:phi}(i) $(2l+1)/r_l=2p+4q\,r_{l+1}$, and $r_l\le r_{l+1}$ by Cauchy and Schwarz. So
+\[
+  \frac{8qR_l}{2l+1}\le\frac{2l+3}{R_{l+1}}-\frac{2l+1}{R_l}<\frac{2l+3}{r_{l+1}}-\frac{2l+1}{r_l}=4q\,(r_{l+2}-r_{l+1}) .
+\]
+On the other hand $(2l+3)/r_{l+1}\le(2l+5)/r_{l+2}$ gives $r_{l+2}-r_{l+1}\le\frac{2r_{l+1}}{2l+3}<\frac{2R_{l+1}}{2l+3}$, and~\eqref{eq:mom} gives $\frac{R_{l+1}}{2l+3}<\frac{R_l}{2l+1}$. Together $4q(r_{l+2}-r_{l+1})<\frac{8qR_l}{2l+1}$, a contradiction.
+\end{proof}
+
+For the uniform law on $[-1,1]$ one has $R_l=\frac{2l+1}{2l+3}$. The left side of~\eqref{eq:mom} is $2$ and the right side is $\frac{8q}{2l+3}$, so $q=\frac34$ is possible.
+
+\begin{proof}[Proof of Theorem~\ref{thm:list}]
+Let $L$ be the largest $a_i^2$. Condition~\eqref{eq:turan} says that the left side $D_l$ of~\eqref{eq:mom} is positive for every $l$. We have $R_l\le L$, so it is enough that all $D_l$ have a common positive lower bound. Now
+\[
+  D_l=\frac{2M_{l+1}}{M_{l+2}}-(2l+1)\,\frac{M_lM_{l+2}-M_{l+1}^2}{M_{l+1}M_{l+2}},\qquad
+  M_lM_{l+2}-M_{l+1}^2=\frac12\sum_{i,j}(a_i^2a_j^2)^l(a_i^2-a_j^2)^2 .
+\]
+In the sum only pairs with $a_i^2a_j^2<L^2$ contribute. So after division by $L^{2l}$ it tends to zero exponentially fast, and $D_l\to2/L$ for $l\to\infty$.
+\end{proof}
+
+\section{What the computer has checked}\label{sec:computer}
+
+\emph{Lean.} Theorems~\ref{thm:main}, \ref{thm:dens} and~\ref{thm:list} and Corollary~\ref{cor:phi} are proved completely in Lean 4.33.0 with the library Mathlib~\cite{mathlib}. The file \texttt{AllMagnets.lean} (6,817 lines) contains everything that is new here: the $\varphi^4$ laws, the growth of the strength, the general atoms as limits of finite lists, the mean values as integrals over $2^n$ spins, the calculation of Proposition~\ref{prop:upper}, which Lean's kernel does itself with whole numbers of up to $512$ binary digits, and the criteria. It continues the file \texttt{ManyMagnets.lean} (11,715 lines) of~\cite{Dan2}. The theorems are called
+\begin{center}
+\texttt{Dyson.one\_critical\_behaviour}, \quad\texttt{Dyson.densities}, \quad\texttt{Dyson.phi\_four}.
+\end{center}
+They use only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The short file \texttt{Challenge.lean} contains only the definitions and the statements, so that a reader can compare them with this text; \texttt{DEVIATIONS.md} lists the differences. Three checks were run on the files: Lean's build (5~minutes for the new file); Lean's second checker \texttt{leanchecker} (4~minutes for both files); and the program Comparator, which compares the theorems with the statements in \texttt{Challenge.lean} and verifies the whole proof, with all that it uses from Mathlib, in two independent kernels, Lean's own one and \texttt{nanoda} (12~minutes). Comparator ran without its sandbox, which only protects against foreign files.
+
+\emph{Programs.} \texttt{upper\_certificate.py} repeats the calculation of Proposition~\ref{prop:upper} independently of Lean, with whole numbers in Python. \texttt{phi\_family.py} made Table~\ref{tab:phi} and the numbers of Figure~\ref{fig:phi}; these numbers are measured, not proved.
+
+The appendix is contained in the two Lean files. \emph{Not in Lean} are the two remarks of Section~\ref{sec:proof} and the example of the uniform law. Proposition~\ref{prop:mom} is there (\texttt{Dyson.Gibbs.moments\_atom}).
+
+\medskip
+\emph{Use of AI and state of review.} The proofs, the programs and the text were worked out with the help of the AI model Claude (Anthropic). No expert has reviewed the paper so far. The Lean files, the programs and~\cite{Dan2} are provided with it; they are also available from the author.
+
+\appendix
+\section{Proofs of the order principle}\label{app:order}
+
+This appendix contains the proofs from~\cite{Dan2} that we have used, written for all laws $\mu$ as in Section~1.
+
+\begin{lemma}\label{lem:signs}
+Let $p<0<q$ and let $J\subset\R$ be an interval that is empty or has more than one point. There are $\alpha,\delta\ge0$ such that $\alpha\e^{py}+\delta\e^{qy}\le1$ for $y\in J$ and $\ge1$ for $y\notin J$.
+\end{lemma}
+
+\begin{proof}
+For $J=\emptyset$ take $\alpha=\delta=1$. If $J$ has the end points $a<b$, choose $\alpha,\delta$ such that the sum is $1$ at $a$ and at $b$; the solution is positive, and the sum is a convex function of~$y$. If $J$ is a half-line, one of the two exponential functions is enough, and for $J=\R$ take $\alpha=\delta=0$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:smooth}]
+Let $f_l=\int v^{2l}f(v)\,dv$ and $g_l=\int v^{2l}g(v)\,dv$. Let $f\hump g$, $i<j<k$, and $f_i\ge Cg_i$, $f_k\ge Cg_k$. The set $J$ of all $y$ with $f(\e^y)>Cg(\e^y)$ is an open interval or empty. Take $\alpha,\delta$ from Lemma~\ref{lem:signs} for $p=2i-2j$ and $q=2k-2j$. With $y=\ln\abs v$ we get for all $v\ne0$
+\[
+  \big(f(v)-Cg(v)\big)\big(\alpha v^{2i}+\delta v^{2k}-v^{2j}\big)\le0 .
+\]
+Integration gives $f_j-Cg_j\ge\alpha(f_i-Cg_i)+\delta(f_k-Cg_k)\ge0$. This is the first relation. The second one follows from it, since $\int\cosh(tv)f(v)\,dv=\sum_lf_lt^{2l}/(2l)!$. This step is the same calculation with the roles of $v$ and $l$ exchanged: for $x<y<z$ one uses the numbers $\alpha x^{2l}+\delta z^{2l}-y^{2l}$, with $p=2\ln(x/y)$ and $q=2\ln(z/y)$. It needs only the sequences $f_l,g_l$, and these may also belong to laws without a density. For the relation $\ord$ one uses differences $v^{2j}-cv^{2i}$, which change their sign only once.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:order}]
+Let $\varphi_1,\varphi_2$ belong to the two halves of the magnet $A$ of level $n+1$. Then $\varphi=\sqrt\kappa\,(\varphi_1+\varphi_2)$, and the new bond contributes the factor $\e^{\varphi^2/2}$. Since odd functions of $\varphi_1$ and $\varphi_2$ have mean zero, the integral of $\cosh(v\varphi)$ over the two halves without the new factor is $A_n(\sqrt\kappa\,v)^2$. From
+\[
+  \int_{\R}\e^{-v^2/2}\cosh(tv)\cosh(v\varphi)\,dv=\sqrt{2\pi}\;\e^{t^2/2}\,\e^{\varphi^2/2}\cosh(t\varphi)
+\]
+we get $A_{n+1}=\D A_n$. If $f\hump g$, then the functions $\e^{-v^2/2}f(\sqrt\kappa\,v)^2$ and $\e^{-v^2/2}g(\sqrt\kappa\,v)^2$ are in the same relation, because squaring and a common factor do not change it, and Lemma~\ref{lem:smooth} does the rest. The same holds for~$\ord$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:first}]
+Near zero $f(t)/f(0)=1+\frac12v(f)t^2+o(t^2)$. If $f/g$ never falls, then $f(t)/g(t)\ge f(0)/g(0)$, and both claims of the first sentence follow. If $f\hump g$ and $v(f)<v(g)$, then $f/g$ falls at the beginning. As it cannot rise after it has fallen, it falls everywhere.
+\end{proof}
+
+The last proposition is the end of the proof of Theorem~\ref{thm:main}. As before, $\one$ and $\U$ are taken at their critical points, $\one^b$ and $\U^b$ at the inverse temperature~$b$.
+
+\begin{proposition}[Caught between two magnets]\label{prop:caught}
+Let $A$ be a magnet and $N$ a level such that for all $n\ge0$
+\[
+  \one^b_{N+n}\hump A_{N+n}\ \ (b>0),\qquad A_{N+n}\hump\U^b_n\ \ (b\ge0.9905),\qquad v_n(\U)\le v_{N+n}(A)\le v_{N+n}(\one).
+\]
+Then $\norm{h^{(n)}(A)-\hs}\to0$ for $n\to\infty$.
+\end{proposition}
+
+\begin{proof}
+Let $0<x\le10^{-6}$. We use a fact about magnets that are almost critical: \emph{for every large level $n$ there is a $b<\beta_{\one}$ with}
+\begin{equation}\label{eq:almost}
+  \norm{h^{(n)}(\one^b)-h^{(n)}(\one)}\le17x\qquad\text{and}\qquad v_n(\one^b)\le v_n(\one)-x .
+\end{equation}
+It follows from the inequalities of~\cite{Dan} for the difference $D$ of two orbits in $\Reg$. Let $X$ be the size of the part of $D$ in the growing direction and $Y$ the size of the rest. Then $\norm D\le14.2\,X+Y$, and one doubling changes $X,Y$ into $X',Y'$ with
+\[
+  X'\ge1.416\,X-0.0009\,Y,\qquad Y'\le0.9781\,Y+0.6605\,X .
+\]
+Let $b$ go away from $\beta_{\one}$ until, for the first time, $X=x$ on one of the levels up to~$n$. Until then both orbits are in $\Reg$ from a fixed level on. By monotonicity $X$ is at least a fixed multiple of $\beta_{\one}-b$ on these levels, and on the first of them $Y$ is at most another fixed multiple of it, see~\cite{Dan}. With the two inequalities it follows that after a number of doublings that does not depend on $b$ one has $Y\le2X$, and $X$ grows with every doubling. So for large $n$ the value $x$ is reached on the level $n$ itself, and $Y\le2x$ there. This gives the first part of~\eqref{eq:almost}. The entry $D_1$ is at least $1.113\,X-0.15\,Y\ge0.8\,x$, and $v_n=2h^{(n)}_1$; this gives the second part. In the same way there is for every large $n$ a $b'>\beta_{\U}$ with $\norm{h^{(n)}(\U^{b'})-h^{(n)}(\U)}\le17x$ and $v_n(\U^{b'})\ge v_n(\U)+x$.
+
+As $n\to\infty$, both $h^{(n)}(\one)$ and $h^{(n)}(\U)$ tend to $\hs$. So for large $n$, with $b$ for the level $N+n$ and $b'$ for the level~$n$,
+\[
+  v_{N+n}(\one^b)<v_{N+n}(A)<v_n(\U^{b'}) .
+\]
+By the assumptions and Lemma~\ref{lem:first}
+\begin{equation}\label{eq:sandwich}
+  \one^b_{N+n}\;\ord\;A_{N+n}\;\ord\;\U^{b'}_n .
+\end{equation}
+It remains to translate this into the norm. For $0\le s\le\sigma$
+\[
+  \sum_ls^lh_l=\avg{\e^{s\varphi^2/2}}=\frac1{\sqrt{2\pi}}\int_{\R}\e^{-v^2/2}\,\frac{A_{N+n}(\sqrt s\,v)}{A_{N+n}(0)}\,dv
+\]
+for $h=h^{(N+n)}(A)$, and in the same way for the other two magnets. By Lemma~\ref{lem:first} the right side respects the order~\eqref{eq:sandwich}. Therefore the power series $\sum_ls^lh^{(N+n)}_l(A)$ lies between two others that differ from $\sum_ls^l\hs_l$ by at most $18x$, if $n$ is large. Since $x$ is arbitrary, it converges to $\sum_ls^l\hs_l$ for every $s\in[0,\sigma]$. All coefficients are $\ge0$. So they converge one by one, and because the sums for $s=\sigma$ converge too, $\norm{h^{(n)}(A)-\hs}\to0$.
+\end{proof}
+
+\begin{thebibliography}{99}
+\bibitem{Abd} A. Abdesselam, Renormalization group trajectories between two fixed points, in: XVIth International Congress on Mathematical Physics, World Scientific, 2010, 346--351. \url{https://doi.org/10.1142/9789814304634_0021}
+\bibitem{ACG} A. Abdesselam, A. Chandra, G. Guadagni, Rigorous quantum field theory functional integrals over the $p$-adics I: anomalous dimensions (2013). \url{https://arxiv.org/abs/1302.5971}
+\bibitem{BeS} H. van Beijeren, G. S. Sylvester, Phase transitions for continuous-spin Ising ferromagnets, J. Funct. Anal. 28 (1978), 145--167. \url{https://doi.org/10.1016/0022-1236(78)90082-4}
+\bibitem{BS73} P. M. Bleher, Ya. G. Sinai, Investigation of the critical point in models of the type of Dyson's hierarchical models, Comm. Math. Phys. 33 (1973), 23--42. \url{https://doi.org/10.1007/bf01645604}
+\bibitem{BS75} P. M. Bleher, Ya. G. Sinai, Critical indices for Dyson's asymptotically-hierarchical models, Comm. Math. Phys. 45 (1975), 247--278. \url{https://doi.org/10.1007/bf01608331}
+\bibitem{Ble} P. Bleher, Critical phenomena in the Dyson hierarchical model and renormalization group (2010). \url{https://arxiv.org/abs/1010.5855}
+\bibitem{Blu} M. Blume, Theory of the first-order magnetic phase change in UO$_2$, J. Appl. Phys. 37 (1966), 1400. \url{https://doi.org/10.1063/1.1708488}
+\bibitem{Cap} H. W. Capel, On the possibility of first-order phase transitions in Ising systems of triplet ions with zero-field splitting, Physica 32 (1966), 966--988. \url{https://doi.org/10.1016/0031-8914(66)90027-9}
+\bibitem{CLMX} C.-M. Chang, R. Liu, W.-J. Ma, F. Xu, From the 3D lattice Ising model to the Ising CFT. II. A unique conformal field theory, Hexagon preprint 2612.03251 (17 December 2026), not reviewed. \url{https://hexagonmath.org/2612.03251}
+\bibitem{CE} P. Collet, J.-P. Eckmann, A renormalization group analysis of the hierarchical model in statistical mechanics, Lecture Notes in Physics 74, Springer, 1978. \url{https://doi.org/10.1007/bfb0017107}
+\bibitem{Dan} V. Dang, Different magnets, one critical behaviour: universality for Dyson's hierarchical model in dimension three, Zenodo (2026), not reviewed. \url{https://doi.org/10.5281/zenodo.25700481}
+\bibitem{Dan2} V. Dang, Universality for a whole class of magnets: an order principle for Dyson's hierarchical model in dimension three, version of 28 December 2026, 21:15, not reviewed. It is provided with this paper.
+\bibitem{Dys} F. J. Dyson, Existence of a phase-transition in a one-dimensional Ising ferromagnet, Comm. Math. Phys. 12 (1969), 91--107. \url{https://doi.org/10.1007/bf01645907}
+\bibitem{EMN} R. S. Ellis, J. L. Monroe, C. M. Newman, The GHS and other correlation inequalities for a class of even ferromagnets, Comm. Math. Phys. 46 (1976), 167--182. \url{https://doi.org/10.1007/bf01608495}
+\bibitem{GK} K. Gaw\k{e}dzki, A. Kupiainen, Non-Gaussian fixed points of the block spin transformation. Hierarchical model approximation, Comm. Math. Phys. 89 (1983), 191--220. \url{https://doi.org/10.1007/bf01211827}
+\bibitem{GMO} J. J. Godina, Y. Meurice, M. B. Oktay, Accurate checks of universality for Dyson's hierarchical model, Phys. Rev. D 57 (1998), R6581--R6584. \url{https://doi.org/10.1103/physrevd.57.r6581}
+\bibitem{HHW} T. Hara, T. Hattori, H. Watanabe, Triviality of hierarchical Ising model in four dimensions, Comm. Math. Phys. 220 (2001), 13--40. \url{https://doi.org/10.1007/s002200100440}
+\bibitem{Hua} T. C. Huang, Construction of the three-dimensional Ising conformal field theory, Hexagon preprint 2612.02399v2 (16 December 2026), not reviewed. \url{https://hexagonmath.org/2612.02399}
+\bibitem{Kar} S. Karlin, Total positivity, Vol. I, Stanford University Press, 1968.
+\bibitem{KW86} H. Koch, P. Wittwer, A non-Gaussian renormalization group fixed point for hierarchical scalar lattice field theories, Comm. Math. Phys. 106 (1986), 495--532. \url{https://doi.org/10.1007/bf01207260}
+\bibitem{KW91} H. Koch, P. Wittwer, On the renormalization group transformation for scalar hierarchical models, Comm. Math. Phys. 138 (1991), 537--568. \url{https://doi.org/10.1007/bf02102041}
+\bibitem{KW94} H. Koch, P. Wittwer, A nontrivial renormalization group fixed point for the Dyson--Baker hierarchical model, Comm. Math. Phys. 164 (1994), 627--647. \url{https://doi.org/10.1007/bf02101493}
+\bibitem{MSW} J. Madrid, B. Simon, D. R. Wells, Comparison of Ising models under change of a priori measure, in: The Physics and Mathematics of Elliott Lieb, EMS Press, 2022, 47--71. \url{https://doi.org/10.4171/90-2/31}
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, Proc. CPP 2020, 367--381. \url{https://doi.org/10.1145/3372885.3373824}
+\bibitem{Meu} Y. Meurice, Nonlinear aspects of the renormalization group flows of Dyson's hierarchical model, J. Phys. A 40 (2007), R39--R102. \url{https://doi.org/10.1088/1751-8113/40/23/r01}
+\bibitem{Wie} C. Wieczerkowski, Construction of the hierarchical $\varphi^4$-trajectory, J. Statist. Phys. 92 (1998), 377--430. \url{https://doi.org/10.1023/a:1023028319101}
+\end{thebibliography}
+
+\end{document}
