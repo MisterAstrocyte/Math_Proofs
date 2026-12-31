@@ -1,0 +1,5 @@
+'Second.contact_only_falls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Second.one_view' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Second.invisible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Second.triangle_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Second.two_ends' depends on axioms: [propext, Classical.choice, Quot.sound]

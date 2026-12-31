@@ -1,0 +1,5 @@
+L 4 at beta_c: Var/L^2 4.0332 skewness -0.88826 J_b'' 5.3037  smallest skewness for 0.1 <= beta/beta_c <= 1: -0.88826
+L 8 at beta_c: Var/L^2 5.89872 skewness -0.45893 J_b'' 6.61926  smallest skewness for 0.1 <= beta/beta_c <= 1: -0.45893
+L 16 at beta_c: Var/L^2 7.71713 skewness -0.26613 J_b'' 0.375818  smallest skewness for 0.1 <= beta/beta_c <= 1: -0.26613
+L 32 at beta_c: Var/L^2 9.50938 skewness -0.17108 J_b'' -27.9747  smallest skewness for 0.1 <= beta/beta_c <= 1: -0.17108
+L 64 at beta_c: Var/L^2 11.2881 skewness -0.11999 J_b'' -108.756  smallest skewness for 0.1 <= beta/beta_c <= 1: -0.11999

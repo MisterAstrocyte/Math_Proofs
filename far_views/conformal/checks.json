@@ -1,0 +1,142 @@
+{
+ "1 ferromagnets N,|A|,|B|,number=(8, 2, 2, 300): smallest rhs-lhs, truncated function, Wick-<AB>": [
+  -1.5737644313944114e-16,
+  -6.661338147750939e-16,
+  -7.868822156972056e-17
+ ],
+ "1 ferromagnets N,|A|,|B|,number=(9, 2, 4, 200): smallest rhs-lhs, truncated function, Wick-<AB>": [
+  -1.7763539529213668e-17,
+  -5.551115123125783e-16,
+  -3.1863149005399047e-16
+ ],
+ "1 ferromagnets N,|A|,|B|,number=(9, 4, 4, 100): smallest rhs-lhs, truncated function, Wick-<AB>": [
+  0.0,
+  -2.4397136547816523e-17,
+  0.0
+ ],
+ "2 free field: translation flux, -a.dS2": [
+  -0.028650528568065936,
+  -0.02865052856806594
+ ],
+ "2 free field: linear dilation term / S2 (expected -1/2), radius 0.4 and 0.9": [
+  -0.5000000000000001,
+  -0.5
+ ],
+ "2 free field: rotation term, quadratic term": [
+  -3.1225022567582536e-19,
+  1.387778780781446e-19
+ ],
+ "2 free field: flux of K at radius 5, 20, 80": [
+  -1.6940658945086007e-19,
+  -3.176373552203626e-20,
+  4.301339185275744e-21
+ ],
+ "2 canonical T: largest trace on a sphere, dilation term/S2 at radius 0.4 and 0.9": [
+  0.010723973346171733,
+  0.0,
+  0.0
+ ],
+ "3 log-periodic S: formula, integral at r=0.7": [
+  "3.02641073702222",
+  "3.02641073702195"
+ ],
+ "3 S(2r)/S(r) 2^{2s} - 1 at r=1,1.2,1.5": [
+  "2.2204e-16",
+  "0.0",
+  "2.2204e-16"
+ ],
+ "3 S(1.5r)/S(r) 1.5^{2s} - 1 at r=1,1.2,1.5": [
+  "5.9656e-7",
+  "1.6297e-6",
+  "-1.3705e-6"
+ ],
+ "4 S3/sqrt(S2S2S2): line, equilateral, right isosceles": [
+  -1.1547005383792512,
+  0.7938566201357354,
+  0.5773502691896256
+ ],
+ "4 S2 r^6 (4 pi)^2 (expected 12)": 11.999999999999998,
+ "5 W for s=0.518, q=2,3,5,10,100": [
+  "4.335e-8",
+  "1.028e-5",
+  "0.0002128",
+  "0.001606",
+  "0.02048"
+ ],
+ "5 W for s=0.6, q=2,3,5,10,100": [
+  "3.692e-7",
+  "8.121e-5",
+  "0.00158",
+  "0.01125",
+  "0.1297"
+ ],
+ "5 W for s=0.75, q=2,3,5,10,100": [
+  "1.852e-6",
+  "0.0003548",
+  "0.006155",
+  "0.03945",
+  "0.3758"
+ ],
+ "5 W for s=1.0, q=2,3,5,10,100": [
+  "9.884e-6",
+  "0.001504",
+  "0.02158",
+  "0.1162",
+  "0.8197"
+ ],
+ "6 (d phi)^2: largest trace on a sphere": 9.540979117872439e-18,
+ "6 translation flux, -a.dS2": [
+  -0.00875485515287726,
+  -0.00875485515863762
+ ],
+ "6 linear dilation term / S2 (expected -3), rotation term / S2": [
+  -3.0000000000000004,
+  6.154124696738634e-17
+ ],
+ "6 quadratic term at radius 0.4, 0.8, and its ratio to b.d<phi^2 sigma0> (expected -1)": [
+  0.0015484597346149575,
+  0.001548459734614958,
+  -1.000000001247244
+ ],
+ "6 flux of K at radius 10, 40": [
+  1.3234889800848443e-21,
+  -3.3087224502121107e-22
+ ],
+ "6 sum of all terms of the conformal identity (expected 0)": -3.5914067293002505e-11,
+ "7 couplings (s,q,eps)=(0.6, 20, 0.9): smallest J(x), J(1,0,0), sum of J / diagonal": [
+  2.50992697525464e-09,
+  0.14875863993668068,
+  1.0000000000000002
+ ],
+ "7 couplings (s,q,eps)=(0.75, 20, 1.0): smallest J(x), J(1,0,0), sum of J / diagonal": [
+  2.448108662868306e-08,
+  0.22795855801341716,
+  1.0000000000000002
+ ],
+ "7 couplings (s,q,eps)=(1.0, 5, 1.0): smallest J(x), J(1,0,0), sum of J / diagonal": [
+  2.991566039642573e-07,
+  0.14021109818125266,
+  0.9999999999999999
+ ],
+ "7 couplings (s,q,eps)=(0.518, 100, 1.0): smallest J(x), J(1,0,0), sum of J / diagonal": [
+  1.8448446381818767e-11,
+  0.03375926682330321,
+  1.0000000000000004
+ ],
+ "8 flow of 200 boosted double cones: largest relative difference": 6.385237410793416e-15,
+ "9 density of nu, scaled: smallest value over two periods (must be > 0)": 0.05790137693877872,
+ "9 Cauchy's formula at z=0.3, 2.7, 1+2i: relative error": [
+  1.063394927669492e-10,
+  1.8458357065043174e-10,
+  1.768179215266611e-10
+ ],
+ "10 T' numerically and -4 pi r (a+J)": [
+  -4.047548687120687,
+  -4.047548687122026
+ ],
+ "10 L' numerically and 2 pi r (a+c-2J)": [
+  -6.114799474227957,
+  -6.114799474232389
+ ],
+ "10 largest increase of r^3 N between neighbours on a grid (must be <= 0)": -3.206466355445888e-06
+}

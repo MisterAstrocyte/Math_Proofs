@@ -1,0 +1,3 @@
+smallest slack / largest share of the bound: {'griffiths': np.float64(2.3198767906684736e-10), 'lebowitz': np.float64(3.695771446792175e-09), 'newman': np.float64(0.39350848041474107), 'slope': np.float64(0.550201405346502), 'invisible': np.float64(0.3873873245438205), 'entropy': np.float64(1.0547118733938987e-15)} pairs 13752
+formula (1), largest error 6.002143226879753e-16
+3x3x3: largest slope/sqrt(2Var) 0.7043253442719021 at 0.145 ; at 0.22: 0.4889582139214271 ; largest variance at beta 0.23500000000000001

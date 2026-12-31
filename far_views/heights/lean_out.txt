@@ -1,0 +1,9 @@
+'Heights.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heights.edge_two_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heights.one_way_up_to' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heights.one_or_uncountable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heights.distinct_iterates' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m16.244s
+user	0m3.627s
+sys	0m0.553s

@@ -1,0 +1,10 @@
+mc64.txt states 5242 blocks 16 states per block 186 to 422
+  L=2  V/L^3 2.8255(0.0037)  skewness 0.4765(0.0004)  N_L/sqrt(V) 0.6272(0.0000)  Var_t/V at t=1/sqrt(V) 0.6264(0.0002)  smallest skewness for t<=2/sqrt(V) 0.1469(0.0010)  correlation of M^2 and H 0.8438(0.0003)  slope/sqrt(2V) 0.5798(0.0002)
+  L=4  V/L^3 3.8039(0.0115)  skewness 0.6139(0.0008)  N_L/sqrt(V) 0.6174(0.0001)  Var_t/V at t=1/sqrt(V) 0.6002(0.0005)  smallest skewness for t<=2/sqrt(V) 0.3288(0.0018)  correlation of M^2 and H 0.7880(0.0009)  slope/sqrt(2V) 0.5806(0.0005)
+  L=8  V/L^3 5.4174(0.0344)  skewness 0.5421(0.0022)  N_L/sqrt(V) 0.6291(0.0004)  Var_t/V at t=1/sqrt(V) 0.6425(0.0015)  smallest skewness for t<=2/sqrt(V) 0.2953(0.0072)  correlation of M^2 and H 0.7284(0.0025)  slope/sqrt(2V) 0.5321(0.0011)
+  L=16 V/L^3 7.7271(0.0985)  skewness 0.4525(0.0059)  N_L/sqrt(V) 0.6402(0.0008)  Var_t/V at t=1/sqrt(V) 0.6820(0.0032)  smallest skewness for t<=2/sqrt(V) 0.2555(0.0188)  correlation of M^2 and H 0.7066(0.0053)  slope/sqrt(2V) 0.4788(0.0025)
+mc96.txt states 833 blocks 15 states per block 41 to 79
+  L=2  V/L^3 2.8017(0.0034)  skewness 0.4786(0.0004)  N_L/sqrt(V) 0.6274(0.0000)  Var_t/V at t=1/sqrt(V) 0.6279(0.0002)  smallest skewness for t<=2/sqrt(V) 0.1421(0.0018)  correlation of M^2 and H 0.8418(0.0003)  slope/sqrt(2V) 0.5807(0.0001)
+  L=4  V/L^3 3.7294(0.0105)  skewness 0.6145(0.0009)  N_L/sqrt(V) 0.6180(0.0001)  Var_t/V at t=1/sqrt(V) 0.6031(0.0005)  smallest skewness for t<=2/sqrt(V) 0.3258(0.0025)  correlation of M^2 and H 0.7818(0.0009)  slope/sqrt(2V) 0.5830(0.0004)
+  L=8  V/L^3 5.1995(0.0364)  skewness 0.5469(0.0031)  N_L/sqrt(V) 0.6299(0.0005)  Var_t/V at t=1/sqrt(V) 0.6473(0.0017)  smallest skewness for t<=2/sqrt(V) 0.3029(0.0057)  correlation of M^2 and H 0.7116(0.0028)  slope/sqrt(2V) 0.5375(0.0011)
+  L=16 V/L^3 7.1008(0.1187)  skewness 0.4662(0.0103)  N_L/sqrt(V) 0.6412(0.0013)  Var_t/V at t=1/sqrt(V) 0.6903(0.0048)  smallest skewness for t<=2/sqrt(V) 0.2577(0.0171)  correlation of M^2 and H 0.6679(0.0069)  slope/sqrt(2V) 0.4936(0.0033)

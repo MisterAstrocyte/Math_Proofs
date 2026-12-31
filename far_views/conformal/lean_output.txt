@@ -1,0 +1,5 @@
+'Typical.vector_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Typical.falls_to_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Typical.drift_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Typical.running_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Typical.half_turns' depends on axioms: [propext, Classical.choice, Quot.sound]

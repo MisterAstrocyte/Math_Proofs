@@ -1,0 +1,801 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\emergencystretch=1.5em
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\F}{{}_2F_1}
+\newcommand{\FF}{{}_3F_2}
+\hypersetup{pdftitle={The critical Ising magnet seen from far away: all distances, conformal symmetry, and the second number},pdfauthor={Dang Van Viet}}
+\title{The critical Ising magnet seen from far away:\\ all distances, conformal symmetry, and the second number}
+\author{Dang Van Viet\\[2pt] \normalsize Dresden, Germany\\ \normalsize \href{mailto:viet.dang.de@gmail.com}{viet.dang.de@gmail.com}}
+\date{31 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+It is not known whether the critical Ising magnet in three dimensions looks the same from all large distances. In an earlier paper we looked at it from a random distance: the law of what one sees does not change under zooming, and almost every view has a sharp dimension of the spin. Here we ask what this gives.
+
+(1)~\emph{All distances.} Bounds that hold for typical views hold between any two distances, if one takes into account every law that zooming does not change. Either the infrared bound can be improved by a fixed power, so that $\eta>0$, or the free field is one of the scaling limits. There is exactly one scaling limit, or there are uncountably many.
+
+(2)~\emph{Conformal symmetry.} Almost every view is conformal if the magnet has a local field without trace that carries momentum. We do not have to assume that a single view is scale invariant. This field is not known to exist. General inequalities for ferromagnets cannot replace it.
+
+(3)~\emph{The second number.} A typical view of the energy is either pure white noise or has no white part. We link its dimension $e$ with the heat of a window and prove lower bounds for the exponent $\nu$. The bound $\nu\ge1/(3-e)$ follows from one property that we cannot prove.
+
+None of this gives the numbers of the magnet.
+\end{abstract}
+
+\section{What we ask, and what we find}\label{sec:intro}
+
+The numbers of the critical Ising magnet in three dimensions would have an exact definition through the conformal bootstrap if three things were proved: a solution of the crossing equations with the spectrum of the magnet exists, there is only one, and the magnet made of atoms is this solution. All three are open. This paper is about the third one, the step from the atoms to the solution.
+
+In~\cite[Section 3]{P3} we did not ask whether the magnet has one scaling limit. We looked at the lattice from the distance $2^k$ with a random $k$. The law of the view is then invariant under zooming, and almost every view has a sharp dimension $s$ of the spin. So it is enough to understand the \emph{typical} view. In~\cite{P4} we give a complete proof that every scaling limit is invariant under all rotations; the statement was first proposed by Wang~\cite{Wang}. What is still missing for a typical view is this: it should be conformal, and only two of its fields should have a dimension below~$3$. After that, the bootstrap would take over.
+
+Table~\ref{tab:steps} shows which steps are proved, which are proved under a hypothesis that we name, and which are open.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}p{0.47\textwidth}p{0.47\textwidth}@{}}
+\toprule
+Step from the lattice to a solution of the bootstrap&State\\
+\midrule
+Zooming does not change the law of a random view, and almost every view has a sharp dimension $s$&proved in~\cite{P3}\\
+Every scaling limit is invariant under rotations (functions of the spin)&proved in~\cite{P4}, plan by Wang~\cite{Wang}; not refereed\\
+$s>\frac12$ in every typical view, that is, no free limit&open here; a proof is proposed in~\cite{Wang}, which we have not checked (Section~\ref{sec:heights})\\
+Typical views are exactly scale invariant and conformal&proved if a local field $T$ without trace carries momentum (Section~\ref{sec:conformal}); $T$ is open\\
+Energy: sharp dimension $e$, white noise or no white part, heat of a window&proved (Section~\ref{sec:second})\\
+$\nu\ge1/(3-e)$&proved under the condition (K); (K) is open (Section~\ref{sec:second})\\
+Only two scalars with a dimension below $3$&open\\
+The same numbers in all typical views&open\\
+\bottomrule
+\end{tabular}
+\caption{The way from the lattice to the bootstrap. ``Proved'' means that a complete proof is written down here or in the cited paper. No expert has checked these proofs yet.}
+\label{tab:steps}
+\end{table}
+
+\emph{Notation.} The sections can be read one by one. In all of them $h$ is the soft window $h(u)=\prod_i\max(1-|u_i|,0)$, $V(L)$ is the variance of the field in the window of size $L$, $Z$ is zooming out by the factor $2$, and $\Omega$ is the set of all scaling limits. We write $s$ for the dimension of the spin and $e$ for the dimension of the energy, so $\eta=2s-1$.
+
+
+\section{From typical distances to all distances}\label{sec:heights}
+
+In \cite{P3} we looked at the critical magnet from a random distance. What one sees then is typical: it holds for almost all distances, in the mean over the logarithm of the distance. Here we ask what follows for \emph{all} distances. We give three answers. First, the exponents of typical views give bounds between any two distances, if one takes into account every law that zooming does not change (Theorem~\ref{th:heights-uniform}). Second, for the magnet in space exactly one of two things is true. Either the infrared bound can be improved by a fixed power between any two distances, and then $\eta>0$. Or some scaling limit has exactly the two-point function $A/|u-v|$ of the free field (Theorem~\ref{th:heights-edge}). Third, the magnet has exactly one scaling limit or uncountably many, and a continuous quantity that can only fall under zooming and has few rest values stands still for every scaling limit (Theorems~\ref{th:heights-one} and~\ref{th:heights-rest}). Such statements replace a question about infinitely many scales by a question about one limit object. They do not decide which case is true.
+
+\subsection{Views from all distances}
+
+Let $X$ be a stationary field on $\Z^d$ with mean zero, finite variance $\E X_0^2>0$ and covariances $C(y)\ge0$. Let $h$ be the tent and $V(L)=\E\big(\sum_yh(\frac yL)X_y\big)^2$, as in \cite[Section~3]{P3}. The view from the distance $L$ is $\varphi_L(f)=V(L)^{-1/2}\sum_yf(\frac yL)X_y$. In \cite{P3} only the distances $L=2^k$ were used. Here $L\ge1$ is any real number, and the test functions $f$ are continuous with bounded support. The state $x_L$ of the view consists of its covariance measure $\mu$ on $\R^d\times\R^d$ and of the joint laws of the numbers $\varphi_L(f)$. Let $K$ be the closure of $\{x_L:L\ge1\}$. The limit points of $x_L$ for $L\to\infty$ are the \emph{scaling limits}. They form the set $\Omega$. For a state $x$ let $V_x(r)=\int h(\frac ur)h(\frac vr)\,d\mu(u,v)$, so that $V_{x_L}(r)=V(rL)/V(L)$. Zooming out by the factor $e^t$ replaces $\varphi(f)$ by $V_x(e^t)^{-1/2}\varphi(f(e^{-t}\,\cdot\,))$. We write $\theta_tx$ for the result.
+
+\begin{lemma}\label{lem:heights-flow}
+$K$ is a compact metric space, $(t,x)\mapsto\theta_tx$ is continuous on $[0,\infty)\times K$, and $\theta_tx_L=x_{e^tL}$. So $L\mapsto x_L$ is a continuous path. The set $\Omega$ is compact and connected, and on $\Omega$ the maps $\theta_t$, $t\in\R$, form a continuous flow.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:heights}. We write $Z=\theta_{\log2}$ and $v(x)=\log_2V_x(2)$, so $\log_2V_x(2^n)=\sum_{j<n}v(Z^jx)$. The function $v$ is continuous and bounded. Let $\mathcal M$ be the set of all probability measures on $\Omega$ that $Z$ does not change. As in \cite[Theorem~8(b)]{P3}, Birkhoff's theorem gives a sharp dimension $s(x)$ for almost every $x$ and every $P\in\mathcal M$: $V_x(r)=r^{2d-2s(x)+o(1)}$ for $r\to\infty$ and for $r\to0$, and $\int s\,dP=d-\frac12\int v\,dP$. The laws of the random zoom in \cite{P3} average over the distances from $1$ to $N$. They belong to $\mathcal M$, but $\mathcal M$ can be larger. Since $\mathcal M$ is compact and $v$ is continuous, $\int s\,dP$ has a smallest value $s_-$ and a largest value $s_+$ on $\mathcal M$.
+
+The first tool turns ``one-way up to a constant'' into ``exactly one-way''.
+
+\begin{lemma}[The largest later value]\label{lem:heights-top}
+Let $P\in\mathcal M$, let $\Phi$ be a measurable function on $\Omega$, and let $c\ge0$ with $\Phi(Z^nx)\le\Phi(x)+c$ for almost every $x$ and all $n\ge0$. Then for almost every $x$ all values $\Phi(Z^nx)$, $n\in\Z$, lie in one interval of length $c$.
+\end{lemma}
+\begin{proof}
+Let $\Psi(x)=\sup_{n\ge0}\Phi(Z^nx)$. Then $\Phi\le\Psi\le\Phi+c$ and $\Psi(Zx)\le\Psi(x)$. What can only fall stands still under $P$: this is \cite[Theorem~8(c)]{P3}, whose proof uses only that $Z$ does not change $P$. So $\Psi(Z^nx)=\Psi(x)$ for all $n\in\Z$, and $\Psi(x)-c\le\Phi(Z^nx)\le\Psi(x)$.
+\end{proof}
+(Proved by hand; checked with Lean: \texttt{one\_way\_up\_to}.) So a quantity that can only fall up to the constant $c$ stands still up to $c$. For $c=0$ this is \cite[Theorem~8(c)]{P3}.
+
+\subsection{Uniform bounds from limits}
+
+\begin{proposition}\label{pr:heights-window}
+Let $G\ge0$ be a lower semicontinuous function on $K$. Suppose that no scaling limit $x$ has $G(Z^nx)=0$ for all $n\in\Z$. Then there are $N$ and $\eps>0$ such that for every $k\ge N$ at least one of the views from the distances $2^{k-N},\dots,2^{k+N}$ has $G>\eps$.
+\end{proposition}
+\begin{proof}
+Otherwise there are $k_i\ge i$ such that $G\le\frac1i$ for the views from $2^{k_i+j}$, $|j|\le i$. For a subsequence these views converge to states $y_j$ for every $j\in\Z$. All $y_j$ lie in $\Omega$, and $Zy_j=y_{j+1}$, so $y_j=Z^jy_0$. By semicontinuity $G(Z^jy_0)=0$ for all $j$.
+\end{proof}
+
+(Proved by hand.) In words: what no limit has on all scales, the lattice does not have on long windows of scales. The proof gives no value for $N$ and $\eps$. For exponents one needs sums over the scales instead of single values.
+
+\begin{theorem}[Uniform exponents]\label{th:heights-uniform}
+For every $\delta>0$ there is a constant $C$ such that for all $L'\ge L\ge1$
+\begin{equation}\label{eq:heights-uniform}
+C^{-1}\Big(\frac{L'}L\Big)^{2d-2s_+-\delta}\le\frac{V(L')}{V(L)}\le C\Big(\frac{L'}L\Big)^{2d-2s_-+\delta}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Since $V$ grows with $L$ and $V(2L)/V(L)$ is bounded, it is enough to take powers of $2$. Suppose the upper bound fails. Then there are $k_i$ and $n_i$ with $\sum_{k_i\le k<k_i+n_i}v(x_{2^k})\ge(2d-2s_-+\delta)n_i+i$. Since $v$ is bounded, $n_i\to\infty$. Let $P_i$ be the uniform law on the states $x_{2^k}$, $k_i\le k<k_i+n_i$, and $P$ a limit point of the $P_i$. For continuous $g$ the means of $g$ and $g\circ Z$ under $P_i$ differ by at most $\frac2{n_i}\max|g|$, so $Z$ does not change $P$. And $P_i$ gives at most the mass $\frac m{n_i}$ to the first $m$ states, so $P$ lives on $\Omega$. Hence $P\in\mathcal M$, but $\int v\,dP\ge2d-2s_-+\delta$ contradicts $\int v\,dP=2d-2\int s\,dP\le2d-2s_-$. The lower bound is proved in the same way.
+\end{proof}
+(Proved by hand.) The windows in this proof may lie anywhere. This is why all laws in $\mathcal M$ count, and not only those of the random zoom.
+
+\begin{corollary}\label{cor:heights-uniform}
+Let $X=\sigma$ be the spin of the critical Ising magnet with nearest neighbour bonds on $\Z^3$ and $S(y)=\langle\sigma_0\sigma_y\rangle$. If $s(x)=s_*$ for every $P\in\mathcal M$ and $P$-almost every $x$, then for every $\delta>0$ there is $C$ with
+\[
+C^{-1}\Big(\frac{|y|}{|z|}\Big)^{2s_*+\delta}\le\frac{S(z)}{S(y)}\le C\Big(\frac{|y|}{|z|}\Big)^{2s_*-\delta}\qquad\text{for all }|z|\ge|y|\ge1 .
+\]
+\end{corollary}
+\begin{proof}
+Let $\chi_L=\sum_{|y|\le L}S(y)$. By the proof of \cite[Theorem~9]{P3}, $V(L)$ and $L^3\chi_L$ differ by bounded factors, $S(z)\le S(y)$ for $|z|\ge3|y|$ \cite{MMS}, and $s_*\le1$. The last inequality and~\eqref{eq:heights-uniform} give a number $\Lambda$ with $\chi_{\Lambda L}\ge2\chi_L$ for all $L\ge1$. The points $z$ with $3|y|<|z|\le3\Lambda|y|$ have $S(z)\le S(y)$, so $S(y)\ge c|y|^{-3}\chi_{|y|}$. The bound $S(y)\le C|y|^{-3}\chi_{|y|}$ follows from the points with $|z|\le\frac13|y|$. So $S(y)$ and $|y|^{-6}V(|y|)$ differ by bounded factors, and~\eqref{eq:heights-uniform} gives the claim.
+\end{proof}
+(Proved by hand.) In \cite[Theorem~9(c)]{P3} the hypothesis is weaker, and the result compares $S(y)$ only with a power of $|y|$, up to a factor $|y|^{o(1)}$.
+
+\subsection{The edge: uniform decay or a free limit}
+
+For the critical magnet in space the sliding-scale infrared bound \cite[Theorem~5.6]{ADC} says that $\chi_L/L^2$ can only fall, up to a constant factor. In terms of $V$: there is $C_0\ge1$ with
+\begin{equation}\label{eq:heights-ir}
+V(rL)\le C_0\,r^5\,V(L)\qquad\text{for all }L\ge1,\ r\ge1 .
+\end{equation}
+
+\begin{theorem}[At the edge]\label{th:heights-edge}
+Let $X=\sigma$ be the spin of the critical Ising magnet on $\Z^3$.
+\begin{enumerate}[label=(\alph*)]
+\item Exactly one of the following is true.
+\begin{enumerate}[label=(\roman*)]
+\item There are $\delta>0$ and $C$ with $V(L')\le C\big(\frac{L'}L\big)^{5-\delta}V(L)$ for all $L'\ge L\ge1$. Then $S(y)\le C'|y|^{-1-\delta}$.
+\item There are a scaling limit $x$ and a constant $c>0$ with $c\,r^5\le V_x(r)\le c^{-1}r^5$ for all $r>0$.
+\end{enumerate}
+\item In case (ii) there is a scaling limit with the covariance measure $\mu_*=A_*|u-v|^{-1}du\,dv$ of the massless free field, where $A_*^{-1}=\int\!\!\int\frac{h(u)h(v)}{|u-v|}du\,dv$.
+\item Either $\limsup_{L\to\infty}\frac{\log V(L)}{\log L}<5$, or there are $N_i\to\infty$ such that the share of the numbers $k<N_i$ for which the covariance measure of $x_{2^k}$ lies in a given neighbourhood of $\mu_*$ tends to $1$.
+\end{enumerate}
+\end{theorem}
+(Proved by hand. We use~\eqref{eq:heights-ir} and, for (b) and (c), that the two-point function of every scaling limit is a continuous function of $|u-v|$ for $u\ne v$ \cite{Qiu}. The core of (a) was checked with Lean: \texttt{envelope}, \texttt{edge\_two\_sided}.)
+\begin{proof}
+(a) Under (i) every scaling limit has $V_x(r')\le C(\frac{r'}r)^{5-\delta}V_x(r)$ for $r'\ge r>0$. This excludes (ii). Suppose (i) is false. Let $W_n(x)=\log_2V_x(2^n)-5n$, the sum of $w=v-5$ over $x,\dots,Z^{n-1}x$. By~\eqref{eq:heights-ir}, $W_n\le c_0=\log_2C_0$ on $\Omega$ for all $n\ge0$. So $s\ge\frac12$ almost everywhere for every $P\in\mathcal M$, and $s_-\ge\frac12$. If $s_->\frac12$, Theorem~\ref{th:heights-uniform} would give (i). So $s_-=\frac12$, and there is $P\in\mathcal M$ with $s=\frac12$ almost everywhere and $\int w\,dP=0$. We take the largest later value $T(x)=\sup_{n\ge0}W_n(x)$, $0\le T\le c_0$. From $W_{n+1}(x)=w(x)+W_n(Zx)$ we get $w\le T-T\circ Z$. Both sides have the mean $0$, so they are equal almost everywhere. Hence $W_n=T-T\circ Z^n$ lies between $-c_0$ and $c_0$ for all $n\in\Z$, where $W_{-n}=-W_n\circ Z^{-n}$. Since $V_x(r)$ grows with $r$, this is (ii). If (i) is true, $\chi_L\le CL^{-3}V(4L)$ and $S(y)\le C|y|^{-3}\chi_{|y|}$ give the bound for $S$.
+
+(b) Let $P$ be as in (a). For almost every $x$ the covariance away from the diagonal is a function $S_x(|u-v|)$ \cite{Qiu}. It is mirror positive as a limit of the lattice, so $g_x(r)=rS_x(r)$ can only fall when $r$ grows (Lemma~\ref{lem:heights-mono} in the appendix). The mass of $\mu$ at $|u-v|\le\eps r$ with $u$ in the window of size $r$ is at most $C\eps^{-3}V_x(8\eps r)\le C'\eps^2r^5$, because $\chi_l\le Cl^{-3}V(4l)$ on the lattice. So the diagonal has no mass. Since $|u-v|<4r$ in the window, we get
+\[
+c\,g_x(4r)\,r^5\le V_x(r)\le C\big(g_x(\eps r)+\eps^2\big)r^5 .
+\]
+With (ii) this shows that $g_x$ stays between two positive constants. Let $q(x)=\log\frac{g_x(1)}{g_x(2)}\ge0$. The sums $q(x)+q(Zx)+\dots+q(Z^{n-1}x)=\log\frac{g_x(1)}{g_x(2^n)}$ are bounded in $n$. If $q>\kappa$ had positive probability for some $\kappa>0$, almost every orbit through this set would meet it infinitely often, and the sums would not be bounded. So $q=0$ almost everywhere, and $g_x(2^k)$ is the same number for all $k\in\Z$. As $g_x$ can only fall, it is constant. Then $V_x(1)=1$ gives $\mu=\mu_*$.
+
+(c) If the limsup is $5$, choose $N_i$ that reach it along powers of $2$ and a limit point $P$ of the laws $\frac1{N_i}\sum_{k<N_i}\delta_{x_{2^k}}$. Then $P\in\mathcal M$ and $\int v\,dP=5$. So $s=\frac12$ almost everywhere, and by (b) the covariance measure is $\mu_*$ almost everywhere. Weak convergence to a point mass is the claim.
+\end{proof}
+
+More is true: a typical view with $s(x)=\frac12$ \emph{is} the free massless field~\cite[Proposition~7]{P4}. So $\eta>0$ between any two distances if and only if the free field is not a scaling limit of the magnet. In $d\ge5$ the two-point function is of the order $|y|^{2-d}$~\cite{DuminilCopinPanis2025}, which is the second case. So a proof of (i) has to use $d=3$.
+
+\emph{A recent preprint.} Wang~\cite{Wang} proposes a proof of $S(y)\le C|y|^{-1-\delta}$ (Theorem~A there), and proofs that the limits are not Gaussian. By its own words the text is unrefereed, was generated by OpenAI Codex and was not checked by a human; only for the statement of Theorem~A a Lean proof is given. We have not checked these parts. If Theorem~A is right, the second case in (c) does not occur, and $\eta>0$. This bound alone does not exclude case (ii) in (a), because it compares every distance with the distance $1$ only: Example~A in the appendix is a field with $S(r)\le Cr^{-1.04}$ for all $r$ that still has the free covariance as a scaling limit. Case (ii) is excluded if no scaling limit, along any sequence of distances, is the free field.
+
+\subsection{One scaling limit or uncountably many}
+
+\begin{theorem}\label{th:heights-one}
+Let $X$ be a field as in the setting above. Either there is exactly one scaling limit, or there are uncountably many. If there is only one, it is scale invariant, all views converge to it, and $V(\lambda L)/V(L)\to\lambda^{2d-2s}$ for $L\to\infty$ and every $\lambda>0$, with one number $s$.
+\end{theorem}
+\begin{proof}
+$\Omega$ is connected. If it has two points $a\ne b$, the distance from $a$ takes all values between $0$ and the distance of $a$ and $b$, so $\Omega$ is uncountable. If $\Omega=\{x\}$, then $\theta_tx=x$ for all $t$. So $V_x$ is multiplicative and grows, and it is a power.
+\end{proof}
+(Proved by hand; the step for connected spaces was checked with Lean: \texttt{one\_or\_uncountable}.) So for a unique scaling limit it is enough to show that all scaling limits belong to a countable list, for example to a countable list of theories. For the pair of dimensions of $\sigma$ and $\eps$ such an argument is in \cite{P2}.
+
+\begin{theorem}\label{th:heights-orbits}
+Suppose that $\Omega$ consists of countably many orbits of the zoom $\theta$. Then for every $P\in\mathcal M$ almost every view is exactly scale invariant, or it repeats exactly after some factor larger than $1$.
+\end{theorem}
+\begin{proof}
+Let $x$ be a view whose orbit has positive mass. If $\theta_tx=x$ only for $t=0$, the pieces $\{\theta_tx:n\le t/\log2<n+1\}$, $n\in\Z$, are disjoint and have the same mass, which is impossible. So the closed group $\{t:\theta_tx=x\}$ is $\R$ or $\tau\Z$ with $\tau>0$.
+\end{proof}
+(Proved by hand.) This concerns typical views only: in Example~C of the appendix there are two orbits, and the views of one of them are not scale invariant and not typical.
+
+\begin{theorem}[Few rest values]\label{th:heights-rest}
+Let $F$ be a continuous function on $\Omega$ with $F(\theta_tx)\le F(x)$ for $t\ge0$. Let $R$ be the set of all $x$ for which $F(\theta_tx)$ does not depend on $t\in\R$. If $F(R)$ contains no interval, for example if it is countable, then $F$ is constant on $\Omega$.
+\end{theorem}
+\begin{proof}
+$F(\Omega)=[a,b]$, because $\Omega$ is compact and connected. Suppose $a<b$. The set $R$ is closed, so $F(R)$ is compact, and there is $c\in(a,b)$ outside of $F(R)$. Let $F(x)=c$. Then $F(\theta_tx)<c$ for some $t>0$. Otherwise $F=c$ on all limit points of $\theta_tx$ for $t\to\infty$; these lie in $R$, and $c\in F(R)$. By compactness there are $T>0$ and $\eps>0$ with $c+\eps<b$ and
+\[
+F(\theta_Tx)\le c-\eps\quad\text{for all }x\in\Omega\text{ with }F(x)\le c+\eps .
+\]
+For $F(x)<c-\eps$ this holds because $F$ can only fall. We extend $F$ to a continuous function on $K$. For $L\ge L_0$ the state $x_L$ is so close to $\Omega$ that $F(x_L)\le c+\frac\eps2$ implies $F(x_{e^tL})\le F(x_L)+\frac\eps2$ for $0\le t\le T$ and $F(x_{e^TL})\le c-\frac\eps2$. Since $a<c$, there is $L_1\ge L_0$ with $F(x_{L_1})\le c$. Step by step we get $F(x_L)\le c+\frac\eps2$ for all $L\ge L_1$. But $b>c+\eps$ is a limit point of $F(x_L)$.
+\end{proof}
+
+\begin{corollary}\label{cor:heights-rest}
+Let $F$ be as in Theorem~\ref{th:heights-rest}, and suppose that $F$ stands still only for scale invariant views. Then every scaling limit is scale invariant. If only countably many scale invariant views are possible, there is exactly one scaling limit.
+\end{corollary}
+\begin{proof}
+$F$ is constant, so $R=\Omega$. The second claim is Theorem~\ref{th:heights-one}.
+\end{proof}
+(Proved by hand.) The same holds with ``conformal'' instead of ``scale invariant''. In \cite[Theorem~8(c)]{P3} a measurable $F$ is enough, but the conclusion holds only for typical views. Here $F$ has to be continuous, but it has to be known only for the limits and not on the lattice. The entropy of a disc \cite{CH} would be a candidate. The condition on $F(R)$ is needed: in Example~B of the appendix the exponent drifts for ever, $\Omega$ is a curve of scale invariant views, and $F=s$ stands still everywhere without being constant. So the obstacle is a continuous line of theories.
+
+\subsection{Where the ideas came from}
+Two ideas were suggested by the repository~\cite{AlpogeRepo} of Lean proofs in number theory. Brody's lemma~\cite{Brody1978} says: if there is no entire limit curve, all curves obey a uniform bound. This became Proposition~\ref{pr:heights-window} and Theorem~\ref{th:heights-edge}. Counting distinct iterates, that is, a point that never returns has many different images, became Theorems~\ref{th:heights-one} and~\ref{th:heights-orbits}. We cite the repository as a source of ideas only. We did not judge its claims, and we use none of them.
+
+\subsection{What is known, what is open, weak points}
+The methods are standard: limit sets of flows, regular variation~\cite{BGT1987}, and functions that can only fall and have few rest values~\cite{Benaim1999}. We have not found Theorem~\ref{th:heights-edge} or the use of these methods for critical magnets in the literature; our search was short. Open: which case of Theorem~\ref{th:heights-edge} is true, a continuous $F$ on the scaling limits, and a countable list of candidates. Weak points: Theorem~\ref{th:heights-edge} rests on two quoted results~\cite{ADC,Qiu}, and the compactness proofs give no numbers for $\delta$, $C$, $N$ and $\eps$. The program \texttt{edge\_tests.py} compares Theorem~\ref{th:heights-edge} with five explicit covariances in ordinary numbers. For $S(r)=1/(r\log(4+r))$, for example, $V(L)/L^5$ tends to $0$, no power is gained, and the view tends to the free covariance: at $|u-v|=10$ the quotient of the two is $0.827$ from $L=2^{20}$ and $0.990$ from $L=2^{400}$.
+
+\section{When is a typical view conformal?}\label{sec:conformal}
+
+The random zoom of~\cite{P3} gives a law of views of the critical magnet that zooming does not change. This is a statement about the law. A single view can still change under zooming and come back again and again. And a view that does not change under zooming need not be conformal. What is missing? Our answer is one local field and three sizes. If momentum is carried by a local field $T$, and if three sizes of fields are free of accidents, then almost every view is invariant under all rotations, exactly scale invariant, and conformal (Theorem~\ref{th:conformal-main}). If the rotations are known also for the functions with $T$ (for $\sigma$ alone see~\cite{P4}), then a symmetric field $T$ without trace is enough (Theorem~\ref{th:conformal-rot}). For the magnet the existence of $T$ is open, and general facts about ferromagnets cannot replace it (Theorem~\ref{th:conformal-log}). In the plane the trace vanishes by itself (Theorem~\ref{th:conformal-plane}). We care because the correlation functions of a conformal view solve the crossing equations: this is step (T) of~\cite[Section 3.3]{P3}.
+
+\subsection{Views and their fields}\label{ssec:conformal-setting}
+
+We recall~\cite[Section 3]{P3}. Let $\sigma$ be the spin of the Ising ferromagnet with nearest neighbour coupling on $\Z^3$ at its critical point. A \emph{view} $x$ is a limit of this field, seen from the distances $2^k$ with $k\to\infty$, and $Z$ is the zoom by the factor $2$. A limit $P$ of the laws of the random zoom is a law of views that $Z$ does not change. Let $V_x(r)$ be the variance of the view in a soft window of width $r$, with $V_x(1)=1$. For almost every view $V_x(r)=r^{6-2s(x)+o(1)}$, both for $r\to\infty$ and for $r\to0$. We call $s(x)$ the \emph{size} of $\sigma$ in this view; it is its scaling dimension. We know $\frac12\le s(x)\le\frac32$ for almost all views, and the mean of $s$ is at most $1$ (\cite[Theorems 8 and 9]{P3} and Appendix~\ref{app:conformal-tools}).
+
+Let $S_n(x_1,\dots,x_n)=\langle\sigma(x_1)\cdots\sigma(x_n)\rangle$ be the correlation functions of a view at different points. They inherit the following facts from the lattice.
+\begin{itemize}
+\item[(F1)] \emph{Symmetry.} They are invariant under the translations of $\R^3$ and under the $48$ symmetries of the cube, and $S_n=0$ for odd $n$.
+\item[(F2)] \emph{Mirror positivity.} Let $F$ be built from fields on one side of a plane perpendicular to a coordinate axis, and let $\theta(F)$ be its mirror image. Then $\langle\theta(F)F\rangle\ge0$.
+\item[(F3)] \emph{Two lines connect.} Let $S(r)=S_2(re_1)$, where $e_1$ is the first unit vector. Let the points of a product $X$ of spins have a first coordinate $\le0$, and those of $X'$ one that is $\ge D\ge1$. Then
+\begin{equation}\label{eq:conformal-two}
+0\le\langle XX'\rangle-\langle X\rangle\langle X'\rangle\le C\,S(D)^2\qquad\text{or}\qquad 0\le\langle XX'\rangle\le C\,S(D),
+\end{equation}
+if both products have an even number of factors, or both an odd number. Here $C$ depends only on the view and on the shapes of $X$ and $X'$.
+\end{itemize}
+(F3) follows from inequalities of Griffiths, Newman and Lebowitz~\cite{Griffiths1967,Newman1975,Lebowitz1974}; see Appendix~\ref{app:conformal-tools}.
+
+For $F$ on the side $y_1>0$ we write $\|F\|^2=\langle\theta(F)F\rangle$. A field $A$ of a view has the \emph{sharp size} $a$ if $\|A(te_1)\|^2=t^{-2a+o(1)}$, both for $t\to\infty$ and for $t\to0$.
+
+\subsection{Two hypotheses and the theorem}
+
+\begin{itemize}
+\item[(H1)] \emph{Momentum is carried by a local field.} There is a law $\hat P$ of pairs $(x,T)$, where $x$ is a view with law $P$ and $T=(T_{\mu\nu}(y))$ is an even tensor field with these properties. (a)~The functions $\langle T\cdots T\sigma\cdots\sigma\rangle$ with at most two factors $T$ are real analytic where all points are different. They have the symmetry (F1), and they are mirror positive with at most one factor $T$ on each side. (b)~$\partial_\mu T_{\mu\nu}=0$ away from the other points. (c)~$T$ generates the translations of $\sigma$: for every ball $B$ that contains $x_1$ and none of the other points
+\begin{equation}\label{eq:conformal-ward}
+\oint_{\partial B}n_\mu\langle T_{\mu\nu}(y)\,\sigma(x_1)\cdots\sigma(x_n)\rangle\,dS(y)=-\frac{\partial}{\partial x_1^\nu}\langle\sigma(x_1)\cdots\sigma(x_n)\rangle .
+\end{equation}
+(d)~The law $\hat P$ is not changed by zooming, which acts on $T$ by $T(y)\mapsto8\,T(2y)$.
+\item[(H2)] \emph{Three sizes are free.} In almost every view the following holds. (a)~An even field that is a scalar or an axial vector for the symmetries of the cube and has the sharp size exactly $3$ is zero. (b)~An odd field with the same sharp size as $\sigma$ is a multiple of $\sigma$.
+\end{itemize}
+Because of~\eqref{eq:conformal-ward} no other factor than $8$ is possible in (d). We do not assume that $T$ is symmetric or trace-free, and we assume nothing about rotations. In (H2) only fields made from $T$ and $\sigma$ are meant: in (a) the trace and the antisymmetric part of $T$, in (b) the four fields $\tau_M$ of Step~4 below.
+
+\begin{theorem}\label{th:conformal-main}
+Let (H1) and (H2) hold. Then almost every view with $s=s(x)\le1$ has the following properties.
+\begin{enumerate}[label=(\alph*)]
+\item $T$ is symmetric and trace-free, and it has the sharp size exactly $3$.
+\item For every conformal map $g$ of $\R^3$, that is, for rotations, reflections, dilations, the inversion and their products, and for all points with finite $x_i$ and $gx_i$,
+\begin{equation}\label{eq:conformal-cov}
+S_n(gx_1,\dots,gx_n)=\prod_{i=1}^n|g'(x_i)|^{-s}\;S_n(x_1,\dots,x_n).
+\end{equation}
+\item If $s=\frac12$, then $\sigma$ is the massless free field.
+\end{enumerate}
+\end{theorem}
+(Proved by hand. The cores of the tools (T2) and (T3) and of Step~4 were checked with Lean: \texttt{drift\_zero}, \texttt{falls\_to\_zero}, \texttt{half\_turns}.)
+
+Since the mean of $s$ is at most $1$, the views with $s(x)\le1$ have positive probability. If $s(x)$ is the same number for almost all views, they are almost all views.
+
+\begin{proof}
+\emph{Tools.} (T1)~$|\langle\theta(G)F\rangle|\le\|F\|\,\|G\|$ by Schwarz. Let $F_t$ be $F$ shifted by $te_1$ and $N(t)=\|F_t\|^2$. Since $\langle\theta(F_t)F_{t'}\rangle$ depends on $t+t'$ only, $N(\frac{t+t'}2)^2\le N(t)N(t')$, so $\log N$ is convex. If in addition $N(2^n)\le C\,2^{cn}$ for infinitely many $n>0$, then $N$ does not increase, because otherwise it would grow exponentially. (T2)~Let $F$ be a finite measurable function of the pair such that the positive part of $F\circ Z-F$ is integrable. Then $F\circ Z-F$ is integrable, its mean over every zoom invariant set is $0$, and $F(Z^nx)/n\to0$ for $n\to\pm\infty$ almost everywhere (Appendix~\ref{app:conformal-tools}). (T3)~If $Q\ge0$ is measurable and $Q(Z^nx)\to0$ almost everywhere, then $Q=0$ almost everywhere, since the mean of $\min(Q,1)$ does not change under $Z$ and tends to $0$. We say \emph{by recurrence} when we use Poincar\'e's theorem: a finite measurable function of the pair stays below some bound for infinitely many zooms.
+
+\emph{Step 1: sharp sizes.} Under zooming $\sigma(y)\mapsto c_x\sigma(2y)$ with $c_x^2=64/V_x(2)$, and $1\le c_x^2<19$ by~\cite[Lemma 7]{P3}. By recurrence and (T1) $S$ does not increase. The increments of $\log_2S(1)$ are at most $\log_219$. So (T2) and $\prod_{j<n}c_{Z^jx}^2=64^n/V_x(2^n)$ give $S(r)=r^{-2s(x)+o(1)}$ for $r\to\infty$ and $r\to0$. They also show that the mean of $\log_2(S(1)/S(2))$ over a zoom invariant set is the mean of $2s$. (If $S(1)=0$, then $S_2=0$ by analyticity and $s(x)=\frac32$.) Now let $A$ be $T$, its trace, or its antisymmetric part, and let $f_A(r)$ be the sum of $\|\cdot(\frac r2e_1)\|^2$ over the components of $A$. Zooming replaces $f_A(r)$ by $64f_A(2r)$. By recurrence and (T1) $f_A$ does not increase. If $f_A(1)=0$, then $\langle A(y)G\rangle=0$ whenever a coordinate plane separates $y$ from the points of $G$ at some distance, hence always, by analyticity. So $A=0$. If not, the increments of $\log_2f_A(1)$ are at most $6$, and (T2) gives $f_A(r)=r^{-6+o(1)}$. So every part of $T$ is zero or has the sharp size exactly $3$. By (H2a) the trace and the antisymmetric part are zero, and $T\ne0$ by~\eqref{eq:conformal-ward}. This is~(a). Moreover $|\langle T_{\mu\nu}\rangle|\le f_T(r)^{1/2}\to0$, so $\langle T_{\mu\nu}\rangle=0$.
+
+\emph{Step 2: decay.} Let $X=\sigma(x_1)\cdots\sigma(x_n)$ with $n$ even and $|x_i|\le\varrho$, and let $|y|=R$. We choose the axis with $|y_j|\ge R/\sqrt3$ and the plane perpendicular to it half way between $y$ and the ball. By (T1) for $T(y)$ and $X-\langle X\rangle$ and by~\eqref{eq:conformal-two}, with $R'=R/\sqrt3-\varrho$,
+\begin{equation}\label{eq:conformal-decay}
+|\langle T_{\mu\nu}(y)X\rangle|\le f_T(R')^{1/2}\,C\,S(R')=R^{-3-2s+o(1)} .
+\end{equation}
+
+\emph{Step 3: only contact terms are left.} Let $v(y)=a+\omega y+\lambda y+2(b\cdot y)y-|y|^2b$ with antisymmetric $\omega$ be a conformal vector field. Then $\partial_\mu v_\nu+\partial_\nu v_\mu=\frac23(\partial\cdot v)\delta_{\mu\nu}$, and by~(a) $\partial_\mu(T_{\mu\nu}v_\nu)=0$. By the theorem of Gauss, for small $\eps$ and large $R$,
+\[
+\sum_{i=1}^n\oint_{|y-x_i|=\eps}n_\mu\langle T_{\mu\nu}v_\nu X\rangle\,dS=\oint_{|y|=R}n_\mu\langle T_{\mu\nu}v_\nu X\rangle\,dS .
+\]
+By~\eqref{eq:conformal-decay} the right side is at most $R^{2}\max|v|\,R^{-3-2s+o(1)}$. It tends to $0$ if $b=0$, and for all $b$ if $s>\frac12$. Near $x_i$ we write $v(x_i+u)=v(x_i)+M_iu+k_b(u)$ with $M_i=\omega_i+\lambda_i$, where $\omega_i$ is antisymmetric, $\lambda_i=\lambda+2b\cdot x_i=\frac13(\partial\cdot v)(x_i)$, and $k_b(u)=2(b\cdot u)u-|u|^2b$. By~\eqref{eq:conformal-ward} the constant part contributes $-v(x_i)\cdot\partial_iS_n$.
+
+\emph{Step 4: linear terms.} For $M=\omega+\lambda$ let
+\[
+\tau_M(x)=-\oint_{|u|=\eps}n_\mu T_{\mu\nu}(x+u)\,M_{\nu\varrho}u_\varrho\,dS(u)\;\sigma(x).
+\]
+This does not depend on $\eps$. Under zooming $\tau_M(y)\mapsto c_x\tau_M(2y)$, exactly as $\sigma$: there is a factor $8$ from $T$, $\frac14$ from $dS$ and $\frac12$ from $u$. So $q=\|\tau_M(e_1)\|^2/S(2)$ becomes $\|\tau_M(2^ne_1)\|^2/S(2^{n+1})$ after $n$ zooms. By recurrence and (T1) the numerator does not increase in $n$, so the increments of $\log q$ are at most $\log(S(2)/S(4))$, and by (T2) $\tau_M$ is zero or has the sharp size $s(x)$. By (H2b) $\tau_M=c(M)\sigma$ with a number $c(M)$ that is linear in $M$. The symmetry of the cube gives $c(RMR^{-1})=c(M)$. An antisymmetric $\omega$ is an axial vector, and $\omega$ and its images under the half turns about the three axes add up to $0$. So $c(\omega)=0$. With $s'=c(1)$ the linear term at $x_i$ contributes $-s'\lambda_iS_n$.
+
+\emph{Step 5: quadratic terms.} Let $\Psi_b(x)=\oint_{|u|=\eps}n_\mu T_{\mu\nu}(x+u)k_{b,\nu}(u)\,dS(u)\,\sigma(x)$ and $N(t)=\|\Psi_b(te_1)\|^2$. Under zooming $\Psi_b(y)\mapsto\frac12c_x\Psi_b(2y)$, now with a factor $\frac14$ from $k_b$. So $Q=N(1)/S(2)$ satisfies
+\begin{equation}\label{eq:conformal-Q}
+Q(Z^nx)=4^{-n}\,\frac{N(2^n)}{S(2^{n+1})} .
+\end{equation}
+By recurrence and (T1) $N$ does not increase. If $s<1$, then $Q(Z^nx)\le4^{-n}2^{2sn+o(n)}\to0$, so $Q=0$ almost everywhere by (T3). The same holds for all $Z^{-n}x$, so $N=0$. So $\langle\Psi_b(x_i)\prod_{j\ne i}\sigma(x_j)\rangle=0$ if a coordinate plane separates $x_i$ from the other points, hence always, by analyticity. This is also true for $s=1$, see Appendix~\ref{app:conformal-tools}.
+
+\emph{Step 6: end.} Steps 3 to 5 give, for all $v$ if $s>\frac12$, and for all $v$ with $b=0$ if $s=\frac12$,
+\begin{equation}\label{eq:conformal-id}
+\sum_{i=1}^n\Big(v(x_i)\cdot\partial_i+\frac{s'}3(\partial\cdot v)(x_i)\Big)S_n(x_1,\dots,x_n)=0 .
+\end{equation}
+The field $v=y$ gives $S_2(\lambda x)=\lambda^{-2s'}S_2(x)$, so $s'=s(x)$. The fields $v=\omega y$ give the rotations. For general $v$ we integrate along one-parameter groups. The maps $g$ in the connected conformal group that send one of the $x_i$ to infinity form a set of codimension $3$, so every other $g$ can be reached on a path that avoids them. Reflections are in (F1), and the inversion is a reflection times such a $g$. If $s=\frac12$, then $S_2=c/|x|$, and $\sigma$ is the free field by Lemma~\ref{lem:conformal-free}. The free field satisfies~\eqref{eq:conformal-cov}.
+\end{proof}
+
+A concrete candidate on the lattice, up to two constant factors, is $T_{ij}=L^3(\sigma_z\sigma_{z+e_i+e_j}-\sigma_z\sigma_{z+e_i-e_j})$ for $i\ne j$ and $T_{11}-T_{22}=L^3(\sigma_z\sigma_{z+e_1}-\sigma_z\sigma_{z+e_2})$. It is symmetric and trace-free, so (H2a) is not needed for it. One would have to show that its functions have analytic limits with~\eqref{eq:conformal-ward}. This can be tested by simulation without assuming anything conformal.
+
+\subsection{If the rotations are known}
+
+Every scaling limit of the critical magnet is invariant under $O(3)$, and its functions are real analytic at different points. This was first proposed by Wang~\cite{Wang}, and a complete proof is in~\cite[Theorem~1 and Corollary~2]{P4}. Both texts are not refereed. For the functions of $\sigma$ alone this changes little here: their analyticity need not be assumed, the half turns in Step~4 are not needed, and the axial vector in (H2a) matters only for the special conformal maps, not for scale invariance. If the same is known for the functions with $T$ as well, much changes.
+
+\begin{theorem}\label{th:conformal-rot}
+Let $\hat P$ be a zoom invariant law of pairs $(x,T)$ as in (H1d), and suppose that for almost every pair the following holds. The functions of $\sigma$ and $T$, with at most four factors $T$ and at most two on each side of a mirror, are real analytic at different points, bounded when two groups of points move apart, mirror positive, and covariant under $O(3)$. The field $T$ is symmetric, trace-free and conserved, and it generates the translations of $\sigma$ and of $T$. Then almost every view with $s(x)<\frac32$ satisfies~\eqref{eq:conformal-cov}.
+\end{theorem}
+(Proved by hand in Appendix~\ref{app:conformal-rot}. The algebra of two steps was checked with Lean: \texttt{vector\_identity}, \texttt{running\_size}.)
+
+Here we need neither (H2) nor (F3) nor a bound $s\le1$; $s(x)=\frac32$ is the size of independent spins. The core is a lemma on vectors: in a mirror positive system with rotations, $r^3$ times the sum of the squared norms of a vector field does not increase with the distance $r$ (Lemma~\ref{lem:conformal-vector}). So a vector field has at least the size $\frac32$. This excludes contact terms, which would be vectors of the sizes $s$ and $s-1$, and a term from infinity, which would be a vector of the size $1$. Then $\log S_2$ is a convex function of $\log r$ with the same slope at both ends, so $S_2$ is a power.
+
+So, if the rotations are known for the pair, the shortest list of open hypotheses that we know is: (1)~the magnet has a symmetric local field $T$ that carries momentum; (2)~there is no even scalar field of size exactly $3$. By Step 1 the second statement makes the trace of $T$ zero. Whether the arguments for the rotations cover the functions with $T$ is open. In the published numbers for the magnet the second even scalar has the size $3.83$~\cite{SD}. The condition on the trace cannot simply be dropped: the square $(\partial\varphi)^2$ of the free field is mirror positive and exactly scale invariant, its two-point function is a power, and its canonical $T$ has a trace of size exactly $3$, but it is not conformal (Appendix~\ref{app:conformal-free}).
+
+\subsection{General facts about ferromagnets are not enough}
+
+Can inequalities for correlations replace the field $T$? Not those that hold for all ferromagnets.
+
+\begin{theorem}\label{th:conformal-log}
+Let $\frac12<s<\frac32$, $q>1$ and $0<\kappa<1$, and let $w=2\pi/\log q$. There is a centred Gaussian field on $\R^3$ with the covariance $S(|u|)$,
+\begin{equation}\label{eq:conformal-log}
+S(r)=\frac1r\int_0^\infty m^{2s-2}\big(1+\kappa\cos(w\log m)\big)e^{-mr}\,dm ,
+\end{equation}
+and it has the following properties.
+\begin{enumerate}[label=(\alph*)]
+\item $S(qr)=q^{-2s}S(r)$, but $S$ is not a power. The field is invariant under all motions and mirror positive for all planes. The functions $rS(r)$ and $\chi_L/L^2$ do not increase.
+\item It is a limit of finite Ising ferromagnets with pair couplings $J\ge0$: all correlation functions converge. So it satisfies all inequalities for correlations that hold for all such magnets and survive sums over blocks and limits, among them those of Griffiths, Newman and Lebowitz.
+\item It is a typical view: there is a stationary field on $\Z^3$, a limit of Ising ferromagnets, for which the random zoom gives a law $P$ under which almost no view is invariant under all zooms, although $s(x)=s$ for all of them.
+\item A quantity that does not increase under any zoom, for all fields with the properties in (a) and (b), is constant on the zooms of this field.
+\end{enumerate}
+\end{theorem}
+(Proved by hand in Appendix~\ref{app:conformal-log}.)
+
+So a proof for the magnet must use a fact that this example does not share. The example differs from the magnet in two ways: its couplings fall only like $r^{-(6-2s)}$, and it is Gaussian. In Theorem~\ref{th:conformal-main} the short range is hidden in (H1): only for short range a shift of a box changes the energy only near its surface. The two-point function is a poor witness here, because mirror positivity makes such wiggles very small (Appendix~\ref{app:conformal-log}). For $s=0.518$ and $q=2$ the function $r^{2s}S(r)$ is constant up to a relative error below $4.4\cdot10^{-8}$ (a number, computed from a proved bound).
+
+\subsection{In the plane the trace vanishes}
+
+In the plane the function of Zamolodchikov~\cite{Zamolodchikov1986} is a one-way quantity made from correlations.
+
+\begin{theorem}\label{th:conformal-plane}
+Let $\hat P$ be a law of views in the plane with a mirror positive, symmetric, conserved tensor field $T$, analytic at different points, whose two-point function is covariant under rotations. Suppose that zooming, which acts by $T(y)\mapsto4\,T(2y)$, does not change $\hat P$. Then the trace of $T$ is zero for almost every view.
+\end{theorem}
+(Proved by hand.) Scale invariance of the single view is not assumed.
+\begin{proof}
+Let $z=y_1+iy_2$, $T_{zz}=\frac14(T_{11}-T_{22}-2iT_{12})$ and $\Theta=T_{11}+T_{22}$. Conservation means $\partial_{\bar z}T_{zz}+\frac14\partial_z\Theta=0$. Let $F=z^4\langle T_{zz}T_{zz}\rangle$, $G=z^3\bar z\langle T_{zz}\Theta\rangle$ and $H=z^2\bar z^2\langle\Theta\Theta\rangle$ at the distance $r=|z|$. These are functions of $r$, and we write a prime for the derivative with respect to $\log r^2$. Conservation gives $F'+\frac14(G'-3G)=0$ and $G'-G+\frac14(H'-2H)=0$. So $C=2F-G-\frac38H$ satisfies $C'=-\frac34H\le0$, because $H\ge0$ by mirror positivity. Now $\Phi(x)=C_x(1)$ is a finite measurable function with $\Phi(Zx)=C_x(2)\le\Phi(x)$. As in~\cite[Theorem 8(c)]{P3} the two sides are equal almost everywhere. So $H=0$ for $1\le r\le2$, and $\Theta=0$ by Schwarz and analyticity, as in Step 1 above.
+\end{proof}
+In space we know no such function of the correlations of $T$. The entropy of a disc is a candidate~\cite{CH}, but it is not known to be defined for these views.
+
+\subsection{The vector field of size two}
+
+Delamotte, Tissier and Wschebor~\cite{DTW} argue that a scale invariant limit of the magnet is conformal unless there is an integrated even vector field whose density has the size exactly $2$. They exclude it as follows. By Lebowitz the correlations of even local fields are at most of the order $S^2$, and a vector gains one more power of the distance, so its size is at least $2s+1>2$. We can confirm the first half: by~\eqref{eq:conformal-two} even products of spins contain only fields of size at least $2s$, in every view. The second half does not follow from the inequality. It uses the assumption~(24) of~\cite{DTW}: two lattice fields with the same formal continuum limit have proportional correlations at large distance. This is applied to a general lattice vector and to the derivative of a power of the spin. If a vector field of size $2$ existed, a general lattice vector would contain it, the derivative would not, and the assumption would fail. So, in our reading, the assumption contains the claim. This is an argument, not a theorem. The authors of~\cite{Meneses2018} mention objections of their own, and their simulation gives a size above $5.0$ for this vector, without assuming conformal invariance. In Theorem~\ref{th:conformal-main} we do not need such a vector. There the bound $s>\frac12$ is used at infinity.
+
+\subsection{What is known, what is open, weak points}
+
+That a conserved $T$ without trace gives conformal invariance is known to physicists~\cite{Polchinski1988}. We have not found the following in the literature, but our search was short: that for a typical view the scale invariance of the single view need not be assumed, the proof that nothing comes from infinity, and Theorems~\ref{th:conformal-rot} to~\ref{th:conformal-plane} in this form. Open for the magnet in space are (H1) and (H2). The weakest point is (H1). It contains analyticity and mirror positivity of the functions with $T$, and nothing of it is proved. With a trace-free $T$ one expects conformal invariance anyway; the theorems say how little else is needed. The bound $s(x)\le1$ in Theorem~\ref{th:conformal-main} is known only in the mean. All statements are about the functions of $\sigma$. That a view has only two relevant scalars, as the bootstrap assumes, is a separate open question.
+
+\section{The second number: the energy and the heat}\label{sec:second}
+
+The critical magnet has two numbers. The first one, $s$, belongs to the spin and gives the exponent $\eta$. The second one, $e$, belongs to the energy. It gives the heat, and it should give the exponent $\nu$ of the correlation length by $\nu=1/(3-e)$. In~\cite{P3} we looked at the lattice from a random distance and linked $s$ with the lattice. Here we do the same for $e$. A typical view of the magnet has two sharp numbers. A typical view of its energy is either pure white noise or has no white part at all. If all typical views have the same $e$, the heat of a window of size $L$ grows like $L^{3-2e}$. For $\nu$ we prove a lower bound that contains two known inequalities, and we name one property of the lattice that would turn it into $\nu\ge1/(3-e)$. This property is open. The opposite bound $\nu\le1/(3-e)$ is open, too. We show that no proof that works in every dimension can give it.
+
+\subsection{Two numbers in one view}
+
+We take the Ising ferromagnet with spins $\sigma_x=\pm1$ and equal couplings between neighbours on $\Z^d$, at its critical point $\beta_c$. If we say nothing else, $d=3$. Let $S(x)=\langle\sigma_0\sigma_x\rangle$, $|x|=\max_i|x_i|$, $\chi_L=\sum_{|x|\le L}S(x)$ and $u=\langle\sigma_0\sigma_{e_1}\rangle$. The critical state is unique~\cite{ADCS2015}, so it has all symmetries of the lattice, and $S(x)\to0$. The \emph{energy} at $x$ is $E_x=\sum_{i=1}^d(\sigma_x\sigma_{x+e_i}-u)$. Its covariance $C_E(x)=\langle E_0E_x\rangle$ is not negative by Griffiths' inequality~\cite{KellySherman1968}. We use the soft window $h(x)=\prod_i\max(1-|x_i|,0)$ of~\cite{P3} and put
+\[
+H_L=\sum_xh\big(\tfrac xL\big)E_x,\qquad V_\sigma(L)=\Big\langle\Big(\sum_xh\big(\tfrac xL\big)\sigma_x\Big)^2\Big\rangle,\qquad V_\eps(L)=\langle H_L^2\rangle .
+\]
+
+The \emph{view} from the distance $L=2^k$ consists of the covariance measures of both fields, divided by $V_\sigma(L)$ and $V_\eps(L)$, and of the joint law of the numbers $\varphi^\sigma_L(f)=V_\sigma(L)^{-1/2}\sum_xf(\frac xL)\sigma_x$ and $\varphi^\eps_L(f)=V_\eps(L)^{-1/2}\sum_xf(\frac xL)E_x$. Here $f$ runs through a countable set of functions that contains $h$ and the indicator functions of all dyadic boxes and is closed under dyadic scaling. As in~\cite[Section 3]{P3}, $\Omega$ is the set of all limits of views for $k\to\infty$ (the \emph{scaling limits}), $Z:\Omega\to\Omega$ is zooming out by the factor $2$, and $V^\sigma_x(r)$, $V^\eps_x(r)$ are the variances of the window of size $r$ in the limit $x$. Let $P_N$ be the law of the view from the distance $2^k$ when $k$ is drawn from $0,\dots,N-1$. A \emph{limit law} $P$ is a limit point of the $P_N$. As in~\cite{P3} the letter $x$ stands for points and for views.
+
+\begin{theorem}[Two numbers]\label{th:second-pair}
+Every limit law $P$ is invariant under $Z$. For $P$-almost every $x$ there are numbers $s(x)$, $e(x)$ with $V^\sigma_x(r)=r^{2d-2s(x)+o(1)}$ and $V^\eps_x(r)=r^{2d-2e(x)+o(1)}$, for $r\to\infty$ and for $r\to0$. If $P=\lim_iP_{N_i}$, then $\int e\,dP=d-\lim_i\frac{\log_2V_\eps(2^{N_i})}{2N_i}$. \textup{(Proved by hand.)}
+\end{theorem}
+\begin{proof}
+This is~\cite[Theorem 8]{P3} for two fields instead of one. The proof there needs only that covariances are not negative and variances are finite. Now $Z$ divides the numbers of the spin by $V^\sigma_x(2)^{1/2}$ and those of the energy by $V^\eps_x(2)^{1/2}$. By~\cite[Lemma 7]{P3} both factors lie between $(\frac32)^{d/2}$ and $2^d$. So $Z$ is continuous on a compact space, and Birkhoff's theorem for $\log V^\sigma_x(2)$ and for $\log V^\eps_x(2)$ gives $s(x)$ and $e(x)$.
+\end{proof}
+
+All moments of the spin stay bounded along the views~\cite{Newman1975}. So smeared correlations of spins, also together with one energy, pass to the limits. For two or more energies we control only the variance. A part of it may run away into rare events. We meet these rare events again in Section~\ref{sec:second-nu}.
+
+\subsection{White noise or no white noise}
+
+Let $x$ be a scaling limit of a stationary field with covariances $\ge0$. Its covariance measure is invariant under all shifts, so it has the form $du\,m_x(d(v-u))$ with a measure $m_x\ge0$ on $\R^d$. The mass $B(x)=m_x(\{0\})$ is the \emph{white part}, or contact term.
+
+\begin{lemma}\label{lem:second-density}
+$V_x(r)/r^d$ does not decrease when $r$ grows. So $V_x(2)\ge2^d$. If $V_x(2^{j+1})=2^dV_x(2^j)$ for all integers $j$, then $m_x=B(x)\delta_0$.
+\end{lemma}
+\begin{proof}
+We have $V_x(r)=r^d\int H(\frac wr)\,m_x(dw)$ with $H(w)=\int h(v)h(v+w)\,dv=\prod_ib(w_i)$, where $b(t)=\frac23-t^2+\frac12|t|^3$ for $|t|\le1$, $b(t)=\frac16(2-|t|)^3$ for $1\le|t|\le2$, and $b(t)=0$ otherwise. The function $b$ falls strictly on $[0,2]$. So $H(\frac wr)$ does not decrease in $r$. Moreover $V_x(2^{j+1})-2^dV_x(2^j)=2^{(j+1)d}\int\big(H(2^{-j-1}w)-H(2^{-j}w)\big)m_x(dw)$, and the integrand is positive for $0<|w|<4\cdot2^j$. If this vanishes for all $j$, all mass of $m_x$ sits at $0$.
+\end{proof}
+
+\begin{theorem}[White or no white at all]\label{th:second-white}
+Let $P$ be a limit law. For $P$-almost every view $x$ exactly one of the following holds for the energy:
+\begin{enumerate}[label=(\roman*)]
+\item $e(x)=\frac d2$, and the covariance is that of white noise, $m_x=B(x)\delta_0$;
+\item $e(x)<\frac d2$, and there is no white part, $B(x)=0$.
+\end{enumerate}
+The same is true for every stationary field with finite variance and covariances $\ge0$, with its own dimension in place of $e(x)$. \textup{(Proved by hand; the first step checked with Lean: \texttt{contact\_only\_falls}.)}
+\end{theorem}
+\begin{proof}
+By the lemma $e(x)\le\frac d2$. Zooming out gives $m_{Zx}(A)=2^dm_x(2A)/V_x(2)$, so
+\[
+B(Zx)=\frac{2^d}{V_x(2)}\,B(x)\le B(x).
+\]
+What can only fall stands still~\cite[Theorem 8(c)]{P3}. So $B(x)=0$ or $V_x(2)=2^d$ for almost every $x$. The set $\{B>0\}$ is invariant under $Z$. For almost every $x$ in it $V_{Z^jx}(2)=2^d$ for all integers $j$, that is $V_x(2^{j+1})=2^dV_x(2^j)$, and the lemma gives (i). Now let $D$ be the set of all $x$ with $B(x)=0$ and $e(x)=\frac d2$. It is invariant, too. By Birkhoff's theorem $\int_D\log_2V_x(2)\,dP=\int_D(2d-2e(x))\,dP=d\,P(D)$, and $\log_2V_x(2)\ge d$ everywhere. So $V_x(2)=2^d$ almost surely on $D$, again along the whole path of $x$, and $m_x=B(x)\delta_0=0$. This contradicts $V_x(1)=1$. So $P(D)=0$.
+\end{proof}
+
+In~\cite{P3} this was an example for covariances that are powers. If the critical heat $\sum_xC_E(x)$ is finite, all scaling limits are white. In the plane the covariance of two bonds falls like $|x|^{-2}$~\cite{Hecht1967}. So $V_\eps(L)$ grows like $L^2\log L$, and all scaling limits of the energy are white: through this window one does not see the field $\eps$ of the plane. In space the published value $e\approx1.4126$~\cite{SD} is below $\frac32$. We cannot prove that typical views of the lattice are in case (ii).
+
+\begin{theorem}[The white case is Gaussian; proved by hand, Appendix~\ref{app:second-gauss}]\label{th:second-gauss}
+Let $P$ be a limit law of $(\sigma,E)$. For $P$-almost every view:
+\begin{enumerate}[label=(\alph*)]
+\item In case (i) the energy is Gaussian white noise. Its values $\varphi^\eps(1_A)$ on disjoint dyadic boxes $A$ are independent and normal, with mean $0$ and variance $v|A|$ for some $v\ge0$.
+\item In case (ii) the energy is associated: $F$ and $G$ have a covariance $\ge0$ if they are bounded continuous functions of finitely many numbers $\varphi^\eps(f)$, $f\ge0$, and do not decrease in any of them.
+\end{enumerate}
+\end{theorem}
+
+The proof uses random clusters. Up to independent noise, the energy counts open bonds, and open bonds are associated. For the bonds of the lattice themselves (b) can fail. An example is one square at $\beta=0$.
+
+\subsection{The second number and the heat}
+
+\begin{theorem}[The number of the energy; proved by hand]\label{th:second-energy}
+Let $d=3$.
+\begin{enumerate}[label=(\alph*)]
+\item For every limit law $P$ we have $1\le\int e\,dP\le\frac32$, and $e(x)\le\frac32$ for $P$-almost every $x$.
+\item Suppose that for every $P$ the number $e(x)$ lies in $[e_-,e_+]$ for $P$-almost every $x$. Then all limit points of $\frac{\log V_\eps(L)}{\log L}$ for $L\to\infty$ lie in $[6-2e_+,6-2e_-]$.
+\item If $e_-=e_+=e_*$, the heat of a window is $V_\eps(L)/L^3=L^{3-2e_*+o(1)}$. If also $e_*<\frac32$, two bonds at the distance $n$ have the covariance $n^{-2e_*+o(1)}$.
+\item If, in addition, $s(x)=s_*$ for almost every $x$ and every $P$, then $e_*\ge\min(2s_*,\frac32)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) The upper bounds are Theorem~\ref{th:second-white}. By Lebowitz' inequality~\cite{Lebowitz1974} the covariance of the bonds $\{0,e_i\}$ and $\{z,z+e_j\}$ is at most $S(z)S(z+e_j-e_i)+S(z+e_j)S(z-e_i)$, and $S(z)\le C/(1+|z|)$ by the infrared bound~\cite{FSS1976,ADC}. So $V_\eps(L)\le CL^3\sum_{|z|\le2L}(1+|z|)^{-2}\le C'L^4$, and Theorem~\ref{th:second-pair} gives $\int e\,dP\ge3-2$. (b) Every limit point of $\frac1N\log_2V_\eps(2^N)$ is $6-2\int e\,dP$ for some $P$. And $V_\eps(L)$ does not decrease in $L$ and grows at most by the factor $64$ from $2^N$ to $2^{N+1}$. (c) The first part is (b). Let $X_L=\sum_{|x|\le L}C_E(x)$. From $cL^3X_{L/4}\le V_\eps(L)\le CL^3X_{2L}$ we get $X_L=L^{3-2e_*+o(1)}$. Let $K_{ij}(y)$ be the covariance of the bonds $\{0,e_i\}$ and $\{y,y+e_j\}$. Lemma~\ref{lem:second-bonds} in the appendix says that $K_{ij}(y)\le K_{ij'}(x)$ if $|y|\ge3|x|+20$. For the upper bound we average over all $y$ with $3|y|+20\le|x|$ and get $K_{ij}(x)\le C|x|^{-3}X_{|x|}$. For the lower bound let $L=3|x|+20$ and $L'=L^{1+\delta}$. We add $K_{ij'}(y)\le K_{ij}(x)$ over all $j'$ and all $y$ with $L<|y|\le L'$. By symmetry the left sides add up to $\frac13(X_{L'}-X_L)$, and this is $L'^{\,3-2e_*+o(1)}$ because $3-2e_*>0$. So $K_{ij}(x)\ge|x|^{-2e_*(1+\delta)+o(1)}$. Let $\delta\to0$. (d) Now $S(x)=|x|^{-2s_*+o(1)}$~\cite[Theorem 9]{P3}, so the bound in (a) becomes $V_\eps(L)\le L^{3+\max(0,3-4s_*)+o(1)}$.
+\end{proof}
+
+\subsection{From the heat to the correlation length: heating a window}\label{sec:second-nu}
+
+For $0\le t\le\beta_c$ let
+\begin{equation}\label{eq:second-heated}
+\langle F\rangle_t=\frac{\langle F\,e^{-tH_L}\rangle}{\langle e^{-tH_L}\rangle},\qquad p_L(t)=\log\langle e^{-tH_L}\rangle .
+\end{equation}
+This is the magnet in which the couplings of the bonds $\{x,x+e_i\}$ are lowered from $\beta_c$ to $\beta_c-t\,h(\frac xL)$. We call it the \emph{heated window}. No coupling is negative, so the inequalities for ferromagnets hold in it. The function $p_L$ is convex, $p_L(0)=p_L'(0)=0$ and $p_L''(t)=\operatorname{Var}_t(H_L)$. It is the relative entropy of the critical state with respect to the heated one. Let $t_L$ be the solution of $p_L(t_L)=1$, which exists for large $L$. We call $N_L=1/t_L$ the \emph{exponential size} of the critical energy fluctuation. (For a Gaussian $H_L$ it would be $(V_\eps(L)/2)^{1/2}$.) Let $\xi(\beta)$ be the correlation length, $\langle\sigma_0\sigma_{ne_1}\rangle_\beta=e^{-n/\xi(\beta)+o(n)}$, and
+\[
+\kappa=\limsup_{L\to\infty}\frac{\log N_L}{\log L},\qquad \nu_-=\liminf_{t\downarrow0}\frac{\log\xi(\beta_c-t)}{\log(1/t)} .
+\]
+
+\begin{theorem}[Heating; proved by hand, Appendix~\ref{app:second-heat}]\label{th:second-heat}
+Let $d=3$.
+\begin{enumerate}[label=(\alph*)]
+\item If $0\le t\le\frac1{32}t_L$, then $\frac12\langle M^2\rangle\le\langle M^2\rangle_t\le\langle M^2\rangle$ for every finite sum $M=\sum_xa_x\sigma_x$ with $a_x\ge0$.
+\item $\frac32\le\kappa\le2$.
+\item Suppose that $s(x)=s_*$ for $P$-almost every $x$ and every limit law $P$. Then $\nu_-\ge\frac1\kappa$, and $\kappa\le\max(\frac32,3-2s_*)$.
+\end{enumerate}
+\end{theorem}
+
+So the spins do not notice a heating of the window that is much smaller than $1/N_L$. The number $\kappa$ belongs to the critical magnet alone. (One inequality in the proof of (a) was checked with Lean for finitely many states: \texttt{invisible}.)
+
+\begin{corollary}[Proved by hand]\label{cor:second-nu}
+Let $s$ be sharp as in (c).
+\begin{enumerate}[label=(\alph*)]
+\item If $s_*\le\frac34$, then $\nu_-\ge\frac1{3-2s_*}=\frac1{2-\eta}$.
+\item Let $u(\beta)=\langle\sigma_0\sigma_{e_1}\rangle_\beta$ and $g(t)=\int_0^t(u(\beta_c)-u(\beta_c-t'))\,dt'$. If $g(t)\le t^{2-\alpha-o(1)}$ for $t\downarrow0$, then $3\nu_-\ge2-\alpha$.
+\item If $e(x)=e_*$ for almost every $x$ and every $P$, and $N_L\le L^{o(1)}V_\eps(L)^{1/2}$, then $\nu_-\ge\frac1{3-e_*}$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) is part (c) of the theorem. (b) All couplings of the heated window are at least $\beta_c-t$. So $p_L'(t)=-\langle H_L\rangle_t\le3L^3(u(\beta_c)-u(\beta_c-t))$ by Griffiths' inequality, because $\sum_xh(\frac xL)=L^3$. Hence $1=p_L(t_L)\le3L^3g(t_L)$. This gives $t_L\ge L^{-3/(2-\alpha)-o(1)}$, that is $\kappa\le\frac3{2-\alpha}$. (c) Now $\kappa\le3-e_*$ by Theorem~\ref{th:second-energy}(c).
+\end{proof}
+
+Parts (a) and (b) are known: (a) follows from Fisher's inequality $\gamma\le(2-\eta)\nu$~\cite{Fisher1969} and $\gamma\ge1$, and (b) is the inequality of Josephson~\cite{Josephson1967,Sokal1981,Sokal1981b}. Here both come from one number of the critical magnet. Part (c) is what we want, but we cannot prove its assumption. For slopes at the critical point no assumption is needed.
+
+\begin{proposition}[Slopes]\label{prop:second-slope}
+For $M$ as above, $0\le-\frac d{dt}\log\langle M^2\rangle_t\big|_{t=0}\le(2V_\eps(L))^{1/2}$. \textup{(Proved by hand.)}
+\end{proposition}
+\begin{proof}
+The slope is $\operatorname{Cov}(M^2,H_L)/\langle M^2\rangle$, and it is $\ge0$ by Griffiths' inequality. Lebowitz' inequality gives $\langle M^4\rangle\le3\langle M^2\rangle^2$, so $\operatorname{Var}(M^2)\le2\langle M^2\rangle^2$. Now use the Cauchy--Schwarz inequality.
+\end{proof}
+
+In simulations one often reads $\nu$ from slopes at the critical point that grow like $L^{1/\nu}$. If such slopes of windows define $\nu$, and $e$ is sharp, the proposition says $\nu\ge1/(3-e_*)$. What is missing for the true $\nu$ is the step from the slope at $\beta_c$ to a finite heating.
+
+\begin{proposition}[A sufficient condition]\label{prop:second-K}
+Let $s$ and $e$ be sharp. Suppose that the following condition holds.
+\begin{itemize}
+\item[\textup{(K)}] There is an $A\ge\sqrt2$ with $\big\langle(H_L-\langle H_L\rangle_t)^3\big\rangle_t\ge-A\operatorname{Var}_t(H_L)^{3/2}$ for all large $L$ and all $0\le t\le A^{-1}V_\eps(L)^{-1/2}$.
+\end{itemize}
+Then $\nu_-\ge\frac1{3-e_*}$. \textup{(The implication is proved by hand. Condition (K) is open.)}
+\end{proposition}
+\begin{proof}
+The derivative of $\operatorname{Var}_t(H_L)$ in $t$ is minus the third central moment, so it is at most $A\operatorname{Var}_t^{3/2}$. So $\operatorname{Var}_t^{-1/2}$ falls at most with the slope $\frac A2$, and $\operatorname{Var}_t\le4V_\eps(L)$ for $t\le t_1=A^{-1}V_\eps(L)^{-1/2}$. Integrating twice gives $p_L(t_1)\le2t_1^2V_\eps(L)=2/A^2\le1$. So $N_L\le A\,V_\eps(L)^{1/2}$, and Corollary~\ref{cor:second-nu}(c) applies.
+\end{proof}
+
+(K) says that the energy of a slightly heated window is not strongly skewed to the hot side: there are no hot spots that are rare but so deep that a small heating makes them typical. Positive correlations and a power law do not give (K). Example: let $a<\frac32$ and $0<z<2a$. For every $k\ge0$ choose random points of the lattice, a Poisson process of density $2^{-(3+z)k}$, and let the cube of side $2^k$ at each of them add $-2^{(z/2-a)k}$ to the field. The covariance of this field falls like $|x|^{-2a}$, so the variance of a window grows like $L^{6-2a}$. But the cubes of side $L$ alone give $p_L(t)\ge cL^{-z}(e^{cTt}-1-cTt)$ with $T=L^{3-a+z/2}$. So $N_L\ge cL^{3-a+z/2}/\log L$, which is much larger than $L^{3-a}$. One has to use more about the magnet.
+
+\begin{proposition}[The other direction]\label{prop:second-five}
+In dimension $d\ge5$ the relation $\nu\le\frac1{d-e}$ is false: there $e(x)=\frac d2$ for almost every view, and $\nu_-\ge\frac12>\frac2d$. \textup{(Proved by hand from known bounds.)}
+\end{proposition}
+\begin{proof}
+For $\beta\le\beta_c$ we have $S_\beta(x)\le C|x|^{2-d}$~\cite{FSS1976,ADC} and $S_\beta(x)\le e^{-|x|/\xi(\beta)}$. By Lebowitz' inequality $C_E(x)\le C|x|^{4-2d}$, and the sum over $x$ is finite for $d\ge5$. So all scaling limits of the energy are white. The susceptibility $\chi=\sum_xS_\beta(x)$ satisfies $\chi\le C(\xi\log\xi)^2$ near $\beta_c$ by the two bounds. And $\frac{d\chi}{d\beta}\le2d\chi^2$ by Lebowitz' inequality together with $\chi(\beta_c)=\infty$ gives $\chi(\beta_c-t)\ge\frac1{2dt}$. So $\nu_-\ge\frac12$.
+\end{proof}
+
+So a proof of $\nu\le1/(3-e_*)$ must use that space has less than five dimensions. In high dimension very many almost independent bonds make a heating visible long before the spins feel it. In space one has to show that the spins feel the energy.
+
+\subsection{Numbers}
+
+The numbers of this subsection are only computed and prove nothing. We simulated the critical magnet, $\beta=0.2216546$~\cite{Ferrenberg2018}, in periodic cubes of side $64$ and $96$ with the algorithm of Swendsen and Wang~\cite{SW1987}, and kept $5242$ and $833$ states that are two sweeps apart. In every state we looked at the windows of size $L=2,4,8,16$ at all places of a grid with the step $\frac L2$. Table~\ref{tab:second-windows} shows the heat, the skewness $\langle H_L^3\rangle/V_\eps(L)^{3/2}$, the exponential size, and the correlation coefficient of $M_L^2$ and $H_L$ with $M_L=\sum_xh(\frac xL)\sigma_x$.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}rcccccccc@{}}
+\toprule
+&\multicolumn{2}{c}{$V_\eps(L)/L^3$}&\multicolumn{2}{c}{skewness of $H_L$}&\multicolumn{2}{c}{$N_L/V_\eps(L)^{1/2}$}&\multicolumn{2}{c}{correlation of $M_L^2$, $H_L$}\\
+$L$&$64^3$&$96^3$&$64^3$&$96^3$&$64^3$&$96^3$&$64^3$&$96^3$\\
+\midrule
+2&2.826(4)&2.802(3)&0.4765(4)&0.4786(4)&0.6272(1)&0.6274(1)&0.8438(3)&0.8418(3)\\
+4&3.804(12)&3.729(11)&0.6139(8)&0.6145(9)&0.6174(1)&0.6180(1)&0.7880(9)&0.7818(9)\\
+8&5.42(3)&5.20(4)&0.542(2)&0.547(3)&0.6291(4)&0.6299(5)&0.728(3)&0.712(3)\\
+16&7.73(10)&7.10(12)&0.453(6)&0.466(10)&0.6402(8)&0.6412(13)&0.707(5)&0.668(7)\\
+\bottomrule
+\end{tabular}
+\caption{Windows of size $L$ in the critical magnet, measured in periodic cubes of side $64$ and $96$. Errors of the last digits in brackets, from a jackknife over $16$ and $15$ blocks of states. A positive skewness means that the energy is skewed to the cold side. For a Gaussian $H_L$ the third number would be $0.7071$. Programs \texttt{windows.c} and \texttt{evaluate\_windows.py}.}
+\label{tab:second-windows}
+\end{table}
+
+The skewness is positive. By reweighting, it stays positive for all heatings up to $t=2V_\eps(L)^{-1/2}$; the smallest value is $0.14$. So heating lowers the energy fluctuation, and these windows are on the good side of (K). The exponential size stays below the Gaussian value. The windows are too small to show $e$: from $L=8$ to $L=16$ the variance grows by the factors $11.4$ and $10.9$, while $2^{6-2e}$ is $9.03$. In the plane the skewness has the other sign. For periodic squares of side $4,8,16,32,64$ the exact formula of Kaufman~\cite{Kaufman1949} gives $-0.89$, $-0.46$, $-0.27$, $-0.17$, $-0.12$ at $\beta_c$ (\texttt{plane\_torus.py}). It is bounded and tends to $0$. This fits the field theory. There the skewness of large critical windows has the sign of the coefficient of $\langle\eps\eps\eps\rangle$, which is $0$ in the plane and positive in space~\cite{SD}.
+
+\subsection{Single views}
+
+Zooming out does not change the law of the typical view. When does it leave every single view unchanged? It would be enough to have a metric on $\Omega$, for its topology, in which zooming out brings any two different views strictly closer. Then there is only one scaling limit: two views at the largest possible distance are images of two views, since $Z$ maps $\Omega$ onto itself, and these would be even further apart (checked with Lean: \texttt{one\_view}). We know no such metric. Near the fixed point the numbers look good. Among the perturbations with the symmetry of the cube the largest factor after the one of the energy should be $2^{3-3.83}\approx0.56$~\cite{SD}. What is missing is a space of functions in which zooming out is defined and controlled. In the plane there is such work with tensors~\cite{EKR2025,EKR2025b}.
+
+\subsection{What is known, what is open, weak points}
+
+\emph{Known:} the correlation inequalities, the random clusters and their association, Newman's inequalities, and the inequalities of Fisher and Josephson. We have not found in the literature the alternative of Theorem~\ref{th:second-white} for typical views, the bound for $\nu$ by the exponential size, and condition (K). Our search was short and was not aimed at these statements. \emph{Open:} condition (K); whether $e(x)<\frac32$ for typical views in space; an upper bound for $\nu$ in terms of $e_*$; the convergence of correlations with two or more energies. \emph{Weak points:} the bound for $\nu$ needs a sharp $s$. Our windows lie in an infinite magnet, and we have not compared them with finite cubes. The measured windows are small, so for large $L$ condition (K) is a guess.
+
+\section{How this was made, and the files}\label{sec:made}
+The author asked Claude, an AI model made by Anthropic, to try the best ideas that were left for the three missing proofs of~\cite{P3}, in parallel. Three instances of Claude worked on this paper on 31 December 2026, one for each of Sections~\ref{sec:heights} to~\ref{sec:second}. Another instance read all proofs, corrected some of them and put the text together. The statements, the proofs, the programs and the text were made by Claude in a long conversation with the author. No human expert has checked them.
+
+The package has one folder for each section.
+\begin{itemize}
+\item \texttt{heights}: \texttt{Heights.lean} (the lemmas named in Section~\ref{sec:heights}), \texttt{edge\_tests.py} and \texttt{examples\_abc.py} (ordinary numbers for the examples).
+\item \texttt{conformal}: \texttt{Typical.lean} (\texttt{falls\_to\_zero}, \texttt{drift\_zero}, \texttt{running\_size}, \texttt{half\_turns}, \texttt{vector\_identity}) and \texttt{checks.py} (tests of the Ward identities for the free field, of the log-periodic example and of the lemma on vector fields).
+\item \texttt{second}: \texttt{Second.lean} (\texttt{contact\_only\_falls}, \texttt{invisible}, \texttt{one\_view}), the simulation \texttt{windows.c} with its data and \texttt{evaluate\_windows.py} (Table~\ref{tab:second-windows}), \texttt{plane\_torus.py} (the plane), \texttt{chain.c} and \texttt{tests\_small.py} (tests of the inequalities).
+\end{itemize}
+The Lean files have no gaps and use only the three standard axioms of Lean~\cite{Lean}. They contain the steps named in the text and not the whole proofs.
+
+\appendix
+\section{Proofs and examples for Section~\ref{sec:heights}}\label{app:heights}
+
+\begin{proof}[Proof of Lemma~\ref{lem:heights-flow}]
+$V(L)$ grows with $L$, because $h(\frac yL)$ does and $C\ge0$. For real $L\ge1$ we have $\lceil L\rceil\le2\lfloor L\rfloor$. So \cite[Lemma~7]{P3} gives $V(\lceil L\rceil)\le4^dV(L)$, and for every $\varrho\ge1$ there is $c(\varrho)$ with
+\begin{equation}\label{eq:heights-double}
+V(L)\le V(\varrho L)\le c(\varrho)\,V(L)\qquad\text{for all }L\ge1 .
+\end{equation}
+If $|f|\le a$ and $f$ lives on $[-\varrho,\varrho]^d$, then $|f|\le2^da\,h(\frac{\cdot}{2\varrho})$, and since $C\ge0$
+\begin{equation}\label{eq:heights-l2}
+\E\varphi_L(f)^2\le4^da^2\,\frac{V(2\varrho L)}{V(L)}\le4^dc(2\varrho)\,a^2\qquad\text{for all }L\ge1 .
+\end{equation}
+So the masses of the covariance measures on bounded sets and all variances are bounded in $L$. By Fatou's lemma~\eqref{eq:heights-l2} holds for all states in $K$. We choose a countable set $\mathcal F$ of test functions that contains $h$ and is dense: every continuous $f$ with bounded support is a uniform limit of functions in $\mathcal F$ with supports in one bounded set. By~\eqref{eq:heights-l2} the laws for $\mathcal F$ fix the laws for all $f$, uniformly on $K$. Hence $K$, with weak convergence of the measures and of the laws, is a compact metric space.
+
+$V_x(r)$ is continuous in $(r,x)$, and $V_x(r)\ge V_x(1)=1$ for $r\ge1$. If $t_n\to t$, then $f(e^{-t_n}\,\cdot\,)\to f(e^{-t}\,\cdot\,)$ uniformly with supports in one bounded set. With~\eqref{eq:heights-l2} the continuity of $(t,x)\mapsto\theta_tx$ follows. The equation $\theta_tx_L=x_{e^tL}$ is the definition of the view, because $V_{x_L}(e^t)=V(e^tL)/V(L)$. So $L\mapsto x_L=\theta_{\log L}x_1$ is a continuous path.
+
+$\Omega$ is the intersection of the closures of $\{x_L:L\ge n\}$, $n\in\N$. Each of them is compact, and it is connected as the closure of a path. A decreasing sequence of compact connected sets has a connected intersection. Let $x=\lim x_{L_i}\in\Omega$ and $t\ge0$. Then $\theta_tx=\lim x_{e^tL_i}\in\Omega$. If $y$ is a limit point of $x_{e^{-t}L_i}$, then $\theta_ty=x$. So $\theta_t$ maps $\Omega$ onto $\Omega$. By~\eqref{eq:heights-double} $V_x(e^{-t})\ge c(e^t)^{-1}$ on $\Omega$, and $\varphi(f)\mapsto V_x(e^{-t})^{-1/2}\varphi(f(e^t\,\cdot\,))$ is a continuous inverse of $\theta_t$. As before, it is continuous in $(t,x)$.
+\end{proof}
+
+\begin{lemma}\label{lem:heights-mono}
+Let $S(r)$ be continuous for $r>0$ with $S(r)\to0$ for $r\to\infty$, and let $S(|u|)$ on $\R^3\setminus\{0\}$ be mirror positive for the planes $u_1=\mathrm{const}$. Then $rS(r)$ is completely monotone. In particular it can only fall when $r$ grows.
+\end{lemma}
+\begin{proof}
+Let $g$ be smooth with bounded support in $\R^2$. Mirror positivity says that the matrices $\big(F_g(t_i+t_j)\big)_{ij}$, $t_i>0$, are positive semidefinite, where $F_g(t)=\int\!\!\int g(y)g(z)\,S\big(\sqrt{t^2+|y-z|^2}\big)\,dy\,dz$. As $F_g$ is continuous and tends to $0$, Bernstein's theorem gives $F_g(t)=\int_0^\infty e^{-\lambda t}d\rho(\lambda)$ with $\rho\ge0$. So $F_g$ is completely monotone. Let $\int g^2=1$, let $G(|z|)$ be the mean of $\int g(y)g(y+z)\,dy$ over the directions of $z$, so $G(0)=1$, and use $\frac1\varrho g(\frac{\cdot}\varrho)$ instead of $g$. Then
+\[
+F(t)=2\pi\int_t^\infty G\Big(\frac{\sqrt{r^2-t^2}}\varrho\Big)S(r)\,r\,dr,\qquad
+-F'(t)=2\pi tS(t)+\frac{2\pi t}\varrho\int_0^\infty G'\Big(\frac z\varrho\Big)S\big(\sqrt{t^2+z^2}\big)\,dz .
+\]
+$G'$ is bounded with bounded support, and $S$ tends to $0$. So the last term tends to $0$ for $\varrho\to\infty$, and $tS(t)$ is a limit of completely monotone functions.
+\end{proof}
+
+\paragraph{Three examples.} Let $\nu\ge0$ be a measure on $(0,1]$ and $S(r)=\frac1r\int e^{-mr}d\nu(m)$. Let $\phi$ be the Gaussian field on $\R^3$ with covariance $S(|u-v|)$. We take $X_y=\int_{y+[0,1]^3}\phi(u)\,du$ for $y\in\Z^3$. This field has the properties of Section~\ref{sec:heights}, and its views from large distances are the views of $\phi$ up to an error that tends to $0$. The view from the distance $L$ belongs to the measure $\nu$ seen at the masses of order $\frac1L$.
+
+\emph{Example A: a bound with a power, and still the free covariance.} Let $\nu=m^{a-1}dm$ with $a=0.04$, but $\nu=0$ on the intervals $I_i=[2^{-2^i-i},2^{-2^i}]$, $i\ge2$. Then $rS(r)\le\int_0^\infty m^{a-1}e^{-mr}dm=\Gamma(a)\,r^{-a}$, so $S(r)\le Cr^{-1.04}$ for all $r$. Now let $L_i=2^{2^i+i/2}$. The masses below $I_i$ have $mL_i\le2^{-i/2}$, the masses above $I_i$ have $mL_i\ge2^{i/2}$. So $rS(r)=N_i(1+o(1))$ for $r=uL_i$, uniformly for $2^{-i/4}\le u\le2^{i/4}$, where $N_i=\nu\big((0,2^{-2^i-i})\big)$ is between two multiples of $2^{-a(2^i+i)}$. The part $r<2^{-i/4}L_i$ adds to $\int_{|w|<L_i}S(|w|)\,dw$ at most $C(2^{-i/4}L_i)^{2-a}$, which is small against $N_iL_i^2$. So the covariance measure of the view from $L_i$ tends to $\mu_*$. This is case (ii) of Theorem~\ref{th:heights-edge}(a), although $\frac{\log V(L)}{\log L}$ stays below $5-\frac a2$ for large $L$.
+
+\emph{Example B: an exponent that drifts for ever.} Let $\nu=m^{-1}\exp(-\lambda\,\alpha(\log\lambda))\,dm$ with $\lambda=\log\frac1m$ and $\alpha(\tau)=\frac{2+\sin\tau}{10}$, for small $m$. The derivative of $\lambda\,\alpha(\log\lambda)$ is $\beta(\log\lambda)$ with $\beta=\alpha+\alpha'$, and it changes by $O(\frac1\lambda)$ on bounded intervals of $\lambda$. So near the masses $\frac1L$ the measure $\nu$ is, up to a factor, closer and closer to $m^{\beta-1}dm$ with $\beta=\beta(\log\log L)$. The scaling limits are the scale invariant Gaussian fields with $S(r)$ proportional to $r^{-1-\beta}$, for all values $\beta$ from $\frac{2-\sqrt2}{10}$ to $\frac{2+\sqrt2}{10}$. The function $F=s=\frac{1+\beta}2$ is continuous on $\Omega$ and stands still at every point, but it is not constant.
+
+\emph{Example C: typical is not all.} Let $\nu=m^{a-1}\big(1+\sum_i b(\log_2\frac1m-2^i)\big)dm$ with a continuous function $b\ge0$ with bounded support, $b\ne0$. Then $\Omega$ consists of two orbits of the zoom: the scale invariant view that belongs to $m^{a-1}dm$, and the views that belong to $m^{a-1}\big(1+b(\log_2\frac1m-\tau)\big)dm$, $\tau\in\R$. The only law in $\mathcal M$ is the point mass at the first view.
+
+\section{Details for Section~\ref{sec:conformal}}\label{app:conformal}
+
+\subsection{Tools}\label{app:conformal-tools}
+
+\emph{The size is at most $\frac32$.} The soft window is a product of tents. The tent of width $M=2^n$ is the sum of the tents of width $1$ at the integers $j$ with $|j|<M$, with the weights $1-|j|/M$. So $V_x(2^n)$ is the variance of a sum of shifted small windows with weights $w_j\ge0$. All covariances are $\ge0$, and all variances are $V_x(1)=1$. Hence $V_x(2^n)\ge\sum_jw_j^2=\big(\frac{2M^2+1}{3M}\big)^3\ge(\frac23)^38^n$, so $6-2s(x)\ge3$.
+
+\emph{Proof of (F3).} We prove~\eqref{eq:conformal-odd} for finite ferromagnets; it survives the limits. Let $\sigma'$ be an independent copy of the spins, and let $X,X'$ be products over even sets. The inequality of Lebowitz~\cite{Lebowitz1974} is
+\[
+\Big\langle\prod_X(\sigma+\sigma')\prod_{X'}(\sigma-\sigma')\Big\rangle\le\Big\langle\prod_X(\sigma+\sigma')\Big\rangle\Big\langle\prod_{X'}(\sigma-\sigma')\Big\rangle .
+\]
+We expand both sides over all splittings $X=X_1X_2$, $X'=X_1'X_2'$, where the first parts belong to $\sigma$ and the second parts to $\sigma'$. Splittings into even parts contribute $\langle X_1X_1'\rangle\langle X_2X_2'\rangle-\langle X_1\rangle\langle X_1'\rangle\langle X_2\rangle\langle X_2'\rangle$, which is $\ge0$ by Griffiths~\cite{Griffiths1967}. The two trivial splittings give $\langle XX'\rangle-\langle X\rangle\langle X'\rangle$ each. Splittings into odd parts have the sign minus. So
+\begin{equation}\label{eq:conformal-odd}
+0\le\langle XX'\rangle-\langle X\rangle\langle X'\rangle\le\frac12\sum_{\rm odd}\langle X_1X_1'\rangle\langle X_2X_2'\rangle .
+\end{equation}
+By Newman~\cite{Newman1975} every correlation function is at most the sum over all pairings of the products of two-point functions. In each factor on the right at least one line joins $X$ and $X'$. By (T1) such a line has $S_2(z)\le S(z_1)\le S(D)$, since $S$ does not increase. The other lines are bounded. This is the first half of~\eqref{eq:conformal-two}; the second half follows from Newman's inequality in the same way.
+
+\emph{Proof of (T2).} Let $a=F\circ Z-F$. Let $F_M$ be $F$ cut off at $\pm M$, and $a_M=F_M\circ Z-F_M$. The mean of $a_M$ is $0$, and its positive part is at most the positive part $a^+$ of $a$. So the mean of $|a_M|$ is at most twice the mean of $a^+$. By Fatou's lemma $a$ is integrable. Since $|a_M|\le|a|$, dominated convergence shows that its mean is $0$. The same holds on every zoom invariant set. Birkhoff's theorem for $Z$ and for $Z^{-1}$ gives $F(Z^nx)/n\to0$. (Lean: \texttt{drift\_zero}, without the last step.)
+
+\emph{The case $s=1$ in Step 5.} Suppose $Q>0$. The increments of $\log_2Q$ are $-2+\log_2\frac{N(2)}{N(1)}+\log_2\frac{S(2)}{S(4)}$. By (T2) their mean is $0$, and by Step 1 the mean of the last term is $2s=2$. So $\log_2\frac{N(2)}{N(1)}\le0$ has the mean $0$, and $N(2)=N(1)$. In the same way $N(2^{n+1})=N(2^n)$ for all $n$. So $N$ is constant, and $\|\Psi_b(te_1)-\Psi_b(t'e_1)\|^2=N(t)+N(t')-2N(\frac{t+t'}2)=0$. Hence $\langle\theta(G)\Psi_b(te_1)\rangle$ does not change when an odd product $G$ of spins and $\Psi_b$ move apart. By (T1) and~\eqref{eq:conformal-two} it tends to $0$, so it is $0$.
+
+\begin{lemma}\label{lem:conformal-free}
+Let a view of the magnet have real analytic functions at different points, and let $S_2=c/|x|$. Then $\sigma$ is Gaussian.
+\end{lemma}
+\begin{proof}
+$S_2$ is harmonic for $x\ne0$, so $\|(\Delta\sigma)(x)\|^2=0$. By (T1) and analyticity $S_n$ is harmonic in $x_1$ away from the other points. By Newman's inequality $0\le S_n\le C/|x_1-x_j|$ near $x_j$, and $S_n\to0$ for $x_1\to\infty$. The theorems of B\^ocher and Liouville give $S_n=\sum_{j\ge2}c_j(x_2,\dots,x_n)/|x_1-x_j|$. By~\eqref{eq:conformal-odd} with $X=\sigma(x_1)\sigma(x_j)$ the difference between $S_n$ and $S_2(x_1-x_j)$ times the function $S_{n-2}$ of the other points stays bounded for $x_1\to x_j$. So $c_j=c\,S_{n-2}$, and this is Wick's rule.
+\end{proof}
+
+\subsection{Vector fields, and the proof of Theorem~\ref{th:conformal-rot}}\label{app:conformal-rot}
+
+\begin{lemma}\label{lem:conformal-vector}
+In a system as in Theorem~\ref{th:conformal-rot} let $V=(V_1,V_2,V_3)$ be a vector field or an axial vector field that is made from $\sigma$ and $T$ in a ball of radius $\varrho$ around its point. Let $N(r)=\sum_\mu\|V_\mu(\frac r2e_1)\|^2$. Then $r^3N(r)$ does not increase for $r>2\varrho$.
+\end{lemma}
+\begin{proof}
+Let $V$ be a vector; for an axial vector $W$ below changes its sign. By covariance $W_{\mu\nu}(x)=\langle V_\mu(x)V_\nu(0)\rangle=a(r)\delta_{\mu\nu}+c(r)x_\mu x_\nu/r^2$ with $r=|x|$. The mirror perpendicular to $e_1$ changes the sign of $V_1$ only. So at the distance $r$ we have $\|V_1\|^2=-(a+c)$ and $\|V_2\|^2=\|V_3\|^2=a$. These numbers are $\ge0$ and by (T1) they do not increase, and $N=a-c$. Let $a_\infty,c_\infty$ be the limits of $a,c$ for $r\to\infty$.
+
+\emph{The limits are zero.} By mirror positivity $-W_{11}(r,z)$ and $(W_{22}+W_{33})(r,z)$ are positive definite functions of $z\in\R^2$. We put $z=r\zeta$ and let $r\to\infty$. So $-a_\infty-c_\infty/(1+|\zeta|^2)$ and $2a_\infty+c_\infty|\zeta|^2/(1+|\zeta|^2)$ are positive definite functions of $\zeta$. The limit of the first one at infinity is $-a_\infty$, and it must be $\ge0$. Hence $a_\infty=0$. The second one is then $0$ at $\zeta=0$, so it vanishes everywhere, and $c_\infty=0$.
+
+\emph{Averages over planes.} Let $g\ge0$ be a smooth rotation symmetric function with compact support on $\R^2$ and $\int g^2=1$. Let $G=g*g$ and $G_\Lambda(z)=G(z/\Lambda)$, so $G(0)=1$. By mirror positivity for the fields $\int g(z/\Lambda)V_\mu(\frac r2,z)\,dz$ the functions
+\[
+\mathcal L(r)=-\int G_\Lambda(z)\,W_{11}(r,z)\,dz,\qquad \mathcal T(r)=\int G_\Lambda(z)\,(W_{22}+W_{33})(r,z)\,dz
+\]
+are $\ge0$, convex and not increasing (T1). For a function $f$ of $\rho=\sqrt{r^2+|z|^2}$ and fixed $z$ we have $\partial_rf=\frac r{|z|}\partial_{|z|}f$. We integrate by parts. Since $a$ and $c$ tend to $0$, the terms with a derivative of $G_\Lambda$ vanish for $\Lambda\to\infty$, and
+\[
+\mathcal T'=-4\pi r(a+J)+o(1),\qquad \mathcal L'=2\pi r(a+c-2J)+o(1),\qquad J(r)=\int_0^\infty G_\Lambda\,c(\rho)\,\frac{|z|\,d|z|}{\rho^2},
+\]
+uniformly for $r$ in compact sets, and $J(r_1)-J(r_2)=\int_{r_1}^{r_2}c\,\frac{dr}r+o(1)$. So $h_1=r(a+J)$ and $h_2=-r(a+c-2J)\ge0$ do not increase, up to $o(1)$. Since $J'=-c/r$ up to $o(1)$,
+\[
+(r^3N)'=r^2(2h_1+h_2)'-2r\,h_2\le0 .
+\]
+We use this in the integrated form between two distances and let $\Lambda\to\infty$. (Lean checked the identity: \texttt{vector\_identity}.)
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:conformal-rot}]
+We use the tools (T1) to (T3) and Step 1 of the proof of Theorem~\ref{th:conformal-main}. By covariance all mirrors are allowed. By recurrence $R^6f_T(R)\le M$ along a sequence $R\to\infty$. Let $\delta=\tau_1$ be the field that the dilation makes from $\sigma$ (Step 4).
+
+\emph{(i) No contact terms that are vectors.} The fields $\tau_\omega$ with antisymmetric $\omega$ form an axial vector field, and the fields $\Psi_b$ a vector field. By Lemma~\ref{lem:conformal-vector} their norms satisfy $N(2^n)\le8^{-n}N(1)$. So after $n$ zooms the quotient $q$ of Step 4, summed over the components, is at most $C8^{-n}2^{2sn+o(n)}$, and by~\eqref{eq:conformal-Q} $Q(Z^nx)\le C4^{-n}8^{-n}2^{2sn+o(n)}$. Both tend to $0$ because $s<\frac32$. By (T3) $\tau_\omega=0$ and $\Psi_b=0$. In the same way $\Psi_b=0$ if we start from $\delta$ instead of $\sigma$, because $\delta$ has the same factor under zooming as $\sigma$.
+
+\emph{(ii) Nothing comes from infinity.} Let $X$ be an even product of $\sigma$ with at most one factor $T$, or an average of such products, in the ball $|y|<\varrho$. For a conformal vector field $v$ the flux $E_v(X)=\oint_{|y|=R}n_\mu\langle T_{\mu\nu}v_\nu X\rangle\,dS$ does not depend on $R>\varrho$. For $v=a+\omega y+\lambda y$ we use the mirror half way between $y$ and $0$. By (T1) $|E_v(X)|\le CR^3f_T(R)^{1/2}\max\|X^\circ_{R/2}\|$, where $X^\circ$ is $X$ without the part that shifts away from the mirror do not change, and the maximum is over the directions of $y$. $T$ has no such part, since $f_T\to0$. The norms $\|X^\circ_t\|$ decrease to $0$ for $t\to\infty$, by Dini's theorem uniformly in the direction. So $E_v(X)=0$. For $v=k_b$ we have $E_v(X)=b\cdot w(X)$ with a vector $w(X)$. For $U\in O(3)$ let $X^U$ be the rotated product, and let $V_\mu=\int U_{\mu j}X^U\,dU$ with the normalized invariant measure. This is a vector field as in Lemma~\ref{lem:conformal-vector}, and $E_{k_b}(V_\mu)=\frac13b_\mu w_j(X)$. By the lemma its norm at the distance $R$ is at most $CR^{-3/2}$. So $|E_{k_b}(V_\mu)|\le CR^4f_T(R)^{1/2}R^{-3/2}\le C'R^{-1/2}$ along our sequence. Hence $w(X)=0$.
+
+\emph{(iii) The size is exact.} Let $A=\langle\delta(x)\sigma(0)\rangle$, $B=\langle\delta(x)\delta(0)\rangle$, and let $K=\langle\delta^2(x)\sigma(0)\rangle$, where $\delta^2$ is made from $\delta$ as $\delta$ from $\sigma$. These are functions of $r=|x|$. Let $D=r\frac d{dr}$. The sum of the contact terms is zero by (ii). For $v=y$ this gives $DS_2=-2A$ and $DA=-B-K$. For $v=k_b$ with $b$ parallel to $x$ the point $0$ contributes only a quadratic term, which is zero by (i). At $x$ the field $v$ has no antisymmetric part, and we get $DA=-2K$. So $B=K$ and $D^2S_2=4B$. Mirror positivity gives $A^2\le S_2B$, hence $(DS_2)^2\le S_2D^2S_2$ (Lean: \texttt{running\_size}). So $\log S_2$ is a convex function of $\log r$. By Step 1 its slope tends to $-2s$ at both ends. So $S_2=c\,r^{-2s}$, $A=sS_2$, $B=s^2S_2$, and $\|\delta-s\sigma\|^2=B-2sA+s^2S_2=0$. By (T1) and analyticity $\delta=s\sigma$.
+
+\emph{(iv) End.} Now the sum of the contact terms for $X=\sigma(x_1)\cdots\sigma(x_n)$ is~\eqref{eq:conformal-id} with $s'=s$, for all $v$, and we finish as in Step 6.
+\end{proof}
+
+\subsection{The log-periodic example}\label{app:conformal-log}
+
+\begin{proof}[Proof of Theorem~\ref{th:conformal-log}]
+Let $\rho(dm)=m^{2s-2}(1+\kappa\cos(w\log m))\,dm$.
+
+(a) The substitution $m\to m/q$ gives $S(qr)=q^{-2s}S(r)$. By $\int_0^\infty m^{\alpha-1}e^{-mr}dm=\Gamma(\alpha)r^{-\alpha}$
+\begin{equation}\label{eq:conformal-gamma}
+r^{2s}S(r)=\Gamma(2s-1)+\kappa\,|\Gamma(2s-1+iw)|\,\cos\!\big(w\log r-\arg\Gamma(2s-1+iw)\big),
+\end{equation}
+and $\Gamma$ has no zeros, so $S$ is not a power. The functions $e^{-mr}/r$ are mirror positive and $\rho\ge0$, so $S$ is mirror positive. A Gaussian field with such a covariance is mirror positive: we write $F$ as a sum of Wick products, and for the products of order $n$ the form $\langle\theta(F)F\rangle$ is $n!$ times the $n$-th tensor power of a positive form. The function $rS(r)=\int\rho(dm)e^{-mr}$ does not increase, and $\chi_L/L^2=4\pi\int_0^1u\,(uL\,S(uL))\,du$ does not increase either.
+
+(b) Let $g(z)=\int\rho(dm)/(z+m^2)$. This function is analytic outside of $(-\infty,0]$ and positive on $(0,\infty)$, its imaginary part is negative for $\operatorname{Im}z>0$, and $g(q^2z)=q^{2s-3}g(z)$. So $g$ has no zeros there. On the cut $\operatorname{Im}g(-t+i0)<0$ is of the order $t^{s-3/2}$, because $\kappa<1$. So $|g(z)|\ge c|z|^{s-3/2}$, and Cauchy's formula for $1/(zg(z))$ gives
+\[
+\frac1{g(z)}=\int_0^\infty\frac z{z+t}\,\nu(dt),\qquad\nu(dt)=\operatorname{Im}\frac1{g(-t+i0)}\,\frac{dt}{\pi t}\ge0 .
+\]
+On the lattice $a\Z^3$ let $D_a=-\Delta_a$ be the lattice Laplacian and $C_a=g(D_a)=\int\rho(dm)(D_a+m^2)^{-1}$. The entries of $C_a$ are $\ge0$, and $4\pi a^{-3}C_a\to S$ for $a\to0$. Now
+\[
+C_a^{-1}=\int\nu(dt)\big(1-t(D_a+t)^{-1}\big),
+\]
+and off the diagonal this is $-J_a$ with $J_a(x,y)=\int\nu(dt)\,t\,(D_a+t)^{-1}(x,y)\ge0$. So $C_a$ is the covariance of Gaussian spins of variance $1/A$ with the ferromagnetic, mirror positive pair coupling $J_a$, where $A$ is the diagonal of $C_a^{-1}$. In a finite box, and with $A+\eta$ instead of $A$, the covariance is $\sum_n(A+\eta)^{-n-1}J_a^n$. It increases to $C_a$ when the box grows and $\eta$ falls to $0$. In the box we replace every Gaussian spin by $(N(A+\eta))^{-1/2}$ times the sum of $N$ Ising spins~\cite{Griffiths1969} and expand $\exp(\sum J_a\varphi_x\varphi_y)$ in a power series. All terms are $\ge0$. The moments of the block spins are at most the Gaussian ones and converge to them, and the Gaussian series converges because $A+\eta$ is larger than the norm of $J_a$. So all correlation functions converge for $N\to\infty$.
+
+(c) We take the Gaussian field on $\Z^3$ with the covariance $C_1$. With $m=m'/L$ one finds $C_1(Lu)=L^{-2s}\big(\frac1{4\pi}S_\vartheta(|u|)+o(1)\big)$, where $S_\vartheta$ is~\eqref{eq:conformal-log} with $\cos(w\log m-\vartheta)$ and $\vartheta=w\log L$. So the views are the Gaussian fields with the covariances $S_\vartheta$, normalized. $Z$ turns $\vartheta$ by the angle $w\log2$, and $P$ is the invariant measure on the closure of an orbit. No $S_\vartheta$ is a power.
+
+(d) Let $Z_l$ be the zoom by the factor $l$. For our field $x$ we have $Z_qx=x$. If $\Phi$ does not increase under zooms, then $\Phi(x)=\Phi(Z_qx)\le\Phi(Z_lx)\le\Phi(x)$ for $1\le l\le q$.
+\end{proof}
+
+\emph{How large can the wiggles be?} Let $S(r)=\frac1r\int\rho(dm)e^{-mr}$ with any $\rho\ge0$ and $S(qr)=q^{-2s}S(r)$, $s>\frac12$. Then $r^{2s}S(r)$ differs from its mean over $\log r$ by at most the relative amount
+\[
+W=\frac2{\Gamma(2s-1)}\sum_{k\ge1}\big|\Gamma(2s-1+ikw)\big|,\qquad w=\frac{2\pi}{\log q}.
+\]
+For $\rho(dm)=m^{2s-1}\nu(d\log m)$ with a positive measure $\nu$ of period $\log q$, and $r^{2s}S(r)$ is the convolution of $\nu$ with $e^{(2s-1)t}\exp(-e^t)$. The Fourier transform of this function at $kw$ is $\Gamma(2s-1+ikw)$, and no Fourier coefficient of $\nu$ is larger than the one for $k=0$. Numbers for $s=0.518$: $W=4.3\cdot10^{-8}$ for $q=2$, $1.0\cdot10^{-5}$ for $q=3$, $1.6\cdot10^{-3}$ for $q=10$ and $0.020$ for $q=100$.
+
+\subsection{The square of the derivative of the free field}\label{app:conformal-free}
+
+Let $\varphi$ be the massless free field in space with covariance $1/(4\pi|x|)$, and let $\sigma_0={:}(\partial\varphi)^2{:}$. This field is mirror positive, invariant under motions and exactly scale invariant with the size $3$. Let $M(x)=(1-3nn^T)/(4\pi r^3)$ with $n=x/r$ be the matrix $\langle\partial_a\varphi(x)\,\partial_b\varphi(0)\rangle$. Then $S_2=2\operatorname{tr}M^2=12\,(4\pi)^{-2}|x|^{-6}$, a power, and $S_3=8\operatorname{tr}(M_{12}M_{23}M_{31})$. For a conformal field $S_3\,(S_2S_2S_2)^{-1/2}$ would be the same for all triangles. Here it is $-\frac2{\sqrt3}\approx-1.155$ for three points on a line and $\frac{33}{12^{3/2}}\approx0.794$ for an equilateral triangle. So $\sigma_0$ is not conformal. In the theory generated by $\partial\varphi$ the tensor $T_{\mu\nu}=\partial_\mu\varphi\,\partial_\nu\varphi-\frac12\delta_{\mu\nu}(\partial\varphi)^2$ carries the momentum, and its trace is $-\frac12\sigma_0$, a scalar of size exactly $3$. If $\varphi$ itself belongs to the theory, one can subtract $\frac18(\partial_\mu\partial_\nu-\delta_{\mu\nu}\Delta)\varphi^2$ and gets a trace-free $T$. Then the quadratic contact term of $\sigma_0$ is $-b\cdot\partial(\varphi^2)$, a vector of size $2=3-1$. So for sizes above $1$ such vectors must be excluded in some way, as Lemma~\ref{lem:conformal-vector} does for $s<\frac32$.
+
+\section{Proofs for Section~\ref{sec:second}}\label{app:second}
+
+The letters $c,C$ stand for positive constants that do not depend on $L$, $t$ and $x$ and may change from line to line. For a bond $b=\{x,y\}$ we write $\sigma_b=\sigma_x\sigma_y$.
+
+\subsection{Proof of Theorem~\ref{th:second-gauss}}\label{app:second-gauss}
+
+\emph{Random clusters.} Let $p=1-e^{-2\beta_c}$. Given the spins, we open every bond with $\sigma_b=1$ with the probability $p$, independently. Let $\omega_b=1$ if $b$ is open and $\omega_b=0$ otherwise. In a finite box with free walls the law of $\omega$ is the random cluster law with $q=2$~\cite{FK1972,ES1988}, and it is associated~\cite{FKG1971}: two functions that do not decrease in $\omega$ have a covariance $\ge0$. The law of $\omega$ on finitely many bonds depends only on the spins at their ends. So it converges when the box grows, and the law in the infinite lattice is associated, too. Let $m=\frac{1+u}2$ be the probability of $\sigma_b=1$. Then $\E[\omega_b|\sigma]-pm=\frac p2(\sigma_b-u)$, hence
+\begin{equation}\label{eq:second-fk}
+\operatorname{Cov}(\omega_b,\omega_{b'})=\tfrac{p^2}4\operatorname{Cov}(\sigma_b,\sigma_{b'})\quad(b\ne b'),\qquad \operatorname{Var}(\omega_b)=\tfrac{p^2}4\operatorname{Var}(\sigma_b)+p(1-p)m .
+\end{equation}
+Let $Y_x=\sum_i(\omega_{\{x,x+e_i\}}-pm)=\frac p2E_x+\zeta_x$, and let $V_Y(L)$ be the variance of $\sum_xh(\frac xL)Y_x$. By~\eqref{eq:second-fk}, $V_Y(L)=\frac{p^2}4V_\eps(L)+\lambda\sum_xh(\frac xL)^2$ with $\lambda=dp(1-p)m$. As $V_\eps(L)\ge cL^d$, the variances $V_Y$ and $V_\eps$ are equal up to constant factors. We do the random zoom for the three fields $\sigma,E,Y$ together and add the number $q_L=\frac{p^2}4V_\eps(L)/V_Y(L)\in[q_0,1]$, $q_0>0$, to the state. If we pass to a further subsequence, the law of the views of $(\sigma,E)$ is the given $P$. The fields $E$ and $Y$ have the same number $e(x)$, so by Theorem~\ref{th:second-white} they are in the same case (i) or (ii) for almost every $x$.
+
+\emph{The noise.} We have
+\[
+\varphi^Y_L(f)=q_L^{1/2}\varphi^\eps_L(f)+(1-q_L)^{1/2}\zeta_L(f),\qquad \zeta_L(f)=\Big(\lambda\sum_xh\big(\tfrac xL\big)^2\Big)^{-1/2}\sum_xf\big(\tfrac xL\big)\zeta_x .
+\]
+Given the spins, $\zeta_L(f)$ is a sum of independent terms with mean $0$ and size $O(L^{-d/2})$. Its variance, given the spins, is $\big(\lambda\sum_xh(\frac xL)^2\big)^{-1}p(1-p)\sum_xf(\frac xL)^2\,\#\{i:\sigma_{\{x,x+e_i\}}=1\}$. The covariance of two bonds tends to $0$ with their distance, by Lebowitz' inequality and $S(x)\to0$. So this variance tends in mean square to $\|f\|^2/\|h\|^2$ with the norms of $L^2(\R^d)$. The central limit theorem for independent small terms gives in every scaling limit, for all finite real linear combinations $f$ of our functions,
+\begin{equation}\label{eq:second-noise}
+\E\,e^{i\varphi^Y(f)}=\E\,e^{iq^{1/2}\varphi^\eps(f)}\cdot\exp\Big(-\frac{(1-q)\|f\|^2}{2\|h\|^2}\Big).
+\end{equation}
+
+\emph{Part (b).} By~\eqref{eq:second-fk} the covariance measure of $Y$ in the view $x$ belongs to $q\,m_x+(1-q)\|h\|^{-2}\delta_0$, where $m_x$ belongs to $E$. In case (ii) it has no white part, so $q=1$. By~\eqref{eq:second-noise} $\varphi^\eps$ and $\varphi^Y$ have the same law. The covariance inequality for associated variables passes to weak limits.
+
+\emph{Part (a).} Let $x$ be white. For disjoint dyadic boxes $A_1,\dots,A_n$ the variables $X_j=\varphi^Y_L(1_{A_j})$ are associated. So for real $r_1,\dots,r_n$
+\[
+\Big|\E\,e^{i\sum_jr_jX_j}-\prod_j\E\,e^{ir_jX_j}\Big|\le\sum_{j<l}|r_jr_l|\operatorname{Cov}(X_j,X_l)
+\]
+by Newman's inequality~\cite{Newman1980}. Along the views that tend to $x$ the right side tends to $0$, because a white covariance gives no mass to $A_j\times A_l$. So in $x$ the values of $Y$ on disjoint boxes are independent. Boxes of the same size have the same law, with mean $0$ and finite variance. Let $v(x)$ be the variance for the unit box $A=[0,1)^d$. In the view $Z^nx$ the value on $A$ is $2^{-nd/2}$ times the sum of $2^{nd}$ independent copies of it, because $V_x(2^n)=2^{nd}$. So $v(Zx)=v(x)$, and by the central limit theorem
+\[
+\Psi_\theta(x)=\Big|\E_x\,e^{i\theta\varphi^Y(1_A)}-e^{-\theta^2v(x)/2}\Big|
+\]
+satisfies $\Psi_\theta(Z^nx)\to0$ for $n\to\infty$. The set $W$ of the white views and $P$ are invariant, so $\int_W\Psi_\theta\,dP=\int_W\Psi_\theta(Z^nx)\,dP\to0$. Hence $\Psi_\theta=0$ almost surely on $W$ for all rational $\theta$, and the value on $A$ is normal. The same for $Z^{-n}x$ gives all smaller dyadic boxes, and sums give the larger ones. So $Y$ is Gaussian white noise. In~\eqref{eq:second-noise} we take $f=\sum_j\theta_j1_{A_j}$. Then the characteristic function of $E$ is a quotient of two Gaussian ones and a product over the boxes. So $E$ is Gaussian white noise. \qed
+
+\subsection{Reflections for two bonds}
+
+\begin{lemma}\label{lem:second-bonds}
+Let $K_{ij}(y)$ be the covariance of the bonds $\{0,e_i\}$ and $\{y,y+e_j\}$ in $\Z^3$ at $\beta_c$. If $|y|\ge3|x|+20$, then $K_{ij}(y)\le K_{ij'}(x)$ for all directions $i,j,j'$. \textup{(Proved by hand. A search over all reflections, program \texttt{chain.c}, agrees for $|x|\le3$, already with $12$ in place of $20$.)}
+\end{lemma}
+\begin{proof}
+\emph{One reflection.} Let $\theta$ be the reflection at a plane $\{u_a=c\}$ with whole $2c$ or $\{u_a\pm u_b=c\}$ with whole $c$, and let $A$, $B$ be bonds on the same closed side. Then $\operatorname{Cov}(\sigma_A,\sigma_B)\ge\operatorname{Cov}(\sigma_A,\sigma_{\theta B})$. This is the inequality of Messager and Miracle-Sol\'e~\cite{MMS}. The reason: put $\tau_x=\sigma_x+\sigma_{\theta x}$ and $\varrho_x=\sigma_x-\sigma_{\theta x}$ for $x$ on this side. The couplings are ferromagnetic in the variables $\tau$ and $\varrho$, the law of each pair $(\tau_x,\varrho_x)$ is even in $\tau_x$ and in $\varrho_x$, and $\sigma_A(\sigma_B-\sigma_{\theta B})$ is a polynomial in these variables with coefficients $\ge0$. So its mean is $\ge0$. And $\langle\sigma_B\rangle=\langle\sigma_{\theta B}\rangle$.
+
+\emph{The chain.} So we may move the second bond $B$ by reflections to the side of the first bond $A$, and the covariance does not fall. We only have to see that $A$ and the moved bond lie on one side of the plane and the old $B$ on the other. Let $k=|x|+1$. We turn and reflect the lattice such that the largest coordinate of $B$ is the first one and positive. Then $A=\{0,\pm e_i\}$, $B=\{y,y+e_j\}$ with $y_1\ge n-1$, $n=|y|\ge3k+17$, and the target is a bond $\{x',x'+e_{j'}\}$ with $|x'_a|\le k$. All planes below have $A$ on the right side, because they have $c\ge1$ (or $c\le-1$ for a negative coordinate).
+\begin{enumerate}[label=(\arabic*)]
+\item With planes $\{u_a=c\}$ the coordinate $y_a$ can be replaced by every $z_a$ with $|z_a|\le|y_a|-3$. So we reach $y=(n_1,\delta_2,\delta_3)$ with $n_1\ge n-1$, $|\delta_a|\le2$.
+\item The plane $\{u_1-u_a=n_1-\delta_a\}$, $a=2,3$, contains $y$. It turns the direction $1$ of $B$ into $a$ and keeps $y$. The plane $\{u_1-u_a=n_1-\delta_a-1\}$ turns the direction $a$ into $1$, lowers $n_1$ by one and raises $\delta_a$ by one. So we can give $B$ any direction, and then $n_1\ge n-2$ and $-2\le\delta_a\le3$.
+\item Let $m=k+6$. The plane $\{u_1-u_2=m\}$ moves $B$ to $(\delta_2+m,n_1-m,\delta_3)$, and then the plane $\{u_2-u_3=m\}$ moves it to $(\delta_2+m,\delta_3+m,n_1-2m)$. This is allowed, because $n_1-\delta_2-1\ge m$ and $n_1-m-\delta_3-1\ge m$. All three coordinates are now at least $k+3$. The two reflections permute the directions in a fixed way. So we can choose the direction in (2) such that $j'$ comes out.
+\item By (1) we lower the three coordinates to $x'_1,x'_2,x'_3$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{th:second-heat}}\label{app:second-heat}
+
+\emph{Part (a).} The upper bound is Griffiths' inequality. Let $F=M^2/\langle M^2\rangle$ and $a=\langle F\rangle_t\le1$. Lebowitz' inequality gives $\langle M^4\rangle\le3\langle M^2\rangle^2$ in both states. So $\langle(F-1)^2\rangle\le2$ and $\langle(F-1)^2\rangle_t\le3a^2-2a+1\le2$. Let $D=e^{-tH_L-p_L(t)}$ be the density of the heated state with respect to the critical one. Then
+\[
+|\langle F\rangle-\langle F\rangle_t|=\big|\big\langle(F-1)(1+D^{1/2})(1-D^{1/2})\big\rangle\big|
+\le\big\langle(F-1)^2(1+D^{1/2})^2\big\rangle^{1/2}\,\big\langle(1-D^{1/2})^2\big\rangle^{1/2}.
+\]
+As $(1+D^{1/2})^2\le2(1+D)$, the first factor is at most $\big(2\langle(F-1)^2\rangle+2\langle(F-1)^2\rangle_t\big)^{1/2}\le8^{1/2}$. The square of the second factor is $2-2\langle D^{1/2}\rangle$. By Jensen's inequality and $\langle H_L\rangle=0$ we have $\langle D^{1/2}\rangle\ge e^{-p_L(t)/2}\ge1-\frac12p_L(t)$. Together
+\begin{equation}\label{eq:second-invisible}
+|\langle F\rangle-\langle F\rangle_t|\le(8\,p_L(t))^{1/2}.
+\end{equation}
+Since $p_L$ is convex with $p_L(0)=0$, we have $p_L(t)\le t/t_L\le\frac1{32}$, and the difference is at most $\frac12$.
+
+\emph{Part (b).} By Griffiths' inequality $\operatorname{Var}_t(H_L)\ge\sum_xh(\frac xL)^2\sum_i\operatorname{Var}_t(\sigma_{\{x,x+e_i\}})\ge cL^3$, since $0\le\langle\sigma_b\rangle_t\le u<1$. So $p_L(t)\ge\frac c2L^3t^2$ for $0\le t\le\beta_c$. For large $L$ the number $t_L$ exists, and $N_L\ge cL^{3/2}$. On the other side, Lebowitz' inequality for the heated window and Griffiths' inequality give $\operatorname{Var}_t(H_L)\le CL^3B_L$ with
+\[
+B_L=\sum_{|z|\le2L+2}\max_{|z'-z|\le2}S(z')^2 .
+\]
+So $p_L(t)\le CL^3B_Lt^2$ and $N_L\le C(L^3B_L)^{1/2}$. The infrared bound $S(z)\le C/(1+|z|)$ gives $B_L\le CL$ and $N_L\le CL^2$.
+
+\emph{Part (c).} If $s$ is sharp, then $S(x)=|x|^{-2s_*+o(1)}$, $\chi_L=L^{3-2s_*+o(1)}$ and $s_*\le1$ by~\cite[Theorem 9]{P3} and its proof. So $B_L\le L^{\max(0,3-4s_*)+o(1)}$, and the bound for $\kappa$ follows.
+
+Now let $0<t\le\frac1{32}t_L$, $\ell=\lfloor L/8\rfloor$, $M=\sum_xh(\frac x\ell)\sigma_x$, $\beta'=\beta_c-\frac t8$ and $\xi'=\xi(\beta')$. Let $\Lambda=\{x:|x|\le\frac L2-1\}$. The bonds that meet $\Lambda$ belong to points $x$ with $|x|\le\frac L2$, where $h(\frac xL)\ge\frac18$. So their couplings are at most $\beta'$. By Griffiths' inequality we may raise them to $\beta'$ and all other couplings to infinity. Then all spins outside of $\Lambda$ are equal. We get for $|x|,|y|<\ell$
+\[
+\langle\sigma_x\sigma_y\rangle_t\le\langle\sigma_x\sigma_y\rangle^+_{\Lambda,\beta'}\le S_{\beta'}(x-y)+a^2,\qquad a=\max_{|x|<\ell}\langle\sigma_x\rangle^+_{\Lambda,\beta'} ,
+\]
+where $+$ means that all spins outside of $\Lambda$ are $+1$. The second step holds because a field only lowers the covariance of two spins~\cite{GHS1970,Lebowitz1974}, and because the correlation in $\Lambda$ with free walls is at most $S_{\beta'}$. The mean of a spin is concave in the field~\cite{GHS1970}, so it is at most its linear part. This and $S_{\beta'}(x)\le e^{-|x|/\xi'}$ give $a\le C\sum_zS_{\beta'}(x-z)\le CL^2e^{-L/(3\xi')}$, with $z$ in the boundary layer of $\Lambda$. (The exponential bound holds because $S_\beta(ne_1)$ is supermultiplicative and $S_\beta(x)\le S_\beta(|x|e_1)$~\cite{MMS}.)
+
+Suppose first that $\xi'\le L/(36\log L)$. Then $a\le CL^{-10}$. Let $R=4\xi'\log L$. The sum of $S_{\beta'}(x)$ over $|x|>R$ is at most $C\sum_{k>R}k^2e^{-k/\xi'}\le C$. As $S_{\beta'}\le S$ and $\sum_xh(\frac x\ell)=\ell^3$, we get $\langle M^2\rangle_t\le\ell^3(\chi_R+C)$. By part (a) $\langle M^2\rangle_t\ge\frac12\langle M^2\rangle$, and $\langle M^2\rangle\ge c\,\ell^3\chi_{\ell/4}$ as in the proof of~\cite[Theorem 9]{P3}. So $\chi_{\ell/4}\le C(\chi_R+1)$. But $\chi_L=L^{3-2s_*+o(1)}$ with $3-2s_*\ge1$. So for every $\delta\in(0,\frac12)$ and all large $L$ we must have $R\ge L^{1-\delta}$, hence $\xi'\ge L^{1-2\delta}$. If $\xi'>L/(36\log L)$, this holds as well. We have shown: there is an $L_\delta$ with
+\begin{equation}\label{eq:second-xi}
+\xi(\beta_c-\tau)\ge L^{1-2\delta}\qquad\text{for }L\ge L_\delta,\ 0<\tau\le\tfrac1{256}t_L .
+\end{equation}
+For small $\tau$ let $L$ be the largest number with $t_L\ge256\tau$. It exists, because $t_L\to0$, and it tends to infinity for $\tau\to0$. Then $256\tau>t_{L+1}=1/N_{L+1}\ge(L+1)^{-\kappa-\delta}$ for small $\tau$. So $\log(L+1)\ge\frac{\log(1/(256\tau))}{\kappa+\delta}$, and~\eqref{eq:second-xi} gives $\nu_-\ge\frac{1-2\delta}{\kappa+\delta}$. Let $\delta\to0$. \qed
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}\setlength{\parsep}{2pt}
+\bibitem{P3} Dang Van Viet, Three missing proofs for the numbers of the critical Ising magnet: partial results, manuscript with programs and Lean files (31 December 2026).
+\bibitem{P4} Dang Van Viet, Every scaling limit of the critical Ising magnet is invariant under rotations: a short proof, manuscript with programs and Lean files (31 December 2026).
+\bibitem{Wang} G.~Wang, Strict infrared decay, non-Gaussianity and rotational invariance in the critical three-dimensional Ising model, preprint, Hexagon 2612.02303 (15 December 2026). \href{https://hexagonmath.org/pdf/2612.02303}{hexagonmath.org/pdf/2612.02303}
+\bibitem{MMS} A.~Messager, S.~Miracle-Sol\'e, Correlation functions and boundary conditions in the Ising ferromagnet, \emph{J. Stat. Phys.} \textbf{17} (1977) 245. \href{https://doi.org/10.1007/BF01040105}{doi:10.1007/BF01040105}
+\bibitem{ADC} M.~Aizenman, H.~Duminil-Copin, Marginal triviality of the scaling limits of critical 4D Ising and $\lambda\phi^4_4$ models, \emph{Ann. of Math.} \textbf{194} (2021) 163. \href{https://doi.org/10.4007/annals.2021.194.1.3}{doi:10.4007/annals.2021.194.1.3}
+\bibitem{Qiu} Z.~Qiu, Universal rotational invariance of two-point functions in cubic lattice models: Ising, Potts and $O(N)$, preprint (26 November 2026). \href{https://arxiv.org/abs/2611.35889}{arXiv:2611.35889}
+\bibitem{DuminilCopinPanis2025} H.~Duminil-Copin, R.~Panis, New lower bounds for the (near) critical Ising and $\varphi^4$ models' two-point functions, \emph{Commun. Math. Phys.} (2025). \href{https://doi.org/10.1007/s00220-025-05236-2}{doi:10.1007/s00220-025-05236-2}
+\bibitem{P2} Dang Van Viet, Convergence of the numerical conformal bootstrap II: islands of several scalars, manuscript with programs and Lean files (31 December 2026).
+\bibitem{CH} H.~Casini, M.~Huerta, Renormalization group running of the entanglement entropy of a circle, \emph{Phys. Rev. D} \textbf{85} (2012) 125016. \href{https://doi.org/10.1103/PhysRevD.85.125016}{doi:10.1103/PhysRevD.85.125016}
+\bibitem{AlpogeRepo} L.~Alp\"oge, A.~V.~Sutherland (editor), \emph{Alp\"oge--Anonymous--Claude Lean proofs: readable edition}, code repository (December 2026). \href{https://github.com/AndrewVSutherland/alpoge-anon-claude}{github.com/AndrewVSutherland/alpoge-anon-claude}
+\bibitem{Brody1978} R.~Brody, Compact manifolds and hyperbolicity, \emph{Trans. Amer. Math. Soc.} \textbf{235} (1978) 213. \href{https://doi.org/10.1090/S0002-9947-1978-0470252-3}{doi:10.1090/S0002-9947-1978-0470252-3}
+\bibitem{BGT1987} N.~H.~Bingham, C.~M.~Goldie, J.~L.~Teugels, \emph{Regular Variation}, Cambridge University Press (1987). \href{https://doi.org/10.1017/CBO9780511721434}{doi:10.1017/CBO9780511721434}
+\bibitem{Benaim1999} M.~Bena\"im, Dynamics of stochastic approximation algorithms, in \emph{S\'eminaire de Probabilit\'es XXXIII}, Lecture Notes in Mathematics \textbf{1709}, Springer (1999) 1. \href{https://doi.org/10.1007/BFb0096509}{doi:10.1007/BFb0096509}
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets I and II, \emph{J. Math. Phys.} \textbf{8} (1967) 478 and 484. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+\bibitem{Newman1975} C.~M.~Newman, Gaussian correlation inequalities for ferromagnets, \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{33} (1975) 75. \href{https://doi.org/10.1007/BF00538350}{doi:10.1007/BF00538350}
+\bibitem{Lebowitz1974} J.~L.~Lebowitz, GHS and other inequalities, \emph{Commun. Math. Phys.} \textbf{35} (1974) 87. \href{https://doi.org/10.1007/BF01646608}{doi:10.1007/BF01646608}
+\bibitem{SD} D.~Simmons-Duffin, The lightcone bootstrap and the spectrum of the 3d Ising CFT, \emph{J. High Energy Phys.} \textbf{03} (2017) 086. \href{https://doi.org/10.1007/JHEP03(2017)086}{doi:10.1007/JHEP03(2017)086}
+\bibitem{Zamolodchikov1986} A.~B.~Zamolodchikov, ``Irreversibility'' of the flux of the renormalization group in a 2D field theory, \emph{JETP Lett.} \textbf{43} (1986) 730.
+\bibitem{DTW} B.~Delamotte, M.~Tissier, N.~Wschebor, Scale invariance implies conformal invariance for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{93} (2016) 012144. \href{https://doi.org/10.1103/PhysRevE.93.012144}{doi:10.1103/PhysRevE.93.012144}
+\bibitem{Meneses2018} S.~Meneses, J.~Penedones, S.~Rychkov, J.~M.~Viana Parente Lopes, P.~Yvernay, A structural test for the conformal invariance of the critical 3d Ising model, preprint (2018, version 5 of 16 January 2021). \href{https://arxiv.org/abs/1802.02319}{arXiv:1802.02319}
+\bibitem{Polchinski1988} J.~Polchinski, Scale and conformal invariance in quantum field theory, \emph{Nucl. Phys. B} \textbf{303} (1988) 226. \href{https://doi.org/10.1016/0550-3213(88)90179-4}{doi:10.1016/0550-3213(88)90179-4}
+\bibitem{ADCS2015} M.~Aizenman, H.~Duminil-Copin, V.~Sidoravicius, Random currents and continuity of Ising model's spontaneous magnetization, \emph{Commun. Math. Phys.} \textbf{334} (2015) 719. \href{https://doi.org/10.1007/s00220-014-2093-y}{doi:10.1007/s00220-014-2093-y}
+\bibitem{KellySherman1968} D.~G.~Kelly, S.~Sherman, General Griffiths' inequalities on correlations in Ising ferromagnets, \emph{J. Math. Phys.} \textbf{9} (1968) 466. \href{https://doi.org/10.1063/1.1664600}{doi:10.1063/1.1664600}
+\bibitem{Hecht1967} R.~Hecht, Correlation functions for the two-dimensional Ising model, \emph{Phys. Rev.} \textbf{158} (1967) 557. \href{https://doi.org/10.1103/PhysRev.158.557}{doi:10.1103/PhysRev.158.557}
+\bibitem{FSS1976} J.~Fr\"ohlich, B.~Simon, T.~Spencer, Infrared bounds, phase transitions and continuous symmetry breaking, \emph{Commun. Math. Phys.} \textbf{50} (1976) 79. \href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}
+\bibitem{Fisher1969} M.~E.~Fisher, Rigorous inequalities for critical-point correlation exponents, \emph{Phys. Rev.} \textbf{180} (1969) 594. \href{https://doi.org/10.1103/PhysRev.180.594}{doi:10.1103/PhysRev.180.594}
+\bibitem{Josephson1967} B.~D.~Josephson, Inequality for the specific heat: II. Application to critical phenomena, \emph{Proc. Phys. Soc.} \textbf{92} (1967) 276. \href{https://doi.org/10.1088/0370-1328/92/2/302}{doi:10.1088/0370-1328/92/2/302}
+\bibitem{Sokal1981} A.~D.~Sokal, More inequalities for critical exponents, \emph{J. Stat. Phys.} \textbf{25} (1981) 25. \href{https://doi.org/10.1007/BF01008477}{doi:10.1007/BF01008477}
+\bibitem{Sokal1981b} A.~D.~Sokal, Rigorous proof of the high-temperature Josephson inequality for critical exponents, \emph{J. Stat. Phys.} \textbf{25} (1981) 51. \href{https://doi.org/10.1007/BF01008478}{doi:10.1007/BF01008478}
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+\bibitem{SW1987} R.~H.~Swendsen, J.-S.~Wang, Nonuniversal critical dynamics in Monte Carlo simulations, \emph{Phys. Rev. Lett.} \textbf{58} (1987) 86. \href{https://doi.org/10.1103/PhysRevLett.58.86}{doi:10.1103/PhysRevLett.58.86}
+\bibitem{Kaufman1949} B.~Kaufman, Crystal statistics. II. Partition function evaluated by spinor analysis, \emph{Phys. Rev.} \textbf{76} (1949) 1232. \href{https://doi.org/10.1103/PhysRev.76.1232}{doi:10.1103/PhysRev.76.1232}
+\bibitem{EKR2025} N.~Ebel, T.~Kennedy, S.~Rychkov, Rotations, negative eigenvalues, and Newton method in tensor network renormalization group, \emph{Phys. Rev. X} (2025). \href{https://doi.org/10.1103/y3xz-t2w8}{doi:10.1103/y3xz-t2w8}, \href{https://arxiv.org/abs/2408.10312}{arXiv:2408.10312}
+\bibitem{EKR2025b} N.~Ebel, T.~Kennedy, S.~Rychkov, Tensor renormalization group meets computer assistance, preprint (3 June 2025, version 2 of 22 June 2026). \href{https://arxiv.org/abs/2506.03247}{arXiv:2506.03247}
+\bibitem{Lean} The mathlib Community, The Lean mathematical library, \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+\bibitem{Griffiths1969} R.~B.~Griffiths, Rigorous results for Ising ferromagnets of arbitrary spin, \emph{J. Math. Phys.} \textbf{10} (1969) 1559. \href{https://doi.org/10.1063/1.1665005}{doi:10.1063/1.1665005}
+\bibitem{FK1972} C.~M.~Fortuin, P.~W.~Kasteleyn, On the random-cluster model~I. Introduction and relation to other models, \emph{Physica} \textbf{57} (1972) 536. \href{https://doi.org/10.1016/0031-8914(72)90045-6}{doi:10.1016/0031-8914(72)90045-6}
+\bibitem{ES1988} R.~G.~Edwards, A.~D.~Sokal, Generalization of the Fortuin--Kasteleyn--Swendsen--Wang representation and Monte Carlo algorithm, \emph{Phys. Rev. D} \textbf{38} (1988) 2009. \href{https://doi.org/10.1103/PhysRevD.38.2009}{doi:10.1103/PhysRevD.38.2009}
+\bibitem{FKG1971} C.~M.~Fortuin, P.~W.~Kasteleyn, J.~Ginibre, Correlation inequalities on some partially ordered sets, \emph{Commun. Math. Phys.} \textbf{22} (1971) 89. \href{https://doi.org/10.1007/BF01651330}{doi:10.1007/BF01651330}
+\bibitem{Newman1980} C.~M.~Newman, Normal fluctuations and the FKG inequalities, \emph{Commun. Math. Phys.} \textbf{74} (1980) 119. \href{https://doi.org/10.1007/BF01197754}{doi:10.1007/BF01197754}
+\bibitem{GHS1970} R.~B.~Griffiths, C.~A.~Hurst, S.~Sherman, Concavity of magnetization of an Ising ferromagnet in a positive external field, \emph{J. Math. Phys.} \textbf{11} (1970) 790. \href{https://doi.org/10.1063/1.1665211}{doi:10.1063/1.1665211}
+\end{thebibliography}
+\end{document}
