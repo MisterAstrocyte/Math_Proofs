@@ -1,0 +1,279 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\Z}{\mathbb Z}
+\hypersetup{pdftitle={The crystal on a thread},pdfauthor={Viet Dang}}
+\title{The crystal on a thread:\\ closer limits for the free energy\\ of the Ising magnet in space}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+No formula is known for the free energy $f$ of the Ising magnet on the cubic lattice, and this paper gives none. It gives closer limits. Take three whole numbers $p<q<r$ and a chain of atoms $\dots,n-1,n,n+1,\dots$ in which atom $n$ is joined to $n\pm p$, $n\pm q$ and $n\pm r$. We call it a thread. It is one-dimensional, and its free energy is the logarithm of the largest eigenvalue of a matrix. We prove that the free energy of every thread is at least that of the crystal, at every temperature. For suitable threads the two come as close as one likes, with an error of at most $6K/n$. So the crystal in space is a limit of chains with three kinds of bonds. What remains is a search over three whole numbers. The best threads we found are those whose closed loops form a lattice close to the hexagonal one, the lattice of the densest circle packing. At the critical point a thread with $31$ spins in the memory gives $f\le0.7788116$; before we had $0.7807892$. Winding the pieces for the lower limit on threads as well, we get $f\ge0.7777328$. The window is now $0.00108$ wide, a third of the earlier width, and together 50 windows enclose $f$ for all temperatures with a width below $0.0015$.
+
+The proof assistant Lean~4 has checked the inequality between crystals and their covers, for every crystal with any fields $\ge0$, and its application to threads. It has not checked the limits of large magnets and the numbers. In the plane, where Onsager's formula is known, the threads follow at the critical point the simple rule $f+\frac{\pi}{12}/(p^2+q^2)$.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:result}
+
+\emph{The magnet.} The atoms sit at the points of the cubic lattice $\Z^3$. Each atom $x$ carries a spin $\sigma_x=1$ or $-1$, and neighbours like to be equal: a state of a finite magnet has the weight $\exp(K\sum\sigma_x\sigma_y)$, where the sum runs over the bonds, that is, over the pairs of neighbours. The coupling $K\ge0$ is the strength of a bond divided by the temperature. The sum of all weights is the partition function $Z$, and the free energy per atom is
+\[
+f(K)=\lim\frac1V\ln Z\qquad\text{for growing boxes with $V$ atoms}
+\]
+(times $-1$ and the temperature, in the usual units). For $K$ above the critical value $\Kc$ the spins order; simulations give $\Kc=0.221654626(5)$~\cite{FXL}. In the plane Onsager found a formula for $f$ in 1944~\cite{Onsager1944}. In space there is none. An earlier paper~\cite{Windows} encloses $f$ with proof. At the critical point most of the width of its window came from the upper side. Here we improve the upper side.
+
+\emph{The thread.} Choose whole numbers $0<p<q<r$ without a common divisor. The atoms are the whole numbers. Atom $n$ is joined to $n-p$, $n-q$ and $n-r$, and so also to $n+p$, $n+q$ and $n+r$. Every atom has six neighbours, as in the crystal. To put in the next atom one has to remember only the last $r$ spins. So the partition function grows, atom by atom, like the powers of a matrix with $2^r$ rows. Let $\lambda(p,q,r)$ be its largest eigenvalue; it depends on $K$. Then $\ln\lambda(p,q,r)$ is the free energy per atom of the thread.
+
+Where does the thread come from? Walk through the crystal and count: a step to the right adds $p$, a step to the back adds $q$, a step up adds $r$. The atom $x=(x_1,x_2,x_3)$ gets the number
+\begin{equation}\label{eq:number}
+\varphi(x)=p\,x_1+q\,x_2+r\,x_3.
+\end{equation}
+Atoms with the same number are glued together. The result is the thread. The differences between glued atoms are the \emph{closed loops} of the thread, the solutions of $p\,x_1+q\,x_2+r\,x_3=0$ in whole numbers. They form a lattice in a plane.
+
+\begin{theorem}[The crystal on a thread]\label{th:thread}
+Let $K\ge0$, and let $p,q,r$ be positive whole numbers without a common divisor.
+\begin{enumerate}[label=(\alph*)]
+\item $f(K)\le\ln\lambda(p,q,r)$.
+\item Let $n\ge2$. If the thread has no closed loop $x\ne0$ with $|x_1|,|x_2|,|x_3|\le2n-1$, then $\ln\lambda(p,q,r)\le f(K)+\dfrac{6K}n$.
+\item So $f(K)$ is the smallest value that one can approach with threads: $f(K)=\inf\ln\lambda(p,q,r)$ over all $p,q,r$. For example, the threads $(1,2n,4n^2)$ satisfy the condition of~(b).
+\end{enumerate}
+\end{theorem}
+
+This holds at every temperature, the critical one included. The same theorem holds in every dimension $d$, with $d$ whole numbers and $2dK/n$ in place of $6K/n$. Part~(a) is a statement about covers, and Lean has checked its finite form (Section~\ref{sec:cover}).
+
+The theorem changes the form of the question and does not answer it: a formula for $\ln\lambda(p,q,r)$ for all $p,q,r$ would be a formula for $f$, and we have none. But it gives a good way to compute. A tube of $5\times5$ columns with joined sides needs $25$ spins in the memory and gives $f\le0.7807892$ at the critical point~\cite{Windows}. The thread $(8,10,11)$ with $11$ spins gives $0.7828152$, and with $16$ spins the best thread is already better than the tube (Table~\ref{tab:threads}).
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}rlllll@{}}
+\toprule
+spins $r$ & thread $(p,q,r)$ & shortest loops & $f$ is at most & excess & excess $\times A^{3/2}$\\
+\midrule
+$5$ & $(3,4,5)$ & $\sqrt{6},\ 3$ & $0.7949392$ & $0.017088$ & $0.321$\\
+$8$ & $(5,7,8)$ & $\sqrt{11},\ \sqrt{14}$ & $0.7861116$ & $0.008261$ & $0.333$\\
+$11$ & $(8,10,11)$ & $\sqrt{14},\ \sqrt{21}$ & $0.7828152$ & $0.004964$ & $0.344$\\
+$16$ & $(12,15,16)$ & $5,\ \sqrt{26}$ & $0.7805687$ & $0.002718$ & $0.340$\\
+$20$ & $(16,19,20)$ & $\sqrt{26},\ \sqrt{41}$ & $0.7798088$ & $0.001958$ & $0.353$\\
+$28$ & $(23,27,28)$ & $\sqrt{42},\ 7$ & $0.7789891$ & $0.001138$ & $0.346$\\
+$31$ & $(25,30,31)$ & $\sqrt{51},\ \sqrt{61}$ & $0.7788116$ & $0.000961$ & $0.338$\\
+\bottomrule
+\end{tabular}
+\caption{Threads at the critical point $K=0.221654626$. For each $r$ in the table this is the thread with the smallest value among those we tried: all threads up to $r=11$, and from $r=12$ on the one that the lattice sum~\eqref{eq:zeta} puts first. ``Shortest loops'' are the lengths of the two shortest independent closed loops. The excess is taken over the value $0.7778507$ from the series~\cite{Windows}, which is not proved. In the last column $A=\sqrt{p^2+q^2+r^2}$.}
+\label{tab:threads}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$K$ & $f$ is at least & $f$ is at most & width & width before~\cite{Windows}\\
+\midrule
+$0.16$ & $0.7337397$ & $0.7337508$ & $1.1\cdot10^{-5}$ & $8.7\cdot10^{-5}$\\
+$0.18$ & $0.7454985$ & $0.7455527$ & $5.4\cdot10^{-5}$ & $3.6\cdot10^{-4}$\\
+$0.20$ & $0.7593835$ & $0.7596427$ & $2.6\cdot10^{-4}$ & $1.0\cdot10^{-3}$\\
+$0.21$ & $0.7673010$ & $0.7678948$ & $5.9\cdot10^{-4}$ & $1.7\cdot10^{-3}$\\
+$0.216$ & $0.7724388$ & $0.7732640$ & $8.3\cdot10^{-4}$ & $2.4\cdot10^{-3}$\\
+$0.221654626$ & $0.7777328$ & $0.7788116$ & $1.1\cdot10^{-3}$ & $3.3\cdot10^{-3}$\\
+$0.225$ & $0.7814696$ & $0.7827147$ & $1.2\cdot10^{-3}$ & $3.3\cdot10^{-3}$\\
+$0.23$ & $0.7879480$ & $0.7888789$ & $9.3\cdot10^{-4}$ & $3.0\cdot10^{-3}$\\
+$0.24$ & $0.8033915$ & $0.8038342$ & $4.4\cdot10^{-4}$ & $1.8\cdot10^{-3}$\\
+$0.25$ & $0.8214054$ & $0.8215235$ & $1.2\cdot10^{-4}$ & $9.2\cdot10^{-4}$\\
+$0.26$ & $0.8414027$ & $0.8414305$ & $2.8\cdot10^{-5}$ & $4.1\cdot10^{-4}$\\
+\bottomrule
+\end{tabular}
+\caption{Windows for the free energy per atom, computed with proof (Section~\ref{sec:numbers}); the limits are rounded outwards. The file \texttt{table.txt} has all 50 temperatures.}
+\label{tab:windows}
+\end{table}
+
+\emph{All temperatures.} Table~\ref{tab:windows} shows windows at some temperatures. The function $f$ is convex. So the 50 windows of the file \texttt{table.txt} give a lower and an upper limit at every $K\ge0$, by the straight lines described in~\cite{Windows}. The two limits differ by at most $0.0015$, at $K=0.2259$.
+
+\emph{What follows at the critical point.} The number of bits per atom that one needs to store a picture of the magnet is its entropy, $(f-Kf')/\ln2$~\cite{Short}. Convexity turns the windows into limits for $f'$. At $K=0.221654626$ they give between $0.716$ and $0.852$ bits per atom; the lower number also uses the infrared bound, as in~\cite{Short}. With the earlier windows the same way gives $0.715$ and $0.869$. Simulations give $0.805$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_thread.pdf}
+\caption{(a) Threads at the critical point. Excess of $\ln\lambda(p,q,r)$ over the value of the series, for 120 threads with $r$ from $8$ to $31$. The line is $0.345/(p^2+q^2+r^2)^{3/4}$. The square is the tube of $5\times5$ columns, which has an area of $25$. (b) Width of the window for $K$ between $0.16$ and $0.30$, before~\cite{Windows} and now. Outside this range the earlier limits were good enough and stay as they are.}
+\label{fig:thread}
+\end{figure}
+
+\section{Covers: the proof of part (a)}\label{sec:cover}
+
+\emph{Crystals.} A crystal is given by a plan and by a commutative group $G$ of cells. The plan has finitely many kinds of atoms and finitely many kinds of bonds. A bond of the kind $e$ goes from the atom $s_e$ in the cell $x$ to the atom $t_e$ in the cell $x+g_e$, for every cell $x$. All bonds of the kind $e$ have the same coupling $K_e\ge0$, and all atoms of the kind $a$ have the same field $h_a\ge0$, which gives the additional weight $\exp(h_a\sigma)$. For a finite group $G$ let $Z(G)$ be the partition function.
+
+The box with $M^3$ atoms and joined sides is the crystal with one kind of atoms, the group $(\Z/M)^3$ and the steps $e_1,e_2,e_3$. The closed thread with $N$ atoms is the crystal with the group $\Z/N$ and the steps $p,q,r$.
+
+\begin{theorem}[Covers of crystals; proved, checked by Lean]\label{th:cover}
+Let $G'$ and $G$ be finite commutative groups, and let $\pi$ map $G'$ onto $G$ such that $\pi(x+y)=\pi(x)+\pi(y)$ and $|G'|=2^k|G|$. Take the same plan for both, with steps $g'_e$ in $G'$ and $g_e=\pi(g'_e)$ in $G$. Then
+\[
+Z(G')\le Z(G)^{2^k},\qquad\text{so}\qquad\frac{\ln Z(G')}{|G'|}\le\frac{\ln Z(G)}{|G|}.
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{One step, $k=1$.} Here $\pi$ glues the cells $x$ and $x+\tau$, where $\tau\ne0$ and $2\tau=0$. For each cell of $G$ call one of the two cells above it sheet~$1$ and the other one sheet~$2$. A bond of $G$ has two bonds above it. Either both stay in their sheets, or both change the sheet. Let $\sigma$ be the spins on sheet~$1$ and $\alpha\sigma$ those on sheet~$2$; $\alpha_x=\pm1$ says whether the two sheets agree at $x$. The two bonds above a bond $xy$ of $G$ with the coupling $K$ have together the weight
+\[
+\exp\big(K(1+\alpha_x\alpha_y)\,\sigma_x\sigma_y\big)\quad\text{or}\quad\exp\big(K(1+\alpha_x\alpha_y)\,\alpha_x\sigma_x\sigma_y\big),
+\]
+the first if they stay in their sheets, the second if they change. The two fields at $x$ give $\exp(h(1+\alpha_x)\sigma_x)$. If no bond changes the sheet, we have two separate copies, and the sum over $\alpha$ and $\sigma$ is $Z(G)^2$. So for fixed $\alpha$ we compare two sums over $\sigma$ with the same couplings $K(1+\alpha_x\alpha_y)\ge0$ and the same fields $h(1+\alpha_x)\ge0$. The only difference is a sign $\alpha_x$ at some bonds. Write each factor as $\cosh J\pm\sigma_x\sigma_y\sinh J$ and as $\cosh H+\sigma_x\sinh H$ and multiply out. The sum over $\sigma$ of a product of spins is never negative. So without the signs all terms are $\ge0$, and signs can only lower the sum.
+
+\emph{Many steps.} The set of all $x$ with $\pi(x)=0$ has $2^k$ elements. For $k\ge1$ it contains an element $\tau\neq0$ with $2\tau=0$ (Cauchy). Let $Q$ be $G'$ with $x$ and $x+\tau$ glued. Then $Z(G')\le Z(Q)^2$ by the first step, and $Q$ is mapped onto $G$ with $|Q|=2^{k-1}|G|$. Go on in the same way.
+\end{proof}
+
+The first step without fields is in~\cite{FiniteSize}, also checked by Lean. For covers of any degree the inequality is a theorem of Ruozzi~\cite{Ruozzi2012}.
+
+\begin{proof}[Proof of Theorem~\ref{th:thread}(a)]
+One of the numbers $p,q,r$ is odd. Let $N=2^j$ and $M=2^{j+k}$. The map $\varphi$ of~\eqref{eq:number}, taken modulo $N$, is well defined on $(\Z/M)^3$, because $N$ divides $M$. It is onto, because an odd number has an inverse modulo $2^j$. The number of atoms $M^3$ is $N$ times a power of $2$. By Theorem~\ref{th:cover}
+\begin{equation}\label{eq:finite}
+\frac1{M^3}\ln Z\big(\text{box with $M^3$ atoms}\big)\le\frac1N\ln Z\big(\text{closed thread with $N$ atoms}\big),\qquad N=2^j,\ M=2^{j+k}.
+\end{equation}
+Lean has checked~\eqref{eq:finite}, for every dimension. For $k\to\infty$ the left side tends to $f(K)$. On the right side let $T$ be the matrix with $2^r$ rows that puts in one more atom: the state $(\sigma_{n-1},\dots,\sigma_{n-r})$ goes over to $(\sigma_n,\dots,\sigma_{n-r+1})$ with the weight $\exp(K\sigma_n(\sigma_{n-p}+\sigma_{n-q}+\sigma_{n-r}))$. A closed path of $N$ steps is the same as a state of the closed thread, so $Z(\text{closed thread})$ is the trace of $T^N$. All entries of $T^r$ are positive. By Perron and Frobenius $\frac1N\ln\operatorname{trace}T^N\to\ln\lambda$ for $N\to\infty$.
+\end{proof}
+
+By~\eqref{eq:finite} each closed thread gives a limit for $f$ as well. A small one gives a formula: seven atoms with $(p,q,r)=(1,2,3)$ are all joined to each other, and
+\[
+f(K)\le\tfrac17\ln\!\big(2e^{21K}+14e^{9K}+42e^{K}+70e^{-3K}\big)\qquad\text{for all }K\ge0.
+\]
+(Here $N=7$ is no power of $2$. Take the sublattice $7\Z^3\subset\Lambda\subset\Z^3$ of the loops modulo~$7$ and halve it again and again, $\Lambda\supset2\Lambda\supset4\Lambda\dots$; Theorem~\ref{th:cover} applies to each step.) At the critical point it is $0.8565$, a weak limit. The threads interpolate between this formula and the crystal.
+
+\section{Closeness: the proof of parts (b) and (c)}\label{sec:close}
+
+We use Griffiths' inequalities~\cite{Griffiths1967,KellySherman1968}: for couplings $\ge0$ the mean value of a product of spins is $\ge0$, and it does not fall if a bond is added or a spin is fixed to $+1$. Let $P$ be a set of atoms that are already there, some free and some fixed to $+1$, and put in a new atom $0$ with three neighbours $a_1,a_2,a_3$ in $P$. The partition function grows by the factor
+\begin{equation}\label{eq:gain}
+2\cosh^3\!K\,\big(1+t^2(\avg{\sigma_{a_1}\sigma_{a_2}}+\avg{\sigma_{a_1}\sigma_{a_3}}+\avg{\sigma_{a_2}\sigma_{a_3}})\big),\qquad t=\tanh K,
+\end{equation}
+and this factor does not fall if atoms are added to $P$ or if free atoms of $P$ are fixed to $+1$~\cite{Windows}.
+
+\emph{The order.} Put the atoms of the crystal in the order of their numbers~\eqref{eq:number}. Atoms with the same number come in the order of a dictionary. Let $H$ be the set of atoms before $0$. It contains $-e_1,-e_2,-e_3$. For $n\ge2$ let $S=H\cap[-(n-1),n-1]^3$, let $L$ be the logarithm of~\eqref{eq:gain} for $P=S$, and $U$ the same with all other atoms of $H$ fixed to $+1$.
+
+\begin{lemma}\label{lem:window}
+$L\le f(K)\le U$ and $U-L\le6K/n$.
+\end{lemma}
+\begin{proof}
+This is Theorem~1 of~\cite{Windows}, there for the order of a dictionary. The proof uses only that the order does not change if both atoms are shifted, and we repeat it. Fill a cube with $m^3$ atoms in our order. Shifted by $-x$, the atoms before $x$ form a part of $H$; it contains $S$, except for $O(m^2)$ atoms $x$ near the walls. So $f\ge L$. Each factor is at most $e^U$: add the missing atoms of $S$ as free ones, the other missing atoms as $+1$, and fix the remaining ones. So $f\le U$. Now take $m=n$. Then every shifted part lies in $S$, so $\ln Z\le n^3L$. Fill the same cube once more and put in also the atoms outside the cube, as $+1$; bonds between two fixed atoms are left out. Now each step in the cube gives at least $U$, because fewer atoms are free and more are fixed, and the steps outside give factors $\ge1$. So $n^3U\le\ln Z^+$, where $Z^+$ has $+1$ all around. There are $6n^2$ bonds to the outside, and each gives at most $e^K$. So $\ln Z^+\le\ln Z+6n^2K$, and $n^3(U-L)\le6n^2K$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:thread}(b)]
+Build the thread atom by atom, $1,2,3,\dots$, with free ends. The factors tend to $\lambda$. Consider the atom $m$, with $m$ so large that all numbers below are positive. The atoms $m+\varphi(y)$ with $y\in S$ come before $m$. They are different from each other: if $\varphi(y)=\varphi(y')$, then $y-y'$ is a closed loop with entries up to $2n-2$, so $y=y'$. Fix all other atoms before $m$ to $+1$. The factor does not fall. We claim that it is now $e^U$. For this, look at the neighbours of an atom $m+\varphi(y)$, for example $m+\varphi(y+e_1)$. If this number is that of another $y'\in S$, then $y+e_1-y'$ is a closed loop with entries up to $2n-1$, so $y'=y+e_1$. If it is $m$, then $y+e_1$ is a closed loop, so $y=-e_1$. In all other cases the neighbour is not there yet, or it is fixed to $+1$; by the same argument the atom $y+e_1$ of the crystal is not there yet, or it lies in $H$ outside $S$ and is $+1$ in the definition of $U$. So the free atoms have the same bonds to each other, to the new atom and to fixed atoms as in the crystal. Hence $\ln\lambda\le U\le L+6K/n\le f+6K/n$.
+\end{proof}
+
+\begin{proof}[Proof of (c)]
+Let $x_1+2n\,x_2+4n^2x_3=0$ with $|x_i|\le2n-1$. Then $2n$ divides $x_1$, so $x_1=0$. Then $x_2+2n\,x_3=0$, so $x_2=0$ and $x_3=0$.
+\end{proof}
+
+\section{Which threads are good?}\label{sec:search}
+
+The theorem leaves a search over three whole numbers, with an exact judge: the thread with the smallest $\lambda$ wins. We took this way of working from AlphaEvolve~\cite{AlphaEvolve} and FunSearch~\cite{FunSearch}, programs of Google DeepMind. They look for small constructions, and an independent program computes the value of each one. Here no language model is needed for the search, because up to $r=11$ there are only $154$ threads without a common divisor, and all of them can be tried.
+
+\emph{What the search shows.} For $r=4,\dots,11$ the best threads are $(2, 3, 4)$, $(3, 4, 5)$, $(4, 5, 6)$, $(4, 6, 7)$, $(5, 7, 8)$, $(6, 8, 9)$, $(7, 9, 10)$, $(8, 10, 11)$. In each case it is the one with the smallest value of
+\begin{equation}\label{eq:zeta}
+\sum_{x\ne0}\frac1{|x|^3}\qquad\text{over all closed loops $x$ of the thread.}
+\end{equation}
+This is no theorem. It fits to a simple picture. The thread is the crystal with glued atoms, a tube with a cross section of the area $A=\sqrt{p^2+q^2+r^2}$. At the critical point the error comes from fluctuations that run around the tube, and it falls with the third power of the length of the loops. For the simplest critical field, without interaction, the sum~\eqref{eq:zeta} divided by $4\pi$ is exactly the error of such a tube, up to the constant mode. The sum is small if the shortest loops are as long as possible. That is the case for the hexagonal lattice, in which every point has six neighbours at the same distance. It belongs to the densest packing of circles. For $r\ge12$ we took the thread that~\eqref{eq:zeta} puts first. A better one may have been missed. This matters only for the quality: every thread gives a correct limit.
+
+\emph{Why threads are better than tubes.} The cut through the thread needs $r$ spins and covers the area $\sqrt{p^2+q^2+r^2}$, which is up to $\sqrt3\,r$. A straight tube needs one spin for each unit of its area. So with the same memory the thread has up to $1.73$ times the area. At the critical point the error falls like $A^{-3/2}$, so it is about $2.3$ times smaller.
+
+\emph{The plane as a test.} For the square lattice two numbers $p<q$ are enough, and $f\le\ln\lambda(p,q)$. Onsager's formula gives $f=\frac12\ln2+\frac{2G}\pi=0.9296953983\ldots$ at the critical point, with Catalan's constant $G$. We computed $\ln\lambda$ for some threads:
+\begin{center}\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+$(p,q)$ & $(1,3)$ & $(3,4)$ & $(1,8)$ & $(5,8)$ & $(7,12)$ & $(12,13)$\\
+\midrule
+$\ln\lambda(p,q)$ & $0.9559515$ & $0.9399748$ & $0.9337552$ & $0.9326251$ & $0.9310498$ & $0.9305303$\\
+$(\ln\lambda-f)(p^2+q^2)$ & $0.26256$ & $0.25698$ & $0.26389$ & $0.26075$ & $0.26139$ & $0.26133$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All values lie above Onsager's, as they must. The last row tends to $\frac\pi{12}=0.261799$. So in the plane at the critical point
+\[
+\ln\lambda(p,q)\approx f+\frac\pi{12}\cdot\frac1{p^2+q^2}.
+\]
+This is what conformal field theory predicts for a tube of the circumference $\sqrt{p^2+q^2}$~\cite{BCN,Affleck}. We did not prove it. In space the same picture gives
+\[
+\ln\lambda(p,q,r)\approx f+\frac{\Delta}{(p^2+q^2+r^2)^{3/4}},
+\]
+where $\Delta$ depends only on the shape of the lattice of loops. For lattices near the hexagonal one we measure $\Delta\approx0.33$ to $0.36$ (Table~\ref{tab:threads}, Figure~\ref{fig:thread}a). We know no formula for it. If one fits $f$ from the 120 threads, with $\Delta$ depending on the value of~\eqref{eq:zeta}, one gets values between $0.7778$ and $0.7781$, depending on the range of $r$ and the form of the fit. That agrees with the value $0.7778507$ of the series, but it is not sharper.
+
+\section{The lower limits}\label{sec:lower}
+
+The lower limits use Theorem~5(b) of~\cite{Windows}, with two changes. We describe the result; the numbers are in the file \texttt{limits.json}.
+
+\emph{The method.} Cut the crystal into layers. Its partition function is the trace of a power of $T=D^{1/2}VD^{1/2}$, where $D>0$ is the weight inside a layer and $V$ joins two layers. All eigenvalues of $T$ are $\ge0$. So for every vector $u$ the largest one is at least $\avg{u,Tu}/\avg{u,u}$. Choose $u$ as the state that an outer layer leaves behind on its neighbour: the outer layer has couplings $K_1$ and fields $h_1$, it is joined to the next layer with couplings $K_2$, and this layer has changed couplings $K_3$ and fields $h_3$. Then $\avg{u,u}$ is the partition function of a slab with three layers, and $\avg{u,Tu}$ that of a slab with four layers, whose two middle layers have the couplings $\frac12(K_3+K)$ and the fields $\frac12h_3$. In~\cite{Windows} the next layer was not changed.
+
+We need a lower limit for the thick slab and an upper limit for the thin one, per column. For the thick slab use the same inequality in a second direction. This gives $F(4,k+1)-F(4,k)$, where $F(m,k)$ is the free energy per length of a tube with $m$ layers and $k$ rows, with free ends and changed first and last rows. For the thin slab wind the plane of the layers on a thread: the column $n$ is joined to the columns $n\pm p'$ and $n\pm q'$. Let $G(p',q')$ be the free energy per column of this slab. It is a crystal in the sense of Section~\ref{sec:cover}, with three kinds of atoms, so by Theorem~\ref{th:cover} it is an upper limit, if all couplings and fields are $\ge0$. Together
+\begin{equation}\label{eq:lower}
+f(K)\ \ge\ F(4,k+1)-F(4,k)-G(p',q').
+\end{equation}
+The slab on the thread $(p',q')=(8,9)$ needs $27$ spins and has loops of the length $\sqrt{145}=12.0$. The ring with $24$ spins in~\cite{Windows} had the length $8$. The changed couplings come from a search. A bad choice gives a weak limit but never a wrong one.
+With four layers in the thin slab we got only $0.777689$; the loops are then shorter for the same memory.
+
+\section{The numbers}\label{sec:numbers}
+
+\emph{Certified eigenvalues.} For a matrix $M$ with entries $\ge0$ and a vector $v$ with entries $>0$, the growth rate of the powers of $M$ lies between the smallest and the largest of the ratios $(Mv)_i/v_i$ (Collatz, Wielandt; checked by Lean in~\cite{Windows}). We take for $M$ the product of $r$ steps. After $r$ steps every spin of the memory has been replaced once, and the new spin can take the place of the oldest one. So the program \texttt{thread.c} needs one vector and a copy. A state and the state with all spins turned have the same weight, which halves the vector. For $r=31$ it has $2^{30}$ entries. All numbers are positive, and they are only added and multiplied. So the relative rounding error of $r$ steps is at most $12r\cdot2^{-53}$, and storing the copy with single precision adds $2^{-24}$, both divided by $r$ after the logarithm. We add $10^{-8}$ to every upper limit, which is more. The only assumption is that the exponential function of the C library is exact to a few units in the last place. The program \texttt{site.c} does the same for slabs and tubes.
+
+\emph{Checks.} For small $r$ the program agrees with the eigenvalues of the full matrix, built directly from its definition, to $10^{-8}$. In the plane all threads lie above Onsager's value. Inequality~\eqref{eq:finite} was tested with exact counting for small boxes and threads. Every upper limit lies above, and every lower limit below, the value of the series where it is known. The program \texttt{check.py} repeats this in a few seconds; the run with $31$ spins took 18 minutes on two cores and needs $12$~GB of memory.
+
+\emph{Checked by Lean.} The file \texttt{Thread.lean} with 400 lines contains Theorem~\ref{th:cover} (\texttt{crystal\_tower}, \texttt{crystal\_perCell}) and the inequality~\eqref{eq:finite} for every dimension (\texttt{thread\_le}). There are no gaps, and only the three standard axioms of Lean are used. Not checked by Lean: the limits $k\to\infty$ and $N\to\infty$ in part~(a), parts~(b) and~(c), Section~\ref{sec:lower} apart from the inequality for covers, and all numbers.
+
+\section{What was known, what is new, what is open}\label{sec:known}
+
+\emph{Known.} Kramers and Wannier wound the square lattice on a screw in 1941 to add one atom at a time~\cite{KramersWannier1941}; such boundary conditions are standard in computations. That a cover has a partition function of at most the corresponding power is a theorem of Ruozzi for a wide class of models~\cite{Ruozzi2012}. That periodic boxes give upper limits for lattices like this one is a standard tool. The formula for the magnet with seven atoms belongs to the family of extremal results about networks with a given number of neighbours. Limits for the free energy in space with proof are in our earlier paper~\cite{Windows}. We have to correct a remark there: we wrote that we found no earlier table of windows with proof. A preprint of Shmalo of 14~December~\cite{Shmalo2026a}, which nobody has refereed, announces explicit enclosures at every temperature, from the zeros of Lee and Yang. We know only its abstract and could not compare the numbers.
+
+\emph{New as far as we know.} Theorem~\ref{th:thread}: each chain with three bond lengths gives an upper limit, with a proved rate of approach at every temperature, and $f$ is the infimum. The search among threads, the connection with the hexagonal lattice, the number $\Delta$. The cover inequality for crystals with fields in Lean. The windows of Table~\ref{tab:windows}.
+
+\emph{Open.} A formula for $f$. A proof that the lattices of the best threads tend to the hexagonal one, and a formula for $\Delta$. The law with $\frac\pi{12}$ in the plane is probably within reach of Onsager's formula for finite tubes with a twist; we did not try. And closer limits: with the value of the series, 89\% of the width of the window at the critical point still comes from the upper side.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author asked Claude, an AI model made by Anthropic, to look through the public program collections of Google DeepMind for techniques that could help with the Ising magnet in space. This paper is the outcome. It belongs to number~1 of the author's list of 44 open problems, ``exact solution: find an exact expression for the partition function or free energy''. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 28 December 2026. The collections were only read; none of their programs was run. No human expert has checked this paper yet.
+
+Of~\cite{Ruozzi2012}, \cite{Shmalo2026a}, \cite{AlphaEvolve} and~\cite{FunSearch} we read the abstracts, and of the last two the descriptions of their programs. The other references were checked as records, and their results are quoted from our general knowledge of the literature. We may have missed earlier versions of our statements.
+
+The paper comes with three folders. \texttt{lean} has the proof for Lean and a text that explains how to run it. \texttt{programs} has \texttt{thread.c}, \texttt{site.c} and \texttt{slab.py} (the limits), \texttt{limits.json} (all limits with the changed couplings), \texttt{table.txt} (the full table), \texttt{shapes.json} (the threads of Figure~\ref{fig:thread}), and \texttt{check.py} with its output \texttt{check\_out.txt}. \texttt{earlier} has the paper~\cite{Windows}.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{FXL} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+
+\bibitem{Windows} V.~Dang, The free energy of the Ising magnet in space: proved windows at every temperature, and zeros that reach the critical point, 28 December 2026, not published. A copy comes with this paper.
+
+\bibitem{Short} V.~Dang, How short can the critical magnet be written? Compression and the three-dimensional Ising model, 28 December 2026, not published.
+
+\bibitem{FiniteSize} V.~Dang, The finite-size correction of the Ising model counts its phases, 27 December 2026, not published.
+
+\bibitem{Ruozzi2012} N.~Ruozzi, The Bethe partition function of log-supermodular graphical models, in \emph{Advances in Neural Information Processing Systems} \textbf{25} (2012). \href{https://arxiv.org/abs/1202.6035}{arXiv:1202.6035}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967) 478. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{KellySherman1968} D.~G.~Kelly, S.~Sherman, General Griffiths' inequalities on correlations in Ising ferromagnets, \emph{J. Math. Phys.} \textbf{9} (1968) 466. \href{https://doi.org/10.1063/1.1664600}{doi:10.1063/1.1664600}
+
+\bibitem{AlphaEvolve} A.~Novikov et al., AlphaEvolve: a coding agent for scientific and algorithmic discovery, preprint (2025). \href{https://arxiv.org/abs/2506.13131}{arXiv:2506.13131}
+
+\bibitem{FunSearch} B.~Romera-Paredes et al., Mathematical discoveries from program search with large language models, \emph{Nature} \textbf{625} (2024) 468. \href{https://doi.org/10.1038/s41586-023-06924-6}{doi:10.1038/s41586-023-06924-6}
+
+\bibitem{BCN} H.~W.~J.~Bl\"ote, J.~L.~Cardy, M.~P.~Nightingale, Conformal invariance, the central charge, and universal finite-size amplitudes at criticality, \emph{Phys. Rev. Lett.} \textbf{56} (1986) 742. \href{https://doi.org/10.1103/PhysRevLett.56.742}{doi:10.1103/PhysRevLett.56.742}
+
+\bibitem{Affleck} I.~Affleck, Universal term in the free energy at a critical point and the conformal anomaly, \emph{Phys. Rev. Lett.} \textbf{56} (1986) 746. \href{https://doi.org/10.1103/PhysRevLett.56.746}{doi:10.1103/PhysRevLett.56.746}
+
+\bibitem{KramersWannier1941} H.~A.~Kramers, G.~H.~Wannier, Statistics of the two-dimensional ferromagnet. Part I, \emph{Phys. Rev.} \textbf{60} (1941) 252. \href{https://doi.org/10.1103/PhysRev.60.252}{doi:10.1103/PhysRev.60.252}
+
+\bibitem{Shmalo2026a} Y.~Shmalo, The cubic Ising pressure: determinants, weakly coupled planes and a certified expansion, preprint without review, Zenodo (14 December 2026). \href{https://doi.org/10.5281/zenodo.25201153}{doi:10.5281/zenodo.25201153}
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,58 @@
+1. The program against the full matrix, built from its definition
+ok    largest difference for five small threads 7.2e-09
+2. Covers, counted exactly with fractions
+ok    Z(cover) <= Z^(2^k) in 90 cases
+ok    seven atoms, all joined: 0.856461 at the critical point
+K7=0.8565
+3. The plane: threads (p,q) at the critical point against Onsager's value
+ok    all 14 values lie above 0.9296953983
+   PLANE 1 2 0.9795479 0.24926
+   PLANE 1 3 0.9559515 0.26256
+   PLANE 2 3 0.9492331 0.25399
+   PLANE 3 4 0.9399748 0.25698
+   PLANE 3 5 0.9373205 0.25925
+   PLANE 4 5 0.9360031 0.25862
+   PLANE 1 8 0.9337552 0.26389
+   PLANE 5 8 0.9326251 0.26075
+   PLANE 7 8 0.9320010 0.26054
+   PLANE 7 12 0.9310498 0.26139
+   PLANE 11 12 0.9306812 0.26124
+   PLANE 5 13 0.9310452 0.26187
+   PLANE 9 13 0.9307408 0.26135
+   PLANE 12 13 0.9305303 0.26133
+   pi/12 = 0.261799
+4. All threads up to r = 11 at the critical point
+   154 threads; best ones: (1, 2, 3), (2, 3, 4), (3, 4, 5), (4, 5, 6), (4, 6, 7), (5, 7, 8), (6, 8, 9), (7, 9, 10), (8, 10, 11)
+ok    the lattice sum puts the same thread first for each r
+   THREAD 3 4 5 0.7949392 6 9 0.017088 0.321
+   THREAD 5 7 8 0.7861116 11 14 0.008261 0.333
+   THREAD 8 10 11 0.7828152 14 21 0.004964 0.344
+   THREAD 12 15 16 0.7805687 25 26 0.002718 0.340
+   THREAD 16 19 20 0.7798088 26 41 0.001958 0.353
+   THREAD 23 27 28 0.7789891 42 49 0.001138 0.346
+   THREAD 25 30 31 0.7788116 51 61 0.000961 0.338
+ok    every thread lies above the value of the series
+   NSHAPES 120
+   (value - series) x area^1.5: 0.327 to 0.392
+   FIT r>=8 plain           f = 0.777891
+   FIT r>=8 with correction f = 0.777808
+   FIT r>=10 plain           f = 0.777844
+   FIT r>=10 with correction f = 0.777867
+   FIT r>=12 plain           f = 0.777807
+   FIT r>=12 with correction f = 0.778038
+   FIT r>=14 plain           f = 0.777826
+   FIT r>=14 with correction f = 0.777875
+5. The lower limit: the method in the plane, where f is known
+ok    K=0.4000: 0.879005 below Onsager's 0.879364
+ok    K=0.4407: 0.929231 below Onsager's 0.929695
+ok    K=0.4800: 0.991348 below Onsager's 0.991524
+6. The windows
+ok    50 temperatures, lower limit below upper limit
+ok    small fresh lower limit at K=0.25: 0.821399
+ok    small fresh upper limit at K=0.25: 0.821921
+   critical point: 0.77773286 <= f <= 0.77881154, width 0.00108, before 0.00325; share of the upper side 89 %
+   ALL temperatures: width at most 0.00149 at K=0.2259
+   BITS per atom at K=0.221654626: between 0.7160 and 0.8515, before between 0.7157 and 0.8685
+   correlation of two neighbours there: between 0.2820 and 0.4452
+   the solvable neighbour (0.776394) holds at most 88.3 % of the loops
+ALL CHECKS PASSED

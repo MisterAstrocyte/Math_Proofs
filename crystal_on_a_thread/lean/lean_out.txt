@@ -1,0 +1,5 @@
+'Magnet.liftF_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Magnet.crystal_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Magnet.crystal_tower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Magnet.crystal_perCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Magnet.thread_le' depends on axioms: [propext, Classical.choice, Quot.sound]

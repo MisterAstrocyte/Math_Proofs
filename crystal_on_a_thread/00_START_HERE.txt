@@ -1,0 +1,30 @@
+PAPER 22
+The crystal on a thread: closer limits for the free energy of the Ising magnet in space
+Dang Van Viet, Dresden. 28 December 2026, 20:56.
+
+IN ONE SENTENCE
+A chain of atoms that is wound up like a thread gives better limits for the free energy: 0.7777328 ≤ f ≤ 0.7788116 at the critical point.
+
+HOW SURE
+Proved on paper, Lean checked the core. Lean has checked the inequality between a crystal and its covers, and its use for threads. Not the limits of large magnets and not the numbers.
+
+PLEASE NOTE
+- Which threads are best is only measured.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+thread_paper_2026-12-28_2056.pdf (in this folder)
+Its name in the chat was thread_paper_2026-12-28_2056.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  earlier/energy_paper_2026-12-28_1527.pdf  =  ../free_energy_in_space/energy_paper_2026-12-28_1527.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  figures/
+  lean/
+  programs/
+  thread_paper_2026-12-28_2056.tex
+
+The name of this folder in the chat was crystal_on_a_thread.
