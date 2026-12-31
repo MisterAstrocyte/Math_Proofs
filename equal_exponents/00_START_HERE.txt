@@ -1,0 +1,27 @@
+PAPER 11
+Different magnets in space with provably equal critical exponents
+Dang Van Viet, Dresden. 28 December 2026, 15:09.
+
+IN ONE SENTENCE
+If every bond of the cubic magnet is replaced by a small network that is tuned to act like this bond, the critical exponents stay exactly the same.
+
+HOW SURE
+Proved on paper, Lean checked a step. Lean has checked the step that compares the fields, for finite magnets.
+
+PLEASE NOTE
+- It does not explain why all magnets have the same exponents. Ordinary disorder and unequal bonds are not covered.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+exponents_paper_2026-12-28_1509.pdf (in this folder)
+Its name in the chat was exponents_paper_2026-12-28_1509.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  exponents_paper_2026-12-28_1509.tex
+  figures/
+  lean/
+  programs/
+
+The name of this folder in the chat was equal_exponents.

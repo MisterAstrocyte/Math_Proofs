@@ -1,0 +1,386 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\Ks}{K^*}
+\newcommand{\EE}{\mathbf E}
+\hypersetup{pdftitle={Different magnets in space with provably equal critical exponents},pdfauthor={Viet Dang}}
+\title{Different magnets in space\\ with provably equal critical exponents}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\setlength{\textfloatsep}{13pt plus 3pt minus 2pt}
+\begin{document}
+\vspace*{-14mm}
+{\let\newpage\relax\maketitle}
+\vspace{-6mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+Universality is the belief that very different magnets have the same critical exponents. We describe a large set of different magnets in space for which this is exact. (1)~Take the Ising magnet on the cubic lattice and replace every bond by a small ferromagnetic network with two ends. The networks may differ from bond to bond, in any order or at random. But every network has to be tuned by one factor, so that at one common temperature all of them act like the same bond, the critical bond of the cubic lattice. We prove that the magnetization of the new magnet, with a field on all its atoms, is then enclosed between two curves of the cubic magnet. So the exponents of the spontaneous magnetization, of the critical isotherm, and of the susceptibility and the correlation length above the critical temperature are the same. The proof does not assume that exponents exist. (2)~If the network is the same on every bond, the whole curve agrees after a change of the units, with an explicit error. That the exponents then agree without a field is common knowledge since Fisher (1959). (3)~If the networks are random, the average magnetization sees only the mean slope of their strengths. Ordinary disorder, which is not tuned, and unequal strengths along the three axes are not covered. So this does not explain universality; it enlarges the set of magnets for which it is exact.
+
+The second part is about the exponents themselves. There is no formula. We prove a lower bound for the susceptibility, $\chi\ge c\,L^{4/3}$ with the sharp length $L$ of Duminil-Copin and Panis. It gives $\nu\le\frac34\gamma$. Then we work out what the published inequalities leave together, if the exponents exist: $0\le\eta\le\frac12$, $\gamma\ge1$, $\frac12\le\nu/\gamma\le\frac34$, $\beta\le\frac12$ and $\delta\ge3$. The proof assistant Lean~4 has checked the step behind~(1) that compares the fields, for finite magnets.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:result}
+
+The subject is two open problems about the Ising magnet in space: to explain why very different magnets have the same critical exponents, and to derive these exponents.
+
+\emph{The magnet and its exponents.} The atoms sit on the cubic lattice $\mathbb Z^3$, each with a spin $\sigma_x=\pm1$. Every bond between neighbours has the strength $J\ge0$, and every atom feels a field $H\ge0$. The probability of a state is proportional to $\exp(J\sum\sigma_x\sigma_y+H\sum\sigma_x)$, with the first sum over all pairs of neighbours. In a real magnet $J$ and $H$ contain the factor $1/$temperature, so a large $J$ means cold. $M(J,H)$ is the mean of a spin in the infinite magnet. For $H\to0$ it tends to the spontaneous magnetization $M(J,0+)$, which is zero up to a critical strength $\Kc$ and positive above it. The measured value is $\Kc=0.221654626$~\cite{Ferrenberg2018}. Without a field and for $J\le\Kc$ let $G_J(x,y)=\avg{\sigma_x\sigma_y}$ be the correlation of two atoms, $\chi(J)=\sum_yG_J(0,y)$ the susceptibility, and $\xi(J)$ the correlation length: $G_J$ falls along an axis like $e^{-r/\xi}$ at large distances~$r$.
+
+Near the critical point these quantities are believed to follow power laws,
+\begin{equation}\label{eq:exp}
+\begin{gathered}
+M(\Kc+t,0+)\sim t^\beta,\qquad M(\Kc,h)\sim h^{1/\delta},\qquad \chi(\Kc-t)\sim t^{-\gamma},\\
+\xi(\Kc-t)\sim t^{-\nu},\qquad G_{\Kc}(0,x)\sim|x|^{-1-\eta},
+\end{gathered}
+\end{equation}
+for small $t,h>0$ and large $|x|$. In this paper $f(t)\sim t^k$ means only that $\ln f(t)/\ln t\to k$. The numbers $\beta$, $\delta$, $\gamma$, $\nu$, $\eta$ are the critical exponents. Universality says that they depend on the dimension of the space, but not on the details of the magnet.
+
+\emph{New magnets.} A \emph{network} consists of two ends $a$, $b$, finitely many inner atoms with spins $\pm1$, and strengths $c_{ij}\ge0$ between any of these atoms, such that a path of bonds with $c_{ij}>0$ leads from $a$ to $b$. A single bond is the simplest network. Each inner atom $i$ has a magnetic moment $m_i$ between $0$ and $1$. The new magnet has a network $N_e$ in place of every bond $e$ of the cubic lattice. The atoms of the cubic lattice are its \emph{outer} atoms. At the inverse temperature $K$ the bonds in the networks have the strengths $Kc_{ij}$, the outer atoms feel the field $h$ and the inner atoms the field $m_ih$. Let $n_x$ be the sum of the moments of all inner atoms in the networks at the outer atom $x$. We assume $n_x\le\bar n$ with one number $\bar n$ for all~$x$. $M'_x(K,h)$ is the mean of the outer spin $\sigma_x$. An inner atom may also have a larger spin, because such a spin is a sum of spins $\pm1$ with suitable bonds between them~\cite{Griffiths1969}.
+
+Without a field one can sum over the inner spins. Then a network acts on its ends like a single bond with the strength
+\begin{equation}\label{eq:J}
+J_N(K)=\operatorname{artanh}\,\avg{\sigma_a\sigma_b}_N ,
+\end{equation}
+where $\avg{\sigma_a\sigma_b}_N$ is the correlation of the ends in the network alone. This is Fisher's decoration transformation~\cite{Fisher1959}. We show in Section~\ref{sec:tools} that $J_N(K)$ grows strictly from $0$ to $\infty$, with a positive slope.
+
+\emph{Tuning.} Take finitely many kinds of networks $N_1,\dots,N_k$ and an inverse temperature $\Ks>0$. For each kind there is exactly one factor $r_i$ with $J_{N_i}(r_i\Ks)=\Kc$. Multiply all strengths in $N_i$ by $r_i$. After this \emph{tuning} all networks act at $\Ks$ like the critical bond of the cubic lattice. Now put them on the bonds in any way: periodically, at random, or as you like. At every other temperature the effective bonds are different, because the slopes $a_i=\frac{d}{dK}J$ at $\Ks$ are different (Table~\ref{tab:nets}). So for $\tau=K-\Ks\ne0$ this is a disordered magnet. We call it a \emph{tuned magnet}. Let $0<a_-<a_i<a_+$ for all kinds~$i$. Then there is a $\tau_0>0$ with
+\begin{equation}\label{eq:tuned}
+a_-|\tau|\ \le\ |J_{N_e}(\Ks+\tau)-\Kc|\ \le\ a_+|\tau|\qquad\text{for all bonds $e$ and }|\tau|\le\tau_0 .
+\end{equation}
+
+\begin{table}[t]
+\centering\small
+\caption{The single bond and three networks, tuned to the measured $\Kc$ at $\Ks=\Kc$. All strengths in the network have been multiplied by $r$; $a$ is the slope of the effective strength at $\Ks$; $c$ is the factor of the field in Theorem~\ref{th:same}, if the network is on every bond and every inner atom has the moment~$1$.}\label{tab:nets}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+network in place of a bond & inner atoms & $r$ & $a$ & $c$\\
+\midrule
+single bond & 0 & 1 & 1 & 1\\
+chain of two bonds & 1 & 2.2839 & 1.7512 & 3.300\\
+two chains of two bonds side by side & 2 & 1.5580 & 1.8646 & 4.590\\
+two inner atoms, all six pairs of the four atoms bound & 2 & 0.7315 & 1.2898 & 3.149\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Tuned magnets are enclosed by the cubic magnet]\label{th:tuned}
+For every tuned magnet, every outer atom $x$, every $h>0$ and $0\le\tau\le\tau_0$,
+\begin{align*}
+M(\Kc+a_-\tau,\,h)&\ \le\ M'_x(\Ks+\tau,\,h)\ \le\ M(\Kc+a_+\tau,\,(1+\bar n)h),\\
+M(\Kc-a_+\tau,\,h)&\ \le\ M'_x(\Ks-\tau,\,h)\ \le\ M(\Kc-a_-\tau,\,(1+\bar n)h).
+\end{align*}
+For $h=0$ every correlation $\avg{\prod_{x\in S}\sigma_x}$ of finitely many outer atoms at $\Ks\pm\tau$ lies between its values in the cubic magnet at $\Kc\pm a_-\tau$ and $\Kc\pm a_+\tau$. At $\Ks$ itself it is equal to its value in the cubic magnet at $\Kc$.
+\end{theorem}
+
+\begin{corollary}[Equal exponents]\label{co:exp}
+If one of the exponents $\beta$, $\delta$, $\gamma$, $\nu$, $\eta$ of~\eqref{eq:exp} exists for the cubic magnet, it exists for every tuned magnet, at every outer atom, and has the same value. If it does not exist, the lowest and the highest limit value of $\ln f(t)/\ln t$ agree for both magnets. The same holds for the exponent of the energy, that is, of $|\avg{\sigma_x\sigma_y}(\Ks+\tau)-\avg{\sigma_x\sigma_y}(\Ks)|$ for a bond $xy$ of the cubic lattice, and for the magnetization along every road $h=|\tau|^{q}$ with $q>0$, on both sides of $\Ks$. Counting the moments of the inner atoms as well changes no exponent.
+\end{corollary}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.54\textwidth]{figures/fig_mixture.pdf}
+\caption{A random mixture of two tuned networks lies between the two pure magnets, and all meet at the critical point. Simulated cubes of $32^3$ outer atoms without a field; the vertical axis is the root of the mean of (magnetization per atom)$^2$. Triangles: single bonds, slope $a=1$. Squares: a chain of two bonds everywhere, slope $a=1.75$. Dots: each bond carries one of the two networks, chosen at random once with equal chances. Dashed: a magnet with the mean slope $1.376$ on every bond. The errors are smaller than the symbols. At $\Ks$ the magnets are equal, not only close.}\label{fig:mix}
+\end{figure}
+
+Figure~\ref{fig:mix} shows an example. The networks have to be tuned. A mixture that is not tuned, such as missing bonds at random, is not covered, and simulations say that its exponents are different: $\nu=0.683(2)$ instead of $0.630$~\cite{Hasenbusch2007}.
+
+\emph{One network everywhere.} Now let every bond carry the same network, with the sum $n$ of its inner moments, turned in the same way along each axis. No tuning is needed here, and one gets much more than equal exponents.
+
+\begin{theorem}[The same curve in other units]\label{th:same}
+Let every bond carry the same network $N$. There is an explicit number $c(K)\ge1$, given in~\eqref{eq:c}, such that for all $K>0$ and $h>0$
+\[
+\Big|\frac{M'(K,h)}{M(J_N(K),\,c(K)\,h)}-1\Big|\ \le\ \theta(h)=6n^2h\Big(\frac14+\frac{nh}3\Big).
+\]
+Let $\Ks$ be the point with $J_N(\Ks)=\Kc$, $a=J_N'(\Ks)$ and $c=c(\Ks)$. If $M(\Kc+t,zt^\Delta)/t^\beta$ has a limit $F(z)$ for $t\to0$, for every $z>0$, then $M'(\Ks+\tau,z\tau^\Delta)/\tau^\beta\to a^\beta F(cz/a^\Delta)$.
+\end{theorem}
+
+So the new magnet is the old one with new units: $a$ for the distance from the critical point and $c$ for the field. All ratios of amplitudes that do not depend on the units are the same, too.
+
+\emph{Random networks.} If the kinds are chosen at random, Theorem~\ref{th:tuned} gives the exponents, but not the amplitudes. The next theorem says that on the average only the mean slope counts.
+
+\begin{theorem}[The average over the disorder]\label{th:average}
+Choose the network of every bond independently at random from finitely many kinds, whose inner atoms have no moment. Let $\EE$ be the average over the choice, $\bar J=\EE J_{N_e}(K)$, $w$ the difference of the largest and the smallest $J_{N_i}(K)$, and $\tilde J=-\frac12\ln\EE\,e^{-2J_{N_e}(K)}$. Then $0\le\bar J-\tilde J\le w^2/4$. The average of every correlation of outer atoms lies between its values in the cubic magnets with the strengths $\tilde J$ and $\bar J$, in the same field $h\ge0$. Moreover,
+\begin{align*}
+1-\frac{3w^2}{2h}&\ \le\ \frac{\EE M'_x(K,h)}{M(\bar J,h)}\ \le\ 1\quad\text{for }h>0,\\
+\frac1{1+\frac32w^2\chi(\bar J)}&\ \le\ \frac{\EE\chi'_x(K)}{\chi(\bar J)}\ \le\ 1\quad\text{for }h=0,\ \bar J<\Kc .
+\end{align*}
+\end{theorem}
+
+For tuned networks $w\le(a_+-a_-)|\tau|$, and $\bar J=\Kc+\bar a\tau+O(\tau^2)$ with the mean slope $\bar a$. So for $\tau\to0$ the average magnet behaves like the cubic magnet with the strength $\Kc+\bar a\tau$ on every bond, amplitudes included: the magnetization as long as $\tau^2/h\to0$, the susceptibility as long as $\tau^2\chi\to0$. With the measured exponents both hold near the critical point, where the fields $h\sim\tau^{\beta\delta}$ matter, since $\beta\delta=1.56<2$ and $\gamma=1.24<2$. By the ergodic theorem the magnetization per outer atom of one single infinite sample is this average, with probability one.
+
+\begin{proposition}[The critical temperature says nothing about the exponents]\label{pr:tc}
+For every $\kappa>0$ and $\varepsilon>0$ there are whole numbers $k,l$ such that the magnet with $k$ chains of $l$ equal bonds side by side in place of every bond of the cubic lattice has its critical point $\Ks$ within $\varepsilon$ of $\kappa$. By Theorem~\ref{th:same} it has the exponents of the cubic magnet.
+\end{proposition}
+
+Networks with three ends connect different crystals. Let $T$ be the crystal of triangular layers, stacked with vertical bonds; an atom has $8$ neighbours. Let $S$ be the crystal of honeycomb layers in which only every second atom has vertical bonds; its atoms have $5$ and $3$ neighbours.
+
+\begin{proposition}\label{pr:three}
+Let the bonds in the layers have the strength $J$ in $T$ and $k$ in $S$, with $e^{4J}=2\cosh2k-1$, and let the vertical bonds of both have the same strength. Then all correlations of the atoms that $T$ and $S$ have in common are equal. So if both crystals come to such a point and it is critical, their exponents in the sense of Corollary~\ref{co:exp} agree.
+\end{proposition}
+
+\section{Two tools}\label{sec:tools}
+
+\emph{The effective bond.} For given ends $s,s'=\pm1$ let $w(s,s')$ be the sum of the weights of all inner states of a network, without a field. It does not change if both ends are reversed. So it takes two values and has the form $e^{g+J_Nss'}$. In the network alone $\avg{\sigma_a\sigma_b}=\tanh J_N$, which is~\eqref{eq:J}.
+
+\begin{lemma}\label{le:J}
+$J_N(K)$ is analytic, $J_N(0)=0$, $J_N(K)\to\infty$ for $K\to\infty$, and $J_N'(K)>0$ for $K>0$.
+\end{lemma}
+\begin{proof}
+$\avg{\sigma_a\sigma_b}$ is a quotient of finite sums of exponentials and less than $1$, so $J_N$ is analytic. For $K\to\infty$ only states of lowest energy count, and in them $a$ and $b$ agree. For the slope, $\frac d{dK}\avg{\sigma_a\sigma_b}=\sum c_{ij}\big(\avg{\sigma_a\sigma_b\sigma_i\sigma_j}-\avg{\sigma_a\sigma_b}\avg{\sigma_i\sigma_j}\big)$. Take a second copy of the network with the spins $t_i\sigma_i$, $t_i=\pm1$~\cite{Ginibre1970}. With the sum $Z$ of all weights, the bracket is
+\[
+\frac1{2Z^2}\sum_t\,(1-t_at_b)(1-t_it_j)\sum_\sigma\sigma_a\sigma_b\sigma_i\sigma_j\,\exp\Big(K\sum c_{kl}(1+t_kt_l)\,\sigma_k\sigma_l\Big).
+\]
+For fixed $t$ the inner sum belongs to a ferromagnet, so it is not negative by Griffiths' first inequality~\cite{Griffiths1967a}. Hence no bracket is negative. Now choose a bond $uv$ on a path $a\dots uv\dots b$ with positive strengths, and $t=-1$ on the part $v\dots b$, $t=+1$ on all other atoms. The first two factors are $2\cdot2$. The two parts of the path have the strengths $2Kc_{kl}>0$, so $\avg{\sigma_a\sigma_u\,\sigma_v\sigma_b}>0$ in this ferromagnet. So the bracket of the bond $uv$ is positive.
+\end{proof}
+
+\emph{Growing functions.} A function of the spins is \emph{growing} if it never falls when a spin is turned from $-1$ to $+1$. For ferromagnets in any fields the inequality of Fortuin, Kasteleyn and Ginibre (FKG)~\cite{FKG1971} says: if $f$ and $g\ge0$ are growing and the weight of every state is multiplied by $g$, then the mean of $f$ does not fall.
+
+\begin{proposition}[Field sandwich]\label{pr:sandwich}
+Take a finite part of the lattice, with free walls or with some outer atoms held at $+1$, and any networks on its bonds. Let $K,h\ge0$. For every growing function $f$ of the outer spins
+\[
+\avg f_{h}\ \le\ \avg f'_{K,h}\ \le\ \avg f_{(1+n_x)h} .
+\]
+In the middle stands the new magnet. On the left and on the right stand the magnets of the outer atoms alone, with the strengths $J_{N_e}(K)$ on the bonds and the given fields on the atoms. For $h=0$ all three are equal. The same holds for networks with any number of ends; then a common weight of all ends takes the place of the effective bond.
+\end{proposition}
+\begin{proof}
+Let $X=\sum m_i\sigma_i$ in a network with the sum $n$ of its moments, and $\varphi(s)=\ln\avg{e^{hX}}_s$, where $s$ stands for the spins of the ends and the mean is over the inner spins for these ends, without a field. We use two facts. First, $\varphi$ is growing: by FKG for the network the inner spins move up when an end is turned up, and $e^{hX}$ is growing. Second, turning up one end raises $\varphi$ by at most $2nh$, because $|X|\le n$ gives $|\varphi|\le nh$.
+
+Sum over all inner spins. The weight of the outer spins in the new magnet is, up to a constant factor, $W(s)\,e^{\Phi(s)}$, where $W=\exp(\sum J_{N_e}s_xs_y+h\sum s_x)$ and $\Phi$ is the sum of all $\varphi$. The factor $e^\Phi$ is growing, so by FKG the mean of $f$ for $We^\Phi$ is at least its mean for $W$. This is the left inequality. Next write $We^\Phi=W_2\,e^{-\Psi}$ with $W_2=\exp(\sum J_{N_e}s_xs_y+h\sum(1+n_x)s_x)$ and $\Psi=h\sum n_xs_x-\Phi$. Turning up $s_x$ changes $\Psi$ by at least $2hn_x$ minus the sum of $2nh$ over the networks at $x$, which is zero. So $\Psi$ is growing, and $W_2$ arises from the weight of the new magnet by the growing factor $e^\Psi$. The new magnet with its inner atoms is a ferromagnet, so FKG holds for it and gives the right inequality. For $h=0$ all factors are $1$. Atoms that are held at $+1$ do not disturb the argument, since FKG holds for the remaining ones.
+\end{proof}
+
+\begin{lemma}[A stronger bond is worth at most a field on its ends]\label{le:bond}
+In a finite ferromagnet raise the strength of every bond $e$ by some $\varepsilon_e\ge0$. The mean of a growing function is then at most its mean with the old strengths, if the field on every atom $x$ is raised by the sum of $\varepsilon_e$ over the bonds at $x$.
+\end{lemma}
+\begin{proof}
+The quotient of the two weights is the product of the factors $\exp(\varepsilon_e(s_x+s_y-s_xs_y))$. The function $s+s'-ss'$ is $-3$ for $s=s'=-1$ and $1$ in the three other states, so it is growing. Use FKG.
+\end{proof}
+
+\section{Proofs for tuned magnets}\label{sec:proofs}
+
+\emph{Proof of Theorem~\ref{th:tuned}.} Take a finite box. By Proposition~\ref{pr:sandwich} $M'_x(\Ks+\tau,h)$ lies between two values for the cubic box with the strengths $J_{N_e}(\Ks+\tau)$, in the field $h$ and in fields of at most $(1+\bar n)h$. By~\eqref{eq:tuned} and Lemma~\ref{le:J} these strengths lie between $\Kc+a_-\tau$ and $\Kc+a_+\tau$. The mean of a spin never falls when a strength or a field grows (Griffiths' second inequality~\cite{Griffiths1967b}). So we may replace all strengths by the lowest and by the highest value, and the fields by $(1+\bar n)h$. Now let the box grow, with the same walls for both magnets. For $h>0$ the limit $M(J,h)$ of the cubic magnet does not depend on the walls~\cite{LeeYang1952,LebowitzMartinLof1972}. So every limit for the new magnet satisfies the claim. For $\tau<0$ the roles of $a_-$ and $a_+$ change. For $h=0$ the sum over the inner spins is exact, and only Griffiths' inequality is used. \qed
+
+\emph{Proof of Corollary~\ref{co:exp}.} The inequalities of Theorem~\ref{th:tuned} have the form $f(t/C)\le f'(t)\le f(Ct)$ with a constant $C\ge1$, where $f$ belongs to the cubic magnet. Since $\ln(Ct)/\ln t\to1$ for $t\to0$, the limit values of $\ln f/\ln t$ and $\ln f'/\ln t$ are the same. This covers $\beta$ (let $h\to0$ first), $\delta$ ($\tau=0$) and the roads $h=|\tau|^q$. Because $M(\Kc,0+)=0$~\cite{ADS2015}, $\Ks$ is the critical point of the new magnet. For $\gamma$ use $\chi=\lim_{h\to0}M/h$ and $M(J,(1+\bar n)h)/h=(1+\bar n)\,M(J,H)/H$ with $H=(1+\bar n)h$. For $\nu$ and the energy use the correlations of two atoms at $h=0$; for the energy also that the values at the critical point are equal. (For $\tau>0$ the energy is taken in the state with the walls held at $+1$.) For $\eta$ the correlations are equal.
+
+Inner atoms: by symmetry the mean of an inner spin for given ends, without a field, is $p\sigma_a+p'\sigma_b$, and $0\le p,p'\le1$ by FKG. So the sum of the correlations of $x$ with all atoms, weighted with their moments, lies between $\chi'_x$ and $(1+\bar n)\sup_y\chi'_y$. In a field $h$ the mean of an inner spin for given ends changes by at most $nh$, because its derivative is a covariance of size at most $n$. And $M'_x\ge\tanh h$ by Griffiths' inequality. So the total moment per outer atom is at most a constant times $\sup_xM'_x$. \qed
+
+\emph{The road does not matter.} Only Proposition~\ref{pr:sandwich} and Griffiths' inequality were used. So the same proof shows: if a ferromagnet with the strengths $J^*_e>0$ is critical, and if two different ways to change its strengths with a parameter $\tau$ both satisfy $a_-|\tau|\le|J_e(\tau)-J^*_e|\le a_+|\tau|$ with the sign of $\tau$, then the exponents in the sense of Corollary~\ref{co:exp} agree. The exponents belong to the critical magnet and not to the road on which one comes to it. Whether two different critical magnets have the same exponents is the real question.
+
+\emph{Disorder.} Tuned magnets keep the exponents of the pure magnet because their disorder vanishes at $\Ks$. Chayes, Chayes, Fisher and Spencer~\cite{CCFS1986} proved $\nu\ge2/d$ for a large class of disordered systems in $d$ dimensions, if the critical point is approached by varying the amount of disorder. If $\nu<\frac23$ for the cubic magnet, as measured, random tuned magnets have $\nu<\frac23$ too. This is no contradiction, since here the temperature is varied. But the bound cannot be used for every random magnet with the temperature as the variable.
+
+\emph{Proof of Theorem~\ref{th:same}.} In a field the weight of the ends of $N$ has the form $e^{g+J(K,h)ss'+Bs+B's'}$. Let $\avg\cdot_{s,s'}$ be the mean over the inner spins for given ends in the field $h$, and $\ln w(s,s')$ the logarithm of the sum of their weights. Its derivatives with respect to $h$ are the cumulants of $X$.
+
+(i) $4J(K,h)=L_1-L_2$ with $L_1=\ln w(+,+)+\ln w(-,-)$ and $L_2=\ln w(+,-)+\ln w(-,+)$. Reversing all spins shows that both are even in $h$. Their second derivatives are sums of two variances of $X$, so they are between $0$ and $2n^2$. Hence $L_1$ and $L_2$ both grow by at most $n^2h^2$ between the fields $0$ and $h$, and $|J(K,h)-J_N(K)|\le\frac14n^2h^2$. Also $J(K,h)\ge0$ by FKG.
+
+(ii) $4B=\ln w(+,+)+\ln w(+,-)-\ln w(-,+)-\ln w(-,-)$ is odd in $h$. Without a field let $p_i\sigma_a+p'_i\sigma_b$ be the mean of the inner spin $i$ for given ends. Then the slope of $B$ at $h=0$ is $\sum m_ip_i$. The third derivative of $4B$ is a sum of four third cumulants of $X$ with signs. Each is at most $2n\cdot n^2$, because $|X-\avg X|\le2n$ and the variance is at most $n^2$. So $|B-h\sum m_ip_i|\le\frac13n^3h^3$, and in the same way $|B'-h\sum m_ip'_i|\le\frac13n^3h^3$.
+
+Every outer atom is three times the end $a$ and three times the end $b$ of a network. So in a periodic box $M'(K,h)$ is the magnetization of the cubic box with the strength $J(K,h)$ in a field $H$ with
+\begin{equation}\label{eq:c}
+|H-c(K)h|\le2n^3h^3,\qquad c(K)=1+3\sum_im_i(p_i+p'_i).
+\end{equation}
+By Lemma~\ref{le:bond} and Griffiths' inequality the change of the strength by at most $\frac14n^2h^2$ can be replaced by a change of the field by at most $6\cdot\frac14n^2h^2$, up or down. Since $c\ge1$, $M'(K,h)$ lies between the values of $M(J_N(K),\cdot)$ at the fields $(1-\theta)ch$ and $(1+\theta)ch$, if $\theta=\theta(h)<1$. As a function of the field $M$ is concave~\cite{GHS1970} and not negative at $0+$, so these values are at least $1-\theta$ times and at most $1+\theta$ times its value at $ch$. For $\theta\ge1$ only the upper limit says something, and it holds as before. Let the box grow.
+
+For the last claim let $t=J_N(\Ks+\tau)-\Kc=a\tau(1+O(\tau))$. Then $c(K)z\tau^\Delta=z't^\Delta$ with $z'\to cz/a^\Delta$. The functions $z\mapsto M(\Kc+t,zt^\Delta)/t^\beta$ are concave and growing and converge at every $z>0$, so they converge uniformly on every closed interval in $(0,\infty)$. Hence $M(\Kc+t,z't^\Delta)/t^\beta\to F(cz/a^\Delta)$, and $\theta(h)\to0$. \qed
+
+\emph{Proof of Theorem~\ref{th:average}.} Let $\sigma_S$ be the product of the spins of finitely many outer atoms, $e=xy$ a bond and $\sigma_e=\sigma_x\sigma_y$. Then $D=\partial\avg{\sigma_S}/\partial J_e=\avg{\sigma_S\sigma_e}-\avg{\sigma_S}\avg{\sigma_e}\ge0$, and $\partial^2\avg{\sigma_S}/\partial J_e^2=-2\avg{\sigma_e}D$ because $\sigma_e^2=1$. As $0\le\avg{\sigma_e}\le1$, $\avg{\sigma_S}$ is concave in $J_e$. As a function of $y_e=1-e^{-2J_e}$ it is convex, for its second derivative is $\frac14e^{4J_e}\cdot2D\,(1-\avg{\sigma_e})\ge0$. Now average over one bond after the other. By Jensen's inequality the replacement of $J_e$ by its mean raises the average, and the replacement of $y_e$ by its mean lowers it. This gives the comparison with $\bar J$ and $\tilde J$ in a finite box, and then in the limit. Next, $\bar J-\tilde J=\frac12\ln\EE\,e^{-2(J_{N_e}-\bar J)}\le\frac12\cdot\frac{4w^2}8$ by Hoeffding's lemma~\cite{Hoeffding1963}. Lemma~\ref{le:bond} gives $M(\tilde J,h)\ge M(\bar J,h-6(\bar J-\tilde J))$, and with the concavity in the field this is at least $\big(1-\frac{3w^2}{2h}\big)M(\bar J,h)$. For the susceptibility Lebowitz' inequality~\cite{Lebowitz1974} gives
+\begin{equation}\label{eq:leb}
+\frac{d\chi}{dJ}\le6\chi^2,
+\end{equation}
+so $1/\chi(\tilde J)\le1/\chi(\bar J)+6(\bar J-\tilde J)$. \qed
+
+\emph{Proof of Proposition~\ref{pr:tc}.} The effective strength is $k\operatorname{artanh}(\tanh^lK)$. Let $q_k=-\ln\tanh(\Kc/k)$. Then $\Ks$ satisfies $-\ln\tanh\Ks=q_k/l$. For $k\to\infty$ we have $q_k\to\infty$ and $q_{k+1}-q_k\to0$. For a large $l$ choose $k$ such that $q_k$ is next to $-l\ln\tanh\kappa$. Then $q_k/l\to-\ln\tanh\kappa$ for $l\to\infty$. \qed
+
+\emph{Proof of Proposition~\ref{pr:three}.} Every bond of a triangular layer lies in exactly one triangle that points up. Replace each of these triangles by a star, that is, by a new atom in its middle with three bonds of the strength $k$. This turns the layer into a honeycomb layer whose new atoms have no vertical bonds. The sum over the new spin is $2\cosh(k(s_1+s_2+s_3))$, with the quotient $\cosh3k/\cosh k=2\cosh2k-1$ between three equal and two equal spins. The triangle has the quotient $e^{4J}$. This is the classical star-triangle transformation~\cite{Fisher1959}. The rest follows from the remark that the road does not matter, since $J$ grows with $k$ with a positive slope. \qed
+
+\section{Universality without exponents}\label{sec:def}
+
+The corollary did not need exponents. This suggests a definition that does not mention them. For $C\ge1$ let $T_C(\tau,h)=(C\tau,Ch)$ for $\tau\ge0$ and $T_C(\tau,h)=(\tau/C,Ch)$ for $\tau<0$, where $\tau$ is the distance of a magnet from its own critical point. We say that two magnets \emph{enclose each other} if there are $C\ge1$ and $r>0$ with
+\[
+M_A\le M_B\circ T_C\qquad\text{and}\qquad M_B\le M_A\circ T_C\qquad\text{for }|\tau|<r,\ 0<h<r .
+\]
+If $A$ and $B$ enclose each other, and $B$ and $D$ do, then so do $A$ and $D$, because $T_C\circ T_{C'}=T_{CC'}$ and magnetizations grow with $\tau$ and $h$. (If the atoms of a magnet are not equal, we ask for this at every outer atom.) Magnets that enclose each other have the same $\beta$, $\delta$ and $\gamma$ in the sense of Corollary~\ref{co:exp}. All tuned magnets of this paper enclose the cubic magnet, and so each other. Magnets with different exponents never do, for example the square lattice, where $\beta=\frac18$~\cite{Yang1952}, and the lattice in five dimensions, where $\beta=\frac12$~\cite{AizenmanFernandez1986}. The hypothesis of universality for the magnetization can then be stated without any power law: \emph{all connected ferromagnets with spins $\pm1$ and bonds of finite range on lattices in space enclose each other.} This is open.
+
+\section{What is proved about the exponents of the cubic magnet}\label{sec:exponents}
+
+\emph{A bound for the susceptibility.} For a finite set $S$ of atoms that contains $0$ let $\varphi_K(S)=K\sum\avg{\sigma_0\sigma_x}_{S}$, where the sum runs over all bonds from an atom $x$ in $S$ to an atom outside, and the mean is taken in $S$ alone. Duminil-Copin and Panis~\cite{DuminilPanis2025} define the \emph{sharp length}
+\[
+L(K)=\inf\{k\ge1:\ \varphi_K(S)<\tfrac12\text{ for some }S\ni0\text{ with a diameter of at most }2k\}.
+\]
+At $\Kc$ all these numbers are at least $1$~\cite{DuminilTassion2016}, and each of them is continuous in $K$. So $L(\Kc)=\infty$ and $L(K)\to\infty$ for $K\to\Kc$. There is a constant $C$ with $\xi(K)\le C\,L(K)$~\cite[formula (1.11)]{DuminilPanis2025}. Let $g(k)=G_K(0,ke_1)$ be the correlation along an axis. Theorem~1.3 of~\cite{DuminilPanis2025} says: for $d\ge3$ there are $c_1,N_1>0$ such that for all $K\le\Kc$ and all $n$ with $N_1\le n\le L(K)$
+\begin{equation}\label{eq:DP}
+g(n)\ \ge\ \frac{c_1/K}{\chi_{4n}(K)+n^{d-2}\sum_{0\le k\le4n}(k+2)\,g(k)} .
+\end{equation}
+We read $\chi_m(K)$ as the sum of $G_K(0,x)$ over the box $\{-m,\dots,m\}^d$. In the text that we read $\chi_m$ is not defined separately, but in the proof of their Theorem~1.8, formula~(1.36), $\chi_{4n}(\Kc)$ is written out as this sum. If the box is replaced by a ball in any usual norm, the sum becomes smaller and our proof does not change.
+
+\begin{theorem}\label{th:chi}
+There is a $c>0$ with $\chi(K)\ge c\,L(K)^{4/3}$ for all $K<\Kc$ near $\Kc$, and so also $\chi\ge c'\,\xi^{4/3}$. At $\Kc$ the sum of the correlations over the box with the half side $N$ is at least $c\,N^{4/3}$. If $G_{\Kc}(0,x)\le C|x|^{-1-\eta}$ with $0\le\eta\le\frac12$, the power $\frac43$ can be replaced by $\frac{4-2\eta}{3-2\eta}$.
+\end{theorem}
+\begin{proof}
+The letter $c$ stands for positive constants that may change from line to line. The values $g(k)$ do not increase with $k$, and $g(|x|_1)\le G_K(0,x)\le g(|x|_\infty)$ with the sum and the maximum of the coordinates of $x$~\cite{MessagerMiracleSole1977}. By the infrared bound~\cite{FSS1976} $g(k)\le C/(k+2)$ for all $K\le\Kc$. Let
+\[
+U(N)=\sum_{k\le N}(k+2)\,g(k),\qquad V(N)=\sum_{k\le N}(k+2)^2g(k).
+\]
+There are $24k^2+2$ points with $|x|_\infty=k$, so $\chi_{4n}\le C\,n\,U(4n)$, and~\eqref{eq:DP} gives $n\,g(n)\,U(4n)\ge c$ for $N_1\le n\le L(K)$. There are $4k^2+2$ points with $|x|_1=k$, so $\chi(K)\ge c\,V(N)$ for every $N$. Let $2N_1\le N\le L(K)$. We collect three estimates.
+\begin{enumerate}[label=(\alph*)]
+\item $V(N)\ge\sum_{N/2\le n\le N}n\cdot n\,g(n)\ge c\,N^2/U(4N)$.
+\item $V(N)\ge c\,U(N)^2$. For $U(m)\le C(m+1)$, so we can choose $m\ge c\,U(N)$ with $U(m)\le\frac12U(N)$, and then $V(N)\ge m\,(U(N)-U(m))$. (If $U(N)$ is bounded, $V\ge U$ is enough.)
+\item $U(4N)\le U(N)+C\,V(N)/N$. For $g(k)\le g(N)$ beyond $N$ gives $U(4N)-U(N)\le CN^2g(N)$, and $V(N)\ge c\,N^3g(N)$.
+\end{enumerate}
+If $C\,V(N)/N\ge U(N)$ in~(c), then~(a) gives $V(N)^2\ge c\,N^3$. Otherwise~(a) gives $V(N)\ge c\,N^2/U(N)$, and with~(b) $V(N)^3\ge c\,(N^2/U(N))^2\,U(N)^2=c\,N^4$. In both cases $V(N)\ge c\,N^{4/3}$. Take $N=L(K)$, or any large $N$ at $\Kc$. If $g(k)\le C(k+2)^{-1-\eta}$, then $U(m)\le C(m+1)^{1-\eta}$, and~(b) becomes $V\ge c\,U^{1+1/(1-\eta)}$. Together with $V\ge c\,N^2/U$ the smallest possible power is $\frac{4-2\eta}{3-2\eta}$, and it is not above $\frac32$ for $\eta\le\frac12$.
+\end{proof}
+
+\begin{proposition}[The published inequalities together with Theorem~\ref{th:chi}]\label{pr:region}
+If the exponents~\eqref{eq:exp} of the cubic magnet exist, then
+\begin{equation}\label{eq:region}
+0\le\eta\le\frac12,\quad \gamma\ge1,\quad \frac1{2-\eta}\le\frac\nu\gamma\le\frac{3-2\eta}{4-2\eta},\quad 0\le\beta\le\frac12,\quad \delta\ge\frac{5-\eta}{1+\eta} .
+\end{equation}
+\end{proposition}
+
+\begin{table}[t]
+\centering\small
+\caption{Where the inequalities~\eqref{eq:region} come from.}\label{tab:sources}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{112mm}@{}}
+\toprule
+inequality & source\\
+\midrule
+$\eta\ge0$ & infrared bound of Fr\"ohlich, Simon and Spencer~\cite{FSS1976}\\
+$\eta\le\frac12$ & Duminil-Copin and Panis~\cite[Theorem 1.5]{DuminilPanis2025}\\
+$\gamma\ge1$ & integrate~\eqref{eq:leb} from $K$ to $\Kc$; $\chi(\Kc)=\infty$, for example by Theorem~\ref{th:chi}\\
+$\gamma\le(2-\eta)\,\nu$ & Fisher~\cite{Fisher1969}\\
+$\nu\le\frac{3-2\eta}{4-2\eta}\,\gamma$ & Theorem~\ref{th:chi}, with $\eta-\varepsilon$ in place of $\eta>0$ and $\varepsilon\to0$\\
+$\beta\le\frac12$ & Aizenman, Barsky and Fern\'andez~\cite{ABF1987}\\
+$\delta\ge\frac{5-\eta}{1+\eta}$ & Buckingham and Gunton~\cite{BuckinghamGunton1969}, Fisher~\cite{Fisher1969}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sources} gives the sources. In the plane of $\eta$ and $\nu/\gamma$ the inequalities leave a triangle with two curved sides (Figure~\ref{fig:region}). Its corners are $(0,\frac12)$, $(0,\frac34)$ and $(\frac12,\frac23)$. Taken one by one, this gives $\frac12\le\nu/\gamma\le\frac34$, $\nu\ge\frac12$ and $\delta\ge3$ besides the limits for $\eta$, $\gamma$ and $\beta$ in~\eqref{eq:region}. No upper limit for $\gamma$, $\nu$ and $\delta$ follows from these inequalities alone. The known numbers, from the conformal bootstrap~\cite{Kos2016}, are $\eta=0.03630$, $\nu=0.62997$, $\gamma=1.23708$, $\beta=0.32642$ and $\delta=4.7898$. They satisfy all inequalities, and two of them with equality, as the theory of scaling says: $\nu/\gamma=1/(2-\eta)=0.50924$ and $\delta=(5-\eta)/(1+\eta)$. By Corollary~\ref{co:exp} the inequalities hold for all tuned magnets too.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.50\textwidth]{figures/fig_region.pdf}
+\caption{What the published inequalities and Theorem~\ref{th:chi} leave for $\eta$ and $\nu/\gamma$ (grey), if the exponents exist. The lower side is Fisher's inequality, the upper side is Theorem~\ref{th:chi}, the left side is the infrared bound. The dot is the known value from the conformal bootstrap.}\label{fig:region}
+\end{figure}
+
+\begin{remark}[Preprints that nobody has refereed]
+Nobody has refereed the following preprints, and we have not checked them. No theorem and no conclusion of this paper uses them. Huang~\cite{Huang2026} claims that at the critical temperature of the cubic lattice the spin field has a limit when the lattice spacing goes to zero, that the limit is not a bell curve, that it is symmetric under conformal maps, and that the scaling dimension $\Delta$ of the spin lies strictly between $\frac12$ and $\frac34$. Li, Mei and Xia~\cite{LiMeiXia2026} claim that $\delta$ exists if $\eta$ exists, and that $\delta=(5-\eta)/(1+\eta)$. Goel~\cite{Goel2026} builds on Huang and claims that all exponents exist for the cubic lattice with equal strengths, with
+\[
+\eta=2\Delta-1,\quad \nu=\frac1{3-E},\quad \gamma=\frac{3-2\Delta}{3-E},\quad \beta=\frac\Delta{3-E},\quad \delta=\frac{3-\Delta}\Delta,
+\]
+where $E$ is a second scaling dimension with $2\Delta<E\le3-2\Delta$. If this is right, a triangle in the plane of $\Delta$ and $E$ is left. Its corners $(\frac12,1)$, $(\frac12,2)$ and $(\frac34,\frac32)$ have the exponents of a tricritical point, those of the spherical model, and the mean-field values $\beta=\frac12$, $\gamma=1$, $\delta=3$ with $\nu=\frac23$. It would give $\frac12\le\nu\le1$, $1\le\gamma\le2$, $\frac14\le\beta\le\frac12$ and $3\le\delta\le5$. By Corollary~\ref{co:exp} the exponents claimed there would then hold for all tuned magnets. Goel states the case of unequal strengths along the axes as a conjecture.
+\end{remark}
+
+\section{Checks}\label{sec:checks}
+
+\emph{Lean.} The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked three finite statements. \texttt{sandwich} is Proposition~\ref{pr:sandwich} for every finite magnet with free walls and networks with any number of ends. \texttt{bond\_field} is Lemma~\ref{le:bond}. \texttt{same\_exponent} says: if $f(t/C)\le f'(t)\le f(Ct)$ for small $t>0$ and $\ln f/\ln t\to k$, then $\ln f'/\ln t\to k$. The file \texttt{Decorated.lean} has 571 lines and also contains a proof of the inequality of Fortuin, Kasteleyn and Ginibre. There are no gaps, and only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used. Lean has \emph{not} checked the limit of large boxes, Griffiths' inequalities, atoms held at $+1$, Theorems~\ref{th:tuned}, \ref{th:same}, \ref{th:average} and \ref{th:chi} as a whole, and anything that is quoted.
+
+\emph{Tests.} The program \texttt{check.py} tests the statements on small magnets. Proposition~\ref{pr:sandwich}: 2972 inequalities with exact fractions, on 400 random magnets with random networks. Theorem~\ref{th:tuned} for finite boxes: 24000 magnetizations of 3000 disordered magnets. Theorem~\ref{th:same}: 3394 periodic boxes. Theorem~\ref{th:average}: 9409 correlations, averaged exactly over all choices of the networks. Lemma~\ref{le:bond}: 17803 means. The estimates (i) and (ii) in the proof of Theorem~\ref{th:same}: 20000 random networks. No inequality was violated.
+
+\emph{Simulation.} Figure~\ref{fig:mix} comes from simulations with the algorithm of Swendsen and Wang~\cite{SW1987}, 10000 sweeps for each point. For ten temperatures $\Ks+\tau$ with $0.0025\le|\tau|\le0.02$ the mean of (magnetization per atom)$^2$ of the mixture lies between the two pure magnets. We divide it by the value for the mean slope. For $\tau>0$ the quotient is between $0.996$ and $1.003$, with errors between $0.0007$ and $0.007$, and for $\tau<0$ between $0.98$ and $1.08$, with errors between $0.02$ and $0.03$. In total $\chi^2=15.8$ for ten temperatures. So one mixture already behaves as Theorem~\ref{th:average} says for the average over all of them.
+
+\section{What was known, what is new, what is open}\label{sec:open}
+
+\emph{Known.} The replacement of bonds and triangles by networks is due to Fisher~\cite{Fisher1959}, for any system that is coupled to the spins. That one network on all bonds does not change the exponents without a field is common knowledge; Gon\c{c}alves~\cite{Goncalves1985} wrote a paper with the title ``Critical exponents of the decorated Ising model'', of which we saw only the record. The tools of Section~\ref{sec:tools} are standard. Bounds for random magnets by pure ones through the mean of $1-e^{-2J}$ belong to the ideas of~\cite{ACCN1987}. In the plane, universality is proved for large families of lattices~\cite{ChelkakSmirnov2012}, and in a hierarchical model of dimension three for six magnets, with a check by Lean~\cite{Dyson}.
+
+\emph{New, as far as we know.} Theorem~\ref{th:tuned} with its corollary, that is, tuned networks that differ from bond to bond, with a field on all atoms; the uniform bound in Theorem~\ref{th:same}, which contains the critical isotherm (there the field changes the effective strength of the bonds, so the isotherm of the new magnet is not an isotherm of the cubic one); Theorem~\ref{th:average}; the relation of Section~\ref{sec:def}; and Theorem~\ref{th:chi} with the upper side of the region in Figure~\ref{fig:region}. About fifteen searches in a database of the literature found no earlier versions. Such versions may still exist.
+
+\emph{Open.} This paper does not explain universality. It enlarges the set of magnets for which it is exact, and it does so because every network is tuned. All magnets of Theorem~\ref{th:tuned} are at $\Ks$ the critical cubic magnet with something hung into its bonds. Mixtures that are not tuned, unequal strengths along the axes, and bonds between atoms further apart are not covered. Below the critical temperature Theorem~\ref{th:tuned} says nothing about the susceptibility and the correlation length, because these do not only grow or only fall with the strengths; there only Theorem~\ref{th:same} helps, for one network on all bonds. Theorem~\ref{th:average} needs inner atoms without a moment; with moments the field becomes random too, and only Theorem~\ref{th:tuned} is proved. No critical exponent is calculated here, and the inequalities of Section~\ref{sec:exponents} are far from the known numbers.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to number~8, ``mathematical origin of universality'', and in its second part to number~4, ``exact critical exponents''. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 28 December 2026. No human expert has checked them yet.
+
+Of~\cite{DuminilPanis2025}, on which Theorem~\ref{th:chi} rests, we read parts through a program that extracts the text; the quoted theorem and the reading of $\chi_m$ should be compared with the printed paper. Also in part we read~\cite{LiMeiXia2026,Goel2026,Dyson}. Of~\cite{Fisher1959,ABF1987,ACCN1987,CCFS1986,Hasenbusch2007,Huang2026} we read only the abstracts. Of the others we have checked only the record.
+
+The folder \texttt{lean} has the proof for Lean and a text that explains how to run it. In the folder \texttt{programs} \texttt{check.py} repeats all numbers and tests, \texttt{disorder.c} is the simulation, and \texttt{disorder\_data.txt} and \texttt{disorder\_more.txt} are its results.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Griffiths1969} R.~B.~Griffiths, Rigorous results for Ising ferromagnets of arbitrary spin, \emph{J. Math. Phys.} \textbf{10} (1969) 1559. \href{https://doi.org/10.1063/1.1665005}{doi:10.1063/1.1665005}
+
+\bibitem{Fisher1959} M.~E.~Fisher, Transformations of Ising models, \emph{Phys. Rev.} \textbf{113} (1959) 969. \href{https://doi.org/10.1103/PhysRev.113.969}{doi:10.1103/PhysRev.113.969}
+
+\bibitem{Hasenbusch2007} M.~Hasenbusch, F.~Parisen Toldin, A.~Pelissetto, E.~Vicari, The universality class of 3D site-diluted and bond-diluted Ising systems, \emph{J. Stat. Mech.} (2007) P02016. \href{https://doi.org/10.1088/1742-5468/2007/02/P02016}{doi:10.1088/1742-5468/2007/02/P02016}
+
+\bibitem{Ginibre1970} J.~Ginibre, General formulation of Griffiths' inequalities, \emph{Commun. Math. Phys.} \textbf{16} (1970) 310. \href{https://doi.org/10.1007/BF01646537}{doi:10.1007/BF01646537}
+
+\bibitem{Griffiths1967a} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967) 478. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{FKG1971} C.~M.~Fortuin, P.~W.~Kasteleyn, J.~Ginibre, Correlation inequalities on some partially ordered sets, \emph{Commun. Math. Phys.} \textbf{22} (1971) 89. \href{https://doi.org/10.1007/BF01651330}{doi:10.1007/BF01651330}
+
+\bibitem{Griffiths1967b} R.~B.~Griffiths, Correlations in Ising ferromagnets. II. External magnetic fields, \emph{J. Math. Phys.} \textbf{8} (1967) 484. \href{https://doi.org/10.1063/1.1705220}{doi:10.1063/1.1705220}
+
+\bibitem{LeeYang1952} T.~D.~Lee, C.~N.~Yang, Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model, \emph{Phys. Rev.} \textbf{87} (1952) 410. \href{https://doi.org/10.1103/PhysRev.87.410}{doi:10.1103/PhysRev.87.410}
+
+\bibitem{LebowitzMartinLof1972} J.~L.~Lebowitz, A.~Martin-L\"of, On the uniqueness of the equilibrium state for Ising spin systems, \emph{Commun. Math. Phys.} \textbf{25} (1972) 276. \href{https://doi.org/10.1007/BF01877686}{doi:10.1007/BF01877686}
+
+\bibitem{ADS2015} M.~Aizenman, H.~Duminil-Copin, V.~Sidoravicius, Random currents and continuity of Ising model's spontaneous magnetization, \emph{Commun. Math. Phys.} \textbf{334} (2015) 719. \href{https://doi.org/10.1007/s00220-014-2093-y}{doi:10.1007/s00220-014-2093-y}
+
+\bibitem{CCFS1986} J.~T.~Chayes, L.~Chayes, D.~S.~Fisher, T.~Spencer, Finite-size scaling and correlation lengths for disordered systems, \emph{Phys. Rev. Lett.} \textbf{57} (1986) 2999. \href{https://doi.org/10.1103/PhysRevLett.57.2999}{doi:10.1103/PhysRevLett.57.2999}
+
+\bibitem{GHS1970} R.~B.~Griffiths, C.~A.~Hurst, S.~Sherman, Concavity of magnetization of an Ising ferromagnet in a positive external field, \emph{J. Math. Phys.} \textbf{11} (1970) 790. \href{https://doi.org/10.1063/1.1665211}{doi:10.1063/1.1665211}
+
+\bibitem{Hoeffding1963} W.~Hoeffding, Probability inequalities for sums of bounded random variables, \emph{J. Amer. Statist. Assoc.} \textbf{58} (1963) 13. \href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}
+
+\bibitem{Lebowitz1974} J.~L.~Lebowitz, GHS and other inequalities, \emph{Commun. Math. Phys.} \textbf{35} (1974) 87. \href{https://doi.org/10.1007/BF01646608}{doi:10.1007/BF01646608}
+
+\bibitem{Yang1952} C.~N.~Yang, The spontaneous magnetization of a two-dimensional Ising model, \emph{Phys. Rev.} \textbf{85} (1952) 808. \href{https://doi.org/10.1103/PhysRev.85.808}{doi:10.1103/PhysRev.85.808}
+
+\bibitem{AizenmanFernandez1986} M.~Aizenman, R.~Fern\'andez, On the critical behavior of the magnetization in high-dimensional Ising models, \emph{J. Stat. Phys.} \textbf{44} (1986) 393. \href{https://doi.org/10.1007/BF01011304}{doi:10.1007/BF01011304}
+
+\bibitem{DuminilPanis2025} H.~Duminil-Copin, R.~Panis, New lower bounds for the (near) critical Ising and $\varphi^4$ models' two-point functions, \emph{Commun. Math. Phys.} (2025). \href{https://doi.org/10.1007/s00220-025-05236-2}{doi:10.1007/s00220-025-05236-2}, \href{https://arxiv.org/abs/2404.05700}{arXiv:2404.05700}
+
+\bibitem{DuminilTassion2016} H.~Duminil-Copin, V.~Tassion, A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model, \emph{Commun. Math. Phys.} \textbf{343} (2016) 725. \href{https://doi.org/10.1007/s00220-015-2480-z}{doi:10.1007/s00220-015-2480-z}
+
+\bibitem{MessagerMiracleSole1977} A.~Messager, S.~Miracle-Sole, Correlation functions and boundary conditions in the Ising ferromagnet, \emph{J. Stat. Phys.} \textbf{17} (1977) 245. \href{https://doi.org/10.1007/BF01040105}{doi:10.1007/BF01040105}
+
+\bibitem{FSS1976} J.~Fr\"ohlich, B.~Simon, T.~Spencer, Infrared bounds, phase transitions and continuous symmetry breaking, \emph{Commun. Math. Phys.} \textbf{50} (1976) 79. \href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}
+
+\bibitem{Fisher1969} M.~E.~Fisher, Rigorous inequalities for critical-point correlation exponents, \emph{Phys. Rev.} \textbf{180} (1969) 594. \href{https://doi.org/10.1103/PhysRev.180.594}{doi:10.1103/PhysRev.180.594}
+
+\bibitem{ABF1987} M.~Aizenman, D.~J.~Barsky, R.~Fern\'andez, The phase transition in a general class of Ising-type models is sharp, \emph{J. Stat. Phys.} \textbf{47} (1987) 343. \href{https://doi.org/10.1007/BF01007515}{doi:10.1007/BF01007515}
+
+\bibitem{BuckinghamGunton1969} M.~J.~Buckingham, J.~D.~Gunton, Correlations at the critical point of the Ising model, \emph{Phys. Rev.} \textbf{178} (1969) 848. \href{https://doi.org/10.1103/PhysRev.178.848}{doi:10.1103/PhysRev.178.848}
+
+\bibitem{Kos2016} F.~Kos, D.~Poland, D.~Simmons-Duffin, A.~Vichi, Precision islands in the Ising and O($N$) models, \emph{J. High Energy Phys.} (2016) 036. \href{https://doi.org/10.1007/JHEP08(2016)036}{doi:10.1007/JHEP08(2016)036}
+
+\bibitem{Huang2026} T.-C.~Huang, Construction of the three-dimensional Ising conformal field theory, preprint without review, Hexagon 2612.02399 (16 December 2026). \href{https://hexagonmath.org/2612.02399}{hexagonmath.org/2612.02399}
+
+\bibitem{LiMeiXia2026} X.~Li, W.~Mei, A.~Xia, Scaling relations for the three-dimensional Ising model, preprint without review (December 2026). \href{https://arxiv.org/abs/2612.27027}{arXiv:2612.27027}
+
+\bibitem{Goel2026} D.~Goel, three preprints without review (December 2026): Thermal critical exponents and hyperscaling proved for 3D Ising magnets, Hexagon 2612.03280, \href{https://doi.org/10.5281/zenodo.25316854}{doi:10.5281/zenodo.25316854}; The spontaneous magnetization of the 3D Ising model vanishes with exponent $\Delta/(3-E)$, Hexagon 2612.04098, \href{https://doi.org/10.5281/zenodo.25367927}{doi:10.5281/zenodo.25367927}; 3D Ising critical exponents match across the phase transition, as Widom and Kadanoff predicted, Hexagon 2612.04100, \href{https://doi.org/10.5281/zenodo.25373679}{doi:10.5281/zenodo.25373679}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{SW1987} R.~H.~Swendsen, J.-S.~Wang, Nonuniversal critical dynamics in Monte Carlo simulations, \emph{Phys. Rev. Lett.} \textbf{58} (1987) 86. \href{https://doi.org/10.1103/PhysRevLett.58.86}{doi:10.1103/PhysRevLett.58.86}
+
+\bibitem{Goncalves1985} L.~L.~Gon\c{c}alves, Critical exponents of the decorated Ising model, \emph{Physica A} \textbf{133} (1985) 345. \href{https://doi.org/10.1016/0378-4371(85)90074-3}{doi:10.1016/0378-4371(85)90074-3}
+
+\bibitem{ACCN1987} M.~Aizenman, J.~T.~Chayes, L.~Chayes, C.~M.~Newman, The phase boundary in dilute and random Ising and Potts ferromagnets, \emph{J. Phys. A} \textbf{20} (1987) L313. \href{https://doi.org/10.1088/0305-4470/20/5/010}{doi:10.1088/0305-4470/20/5/010}
+
+\bibitem{Dyson} V.~Dang, Different magnets, one critical behaviour: universality for Dyson's hierarchical model in dimension three, 28 December 2026, not published.
+
+\bibitem{ChelkakSmirnov2012} D.~Chelkak, S.~Smirnov, Universality in the 2D Ising model and conformal invariance of fermionic observables, \emph{Invent. Math.} \textbf{189} (2012) 515. \href{https://doi.org/10.1007/s00222-011-0371-2}{doi:10.1007/s00222-011-0371-2}
+
+\end{thebibliography}
+
+\end{document}
