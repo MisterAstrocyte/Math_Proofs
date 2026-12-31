@@ -1,0 +1,30 @@
+PAPER 17
+The free energy of the Ising magnet in space: proved windows at every temperature, and zeros that reach the critical point
+Dang Van Viet, Dresden. 28 December 2026, 15:27.
+
+IN ONE SENTENCE
+The free energy f is enclosed with proof at every temperature, for example 0.7775361 ≤ f ≤ 0.7807892 at the critical point; and some finite pieces of the crystal have zeros as close as one likes to this point.
+
+HOW SURE
+Proved on paper, Lean checked the finite steps. Lean has checked the finite steps, not the limits of large magnets and not the numbers.
+
+PLEASE NOTE
+- Paper 22 has closer limits. It also corrects a remark here about a preprint of Shmalo of 14 December.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+energy_paper_2026-12-28_1527.pdf (in this folder)
+Its name in the chat was energy_paper_2026-12-28_1527.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  earlier/solvable_neighbour.pdf  =  ../How-close-can-free-fermions-come-to-the-three-dimensional-Ising-model-/solvable_neighbour.pdf (first version; the copy left out was the second, corrected version)
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  energy_paper_2026-12-28_1527.tex
+  figures/
+  lean/
+  programs/
+
+The name of this folder in the chat was free_energy_in_space.

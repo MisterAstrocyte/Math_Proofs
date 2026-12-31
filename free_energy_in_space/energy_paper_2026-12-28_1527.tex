@@ -1,0 +1,387 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\Kc}{K_{\mathrm c}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ring}{\mathrm{ring}}
+\hypersetup{pdftitle={The free energy of the Ising magnet in space},pdfauthor={Viet Dang}}
+\title{The free energy of the Ising magnet in space:\\ proved windows at every temperature,\\ and zeros that reach the critical point}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+No formula is known for the free energy $f$ of the Ising magnet on the cubic lattice, and this paper gives none. It gives limits with proof. (1)~Put the atoms in place one after the other. The free energy per atom is what one more atom adds, and for this one needs only the sum $q$ of three correlations at the edge of a half-filled lattice: $f=\ln2+3\ln\cosh K+\ln(1+q\tanh^2K)$ at every coupling $K$. Every finite piece of the half-filled lattice gives a lower limit for $f$ with free walls and an upper limit with fixed walls. For cubic pieces of size $n$ the two differ by at most $6K/n$, at every temperature, the critical one included. (2)~With tubes of up to 25 columns we compute windows with proof at 46 temperatures. At the critical point $0.7775361\le f\le0.7807892$. Together the windows enclose $f$ for all $K\ge0$ with a width below $0.004$. (3)~The partition function of a finite piece of the crystal has zeros at complex temperatures. We prove that for every $r>0$ there are finite pieces with a zero closer than $r$ to the critical point $\Kc$. The pieces are slabs, alone or joined in pairs by two chains. For full cubes we have no such proof, and it does not follow that $f$ itself is singular at $\Kc$. We also bound how large the pieces have to be.
+
+The proof assistant Lean~4 has checked the finite steps behind (1) and (3), not the limits of large magnets and not the numbers. The parts rest on known ideas; the limits without any assumption on the decay of correlations, the table and the result on the zeros are, as far as we know, new.
+\end{abstract}
+
+\section{The questions and the answers}\label{sec:result}
+
+\emph{The magnet.} The atoms sit at the points of the cubic lattice $\Z^3$. Each atom $x$ carries a spin $\sigma_x=1$ or $-1$, and neighbours like to be equal: a state of a finite magnet has the weight $\exp(K\sum\sigma_x\sigma_y)$, where the sum runs over the bonds, that is, over the pairs of neighbours. The coupling $K\ge0$ is the strength of a bond divided by the temperature. The sum of all weights is the partition function $Z$. A mean value is written $\avg{\cdot}$. We write $t=\tanh K$. For $K$ above the critical value $\Kc$ the spins order; simulations give $\Kc=0.221654626(5)$~\cite{FXL}. The \emph{free energy per atom} is
+\[
+f(K)=\lim\frac1V\ln Z\qquad\text{for growing boxes with $V$ atoms}
+\]
+(times $-1$ and the temperature, in the usual units). It contains the energy, the entropy and the specific heat of the magnet. The walls of the boxes do not matter for $f$.
+
+\emph{Two questions.} In the plane Onsager found a formula for $f$ in 1944~\cite{Onsager1944}. ``Find an exact expression for the free energy'' in space is the first question. The second one is about the points where $f$ is not smooth: ``understand the singularities of the free energy''. Both are open. We give partial answers.
+
+\subsection*{First answer: windows}
+
+There is no closed formula in this paper. But $f$ can be enclosed. Imagine that the crystal is built atom by atom, row after row and layer after layer. Then half of the lattice is always filled. The new atom touches three atoms that are already there, one to the left, one in front and one below (Figure~\ref{fig:windows} shows the result of this idea). The free energy per atom is the logarithm of the factor by which $Z$ grows with one more atom.
+
+To say this exactly, order the atoms like words in a dictionary: $y<x$ if in the first coordinate in which they differ $y$ has the smaller number. Let $H=\{y\in\Z^3:y<0\}$ be the half of the lattice that is filled when the atom $0$ is put in. Its neighbours in $H$ are $a_i=-e_i$, where $e_1,e_2,e_3$ are the unit vectors. For a set $S\subset H$ let
+\[
+q_S=\avg{\sigma_{a_1}\sigma_{a_2}}+\avg{\sigma_{a_1}\sigma_{a_3}}+\avg{\sigma_{a_2}\sigma_{a_3}}
+\]
+in the magnet that consists of the atoms of $S$ alone. We say that it has free walls. Let $q_S^+$ be the same sum if all atoms of $H$ outside $S$ are there as well, but fixed to $+1$ (fixed walls).
+
+\begin{theorem}[The half-filled lattice; proved]\label{th:half}
+\begin{enumerate}[label=(\alph*)]
+\item For every $K\ge0$ and every finite $S\subset H$ that contains $a_1,a_2,a_3$
+\begin{equation}\label{eq:window}
+\ln2+3\ln\cosh K+\ln(1+t^2q_S)\ \le\ f(K)\ \le\ \ln2+3\ln\cosh K+\ln(1+t^2q_S^+).
+\end{equation}
+If $S$ grows, the left side does not fall and the right side does not grow.
+\item For $S_n=H\cap[-(n-1),n-1]^3$ the two sides differ by at most $6K/n$, at every temperature, the critical one included.
+\item So $f(K)=\ln2+3\ln\cosh K+\ln\big(1+t^2q(K)\big)$ for every $K\ge0$, where $q=\lim q_S=\lim q_S^+$ for growing $S$. For each of the three pairs, free walls and fixed walls give the same correlation in the half-filled lattice $H$, also below the critical temperature.
+\end{enumerate}
+\end{theorem}
+
+So the whole free energy is hidden in one number, the sum of three correlations at an edge. This moves the question, it does not answer it: for $q(K)$ we have no formula. But part~(b) says that a finite calculation finds $f$ with a known error, without any assumption, even at the critical point.
+
+For numbers, tubes are better than cubes. Section~\ref{sec:windows} proves the same for tubes that are infinitely long in one direction (Theorem~\ref{th:tubes}) and adds two sharper limits (Theorem~\ref{th:sharp}). Table~\ref{tab:windows} shows the result for ten values of $K$; the file \texttt{table.txt} has all~46.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$K$ & $f$ is at least & $f$ is at most & width & series (not proved)\\
+\midrule
+$0.10$ & $0.7084418$ & $0.7084423$ & $3.2\cdot10^{-7}$ & $0.7084419$\\
+$0.16$ & $0.7337397$ & $0.7338271$ & $8.7\cdot10^{-5}$ & $0.7337403$\\
+$0.18$ & $0.7454985$ & $0.7458632$ & $3.6\cdot10^{-4}$ & $0.7455026$\\
+$0.20$ & $0.7593734$ & $0.7603861$ & $1.0\cdot10^{-3}$ & $0.7594031$\\
+$0.21$ & $0.7672742$ & $0.7690056$ & $1.7\cdot10^{-3}$ & $0.7673593$\\
+$0.221654626$ & $0.7775361$ & $0.7807892$ & $3.3\cdot10^{-3}$ & $0.7778507$\\
+$0.23$ & $0.7878870$ & $0.7908463$ & $3.0\cdot10^{-3}$ & --\\
+$0.25$ & $0.8214010$ & $0.8223217$ & $9.2\cdot10^{-4}$ & --\\
+$0.30$ & $0.9345583$ & $0.9345712$ & $1.3\cdot10^{-5}$ & --\\
+$0.40$ & $1.2091520$ & $1.2091521$ & $3.9\cdot10^{-8}$ & $1.2091520$\\
+\bottomrule
+\end{tabular}
+\caption{Windows for the free energy per atom, computed with proof (Section~\ref{sec:numbers}); the limits are rounded outwards. The sixth line is the measured critical point. The last column is the sum of the known terms of the series for high~\cite{AF} and low~\cite{OEIS} temperatures. For the high temperatures, the missing terms are added with the known exponent of the specific heat. This is an estimate and not a proof. For $K$ between $\Kc$ and $0.35$ the known terms of the low-temperature series are too few for these digits, and we give no value.}
+\label{tab:windows}
+\end{table}
+
+\begin{theorem}[All temperatures at once; computed with proof]\label{th:all}
+The 46 windows fix, by explicit formulas, a lower and an upper limit for $f(K)$ at every $K\ge0$. The two limits differ by less than $0.004$ everywhere.
+\end{theorem}
+
+At $K=0.221654626$ the value from the series lies $0.0003$ above the lower limit. So the upper limit is the weak side there. One consequence concerns an earlier paper~\cite{Neighbour}. It compares the magnet with a solvable model, its neighbour, whose free energy lies below $f$ at every temperature. At the critical point the neighbour has $0.776394$, and without the closed loops of the high-temperature expansion one has $0.766248$. The window shows that the neighbour contains at most $89.9\%$ of the contribution of the loops, and that $f$ is larger by at least $0.0011$ (Figure~\ref{fig:windows}a). Every formula that somebody proposes for $f$ has to pass through these windows. That is a test without simulations and without fits.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_windows.pdf}
+\caption{The windows for the free energy. (a)~Lower and upper limit minus the free energy of the solvable neighbour~\cite{Neighbour}, which has a formula. The dashed line is the value from the known terms of the series, which is not proved. (b)~Width of the window at the 46 values of $K$, on a logarithmic scale. It is largest near the critical point $\Kc$ and falls quickly on both sides.}
+\label{fig:windows}
+\end{figure}
+
+\subsection*{Second answer: zeros reach the critical point}
+
+A finite magnet has no phase transition, and its $\ln Z$ is a smooth function of $K$. But $Z(K)$ is a finite sum of exponentials, so it makes sense for complex $K$ as well, and there it has zeros. If the zeros of larger and larger magnets come down to a point of the real axis, the free energy can lose its smoothness there. This is the picture of Yang, Lee and Fisher for phase transitions. In the plane it can be read off from Onsager's formula. In space the zeros of small boxes have been calculated many times, and they seem to run towards $\Kc$~\cite{IPZ}. We prove a version of this.
+
+A \emph{piece} is a finite set of atoms of the lattice together with some of the bonds between them.
+
+\begin{theorem}[Zeros near the critical point; proved, with a quoted theorem on slabs]\label{th:zeros}
+For every $r>0$ there is a finite piece of the cubic lattice whose partition function has a zero $K_0$ with $|K_0-\Kc|<r$. The same holds in every dimension $d\ge3$.
+\end{theorem}
+
+In words: finite pieces of the crystal have complex zeros as close to the critical point as one likes. The pieces are explicit: a slab, or two equal slabs, one above the other, that are joined by two thin chains (Section~\ref{sec:zeros}). It is as important to say what the theorem does \emph{not} say. The pieces are not full cubes, and we have no proof for cubes. The theorem does not say that $f$, the free energy of the full lattice, is singular at $\Kc$. We found no proof of this in the literature either, as long as only the temperature is changed and no magnetic field is allowed. And it says nothing about the kind of the singularity.
+
+Theorem~\ref{th:size} in Section~\ref{sec:zeros} tells how large the pieces have to be. Up to a logarithm, a slab whose length is a constant times the correlation length at $\Kc-r/4$ is enough. The correlation length is the distance over which two spins still feel each other. This fits to the rule of physicists that the distance of the nearest zero is a power of the size of the magnet, but our constant is far too large to be sharp.
+
+The theorem has a use. Many proofs that a free energy is smooth work by showing that $Z$ has no zeros near a real $K$, for all finite networks of some kind at once. No such proof can cross $\Kc$, if all pieces of the cubic lattice belong to the kind.
+
+\section{Proof of the windows}\label{sec:windows}
+
+We use one tool. \emph{Griffiths' inequalities}~\cite{Griffiths1967,KellySherman1968}: in a magnet with couplings $\ge0$ the mean value of a product of spins is $\ge0$. It does not fall if a coupling grows, if a bond is added, or if a spin is fixed to $+1$.
+
+\emph{One more atom.} Let $P$ be a finite set of atoms, $x$ an atom outside, and $Z(P)$ the partition function of the magnet on $P$ with all bonds inside $P$. Then
+\begin{equation}\label{eq:ratio}
+\frac{Z(P\cup x)}{Z(P)}=\Big\langle\sum_{s=\pm1}\prod_{y}e^{Ks\sigma_y}\Big\rangle_P ,
+\end{equation}
+where $y$ runs over the neighbours of $x$ in $P$. Since $e^{Ks\sigma_y}=\cosh K\,(1+ts\sigma_y)$, the sum over $s$ is a sum of products of spins with coefficients $\ge0$. For three neighbours it is
+\begin{equation}\label{eq:gain}
+\cosh^3K\sum_{s=\pm1}\prod_{i=1}^3(1+ts\sigma_i)=2\cosh^3K\,\big(1+t^2(\sigma_1\sigma_2+\sigma_1\sigma_3+\sigma_2\sigma_3)\big).
+\end{equation}
+Together with Griffiths' inequalities this gives the \emph{comparison of steps}:
+\begin{equation}\label{eq:compare}
+\parbox{0.86\textwidth}{the ratio~\eqref{eq:ratio} does not fall if atoms are added to $P$, neither if they are free nor if they are fixed to $+1$, and it does not fall if free atoms of $P$ are fixed to $+1$.}
+\end{equation}
+By~\eqref{eq:gain}, the left side of~\eqref{eq:window} is the logarithm of the ratio for $P=S$ and $x=0$. We call it $L(S)$. The right side, $U(S)$, is the same with the atoms of $H$ outside $S$ fixed to $+1$.
+
+\begin{proof}[Proof of Theorem~\ref{th:half}]
+(a) Let $\Lambda$ be a cube with $m^3$ atoms. Put its atoms in, one after the other, in the order of the dictionary. With $P_x=\{y\in\Lambda:y<x\}$
+\[
+\ln Z(\Lambda)=\sum_{x\in\Lambda}\ln\frac{Z(P_x\cup x)}{Z(P_x)} .
+\]
+If we shift $P_x$ by $-x$, it becomes a subset of $H$.
+
+\emph{Lower limit.} If the shifted set $S+x$ lies in $\Lambda$, then it is a part of $P_x$, and by~\eqref{eq:compare} the term is at least $L(S)$. This holds for all $x$ except for a number of order $m^2$ near the walls. The other terms are at least $\ln2$. Divide by $m^3$ and let $m\to\infty$: $f\ge L(S)$.
+
+\emph{Upper limit.} Go from $P_x$ to the magnet in which the atoms of $S+x$ are free and all other atoms before $x$ are $+1$. To do so, add the atoms of $S+x$ that are missing in $P_x$, add the other missing atoms before $x$ as $+1$, and fix the remaining atoms of $P_x$ to $+1$. By~\eqref{eq:compare} no step lowers the ratio. So every term is at most $U(S)$, for every $x\in\Lambda$. Hence $\ln Z(\Lambda)\le m^3U(S)$ and $f\le U(S)$. The same comparison shows that $L$ does not fall and $U$ does not grow if $S$ grows.
+
+(b) Now let $\Lambda$ be a cube with $n^3$ atoms. Shifted by $-x$, every $P_x$ lies in $S_n$. So by~\eqref{eq:compare} $\ln Z(\Lambda)\le n^3L(S_n)$.
+
+Fill $\Lambda$ a second time in the order of the dictionary. This time, whenever an atom $y$ outside $\Lambda$ is passed, put it in as well, fixed to $+1$. Bonds between fixed atoms get the weight $1$. When $x\in\Lambda$ is put in, the free atoms before $x$ are those of $P_x$, and all other atoms before $x$ are $+1$. Compared with $S_n+x$ and $+1$ outside, fewer atoms are free and more are fixed. So by~\eqref{eq:compare} this step gives at least $U(S_n)$. Putting in a fixed atom multiplies the sum by $\avg{e^{K\sum\sigma}}\ge1$. At the end we have $Z^+(\Lambda)$, the partition function of $\Lambda$ with spins $+1$ around it, and $n^3U(S_n)\le\ln Z^+(\Lambda)$. There are $6n^2$ bonds from $\Lambda$ to the outside, and each one contributes a factor of at most $e^K$. So $\ln Z^+(\Lambda)\le\ln Z(\Lambda)+6n^2K$. Together $n^3\big(U(S_n)-L(S_n)\big)\le6n^2K$.
+
+(c) By Griffiths' inequalities each of the three correlations has a limit for growing $S$, with free and with fixed walls. By~(a) and~(b) both limits give the same $f$. A correlation with fixed walls is never smaller than the one with free walls. So the three pairs agree one by one.
+\end{proof}
+
+\emph{Tubes.} Let a tube have the columns $W$, a finite set of points $(x_1,x_2)$ of the plane, and let it be infinitely long in the third direction. Two states of neighbouring layers are connected by the \emph{layer matrix} with $2^{|W|}$ rows, and $F(W)$ denotes the logarithm of its largest eigenvalue. This is the free energy per layer. Order the columns like words, and let $H_2$ be the set of the columns before $(0,0)$. Let $F^+(W)$ be the same as $F(W)$, but with all columns of $H_2$ outside $W$ fixed to $+1$. In $F^+(W\cup0)$ the column $(0,0)$ is free, and the columns after it are absent.
+
+\begin{theorem}[Tubes; proved]\label{th:tubes}
+For every $K\ge0$ and every finite $W\subset H_2$
+\begin{equation}\label{eq:tubes}
+F(W\cup0)-F(W)\ \le\ f(K)\ \le\ F^+(W\cup0)-F^+(W).
+\end{equation}
+For $W_n=H_2\cap[-(n-1),n-1]^2$ the two sides differ by at most $4K/n$.
+\end{theorem}
+
+\begin{proof}
+Put in whole columns of height $h$ in place of atoms. The factor for one column is a product of $h$ steps~\eqref{eq:ratio}, so the comparison~\eqref{eq:compare} holds for it. Divide its logarithm by $h$ and let $h\to\infty$; by the theorem of Perron and Frobenius $\frac1h\ln Z\to F$. The rest is the proof of Theorem~\ref{th:half} in the plane of the columns. A square of $n^2$ columns has $4n$ bonds per layer to the outside.
+\end{proof}
+
+\emph{Two sharper limits.} Let $F_{\ring}(a\times b)$ be the $F$ of a tube with $a\times b$ columns whose opposite sides are joined. Let $F(m,k)$ belong to a tube with $m$ layers of $k$ columns, with free walls, in which the outer columns are changed: in the first and in the last layer the coupling inside the layer is $K_s\ge0$ and there is a magnetic field $h_s$; in the first and in the last row, that is, in the columns $1$ and $k$ of every layer, the fields, the couplings along the tube and the couplings between these columns of neighbouring layers may be any real numbers. All other couplings are $K$. Let $F_{\ring}(m,b)$ be the same tube with the rows closed to a ring of $b$, without the changed rows.
+
+\begin{theorem}[Rings and test vectors; proved, a standard method]\label{th:sharp}
+(a) $f\le F_{\ring}(a\times b)/(ab)$ for all $a,b\ge1$.\quad
+(b) For all $m\ge1$, $k\ge2$, $b\ge1$ and all values of the changed couplings and fields
+\begin{equation}\label{eq:ray}
+f\ \ge\ \big[F(m+1,k+1)-F(m+1,k)\big]-\tfrac1b\,F_{\ring}(m,b).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Cut a box with joined sides into layers. Its partition function is the trace of a power of $T=D^{1/2}VD^{1/2}$. Here $D>0$ is the weight inside a layer, and $V$ is a product of $2\times2$ matrices with the entries $e^{\pm K}$, one for each atom of the layer. Their eigenvalues are $2\cosh K$ and $2\sinh K$, and both are $\ge0$. So $T$ has eigenvalues $\lambda_0\ge\lambda_1\ge\dots\ge0$.
+
+(a) For $A\ge a$ we have $(\sum\lambda_i^A)^{1/A}\le(\sum\lambda_i^a)^{1/a}$. So if one side of the box grows, $\frac1V\ln Z$ does not grow. Apply this to two of the three directions and let all sides go to infinity.
+
+(b) For every vector $u$ with entries $>0$ we have $\lambda_0\ge\avg{u,T^mu}/\avg{u,T^{m-1}u}$: with $y=T^{(m-1)/2}u$ the right side is $\avg{y,Ty}/\avg{y,y}$. Choose for $u$ an exponential of couplings and fields inside a layer. Then numerator and denominator are partition functions of $m+1$ and of $m$ layers, in which the two outer layers are changed. We need a lower limit for the first and an upper limit for the second. For the first, use the same inequality in the second direction, with $k+1$ and $k$ rows and the changed rows as vector. For the second, use~(a) in the second direction. The couplings between rows are $K$ or $K_s\ge0$, so the matrices of the second direction have eigenvalues $\ge0$ too. Finally let the third direction go to infinity.
+\end{proof}
+
+\section{The numbers}\label{sec:numbers}
+
+\emph{Certified eigenvalues.} For a matrix $M$ with entries $>0$ and any vector $v$ with entries $>0$, the largest eigenvalue lies between the smallest and the largest of the ratios $(Mv)_i/v_i$ (Collatz, Wielandt). A computer finds $v$ by applying $M$ again and again, but it does not matter how good $v$ is: the two ratios are limits with proof. The layer matrix is applied column by column. All numbers in this calculation are positive, and they are only added and multiplied. So the relative rounding error of one application is at most the number of operations times $2^{-53}$, which is below $10^{-13}$ here. We add it on both sides. The only assumption is that the exponential function of the C library is exact to two units in the last place. The programs are \texttt{tube.c} and \texttt{tube2.c}.
+
+\emph{Which limit where.} Lower limits for $K<\Kc$: Theorem~\ref{th:tubes} with 23 and 24 columns. Lower limits from $K=0.221654626$ on:~\eqref{eq:ray} with $m=3$, $k=5$, $b=8$. The changed couplings in it come from a search. A bad choice gives a weak limit but never a wrong one. Upper limits: Theorem~\ref{th:sharp}(a) with $5\times5$ columns and, for $K\le0.17$, Theorem~\ref{th:tubes} with 21 and 22 columns. At $\Kc$ the general estimate $4K/n$ would need $n\approx270$ for the width of Table~\ref{tab:windows}. So the table owes its quality to the calculation and not to the estimate.
+
+\begin{proof}[Proof of Theorem~\ref{th:all}]
+The function $f$ is convex, and its derivative is $3g$, where $g$ is the correlation of two neighbours, with $\tanh K\le g\le1$. Between two grid points the straight line between the two upper limits is an upper limit. Lower limits are, first, the lines with the slopes $3\tanh K_i$ to the right of a grid point $K_i$ and $3$ to the left of it, and second, by convexity, the continuation of a line through an upper limit at one grid point and a lower limit at a second one, beyond the second. Between two grid points the difference of the limits is a linear function minus the largest of finitely many linear functions. So its maximum lies at a grid point or where two of the lines cross, and the program evaluates all these points. The largest difference is $0.0037$, at $K=0.228$. For $K\le0.02$ the function $f-\ln2-3\ln\cosh K$ grows with $K$ and lies between $0$ and $5\cdot10^{-7}$. For $K\ge0.5$ the function $f-3K$ falls and lies between $0$ and $0.0027$.
+\end{proof}
+
+\emph{Checks.} With exact fractions we tested the comparison~\eqref{eq:compare} on 60 random networks, and Theorem~\ref{th:half}(a) on nested sets of 3 to 10 atoms at three temperatures. In the plane the same programs give windows that contain Onsager's value below, at and above the critical temperature, with widths below the estimate. In space, the values of the series lie inside all windows for $K\le\Kc$ and for $K\ge0.36$.
+
+\emph{The gauge theory.} By Wegner's duality~\cite{Wegner1971} the magnet is connected with the gauge theory that has the numbers $\pm1$ on the bonds and the coupling $\beta$ on the squares of the lattice, with $e^{-2\beta}=\tanh K$. Its free energy per atom is $f(K)+3\beta-3\ln\cosh K$. So it has windows of the same widths.
+
+\section{Zeros of finite pieces}\label{sec:zeros}
+
+\begin{lemma}[Two copies, two chains; proved, checked by Lean]\label{lem:glue}
+Take two copies of a piece $S$ with atoms $a$ and $c$. Join the two copies of $a$ by a chain of $m_1$ bonds and the two copies of $c$ by a chain of $m_2$ bonds, with new atoms inside the chains. Let $M=m_1+m_2$, let $Z$ be the partition function of $S$, and let $Y$ be the same sum with the factor $\sigma_a\sigma_c$. Then for every complex $K$ the joined network has the partition function
+\begin{equation}\label{eq:glue}
+2^{M-2}\big(\cosh^MK\;Z^2+\sinh^MK\;Y^2\big).
+\end{equation}
+So if neither $Z$ nor~\eqref{eq:glue} is zero at $K$, and $\cosh K\ne0$, then $q=Y/Z=\avg{\sigma_a\sigma_c}_S$ satisfies $q^2\ne-t^{-M}$.
+\end{lemma}
+
+\begin{proof}
+A chain of $m$ bonds between the spins $\sigma$ and $\sigma'$, summed over the spins inside, gives $2^{m-1}(\cosh^mK+\sinh^mK\,\sigma\sigma')$, by induction. Multiply the two factors of this kind and sum over the states of the two copies. The terms with a single spin of each copy vanish, because the sum over all states does not change if all spins are turned over. This gives~\eqref{eq:glue}. Divide by $2^{M-2}\cosh^MK\,Z^2$ to get $1+t^Mq^2\ne0$.
+\end{proof}
+
+The lemma says that a piece of the lattice, by being used twice, forbids the values $-t^{-M}$ for the function $q^2$. Chains of different lengths forbid different values. A theorem of complex analysis says that functions which leave out two values cannot be wild. That is the idea of the proof.
+
+\emph{The pieces.} For integers $L\ge0$ and $N\ge2$ let $S$ be the slab $[-N,N]^2\times[-L,0]$, with $a=(0,0,0)$ in the middle of its top and $c=(N,0,0)$ at the edge of its top. Let $S'$ be its mirror image $[-N,N]^2\times[3,L+3]$. Between them are two empty layers. Two chains join $S$ and $S'$. The one above $c$ goes straight up and has 3 bonds. The one above $a$ goes straight up with 3 bonds, or takes the way
+\[
+(0,0,0),\ (0,0,1),\ (1,0,1),\ (1,0,2),\ (0,0,2),\ (0,0,3)
+\]
+with 5 bonds. We call the joined pieces $E_1$ (3 and 3 bonds) and $E_2$ (5 and 3 bonds). All of them are pieces of the cubic lattice. For real $K$ let $q_N(K)=\avg{\sigma_a\sigma_c}_S$.
+
+\emph{Quoted theorem on slabs}~\cite{Bodineau2005,Severo2024}. For every $K>\Kc$ there are $L$ and $\kappa>0$ such that $q_N(K)\ge\kappa$ for all $N$. (The theorem is formulated for connections in the picture of Fortuin and Kasteleyn, in which $\avg{\sigma_x\sigma_y}$ is the probability that $x$ and $y$ are connected. It says that with free walls the centre of a thick enough slab is connected with every atom of the slab with a probability $\ge\kappa_0>0$ that does not depend on $N$. Two connections with the centre help each other, so $\kappa=\kappa_0^2$.)
+
+\begin{proof}[Proof of Theorem~\ref{th:zeros}]
+We may assume $r\le\frac1{50}$. Let $U$ be the disc $|K-\Kc|<r$. On $U$ we have $\cosh K\ne0$, $t\ne0$ and $t^2\ne1$. Choose $L$ and $\kappa$ for $K_2=\Kc+\frac r2$ by the theorem on slabs. We show that for all large $N$ at least one of $S$, $E_1$, $E_2$ has a zero in $U$.
+
+Suppose not. Then for infinitely many $N$ none of the three has a zero in $U$. For these $N$ the function $q_N$ is analytic on $U$, and by Lemma~\ref{lem:glue} $q_N^2$ takes neither the value $-t^{-6}$ nor $-t^{-8}$. So the function
+\begin{equation}\label{eq:h}
+h_N=-\frac{t^2\,(1+t^6q_N^2)}{1-t^2}
+\end{equation}
+is analytic on $U$ and takes neither the value $0$ nor the value $1$. At the real point $\Kc$ we have $0\le q_N\le1$ and therefore $|h_N(\Kc)|<1$. By Schottky's theorem~\cite{Jenkins1955} the functions $h_N$ are bounded on every smaller disc, by a bound that does not depend on $N$. So, by Montel's theorem, a subsequence of the $h_N$ converges on $U$, and with it a subsequence of the $q_N^2$, to an analytic function $w$.
+
+For real $K$ with $\Kc-r<K<\Kc$, Griffiths' inequalities give $0\le q_N(K)\le G_K(N)$, where $G_K(N)$ is the correlation of two atoms at the distance $N$ along an axis in the infinite magnet. Below $\Kc$ the correlations have a finite sum~\cite{ABF}, so $G_K(N)\to0$. Hence $w=0$ on an interval, and then $w=0$ on the whole disc $U$. But $w(K_2)\ge\kappa^2>0$. This is a contradiction. In $d>3$ dimensions the same proof works with slabs that are large in two directions.
+\end{proof}
+
+\emph{How large?} For $K<\Kc$ the correlation $G_K(N)$ falls exponentially with the distance~\cite{ABF}. The correlation length $\xi(K)$ along an axis is defined by $1/\xi=-\lim\frac1N\ln G_K(N)$, and it is finite. By Griffiths' inequalities the correlation at the distance $N+N'$ is at least $G_K(N)\,G_K(N')$. Therefore $G_K(N)\le e^{-N/\xi}$ for every $N$.
+
+\begin{theorem}[Size of the pieces; proved, with a quoted constant]\label{th:size}
+Let $0<r\le\frac1{50}$, $L\ge0$ and $N\ge2$. If
+\begin{equation}\label{eq:size}
+N>\xi\big(\Kc-\tfrac r4\big)\,\Big[164+6.3\,\ln\frac1{q_N(\Kc+\frac r4)}\Big],
+\end{equation}
+then $S$, $E_1$ or $E_2$ has a zero $K_0$ with $|K_0-\Kc|<r$.
+\end{theorem}
+
+\begin{proof}
+Suppose not. Then $h_N$ is analytic on $U$, takes neither $0$ nor $1$, and $|h_N(\Kc)|<1$. Schottky's theorem in the form of Ahlfors~\cite{Ahlfors1938} gives $|h_N(K)|\le\exp\big(7\frac{1+s}{1-s}\big)$ for $|K-\Kc|\le sr$. We take $s=\frac34$ and get $e^{49}$ on the disc $D$ with the radius $\frac34r$. Classical bounds are $\frac15\le\tanh\Kc$~\cite{Fisher1967} and $\Kc\le0.2528$~\cite{FSS1976}. They give $0.180<|t|<0.268$ on $U$. By~\eqref{eq:h} the function $w=q_N^2$ satisfies $|w|\le|t|^{-8}(1+|t|^2)e^{49}+|t|^{-6}$, so $\ln|w|\le62.8$ on $D$.
+
+On the interval $I=[\Kc-\frac34r,\Kc-\frac14r]$ we have $0\le w\le e^{-2N/\xi}$ with $\xi=\xi(\Kc-\frac r4)$, because correlations grow with $K$. Let $\omega$ be the harmonic measure of $I$ in the disc $D$ without $I$, seen from $K_+=\Kc+\frac r4$. Since $\ln|w|$ is subharmonic,
+\[
+2\ln q_N(K_+)=\ln w(K_+)\le(1-\omega)\cdot62.8-\omega\,\frac{2N}\xi .
+\]
+To find $\omega$, scale $D$ to the unit disc. Then $I$ becomes $[-1,-\frac13]$ and $K_+$ becomes $\frac13$. The map $z\mapsto(z+\frac13)/(1+\frac z3)$ moves them to $[-1,0]$ and $\frac35$, and the square root turns the disc without $[-1,0]$ into a half disc and $\frac35$ into $\sqrt{0.6}$. There $\omega=1-\frac4\pi\arctan\sqrt{0.6}=0.16086$. So $N\le\xi\,\big[\frac{(1-\omega)\,62.8}{2\omega}+\frac1\omega\ln\frac1{q_N(K_+)}\big]$, which is less than the right side of~\eqref{eq:size}.
+\end{proof}
+
+\emph{Small boxes.} For cubes with $m^3$ atoms and free walls the zero nearest to $\Kc$ lies at $0.4407+0.3927i$, $0.3726+0.1707i$ and $0.3276+0.0983i$ for $m=2,3,4$. Its distance from $\Kc$ is $0.450$, $0.228$ and $0.1445$. Two such cubes, joined by chains at two opposite corners of the top, have almost the same nearest zero. For $m=4$ the distances are $0.1443$ and $0.1444$. These numbers are measured with floating-point arithmetic. They show the trend and prove nothing about large pieces.
+
+\emph{A consequence.} Put equal copies of a piece periodically into the lattice and leave out all other bonds. The free energy per atom of this diluted crystal is $\ln Z$ of the piece, divided by the number of atoms in a cell, plus a constant for atoms without bonds. By Theorem~\ref{th:zeros} there are diluted cubic crystals whose free energy has a logarithmic singularity at a complex $K$ as close to $\Kc$ as one likes.
+
+\section{What Lean has checked}\label{sec:lean}
+
+The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked the following finite statements (Table~\ref{tab:lean}). They hold for every finite network. A fixed spin is described by a bond of strength $1$ in place of $\tanh K$, which ties an atom to one fixed atom.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
+\toprule
+Name in Lean & Statement\\
+\midrule
+\texttt{griffiths\_two'}, \texttt{GJ\_mono} & Griffiths' second inequality; correlations do not fall if bonds or ties are added\\
+\texttt{one\_step}, \texttt{add\_atom} & the ratio for one more atom, formulas~\eqref{eq:ratio} and~\eqref{eq:gain}\\
+\texttt{gain\_window}, \texttt{tied} & the comparison of steps~\eqref{eq:compare}, with free and with tied atoms\\
+\texttt{all\_steps} & if each of $n$ steps gives a factor between $l$ and $u$, all together give a factor between $l^n$ and $u^n$\\
+\texttt{growth\_upper}, \texttt{growth\_lower} & a positive test vector bounds the growth of the powers of a matrix with entries $\ge0$\\
+\texttt{chain\_eq}, \texttt{glue}, \texttt{omitted} & Lemma~\ref{lem:glue}, at every complex $K$\\
+\bottomrule
+\end{tabular}
+\caption{The checked statements. The file is \texttt{FreeEnergy.lean}. It contains no gap (\texttt{sorry}) and uses only the standard axioms of Lean.}
+\label{tab:lean}
+\end{table}
+
+Lean has \emph{not} checked these parts: how the shifted sets $S+x$, $P_x$ and $S_n$ fit into each other in the lattice, the count of the walls that gives $6K/n$, every limit of large magnets, Theorem~\ref{th:sharp}, the theorems of Schottky and Montel, the theorem on slabs, the proofs of Theorems~\ref{th:zeros} and~\ref{th:size} apart from Lemma~\ref{lem:glue}, and all numbers of the table.
+
+\section{What was known, what is new, what is open}\label{sec:known}
+
+\emph{Windows, known.} That the free energy or the entropy of a lattice system is a quantity of one atom ``given the past'' is an old idea. Meirovitch~\cite{Meirovitch1977} used it for simulations. Schlijper and Smit~\cite{SchlijperSmit1989} made two-sided limits from it, and with van Bergen~\cite{SBS1990} they treated the Ising magnet in space, fed by Monte Carlo samples. Gamarnik and Katz~\cite{GamarnikKatz2009} gave a theorem with proof and certified numbers for hard particles and dimers, if the correlations decay fast in a strong sense. Marcus and Pavlov~\cite{MarcusPavlov2013} and Adams, Brice\~no, Marcus and Pavlov~\cite{ABMP2016} went on, the latter for the plane also where there are several phases. Ratios of strips as lower limits and rings as upper limits are standard tools for counting problems~\cite{CalkinWilf1998,FriedlandPeled2005}. Two preprints of this month that nobody has refereed treat $f$ in space with proof: Li, Li, Qi and Sun~\cite{LLQS2026} have a convergent series, and Ma~\cite{Ma2026} has an algorithm for intervals of $K$ above $\Kc$. We read only their abstracts.
+
+\emph{Windows, new as far as we know.} For the ferromagnet, Griffiths' inequalities give the formula and both limits at every temperature without any assumption on the decay, with the error $6K/n$ also at $\Kc$. We also found no earlier table of windows with proof for the magnet in space.
+
+\emph{Zeros, known.} For $K<\Kc$ the free energy is analytic in $K$. This was proved by Ott in~\cite{Ott2020}. For $K>\Kc$ and $d\ge3$ it was proved by him in a second paper~\cite{Ott2020b}. For all networks with at most six bonds at each atom there are no zeros near a real $K$ with $\tanh K<\frac15$, by Liu, Sinclair and Srivastava~\cite{LSS2019}. So the zeros of the pieces stay away from the part $K<0.2027$ of the real axis. That a region without zeros forces correlations to decay was proved for hard particles by Gamarnik~\cite{Gamarnik2023} and by Regts~\cite{Regts2023}, who used Montel's theorem as we do, and for systems with two states by Shao and Ye~\cite{ShaoYe2024}. A preprint of Douglas and Mghirbi~\cite{DouglasMghirbi2026} announces zeros that converge to a prescribed temperature in specially built magnets with different couplings. That is a different statement.
+
+\emph{Zeros, new as far as we know.} The two copies with two chains, which stay inside the lattice and need no fixed spins, and Theorems~\ref{th:zeros} and~\ref{th:size}. Theorem~\ref{th:zeros} combines the idea of Regts with the theorem on slabs of Bodineau. Readers who know both may find it close at hand. We did not find it written down.
+
+\emph{The critical point itself.} A preprint without review~\cite{Huang2026} claims that at the critical temperature the spin field in space has a limit for small lattice spacing, with conformal symmetry. We have not checked it, and nothing here uses it.
+
+\emph{Open.} A formula for $f$, or for the number $q$ of Theorem~\ref{th:half}. Whether $f$ is singular at $\Kc$ if only the temperature is changed, and how. Whether the zeros of full cubes reach $\Kc$. Whether the pieces of all shapes have no zeros near each real $K$ between $0.2027$ and $\Kc$. And a better upper limit near $\Kc$: with the value of the series, about $90\%$ of the width of the window there comes from the upper side.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to number~1, ``exact solution: find an exact expression for the partition function or free energy'', and number~7, ``analytic structure of the free energy''. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 28 December 2026. No human expert has checked them yet.
+
+Of~\cite{Severo2024} we read the definitions and the theorem that we quote, of~\cite{LSS2019} the main theorem, and of~\cite{GamarnikKatz2009} parts. The papers \cite{Bodineau2005,Ott2020,Ott2020b,Regts2023,ShaoYe2024,MarcusPavlov2013,ABMP2016,SBS1990,LLQS2026,Ma2026,DouglasMghirbi2026,Jenkins1955,AF} we know only from their abstracts. The constant $7$ of Ahlfors is quoted from the article ``Schottky's theorem'' in Wikipedia, not from the original; only Theorem~\ref{th:size} needs it. The other references were checked as records, and their results are quoted from our general knowledge of the literature. We may have missed earlier versions of our statements.
+
+The paper comes with two folders. The folder \texttt{lean} has the proof for Lean and a text that explains how to run it. In the folder \texttt{programs}, \texttt{tube.c} and \texttt{tube2.c} compute the certified eigenvalues, \texttt{tubes.py} describes the tubes, \texttt{make\_table.py} makes the limits, \texttt{grid.txt} has all limits with the changed couplings, \texttt{table.txt} is the full table, and \texttt{check.py} repeats the checks and the other numbers of this paper; \texttt{check\_out.txt} is its output.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{FXL} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{Onsager1944} L.~Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, \emph{Phys. Rev.} \textbf{65} (1944) 117. \href{https://doi.org/10.1103/PhysRev.65.117}{doi:10.1103/PhysRev.65.117}
+
+\bibitem{AF} H.~Arisue, T.~Fujiwara, Algorithm of the finite-lattice method for high-temperature expansion of the Ising model in three dimensions, \emph{Phys. Rev. E} \textbf{67} (2003) 066109. \href{https://doi.org/10.1103/PhysRevE.67.066109}{doi:10.1103/PhysRevE.67.066109}. The coefficients are the sequence A001393 at \href{https://oeis.org/A001393}{oeis.org/A001393}.
+
+\bibitem{OEIS} The On-Line Encyclopedia of Integer Sequences, A002891, low temperature series for the Ising partition function on the simple cubic lattice. \href{https://oeis.org/A002891}{oeis.org/A002891}
+
+\bibitem{Neighbour} V.~Dang, How close can free fermions come to the three-dimensional Ising model?, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{IPZ} C.~Itzykson, R.~B.~Pearson, J.-B.~Zuber, Distribution of zeros in Ising and gauge models, \emph{Nucl. Phys. B} \textbf{220} (1983) 415. \href{https://doi.org/10.1016/0550-3213(83)90499-6}{doi:10.1016/0550-3213(83)90499-6}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967) 478. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{KellySherman1968} D.~G.~Kelly, S.~Sherman, General Griffiths' inequalities on correlations in Ising ferromagnets, \emph{J. Math. Phys.} \textbf{9} (1968) 466. \href{https://doi.org/10.1063/1.1664600}{doi:10.1063/1.1664600}
+
+\bibitem{Wegner1971} F.~J.~Wegner, Duality in generalized Ising models and phase transitions without local order parameters, \emph{J. Math. Phys.} \textbf{12} (1971) 2259. \href{https://doi.org/10.1063/1.1665530}{doi:10.1063/1.1665530}
+
+\bibitem{Bodineau2005} T.~Bodineau, Slab percolation for the Ising model, \emph{Probab. Theory Relat. Fields} \textbf{132} (2005) 83. \href{https://doi.org/10.1007/s00440-004-0391-6}{doi:10.1007/s00440-004-0391-6}
+
+\bibitem{Severo2024} F.~Severo, Slab percolation for the Ising model revisited, \emph{Electron. Commun. Probab.} \textbf{29} (2024) no.~22. \href{https://doi.org/10.1214/24-ECP590}{doi:10.1214/24-ECP590}, \href{https://arxiv.org/abs/2312.06831}{arXiv:2312.06831}
+
+\bibitem{Jenkins1955} J.~A.~Jenkins, On explicit bounds in Schottky's theorem, \emph{Canad. J. Math.} \textbf{7} (1955) 76. \href{https://doi.org/10.4153/CJM-1955-010-4}{doi:10.4153/CJM-1955-010-4}
+
+\bibitem{ABF} M.~Aizenman, D.~J.~Barsky, R.~Fern\'andez, The phase transition in a general class of Ising-type models is sharp, \emph{J. Stat. Phys.} \textbf{47} (1987) 343. \href{https://doi.org/10.1007/BF01007515}{doi:10.1007/BF01007515}
+
+\bibitem{Ahlfors1938} L.~V.~Ahlfors, An extension of Schwarz's lemma, \emph{Trans. Amer. Math. Soc.} \textbf{43} (1938) 359. \href{https://doi.org/10.1090/S0002-9947-1938-1501949-6}{doi:10.1090/S0002-9947-1938-1501949-6}
+
+\bibitem{Fisher1967} M.~E.~Fisher, Critical temperatures of anisotropic Ising lattices. II. General upper bounds, \emph{Phys. Rev.} \textbf{162} (1967) 480. \href{https://doi.org/10.1103/PhysRev.162.480}{doi:10.1103/PhysRev.162.480}
+
+\bibitem{FSS1976} J.~Fr\"ohlich, B.~Simon, T.~Spencer, Infrared bounds, phase transitions and continuous symmetry breaking, \emph{Commun. Math. Phys.} \textbf{50} (1976) 79. \href{https://doi.org/10.1007/BF01608557}{doi:10.1007/BF01608557}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{Meirovitch1977} H.~Meirovitch, Calculation of entropy with computer simulation methods, \emph{Chem. Phys. Lett.} \textbf{45} (1977) 389. \href{https://doi.org/10.1016/0009-2614(77)80297-2}{doi:10.1016/0009-2614(77)80297-2}
+
+\bibitem{SchlijperSmit1989} A.~G.~Schlijper, B.~Smit, Two-sided bounds on the free energy from local states in Monte Carlo simulations, \emph{J. Stat. Phys.} \textbf{56} (1989) 247. \href{https://doi.org/10.1007/BF01044436}{doi:10.1007/BF01044436}
+
+\bibitem{SBS1990} A.~G.~Schlijper, A.~R.~D.~van~Bergen, B.~Smit, Local-states method for the calculation of free energies in Monte Carlo simulations of lattice models, \emph{Phys. Rev. A} \textbf{41} (1990) 1175. \href{https://doi.org/10.1103/PhysRevA.41.1175}{doi:10.1103/PhysRevA.41.1175}
+
+\bibitem{GamarnikKatz2009} D.~Gamarnik, D.~Katz, Sequential cavity method for computing free energy and surface pressure, \emph{J. Stat. Phys.} \textbf{137} (2009) 205. \href{https://doi.org/10.1007/s10955-009-9849-3}{doi:10.1007/s10955-009-9849-3}
+
+\bibitem{MarcusPavlov2013} B.~Marcus, R.~Pavlov, Computing bounds for entropy of stationary $\mathbb Z^d$ Markov random fields, \emph{SIAM J. Discrete Math.} \textbf{27} (2013) 1544. \href{https://doi.org/10.1137/120887382}{doi:10.1137/120887382}
+
+\bibitem{ABMP2016} S.~Adams, R.~Brice\~no, B.~Marcus, R.~Pavlov, Representation and poly-time approximation for pressure of $\mathbb Z^2$ lattice models in the non-uniqueness region, \emph{J. Stat. Phys.} \textbf{162} (2016) 1031. \href{https://doi.org/10.1007/s10955-015-1433-4}{doi:10.1007/s10955-015-1433-4}
+
+\bibitem{CalkinWilf1998} N.~J.~Calkin, H.~S.~Wilf, The number of independent sets in a grid graph, \emph{SIAM J. Discrete Math.} \textbf{11} (1998) 54. \href{https://doi.org/10.1137/S089548019528993X}{doi:10.1137/S089548019528993X}
+
+\bibitem{FriedlandPeled2005} S.~Friedland, U.~N.~Peled, Theory of computation of multidimensional entropy with an application to the monomer--dimer problem, \emph{Adv. Appl. Math.} \textbf{34} (2005) 486. \href{https://doi.org/10.1016/j.aam.2004.08.005}{doi:10.1016/j.aam.2004.08.005}
+
+\bibitem{LLQS2026} J.~Li, Y.~Li, Y.~Qi, H.-Y.~Sun, An exact solution to the three-dimensional Ising model: the arithmetic construction, preprint (18 December 2026). \href{https://arxiv.org/abs/2612.31314}{arXiv:2612.31314}
+
+\bibitem{Ma2026} Q.~Ma, Computing Ising pressure and magnetization down to zero field in three dimensions, preprint, Zenodo (27 December 2026). \href{https://doi.org/10.5281/zenodo.25677311}{doi:10.5281/zenodo.25677311}
+
+\bibitem{Ott2020} S.~Ott, Weak mixing and analyticity of the pressure in the Ising model, \emph{Commun. Math. Phys.} \textbf{377} (2020) 675. \href{https://doi.org/10.1007/s00220-019-03606-1}{doi:10.1007/s00220-019-03606-1}
+
+\bibitem{Ott2020b} S.~Ott, Weak mixing and analyticity in random cluster and low temperature Ising models, preprint (2020). \href{https://arxiv.org/abs/2003.05879}{arXiv:2003.05879}
+
+\bibitem{LSS2019} J.~Liu, A.~Sinclair, P.~Srivastava, Fisher zeros and correlation decay in the Ising model, \emph{J. Math. Phys.} \textbf{60} (2019) 103304. \href{https://doi.org/10.1063/1.5082552}{doi:10.1063/1.5082552}
+
+\bibitem{Gamarnik2023} D.~Gamarnik, Correlation decay and the absence of zeros property of partition functions, \emph{Random Struct. Algorithms} \textbf{62} (2023) 155. \href{https://doi.org/10.1002/rsa.21083}{doi:10.1002/rsa.21083}
+
+\bibitem{Regts2023} G.~Regts, Absence of zeros implies strong spatial mixing, \emph{Probab. Theory Relat. Fields} \textbf{186} (2023) 621. \href{https://doi.org/10.1007/s00440-023-01190-z}{doi:10.1007/s00440-023-01190-z}
+
+\bibitem{ShaoYe2024} S.~Shao, X.~Ye, From zero-freeness to strong spatial mixing via a Christoffel--Darboux type identity, preprint (2024). \href{https://arxiv.org/abs/2401.09317}{arXiv:2401.09317}
+
+\bibitem{DouglasMghirbi2026} S.~Douglas, N.~Mghirbi, Computable free energies have computable regular singularities, preprint, Zenodo (2 December 2026). \href{https://doi.org/10.5281/zenodo.24759230}{doi:10.5281/zenodo.24759230}
+
+\bibitem{Huang2026} T.~C.~Huang, Construction of the three-dimensional Ising conformal field theory, preprint without review, Hexagon 2612.02399v2 (16 December 2026). \href{https://hexagonmath.org/2612.02399}{hexagonmath.org/2612.02399}
+
+\end{thebibliography}
+
+\end{document}
