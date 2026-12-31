@@ -1,0 +1,9 @@
+"""real_check.py seconds seed   is the map honest?  The hunter with memory (BFGS) in the plane, 75 equations, gap 4: the same blind starts once with real tests and once on the interpolated map; at most 80 tests"""
+import sys,json,time; LIM=float(sys.argv[1]); seed=int(sys.argv[2]); DIR='./'; sys.path.insert(0,DIR); sys.argv=['walkers.py',DIR+'land_plane_9.npz','x']; exec(open(DIR+'walkers.py').read().split("if __name__=='__main__':")[0]); table(json.load(open(DIR+'walkers_plane_9.json'))['floor']); mapE,mapg=E,grad
+src=open(DIR+'walkers.py').read(); i=src.index('def bfgs('); bf=src[i:src.index('def temper(')].replace('def bfgs(B=B,R=R):','def bfgs_at(X,B=200):\n    R=len(X)').replace('x=rng.random((R,2));','x=np.array(X,float);',1); bf=bf.replace('    R=len(X)\n    """descent with memory (BFGS) and halving of the step; no noise"""\n','    R=len(X)\n'); exec(bf)
+import room; from room import Room,hunt; Room.near.__defaults__=(0.,3,1e-3); t1=time.time(); mk=lambda:Room(9,d=2,ref=(.125,1.),G0=2.,G2=4.); F=mk(); F.prepare(.36,1.26,12); r=np.random.default_rng(seed); fn=DIR+'plane_real_hunt.json'; old=json.load(open(fn)); out=[q for q in old if 'map_tests' in q]
+while time.time()-t1<LIM:
+    x=r.random(2); st=(BOX[0]+W[0]*x[0],BOX[2]+W[1]*x[1]); m=float(bfgs_at([x])[0])
+    if len(F.ev)>1700 or len(F.od)>3200: F=mk(); F.prepare(.36,1.26,12)
+    p,d,path=hunt(F,start=st,box=(.1,.23,.6,1.35),tests=80); out.append(dict(start=st,tests=len(path),hit=bool(d<3e-9),end=p,d=d,path=path,map_tests=m if np.isfinite(m) else None)); json.dump(out,open(fn,'w'),default=float); print('start %.4f %.4f  real: %s after %d tests, end %.5f %.5f d %.1e   map: %s   %.0f s'%(*st,'hit' if d<3e-9 else 'no hit',len(path),*p,d,'hit after %d'%m if np.isfinite(m) else 'no hit in 200',time.time()-t1),flush=True)
+print('real tests: %d hits of %d, %d tests'%(sum(q['hit'] for q in out),len(out),sum(q['tests'] for q in out)))

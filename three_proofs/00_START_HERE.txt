@@ -1,0 +1,29 @@
+PAPER 26
+Three missing proofs for the numbers of the critical Ising magnet: partial results
+Dang Van Viet, Dresden. 31 December 2026, 12:46, version 2.
+
+IN ONE SENTENCE
+An exact definition of the magnet's numbers needs three proofs: a solution exists, there is only one, and the magnet of atoms is this solution. The paper has partial results; all three stay open in space.
+
+HOW SURE
+Partial results, the goal stays open. The partial results are proved, partly with a computer. Lean has checked the cores (Zoom.lean).
+
+PLEASE NOTE
+- Version 1 (31 December, morning) is in 09_earlier_versions. The theorems are the same.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+three_proofs.pdf (in this folder)
+Its name in the chat was three_proofs.pdf.
+
+WHAT ELSE IS IN THIS FOLDER
+  README.md
+  data/
+  figures/
+  lean/
+  luck/
+  programs/
+  three_proofs.tex
+
+The name of this folder in the chat was three_proofs.
