@@ -1,0 +1,33 @@
+PAPER 09
+The scaling functions of the Ising magnet: one family at every temperature except the critical one, and a window at the critical one
+Dang Van Viet, Dresden. 27 December 2026, 22:51.
+
+IN ONE SENTENCE
+How a large magnet answers to a field is one known family of curves at every temperature except the critical one; at the critical one two moments enclose the curve from both sides.
+
+HOW SURE
+Proved on paper, Lean checked the window. Lean has checked the limits from the second and the fourth moment completely. The curves and the step to the sixth moment are proved on paper.
+
+PLEASE NOTE
+- For long rings in space Q. Ma found these curves a week earlier.
+- The moments at the critical point are measured.
+
+No expert and no journal has checked this paper. It was made with Claude, an AI model by Anthropic.
+
+WHERE IS THE PDF
+scaling_paper_2026-12-27_2251.pdf (in this folder)
+Its name in the chat was scaling_paper_2026-12-27_2251.pdf.
+
+Copies of other papers were in the folder that you got. They are left out, because they are the same files as these:
+  earlier/finite_size_paper_2026-12-27_1831.pdf  =  ../The-finite-size-correction-of-the-Ising-model-counts-its-phases/finite_size_paper_2026-12-27_1831-1.pdf
+  earlier/walls_paper_2026-12-27_2047.pdf  =  ../The-law-of-the-walls-in-a-long-Ising-magnet-below-the-critical-temperature/walls_paper_2026-12-27_2047.pdf
+  earlier/windows_paper_2026-12-27_2125.pdf  =  ../amplitude_windows/windows_paper_2026-12-27_2125.pdf
+
+WHAT ELSE IS IN THIS FOLDER
+  README.txt
+  figures/
+  lean/
+  programs/
+  scaling_paper_2026-12-27_2251.tex
+
+The name of this folder in the chat was scaling_functions.

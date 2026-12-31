@@ -1,0 +1,473 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,microtype,array}
+\usepackage[margin=25mm]{geometry}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\Th}{\hat T}
+\newcommand{\ms}{m^*}
+\newcommand{\Kc}{K_{\mathrm c}}
+\DeclareMathOperator{\tr}{tr}
+\hypersetup{pdftitle={The scaling functions of the Ising magnet},pdfauthor={Viet Dang}}
+\title{The scaling functions of the Ising magnet:\\ one family at every temperature except the critical one,\\ and a window at the critical one}
+\author{Viet Dang\\[2pt] \normalsize Dresden, Germany}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+\vspace{-4mm}
+\begin{center}
+\small The proofs, the programs and the text were made with Claude, an AI model by Anthropic (Section~\ref{sec:made}).
+\end{center}
+\begin{abstract}\noindent
+How does a large magnet answer to a field? Let $S$ be the sum of all its spins and $\sigma^2$ the mean of $S^2$. In the limit of large magnets the answer is one function $f(t)$, the mean of $e^{tS/\sigma}$. (1)~For the Ising magnet in every dimension $d\ge3$ and at every temperature except the critical one we determine this function, for all periodic boxes that are at least as long as they are wide. On the hot side it is $e^{t^2/2}$. On the cold side it is $\cosh\sqrt{\mu^2+\mu\coth\mu\;t^2}/\cosh\mu$, where $\mu$ is half the length of the box times the distance of the two highest levels of the transfer matrix. Cubes have $\mu=0$ and $f=\cosh t$. The functions grow with $\mu$ and end at $e^{t^2/2}$, so they form one family from the cold cube to the hot magnet. (2)~We give the two highest levels in a field with an error bound. They contain the energy, the magnetization and the correlation length of an endless tube in a field, and the zeros of the partition function near the origin. (3)~At the critical temperature no formula is known. We prove that for every finite ferromagnet, at every temperature, the second and the fourth moment of $S$ alone enclose the whole function from both sides. For the critical cube in three dimensions the measured moments up to the sixth fix $\ln f(t)$ to within 0.2\,\% at $t=2$ and 0.9\,\% at $t=3$. Simulated cubes lie inside this window. The measured moments also show that the critical function does not belong to the family in~(1).
+
+For three dimensions the functions of long rings in~(1) were found a week ago by Q.~Ma, and for very low temperatures they go back to Borgs, Koteck\'y and Imbrie. The proof assistant Lean~4 has checked the limits from the second and the fourth moment in~(3) completely, including the inequality of Griffiths, Hurst and Sherman and the circle theorem of Lee and Yang on which they rest. The step to the sixth moment is proved on paper.
+\end{abstract}
+
+\section{The question and the answer}\label{sec:result}
+
+\emph{The question.} ``Derive universal scaling functions near criticality'' is one of the open questions about the three-dimensional Ising magnet. Such a function describes a whole curve and not only a single number: how the magnetization of a large magnet grows with the field, at the critical temperature or close to it. Many of these curves have been measured very precisely~\cite{TsypinBloete2000,Hasenbusch2010}. In three dimensions no formula is known for any of them. In this paper we ask which of these curves can be derived, and what can be proved about the others.
+
+\emph{Setting.} A periodic box $B$ has $d-1$ sides $L$ and one side $M$. It has $A=L^{d-1}$ atoms in every layer and $N=MA$ atoms in all. Every atom $x$ has a spin $\sigma_x=\pm1$. The probability of a state is proportional to $e^{K\sum\sigma_x\sigma_y}$ with the sum over all pairs of neighbours; $K$ is the coupling divided by the temperature, and $\Kc$ its critical value. In a field $h$ there is another factor $e^{hS}$ with $S=\sum_x\sigma_x$. The ratio of the partition functions with and without the field is
+\[
+\frac{Z_B(h)}{Z_B(0)}=\avg{e^{hS}}_B .
+\]
+It contains the whole answer of the magnet to a field; for example, its logarithmic derivative is the magnetization. With $\sigma_B^2=\avg{S^2}_B$ let
+\begin{equation}\label{eq:f}
+f_B(t)=\avg{e^{tS/\sigma_B}}_B .
+\end{equation}
+Every limit of these functions for large boxes is called a scaling function here.
+
+\emph{The family.} For $0\le\mu\le\infty$ let
+\begin{equation}\label{eq:family}
+f_\mu(t)=\frac{\cosh\sqrt{\mu^2+\mu\coth\mu\;t^2}}{\cosh\mu},\qquad f_0(t)=\cosh t,\qquad f_\infty(t)=e^{t^2/2} .
+\end{equation}
+These are entire functions of $t$, and $f_\mu''(0)=1$.
+
+\emph{The levels.} The transfer matrix $T$ of a layer is symmetric and positive definite, with the levels $\lambda_0>\lambda_1\ge\lambda_2\ge\dots>0$, and
+\[
+a_L=\ln(\lambda_0/\lambda_1) .
+\]
+For $K>\Kc$ this number falls exponentially with $L$ (Proposition~\ref{pr:levels}). Its inverse is the length over which a long cold magnet remembers its direction: walls between up and down divide it into stretches, with $a_L/2$ walls per layer~\cite{Walls}.
+
+\begin{theorem}[Every temperature except the critical one]\label{th:one}
+Let $d\ge3$ and $R>0$. The following limits are uniform for all complex $t$ with $|t|\le R$ and for all boxes $B$ with $M\ge L$, when $L\to\infty$.
+\begin{enumerate}[label=(\alph*)]
+\item For $K<\Kc$: $\;f_B(t)\to e^{t^2/2}$.
+\item For $K>\Kc$: $\;f_B(t)-f_{\mu_B}(t)\to0$ with $\mu_B=Ma_L/2$.
+\end{enumerate}
+\end{theorem}
+
+So at a fixed temperature that is not critical every scaling function of such boxes belongs to the family~\eqref{eq:family}. On the cold side each of its members occurs: take $M\approx2\mu/a_L$ layers. A cube has $\mu_B=La_L/2\to0$. Its function is $\cosh t$, and its magnetization per atom in a field $h$ is $\ms\tanh(h\ms N)$ with the spontaneous magnetization $\ms$, up to an error that tends to zero as long as $hN$ stays bounded. This holds for every $K>\Kc$.
+
+\begin{corollary}[Zeros and order]\label{co:zeros}
+Let $K>\Kc$, and let $B$ run through boxes with $M\ge L\to\infty$ and $\mu_B\to\mu<\infty$. All zeros of $f_B$ lie on the imaginary axis~\cite{LeeYang1952}, and the $j$-th one above the origin, $iy_j$, satisfies
+\[
+y_j^2\;\to\;\frac{\mu^2+\pi^2(j-\frac12)^2}{\mu\coth\mu}\qquad(j=1,2,\dots),
+\]
+with the denominator $1$ for $\mu=0$. So $(y_3^2-y_1^2)/(y_2^2-y_1^2)\to3$, whatever the temperature and the length. For real $t\ne0$ the number $f_\mu(t)$ grows strictly with $\mu$, from $\cosh t$ to $e^{t^2/2}$.
+\end{corollary}
+
+Behind part~(b) stands a formula for the two highest levels in a field. Let $T_h$ be the transfer matrix in the field $h$, with the levels $\lambda_i(h)$. Let $\psi_0,\psi_1$ be the states of the two highest levels without a field, $m$ the magnetization per atom of a layer, and $b=(\psi_0,m\psi_1)>0$.
+
+\begin{theorem}[Two levels in a field]\label{th:two}
+Let $d\ge3$ and $K>\Kc$. There are $\varepsilon,C,L_0>0$ such that for all $L\ge L_0$ and all real $h$ with $|h|A\le\varepsilon$
+\[
+\Big|\ln\frac{\lambda_0(h)}{\lambda_0}+\frac{a_L}2-\rho\Big|\le C(hA)^2,\qquad
+\Big|\ln\frac{\lambda_1(h)}{\lambda_0}+\frac{a_L}2+\rho\Big|\le C(hA)^2,\qquad
+\rho=\sqrt{\frac{a_L^2}4+b^2(hA)^2} .
+\]
+Moreover $\lambda_i(h)\le e^{|h|A}\lambda_i$ for all $i$, and $b\to\ms$ for $L\to\infty$.
+\end{theorem}
+
+This settles the endless tube with the cross-section $A$. Let $x=hAb/a_L$ be fixed while $L\to\infty$. Then its magnetization per atom and its correlation length $\xi(h)=1/\ln(\lambda_0(h)/\lambda_1(h))$ satisfy
+\begin{equation}\label{eq:tube}
+\frac{m(h)}{\ms}\to\frac{2x}{\sqrt{1+4x^2}},\qquad \frac{\xi(h)}{\xi(0)}\to\frac1{\sqrt{1+4x^2}} .
+\end{equation}
+These are the functions of a chain of spins on a line. A long cold magnet in $d\ge3$ dimensions behaves like a chain of large spins, at every temperature below the critical one. Since $a_L$ is exponentially small in $L$, an exponentially small field is enough to turn it.
+
+\emph{The window.} At the critical temperature there is no formula. But the whole function can be enclosed.
+
+\begin{theorem}[The window]\label{th:window}
+Take a finite network of at least two atoms with couplings $K_e\ge0$ on its bonds, at any temperature. Let $S$ be the sum of all spins, $A_2=\avg{S^2}$, $A_4=\avg{S^4}$, $V=(4A_2+3A_2^2-A_4)/6$ and $w=\sqrt{V/2}$. Then $V\ge2$, and for every real $h$, with $X=\sinh^2h$,
+\begin{align*}
+\max\Big\{1+\tfrac{A_2^2}{A_4}\big(\cosh(h\sqrt{A_4/A_2})-1\big),\;\big(1+\tfrac{V}{A_2}X\big)^{A_2^2/(2V)}\Big\}&\le\avg{e^{hS}}\le(1+wX)\,e^{(A_2/2-w)X},\\
+\cosh(h\sqrt{A_2})\le1+\tfrac{A_2^2}{A_4}\big(\cosh(h\sqrt{A_4/A_2})-1\big)&,\qquad\avg{e^{hS}}\le e^{h^2A_2/2} .
+\end{align*}
+\end{theorem}
+
+\begin{corollary}[The window for scaling functions]\label{co:window}
+Take a sequence of such networks with $\avg{S^2}\to\infty$ and $\avg{S^4}/\avg{S^2}^2\to q<3$, and let $f_B(t)\to f(t)$. With $s=(3-q)/12$ we have $q\ge1$ and
+\begin{equation}\label{eq:window}
+\max\Big\{1+\frac{\cosh(\sqrt q\,t)-1}q,\;(1+2st^2)^{1/(4s)}\Big\}\le f(t)\le(1+\sqrt s\,t^2)\,e^{(\frac12-\sqrt s)t^2}\le e^{t^2/2} .
+\end{equation}
+If also $\avg{S^6}/\avg{S^2}^3\to r$, then with $s_3=(r-15q+30)/240$
+\begin{equation}\label{eq:six}
+p_1\cosh(\sqrt{x_1}\,t)+p_2\cosh(\sqrt{x_2}\,t)\le f(t)\le\Big(1+\frac{s_3}st^2\Big)^{s^3/s_3^2}e^{(\frac12-s^2/s_3)t^2},
+\end{equation}
+where the points $x_1,x_2\ge0$ with the weights $p_1,p_2$ have the moments $1,1,q,r$ of the orders $0,1,2,3$.
+\end{corollary}
+
+So two measured numbers fix the function within a narrow band. Table~\ref{tab:critical} and Figure~\ref{fig:scaling}(b) show it for the critical cube. That the functions $f_B$ of critical cubes have a limit is expected but not proved. Theorem~\ref{th:window} does not need it: it holds for every finite cube with its own moments.
+
+\begin{table}[t]
+\centering\small
+\caption{The critical cube in three dimensions: $\ln f(t)$. Rows 2 and 4 are the proven limits~\eqref{eq:six} with the measured moments $q=1.6036(1)$ and $r=3.1053(5)$~\cite{Hasenbusch2010}; rows 1 and 5 use only $q$. Row 3 is our simulation (Section~\ref{sec:tests}). The last row is the member of the family~\eqref{eq:family} that has the same $q$; it leaves the window.}\label{tab:critical}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$t$ & 1 & 2 & 3 & 4 & 5 & 6\\
+\midrule
+proven lower limit, $q$ only & 0.451 & 1.465 & 2.661 & 3.908 & 5.168 & 6.433\\
+proven lower limit, $q$ and $r$ & 0.452 & 1.479 & 2.730 & 4.076 & 5.468 & 6.883\\
+simulation, $32^3$ atoms & 0.452 & 1.480 & 2.738 & 4.114 & 5.570 & 7.090\\
+proven upper limit, $q$ and $r$ & 0.452 & 1.485 & 2.781 & 4.274 & 5.970 & 7.887\\
+proven upper limit, $q$ only & 0.452 & 1.496 & 2.834 & 4.407 & 6.226 & 8.306\\
+cold family with the same $q$ & 0.452 & 1.472 & 2.696 & 3.996 & 5.330 & 6.682\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_scaling.pdf}
+\caption{Three tests. \textbf{a}~Endless tubes in a field, exact numbers from the transfer matrix. The smaller $a_L$, the closer they come to the curve~\eqref{eq:tube}, as Theorem~\ref{th:two} says. \textbf{b}~The critical cube: $\ln f(t)$ divided by its value for the hot magnet. Light band: limits from the fourth moment, dark band: from the fourth and the sixth. Points: simulated cubes. Dashed: the member of the cold family with the same fourth moment. \textbf{c}~$\ln f(3)$ against the fourth moment, with the window~\eqref{eq:window}. Points: cubes with $12^3$ atoms at 19 temperatures. The mean-field magnet at its critical point has the exact function $\int e^{tx-cx^4}dx\,/\int e^{-cx^4}dx$, where $c$ is fixed by $f''(0)=1$.}\label{fig:scaling}
+\end{figure}
+
+\emph{What was known.} Privman and Fisher~\cite{PF1983} predicted the functions $f_\mu$ and the formula for $\rho$ from a picture with two levels. Borgs and Koteck\'y~\cite{BK1990} proved the law $\tanh$ for cubes at low temperatures, and Borgs and Imbrie~\cite{BI1992,BI1992b} the functions for long boxes, also at low temperatures. Ma's preprint of 20 December 2026~\cite{MaTension} covers every $K>\Kc$ in three dimensions: if $Ma_L$ has a finite limit, the partition function in a complex field tends to $e^{-\mu}\,2\cosh\sqrt{\mu^2+\ms{}^2z^2}$, with and without a seam, and its zeros converge. So in three dimensions Theorem~\ref{th:one}(b) for such rings and the zeros in Corollary~\ref{co:zeros} are his. New here are the proof for all $d\ge3$, one statement that is uniform in the length and contains the cubes and the very long boxes, the error bound for the levels and with it the endless tube in a field, and the order of the family. That the hot side gives the bell curve is known in similar form since Newman~\cite{Newman1980}; we include the short proof to have one statement for all temperatures.
+
+The upper limit $e^{t^2/2}$ in Theorem~\ref{th:window} is due to Newman~\cite{Newman1975}. Limits for the magnetization from a few coefficients of a series were found by Baker~\cite{Baker1967,Baker1968}; see also~\cite{BDM1976} for the use of the circle theorem. Sharp inequalities between the moments of variables with the property of Lee and Yang are in~\cite{HNT2023}. We have not found the window of Theorem~\ref{th:window} in the literature, but all its ingredients are classical.
+
+\section{Two levels in a field}\label{sec:levels}
+
+Let $\Lambda=(\Z/L\Z)^{d-1}$ be the cross-section with $A=L^{d-1}$ atoms, let $H(s)$ be the sum of $s_xs_y$ over the bonds of $\Lambda$, and
+\[
+T(s,s')=\exp\Big(\tfrac K2H(s)+K\sum_{x\in\Lambda}s_xs'_x+\tfrac K2H(s')\Big),\qquad m(s)=\frac1A\sum_{x\in\Lambda}s_x .
+\]
+The matrix $T$ is symmetric and positive definite and has positive entries. It commutes with the reversal of all spins, so its states $\psi_i$ can be chosen even or odd. With a field $h$ on every atom it becomes
+\begin{equation}\label{eq:Th}
+T_h=e^{\eta m/2}\,T\,e^{\eta m/2},\qquad\eta=hA ,
+\end{equation}
+and the box $B$ with $M$ layers has $Z_B(h)=\tr T_h^M=\sum_i\lambda_i(h)^M$. We write $a=a_L$, $\Th=T/\lambda_0$ and $\Th_h=T_h/\lambda_0$. The proofs use three facts from~\cite{Walls}.
+
+\begin{proposition}[{\cite[Proposition~3]{Walls}}]\label{pr:levels}
+Let $d\ge3$ and $K>\Kc$. There are $c,\kappa>0$ and $L_0$ such that for all $L\ge L_0$: $\psi_1$ is odd, $e^{-3KA}\le a_L\le e^{-cL}$, and
+\[
+\sum_{i\ge2}(\lambda_i/\lambda_0)^M\le e^{-\kappa M}\qquad\text{for every }M\ge L .
+\]
+With the right sign of $\psi_1$ we have $b=(\psi_0,m\psi_1)\to\ms$ for $L\to\infty$.
+\end{proposition}
+
+The idea of its proof: By a theorem of Duminil-Copin, Goswami and Raoufi~\cite{DGR2020} the partition function of a periodic box with $M=L$ or $M=2L$ is $2e^{Nf}$ with a number $f$, up to a factor that is exponentially close to 1, at every $K>\Kc$. Both together say that exactly two levels lie near the top. The reversal of the spins and the uniqueness of the two pure phases~\cite{Bodineau2006} give the rest.
+
+\begin{proof}[Proof of Theorem~\ref{th:two}]
+$C$ stands for numbers that depend only on $d$ and $K$ and may change from line to line; $|\eta|\le\varepsilon\le1$, and $L$ is large. The last statement comes first: with $\varphi=e^{-\eta m/2}\chi$
+\[
+\frac{(\varphi,T_h\varphi)}{(\varphi,\varphi)}=\frac{(\chi,T\chi)}{(\chi,e^{-\eta m}\chi)}\le e^{|\eta|}\,\frac{(\chi,T\chi)}{(\chi,\chi)},
+\]
+and the min--max principle gives $\lambda_i(h)\le e^{|\eta|}\lambda_i$.
+
+\emph{Step 1: blocks.} Let $P$ be the projection on the plane of $\psi_0$ and $\psi_1$, and let $\alpha=P\Th_hP$, $\beta=(1-P)\Th_hP$, $\gamma=(1-P)\Th_h(1-P)$. Since $\norm m\le1$,
+\[
+\Th_h=\Th+\tfrac\eta2(m\Th+\Th m)+O(\eta^2) .
+\]
+The states $\psi_0$ and $\psi_1$ are even and odd, and $m$ is odd. So $(\psi_0,m\psi_0)=(\psi_1,m\psi_1)=0$, and with $u=e^{-a}$ and $b'=b(1+u)/2$
+\[
+\alpha=\alpha_0+O(\eta^2),\qquad\alpha_0=\begin{pmatrix}1&\eta b'\\\eta b'&u\end{pmatrix},\qquad\norm\beta\le C|\eta|,\qquad\gamma\le e^{-\kappa}+C|\eta| .
+\]
+
+\emph{Step 2: the block of the other states does not matter.} Let $4\tau=1-e^{-\kappa}$. If $\varepsilon$ is small enough, $\gamma\le1-3\tau$. By the min--max principle the two highest levels of $\Th_h$ are at least those of $\alpha$. On the other hand $2\operatorname{Re}(x,\beta^*y)\le|\beta x|^2/\tau+\tau|y|^2$, so
+\[
+\Th_h\le\begin{pmatrix}\alpha+\beta^*\beta/\tau&0\\0&\gamma+\tau\end{pmatrix}.
+\]
+Here $\gamma+\tau\le1-2\tau$, while both levels of $\alpha+\beta^*\beta/\tau$ are larger than $1-\tau$ if $\varepsilon$ and $a$ are small. So the two highest levels of $\Th_h$ are at most those of $\alpha+\beta^*\beta/\tau$. Since $\beta^*\beta=O(\eta^2)$, they differ from the levels of $\alpha_0$ by at most $C\eta^2$.
+
+\emph{Step 3: the levels of $\alpha_0$.} With $\mathsf c=\cosh(a/2)$, $\mathsf s=\sinh(a/2)$ and $q=\eta b$ they are
+\[
+\frac{1+u}2\pm\sqrt{\Big(\frac{1-u}2\Big)^2+\eta^2b'^2}=e^{-a/2}(\mathsf c\pm r),\qquad r=\sqrt{\mathsf s^2+\mathsf c^2q^2} .
+\]
+Let $\rho=\sqrt{a^2/4+q^2}$. From $a/2\le\mathsf s\le\mathsf c\,a/2$ we get $\rho\le r\le\mathsf c\rho$. We compare $\ln(\mathsf c+r)$ with $\rho$ as functions of $v=q^2$. At $v=0$ both are $a/2$. The difference of the derivatives is
+\[
+\frac12\Big(\frac{\mathsf c^2}{r(\mathsf c+r)}-\frac1\rho\Big).
+\]
+Since $r\ge\rho$ it is at most $\frac1{2\rho}(\frac{\mathsf c^2}{\mathsf c+\rho}-1)\le\frac{\mathsf c-1}{2\rho}\le\frac{\mathsf c-1}a\le1$ for $a\le1$; since $r\le\mathsf c\rho$ it is at least $\frac1{2\rho}(\frac1{1+\rho}-1)\ge-\frac12$. So $|\ln(\mathsf c+r)-\rho|\le q^2$. Further $(\mathsf c+r)(\mathsf c-r)=1-\mathsf c^2q^2$, hence $|\ln(\mathsf c-r)+\rho|\le q^2+|\ln(1-\mathsf c^2q^2)|\le Cq^2$ for small $q$.
+
+All four numbers $e^{-a/2}(\mathsf c\pm r)$, $\lambda_0(h)/\lambda_0$ and $\lambda_1(h)/\lambda_0$ are at least $\frac12$, so an error $C\eta^2$ in the levels is an error $C\eta^2$ in their logarithms. This is the theorem.
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{eq:tube}]
+Let $x=\eta b/a$ be fixed. By Theorem~\ref{th:two} the numbers
+\[
+\frac1a\ln\frac{\lambda_0(h)}{\lambda_0}\;\to\;\frac{\sqrt{1+4x^2}-1}2,\qquad\frac1a\ln\frac{\lambda_0(h)}{\lambda_1(h)}\;\to\;\sqrt{1+4x^2},
+\]
+with errors of the order $\eta^2/a=x^2a/b^2$. The second limit is the correlation length. The first expression is a convex function of $x$, because $\ln\lambda_0(h)=\lim_M\frac1M\ln Z_B(h)$ is convex in $h$. When convex functions converge to a differentiable function, their derivatives converge too. The derivative with respect to $x$ is $\frac1a\cdot\frac a{bA}\cdot\frac{d}{dh}\ln\lambda_0(h)=m(h)/b$, and $b\to\ms$.
+\end{proof}
+
+\section{Boxes on the cold side}\label{sec:cold}
+
+\begin{proof}[Proof of Theorem~\ref{th:one}(b)]
+Let $\mu=\mu_B=Ma/2$ and $g=\mu\coth\mu$, so that $1\le g\le1+\mu$. For real $t$ with $|t|\le R$ we choose the field $h$ with
+\[
+\eta=hA=\frac{t\sqrt g}{bM} .
+\]
+Then $M^2(\frac{a^2}4+b^2\eta^2)=\mu^2+gt^2$, and
+\[
+M\eta^2\le\frac{R^2}{b^2}\cdot\frac{1+Ma/2}M=\frac{R^2}{b^2}\Big(\frac1M+\frac a2\Big)\longrightarrow0
+\]
+for $L\to\infty$, uniformly in $M\ge L$. By Theorem~\ref{th:two} the two highest levels contribute
+\[
+\frac{\lambda_0(h)^M+\lambda_1(h)^M}{\lambda_0^M}=2e^{-\mu}\cosh\sqrt{\mu^2+gt^2}\;(1+o(1))=(1+e^{-2\mu})\,f_\mu(t)\,(1+o(1)) .
+\]
+All other levels together contribute at most $e^{M|\eta|-\kappa M}\le e^{-\kappa M/2}$ by Proposition~\ref{pr:levels}, and $f_\mu\ge1$. We divide by the same expression for $t=0$ and get
+\begin{equation}\label{eq:real}
+\avg{e^{tS/s_B}}_B=f_\mu(t)\,(1+o(1)),\qquad s_B=\frac{bN}{\sqrt g},
+\end{equation}
+uniformly in $M\ge L$ and in real $|t|\le R$.
+
+Now let $g_B(t)=\avg{e^{tS/s_B}}_B$ for complex $t$. By~\eqref{eq:product} below $f_\mu(t)\le e^{t^2/2}$ for real $t$, so $|g_B(t)|\le g_B(\operatorname{Re}t)\le2e^{R^2/2}$ for large $L$. Suppose there were boxes with $L\to\infty$ and points $t_B$ with $|g_B(t_B)-f_{\mu_B}(t_B)|\ge\delta>0$. By Montel's theorem both sequences of functions have limits along a subsequence, locally uniformly. By~\eqref{eq:real} the limits agree on the real axis, so they agree everywhere, a contradiction. Hence $g_B-f_{\mu_B}\to0$ uniformly for $|t|\le R$. By Cauchy's formula the second derivatives at $t=0$ do the same: $\sigma_B^2/s_B^2-1\to0$. Since $f_B(t)=g_B(ts_B/\sigma_B)$ and the functions $f_\mu$ are equicontinuous on bounded sets, the theorem follows.
+\end{proof}
+
+For a cube $\mu_B\to0$, so $\sigma_B/N\to\ms$ and $f_B(t)\to\cosh t$. The magnetization per atom is $\frac1N\frac d{dh}\ln\avg{e^{hS}}=\frac{\sigma_B}N\,(\ln f_B)'(h\sigma_B)$, which is $\ms\tanh(h\ms N)$ up to an error that tends to zero when $hN$ stays bounded.
+
+\begin{proof}[Proof of Corollary~\ref{co:zeros}]
+From $\cosh z=\prod_j\big(1+\frac{z^2}{\pi^2(j-1/2)^2}\big)$ we get
+\begin{equation}\label{eq:product}
+f_\mu(t)=\prod_{j\ge1}\big(1+u_jt^2\big),\qquad u_j=\frac{\mu\coth\mu}{\mu^2+\pi^2(j-\frac12)^2},\qquad\sum_ju_j=\frac12 .
+\end{equation}
+So the zeros of $f_\mu$ are simple and lie at $\pm iu_j^{-1/2}$. By Theorem~\ref{th:one} $f_B\to f_\mu$ locally uniformly, and by Hurwitz' theorem the zeros of $f_B$ in every bounded region converge to those of $f_\mu$. All zeros of $f_B$ lie on the imaginary axis. This is the first statement. The differences $y_j^2-y_1^2$ tend to $\pi^2(j^2-j)/(\mu\coth\mu)$, and $6/2=3$.
+
+Order: Let $\mu<\mu'$, with the numbers $u_j$ and $u'_j$. Both sequences fall with $j$ and have the sum $\frac12$. The quotient $u_j/u'_j$ is a constant times $\frac{\mu'^2+\pi^2(j-1/2)^2}{\mu^2+\pi^2(j-1/2)^2}$ and falls strictly with $j$. So $D_n=\sum_{j\le n}(u_j-u'_j)>0$ for all $n$, and $D_n\to0$. For fixed $t\ne0$ let $c_j$ be the slope of $u\mapsto\ln(1+ut^2)$ between $u_j$ and $u'_j$. This function is strictly concave and the $u_j,u_j'$ fall, so $c_j$ grows with $j$, and $c_j\le t^2$. Hence
+\[
+\ln\frac{f_\mu(t)}{f_{\mu'}(t)}=\sum_jc_j(D_j-D_{j-1})=\sum_j(c_j-c_{j+1})D_j<0 .
+\]
+For $\mu\to\infty$ every $u_j$ tends to $0$ with the sum $\frac12$, so $f_\mu(t)\to e^{t^2/2}$.
+\end{proof}
+
+\section{The window}\label{sec:window}
+
+\begin{proof}[Proof of Theorem~\ref{th:window}]
+\emph{The limits from positive probabilities.} Since a state and its reversal have the same weight, $\avg{e^{hS}}=\avg{\cosh(hS)}=\sum_nh^{2n}\avg{S^{2n}}/(2n)!$. For $n\ge1$ we apply Jensen's inequality to the function $y\mapsto y^{n-1}$ and the mean with the weights $S^2/A_2$:
+\[
+\avg{S^{2n}}=A_2\,\Big\langle\frac{S^2}{A_2}\,(S^2)^{n-1}\Big\rangle\ge A_2\Big(\frac{A_4}{A_2}\Big)^{n-1} .
+\]
+The sum over $n$ is the first lower limit. It is at least $\cosh(h\sqrt{A_2})$, term by term, because $A_4/A_2\ge A_2$.
+
+\emph{The bell curve.} Let $\avg{\cdot}_h$ be the mean in the field $h\ge0$. By the inequality of Griffiths, Hurst and Sherman~\cite{GHS1970} the third derivative of $\ln\avg{e^{hS}}$ is not positive for $h\ge0$. So the second derivative falls and is at most its value $A_2$ at $h=0$. Integrate twice.
+
+\emph{The product over the zeros.} Let $n\ge2$ be the number of atoms and $t=\tanh h$. Since $e^{h\sigma}=\cosh h\,(1+t\sigma)$, we have $\avg{e^{hS}}=\cosh^nh\;P(t)$ with a polynomial $P$ of degree at most $n$, $P(0)=1$, and $P(-t)=P(t)$. By the circle theorem of Lee and Yang~\cite{LeeYang1952} all its zeros are $\pm iy$ with real $y\ne0$. A zero $iy$ and its partner $-iy$ together give the factor $1+t^2/y^2$. With $X=\sinh^2h$ and $\cosh^2h\,(1+t^2/y^2)=1+(1+y^{-2})X$ we get
+\begin{equation}\label{eq:zeros}
+\avg{e^{hS}}^2=\prod_{j=1}^n(1+w_jX),
+\end{equation}
+where every zero contributes the number $w=1+y^{-2}$, and the number $1$ stands for each of the $n-\deg P$ zeros that are missing. On the circle of Lee and Yang, where $e^{-2h}=e^{i\theta}$, this number is $w=1/\sin^2(\theta/2)$. Comparing the first terms of both sides in powers of $h$ we find
+\[
+\sum_jw_j=A_2,\qquad\sum_jw_j^2=\frac{4A_2+3A_2^2-A_4}6=V .
+\]
+All $w_j\ge1$, so $V\ge n\ge2$.
+
+\emph{Upper limit.} The function
+\[
+\varphi(w)=\frac{\ln(1+wX)-wX}{w^2}=-X^2\int_0^1\frac{(1-z)\,dz}{(1+zwX)^2}
+\]
+grows with $w$. Every number that belongs to a zero occurs twice, so $2w_j^2\le V$; for $w_j=1$ this follows from $V\ge2$. Hence $w_j\le w=\sqrt{V/2}$, and
+\[
+2\ln\avg{e^{hS}}=A_2X+\sum_jw_j^2\,\varphi(w_j)\le A_2X+V\varphi(w)=A_2X+2\ln(1+wX)-2wX .
+\]
+
+\emph{Lower limit.} The function $w\mapsto\ln(1+wX)/w=\int_0^X\frac{dz}{1+wz}$ is convex. Jensen's inequality with the weights $w_j/A_2$, whose mean of $w$ is $V/A_2$, gives $2\ln\avg{e^{hS}}\ge A_2\ln(1+\frac V{A_2}X)/\frac V{A_2}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{co:window}]
+Put $h=t/\sqrt{A_2}$ in Theorem~\ref{th:window} and let $A_2\to\infty$. Then $A_2X\to t^2$, $w/A_2\to\sqrt s$, $V/A_2^2\to2s$, and~\eqref{eq:window} follows.
+
+For the sixth moment: the functions $f_B$ are bounded by $e^{|t|^2/2}$, so $f$ is an entire function. By Hurwitz' theorem all its zeros are imaginary, and $f(t)=e^{gt^2}\prod_j(1+u_jt^2)$ with $u_j\ge0$, $g\ge0$ and $g+\sum u_j=\frac12$. The cumulants of the orders 4 and 6 converge too, and they give $\sum u_j^2=s$ and $\sum u_j^3=s_3$. The function $\varphi$, now with $X=t^2$, is concave, as its integral shows. Jensen's inequality with the weights $u_j^2/s$, whose mean of $u$ is $s_3/s$, gives
+\[
+\ln f(t)-\frac{t^2}2=\sum_ju_j^2\,\varphi(u_j)\le s\,\varphi\Big(\frac{s_3}s\Big),
+\]
+and this is the upper limit in~\eqref{eq:six}. The lower limit is Gauss' quadrature for the function $y\mapsto\cosh(t\sqrt y)$ of $y=S^2/A_2$. Its derivatives of all orders are positive, so the rule with two points that is exact for the powers $1,y,y^2,y^3$ gives a value that is not larger than the mean.
+\end{proof}
+
+\begin{remark}
+For $q\to3$ both sides of~\eqref{eq:window} tend to $e^{t^2/2}$. For $q=1$ the lower limit is $\cosh t$. This is then the function itself: $q=1$ means that $S^2/\sigma^2$ does not vary. The upper limit is the largest value of all products $e^{gt^2}\prod(1+u_jt^2)$ with $g+\sum u_j=\frac12$ and $\sum u_j^2=s$. For $q\ge\frac53$ it is also the function of a probability density, which is proportional to $(1-\frac{\sqrt s}{2c}+\frac{\sqrt s}{4c^2}x^2)\,e^{-x^2/(4c)}$ with $c=\frac12-\sqrt s$. So for these $q$ it cannot be lowered with the circle theorem alone. The inequalities of Newton, which~\cite{HNT2023} uses for such variables, would give the weaker limit $1+\frac3q(e^{qt^2/6}-1)$.
+\end{remark}
+
+\section{Boxes on the hot side}\label{sec:hot}
+
+\begin{proof}[Proof of Theorem~\ref{th:one}(a)]
+Let $K<\Kc$. By the theorem of Aizenman, Barsky and Fern\'andez~\cite{ABF1987}, see also~\cite{DCT2016}, the sum $\sum_y\avg{\sigma_0\sigma_y}$ in the infinite lattice is finite. So there is an $n$ such that the sum over the $y$ at the distance $n$, measured by the largest coordinate, is at most $\frac12$. In a periodic box $B$ with $L\ge2n+2$ the inequality of Simon and Lieb~\cite{Simon1980,Lieb1980} for the cube with the centre $x$ and the half side $n$ says
+\[
+\avg{\sigma_x\sigma_z}_B\le\sum_{|y-x|=n}\avg{\sigma_x\sigma_y}_{\text{cube}}\avg{\sigma_y\sigma_z}_B
+\]
+for all $z$ outside the cube. The correlations in the cube are at most those in the lattice. We repeat this step and get $\avg{\sigma_x\sigma_z}_B\le2^{1-|x-z|/n}$ for all $x,z$. So there is a number $C_1$ with
+\[
+\sum_{z\in B}\sqrt{\avg{\sigma_x\sigma_z}_B}\le C_1\qquad\text{for all these boxes and all }x .
+\]
+
+For four atoms let $p_1=\avg{\sigma_x\sigma_y}\avg{\sigma_z\sigma_w}$, and let $p_2,p_3$ be the products for the two other pairings. By Griffiths' inequalities~\cite{Griffiths1967,KS1968} $\avg{\sigma_x\sigma_y\sigma_z\sigma_w}\ge\max_ip_i$, and by Lebowitz' inequality~\cite{Lebowitz1974} it is at most $p_1+p_2+p_3$. Hence
+\[
+0\le p_1+p_2+p_3-\avg{\sigma_x\sigma_y\sigma_z\sigma_w}\le2\sum_{i<j}\sqrt{p_ip_j} .
+\]
+Each root $\sqrt{p_ip_j}$ is a product of the roots of four correlations around a closed loop through the four atoms. We leave one of them out and sum along the loop: the sum over all four atoms is at most $NC_1^3$. So
+\[
+0\le3\avg{S^2}^2-\avg{S^4}\le6NC_1^3 .
+\]
+Since the correlations are not negative, $\avg{S^2}\ge N$. Therefore $\avg{S^4}/\avg{S^2}^2\to3$ and $V/A_2^2\to0$, uniformly in the boxes. By Theorem~\ref{th:window} $\ln f_B(t)$ lies between $\frac{A_2^2}{2V}\ln(1+\frac V{A_2}\sinh^2\frac t{\sqrt{A_2}})$ and $\frac{t^2}2$ for real $t$, and the lower end tends to $\frac{t^2}2$. For complex $t$ we have $|f_B(t)|\le e^{(\operatorname{Re}t)^2/2}$, and Montel's theorem gives the uniform convergence as in Section~\ref{sec:cold}.
+\end{proof}
+
+\section{Tests}\label{sec:tests}
+
+\emph{Exact tubes.} For the cross-sections $3\times3$ and $4\times4$ we computed the highest levels in a field with the full transfer matrix (512 and 65\,536 states). Table~\ref{tab:tubes} shows how far energy, magnetization and correlation length are from the law. The error shrinks together with $a_L$, as Theorem~\ref{th:two} says.
+
+\begin{table}[b]
+\centering\small
+\caption{Endless tubes in a field: exact values divided by the law of two levels, for $x=1$ and $x=4$. Energy: $\ln(\lambda_0(h)/\lambda_0)$ against $\frac{a_L}2(\sqrt{1+4x^2}-1)$. Magnetization and correlation length: formula~\eqref{eq:tube} with $b$ in the place of $\ms$.}\label{tab:tubes}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+ & & & \multicolumn{2}{c}{energy} & \multicolumn{2}{c}{magnetization} & \multicolumn{2}{c}{corr.\ length}\\
+tube & $K$ & $a_L$ & $x=1$ & $x=4$ & $x=1$ & $x=4$ & $x=1$ & $x=4$\\
+\midrule
+$4\times4$ & 0.280 & 0.0218 & 1.0008 & 1.0026 & 1.0012 & 1.0048 & 1.0001 & 1.0002\\
+$4\times4$ & 0.260 & 0.0648 & 1.0049 & 1.0169 & 1.0079 & 1.0298 & 1.0015 & 1.0045\\
+$4\times4$ & 0.250 & 0.1067 & 1.0119 & 1.0402 & 1.0197 & 1.0688 & 1.0050 & 1.0229\\
+$4\times4$ & 0.235 & 0.2047 & 1.0384 & 1.1192 & 1.0640 & 1.1914 & 1.0245 & 1.2146\\
+$3\times3$ & 0.320 & 0.0355 & 1.0008 & 1.0025 & 1.0012 & 1.0045 & 1.0001 & 1.0002\\
+$3\times3$ & 0.280 & 0.1120 & 1.0064 & 1.0211 & 1.0103 & 1.0363 & 1.0021 & 1.0083\\
+$3\times3$ & 0.240 & 0.3095 & 1.0441 & 1.1249 & 1.0710 & 1.1931 & 1.0280 & 1.2731\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Exact zeros.} For closed rings of $3\times3\times M$ atoms with $M=12,40,120$ at $K=0.28$ and $0.32$ we computed the first three zeros $h=i\theta_j$ of the partition function from the trace of the $M$-th power of the matrix. All 18 agree with $\theta_j=\sqrt{a_L^2/4+\pi^2(j-\frac12)^2/M^2}/(bA)$ within 0.8\,\%. The quotient $(\theta_3^2-\theta_1^2)/(\theta_2^2-\theta_1^2)$, which should be 3 and contains no unknown number, lies between 2.966 and 2.9999.
+
+\emph{Critical cubes.} We simulated cubes with $L=8,12,16,24,32$ at $\Kc=0.221654626$~\cite{Ferrenberg2018} with the algorithm of Swendsen and Wang~\cite{SW1987}. In each state of the clusters the mean of $e^{hS}$ over all their directions is a product of hyperbolic cosines, which lowers the noise. A cube with $L=32$ still has $q=1.590(3)$ and not the limit $1.6036$. From block to block of the simulation $q$ and $\ln f(t)$ fluctuate together, and with this connection, taken as linear, we move all values to $q=1.6036$. Then $\ln f(3)$ is $2.7348(1)$, $2.7349(1)$, $2.7374(1)$, $2.7382(1)$, $2.7385(2)$ for the five sizes, and the values for $L=32$ stand in Table~\ref{tab:critical}. The sixth moment, moved in the same way, tends to the known value too: it is $3.101(1)$ for $L=32$.
+
+\emph{All temperatures.} For cubes with $12^3$ atoms at 19 couplings between $0.15$ and $0.25$ we computed $q$ and $\ln f(3)$. All points lie between the two limits that belong to their own $q$ (Figure~\ref{fig:scaling}(c)). The temperature moves the cube through the window, from the hot corner $q=3$ to the cold corner $q=1$. In between, the cubes lie above the family of the long cold magnets.
+
+\emph{Does the critical cube belong to the family?} The member $f_\mu$ with the fourth moment $q=1.6036$ has $\mu=1.84$ and the sixth moment $2.842$. The critical cube has $3.1053(5)$. So the answer is no, as far as measured numbers can tell.
+
+\emph{Small networks.} The program \texttt{check.py} also tests Theorem~\ref{th:window} by complete enumeration on 600 random networks with up to 8 atoms and fields up to $h=3$, and the formula~\eqref{eq:zeros} for the sum of the squares. No violation was found.
+
+\section{What Lean has checked}\label{sec:lean}
+
+The proof assistant Lean~4~\cite{Lean2021} with the library Mathlib~\cite{Mathlib2020} has checked Theorem~\ref{th:window} and the inequalities~\eqref{eq:window} of Corollary~\ref{co:window} completely, for every finite network with couplings that are not negative (Table~\ref{tab:lean}). The file \texttt{Scaling.lean} has 1130 lines. It builds on \texttt{CircleTheorem.lean} (245 lines) and on the files \texttt{Windows.lean}, \texttt{Walls.lean} and \texttt{Covering.lean} of~\cite{Windows,Walls,FSpaper}. There are no gaps, and only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used. The inequality of Griffiths, Hurst and Sherman is proved with four copies of the network, turned against each other, as in the proof of Ellis and Monroe~\cite{EllisMonroe1975}, and the circle theorem with Asano's contraction~\cite{Asano1970}.
+
+\begin{table}[t]
+\centering\small
+\caption{What Lean has checked.}\label{tab:lean}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{105mm}@{}}
+\toprule
+name in Lean & statement\\
+\midrule
+\texttt{ghs} & the third cumulant of the magnetization is not positive in a field $h\ge0$, for any weights of the atoms\\
+\texttt{gauss\_upper} & $\avg{e^{hS}}\le e^{h^2\avg{S^2}/2}$\\
+\texttt{lee\_yang} & the circle theorem for finite networks\\
+\texttt{product}, \texttt{weights\_moments} & formula~\eqref{eq:zeros} and the two sums below it\\
+\texttt{window}, \texttt{circle\_lower} & Theorem~\ref{th:window}\\
+\texttt{window\_limit} & the first part of Corollary~\ref{co:window}: formula~\eqref{eq:window} for every sequence of networks at any temperatures\\
+\texttt{ring\_two\_levels}, \texttt{ring\_zeros} & a ring with two levels gives $2e^{-\mu}\cosh\sqrt{\mu^2+\xi^2}$, and the zeros of this function\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{What Lean has not checked.} It has not checked Theorems~\ref{th:one} and~\ref{th:two}, Corollary~\ref{co:zeros}, formula~\eqref{eq:tube} and the part of Corollary~\ref{co:window} with the sixth moment. The first four rest on Proposition~\ref{pr:levels} and on theorems about the infinite lattice that are quoted. Nor has it checked any measured number.
+
+\section{What is open}\label{sec:open}
+
+The question we started from is answered at every temperature except the critical one. At the critical temperature the window replaces a formula. It becomes narrower with every further moment, but the moments themselves are only measured. A formula for the critical function would contain them all, and we do not have one. For large $t$ one expects $\ln f(t)\sim c\,t^{1+1/\delta}$ with $\delta=4.79$, compare~\cite{TezaStella2025}. Our limits grow like $t$ and $t^2$ and do not reach this.
+
+When the temperature approaches the critical one while the box grows, there is a function of $t$ and of one more variable, the size of the box in units of the correlation length. Theorem~\ref{th:one} gives what must come out at both ends of this variable. In between only the window is proved.
+
+Flat boxes with $M<L$ are not covered on the cold side, and we have not looked at two dimensions, where the levels of the transfer matrix are known exactly~\cite{AML1973}.
+
+\section{How this paper was made, and its files}\label{sec:made}
+
+The author gave a list of 44 open problems about the Ising model to Claude, an AI model made by Anthropic, and asked it to go on with proofs for this list. This paper belongs to number~6, ``exact scaling functions: derive universal scaling functions near criticality''. The statements, the proofs, the programs and the text were made by Claude in a conversation with the author on 27 December 2026. No human expert has checked them yet. Of Ma's preprint~\cite{MaTension} we read the parts that concern this paper. The papers~\cite{Baker1967,BDM1976,HNT2023,TezaStella2025} we know only from their abstracts, and~\cite{Baker1968} only from its title. The classical results are quoted from our general knowledge of the literature, with checked references. We may have missed earlier versions of Theorem~\ref{th:window}.
+
+The paper comes with the folder \texttt{lean}, which has the proof for Lean and a text that explains how to run it, and with the folder \texttt{programs}. There \texttt{tube.c} computes the levels of tubes in a field, \texttt{cube.c} is the simulation of the cubes, and \texttt{check.py} tests the inequalities on random networks and repeats the numbers of this paper from the stored results.
+
+\begin{thebibliography}{99}\small
+
+\bibitem{TsypinBloete2000} M.~M.~Tsypin, H.~W.~J.~Bl\"ote, Probability distribution of the order parameter for the three-dimensional Ising-model universality class: a high-precision Monte Carlo study, \emph{Phys. Rev. E} \textbf{62} (2000) 73. \href{https://doi.org/10.1103/PhysRevE.62.73}{doi:10.1103/PhysRevE.62.73}
+
+\bibitem{Hasenbusch2010} M.~Hasenbusch, Finite size scaling study of lattice models in the three-dimensional Ising universality class, \emph{Phys. Rev. B} \textbf{82} (2010) 174433. \href{https://doi.org/10.1103/PhysRevB.82.174433}{doi:10.1103/PhysRevB.82.174433}
+
+\bibitem{Walls} V.~Dang, The law of the walls in a long Ising magnet below the critical temperature, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{LeeYang1952} T.~D.~Lee, C.~N.~Yang, Statistical theory of equations of state and phase transitions. II. Lattice gas and Ising model, \emph{Phys. Rev.} \textbf{87} (1952) 410. \href{https://doi.org/10.1103/PhysRev.87.410}{doi:10.1103/PhysRev.87.410}
+
+\bibitem{PF1983} V.~Privman, M.~E.~Fisher, Finite-size effects at first-order transitions, \emph{J. Stat. Phys.} \textbf{33} (1983) 385. \href{https://doi.org/10.1007/BF01009803}{doi:10.1007/BF01009803}
+
+\bibitem{BK1990} C.~Borgs, R.~Koteck\'y, A rigorous theory of finite-size scaling at first-order phase transitions, \emph{J. Stat. Phys.} \textbf{61} (1990) 79. \href{https://doi.org/10.1007/BF01013955}{doi:10.1007/BF01013955}
+
+\bibitem{BI1992} C.~Borgs, J.~Z.~Imbrie, Finite-size scaling and surface tension from effective one dimensional systems, \emph{Commun. Math. Phys.} \textbf{145} (1992) 235. \href{https://doi.org/10.1007/BF02099138}{doi:10.1007/BF02099138}
+
+\bibitem{BI1992b} C.~Borgs, J.~Z.~Imbrie, Crossover finite-size scaling at first-order transitions, \emph{J. Stat. Phys.} \textbf{69} (1992) 487. \href{https://doi.org/10.1007/BF01050424}{doi:10.1007/BF01050424}
+
+\bibitem{MaTension} Q.~Ma, Surface tension in the three-dimensional Ising model: Lee--Yang zeros, Fisher zeros, and tunneling, preprint, dated 20 December 2026. \href{https://doi.org/10.5281/zenodo.25590151}{doi:10.5281/zenodo.25590151}
+
+\bibitem{Newman1980} C.~M.~Newman, Normal fluctuations and the FKG inequalities, \emph{Commun. Math. Phys.} \textbf{74} (1980) 119. \href{https://doi.org/10.1007/BF01197754}{doi:10.1007/BF01197754}
+
+\bibitem{Newman1975} C.~M.~Newman, Inequalities for Ising models and field theories which obey the Lee--Yang theorem, \emph{Commun. Math. Phys.} \textbf{41} (1975) 1. \href{https://doi.org/10.1007/BF01608542}{doi:10.1007/BF01608542}
+
+\bibitem{Baker1967} G.~A.~Baker, Jr., Convergent, bounding approximation procedures with applications to the ferromagnetic Ising model, \emph{Phys. Rev.} \textbf{161} (1967) 434. \href{https://doi.org/10.1103/PhysRev.161.434}{doi:10.1103/PhysRev.161.434}
+
+\bibitem{Baker1968} G.~A.~Baker, Jr., Some rigorous inequalities satisfied by the ferromagnetic Ising model in a magnetic field, \emph{Phys. Rev. Lett.} \textbf{20} (1968) 990. \href{https://doi.org/10.1103/PhysRevLett.20.990}{doi:10.1103/PhysRevLett.20.990}
+
+\bibitem{BDM1976} J.~D.~Bessis, J.~M.~Drouffe, P.~Moussa, Positivity constraints for the Ising ferromagnetic model, \emph{J. Phys. A} \textbf{9} (1976) 2105. \href{https://doi.org/10.1088/0305-4470/9/12/015}{doi:10.1088/0305-4470/9/12/015}
+
+\bibitem{HNT2023} A.~Havrilla, P.~Nayar, T.~Tkocz, Khinchin-type inequalities via Hadamard's factorisation, \emph{Int. Math. Res. Not.} (2023) 2429. \href{https://doi.org/10.1093/imrn/rnab313}{doi:10.1093/imrn/rnab313}
+
+\bibitem{DGR2020} H.~Duminil-Copin, S.~Goswami, A.~Raoufi, Exponential decay of truncated correlations for the Ising model in any dimension for all but the critical temperature, \emph{Commun. Math. Phys.} \textbf{374} (2020) 891. \href{https://doi.org/10.1007/s00220-019-03633-y}{doi:10.1007/s00220-019-03633-y}
+
+\bibitem{Bodineau2006} T.~Bodineau, Translation invariant Gibbs states for the Ising model, \emph{Probab. Theory Relat. Fields} \textbf{135} (2006) 153. \href{https://doi.org/10.1007/s00440-005-0457-0}{doi:10.1007/s00440-005-0457-0}
+
+\bibitem{GHS1970} R.~B.~Griffiths, C.~A.~Hurst, S.~Sherman, Concavity of magnetization of an Ising ferromagnet in a positive external field, \emph{J. Math. Phys.} \textbf{11} (1970) 790. \href{https://doi.org/10.1063/1.1665211}{doi:10.1063/1.1665211}
+
+\bibitem{ABF1987} M.~Aizenman, D.~J.~Barsky, R.~Fern\'andez, The phase transition in a general class of Ising-type models is sharp, \emph{J. Stat. Phys.} \textbf{47} (1987) 343. \href{https://doi.org/10.1007/BF01007515}{doi:10.1007/BF01007515}
+
+\bibitem{DCT2016} H.~Duminil-Copin, V.~Tassion, A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model, \emph{Commun. Math. Phys.} \textbf{343} (2016) 725. \href{https://doi.org/10.1007/s00220-015-2480-z}{doi:10.1007/s00220-015-2480-z}
+
+\bibitem{Simon1980} B.~Simon, Correlation inequalities and the decay of correlations in ferromagnets, \emph{Commun. Math. Phys.} \textbf{77} (1980) 111. \href{https://doi.org/10.1007/BF01982711}{doi:10.1007/BF01982711}
+
+\bibitem{Lieb1980} E.~H.~Lieb, A refinement of Simon's correlation inequality, \emph{Commun. Math. Phys.} \textbf{77} (1980) 127. \href{https://doi.org/10.1007/BF01982712}{doi:10.1007/BF01982712}
+
+\bibitem{Griffiths1967} R.~B.~Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967) 478. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{KS1968} D.~G.~Kelly, S.~Sherman, General Griffiths' inequalities on correlations in Ising ferromagnets, \emph{J. Math. Phys.} \textbf{9} (1968) 466. \href{https://doi.org/10.1063/1.1664600}{doi:10.1063/1.1664600}
+
+\bibitem{Lebowitz1974} J.~L.~Lebowitz, GHS and other inequalities, \emph{Commun. Math. Phys.} \textbf{35} (1974) 87. \href{https://doi.org/10.1007/BF01646608}{doi:10.1007/BF01646608}
+
+\bibitem{Ferrenberg2018} A.~M.~Ferrenberg, J.~Xu, D.~P.~Landau, Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model, \emph{Phys. Rev. E} \textbf{97} (2018) 043301. \href{https://doi.org/10.1103/PhysRevE.97.043301}{doi:10.1103/PhysRevE.97.043301}
+
+\bibitem{SW1987} R.~H.~Swendsen, J.-S.~Wang, Nonuniversal critical dynamics in Monte Carlo simulations, \emph{Phys. Rev. Lett.} \textbf{58} (1987) 86. \href{https://doi.org/10.1103/PhysRevLett.58.86}{doi:10.1103/PhysRevLett.58.86}
+
+\bibitem{Lean2021} L.~de~Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699} (2021) 625. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
+
+\bibitem{Mathlib2020} The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs} (2020) 367. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{Windows} V.~Dang, Limits for the universal amplitude ratios of the Ising magnet: the solvable magnets stand at the ends, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{FSpaper} V.~Dang, The finite-size correction of the Ising model counts its phases, 27 December 2026, not published. A copy comes with this paper.
+
+\bibitem{EllisMonroe1975} R.~S.~Ellis, J.~L.~Monroe, A simple proof of the GHS and further inequalities, \emph{Commun. Math. Phys.} \textbf{41} (1975) 33. \href{https://doi.org/10.1007/BF01608545}{doi:10.1007/BF01608545}
+
+\bibitem{Asano1970} T.~Asano, Theorems on the partition functions of the Heisenberg ferromagnets, \emph{J. Phys. Soc. Jpn.} \textbf{29} (1970) 350. \href{https://doi.org/10.1143/JPSJ.29.350}{doi:10.1143/JPSJ.29.350}
+
+\bibitem{TezaStella2025} G.~Teza, A.~L.~Stella, Universal and nonuniversal signatures in the scaling functions of critical variables, \emph{Phys. Rev. Lett.} \textbf{134} (2025) 127102. \href{https://doi.org/10.1103/PhysRevLett.134.127102}{doi:10.1103/PhysRevLett.134.127102}
+
+\bibitem{AML1973} D.~B.~Abraham, A.~Martin-L\"of, The transfer matrix for a pure phase in the two-dimensional Ising model, \emph{Commun. Math. Phys.} \textbf{32} (1973) 245. \href{https://doi.org/10.1007/BF01645595}{doi:10.1007/BF01645595}
+
+\end{thebibliography}
+
+\end{document}
